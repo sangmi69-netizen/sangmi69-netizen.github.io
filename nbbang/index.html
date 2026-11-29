@@ -184,6 +184,8 @@
     transition:background .15s,border-color .15s;
   }
   .ghost-btn:hover{background:var(--sky-100);border-color:#A9D1EC}
+  .tip{margin:11px 2px 0;text-align:center;font-size:11.5px;font-weight:600;color:var(--ink-3);letter-spacing:-.01em;line-height:1.55}
+  .tip b{font-weight:800;color:var(--blue-800)}
 
   /* ── result ── */
   .card.result{padding:16px 16px 14px}
@@ -348,6 +350,7 @@
         <div class="sect-head"><span class="num">1</span><h2 id="h-food">식비</h2><span class="hint">차수별로 입력</span></div>
         <div id="rounds"></div>
         <button type="button" class="ghost-btn" id="addRound">＋ 차수 추가</button>
+        <p class="tip">차수마다 <b>금액</b>과 <b>인원</b>만 넣으면 돼요. 참석자 이름은 필요 없어요.</p>
       </section>
 
     </div><!-- /col-left -->
