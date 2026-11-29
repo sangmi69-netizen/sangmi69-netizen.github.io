@@ -723,7 +723,7 @@
         var line = el("div", "rrow all");
         var k = el("span", "k");
         k.appendChild(el("i", null, c.live.map(function(r){ return r.label; }).join("·")));
-        k.appendChild(document.createTextNode("모두 참석"));        line.appendChild(k);
+        k.appendChild(document.createTextNode(" 모두 참석"));        line.appendChild(k);
         var v = el("span", "v");
         v.textContent = fmt(sum) + "원";
         line.appendChild(v);
