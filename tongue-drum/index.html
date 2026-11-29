@@ -42,6 +42,9 @@
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #drum .key{touch-action:none}
   #drum text{pointer-events:none}
+  /* 이름표는 본체 그림자·비네팅 오버레이 위에서 항상 같은 밝기로 그린다 */
+  #labels{pointer-events:none}
+  #labels text, #labels circle{opacity:1;mix-blend-mode:normal;filter:none}
 
   #badge{
     position:absolute;left:0;top:0;z-index:5;pointer-events:none;
@@ -320,6 +323,8 @@
       <g id="shell"></g>
       <g id="keys"></g>
       <g id="gloss"></g>
+      <!-- 이름표 전용 레이어: 상판 조명·광택(#gloss)보다 위 → 15개 숫자·점이 모두 같은 밝기 -->
+      <g id="labels" style="isolation:isolate"></g>
       <g id="rim"></g>
     </svg>
   </div>
@@ -589,6 +594,7 @@ function lightLocal(a){
 var shellG = document.getElementById("shell");
 var keysG  = document.getElementById("keys");
 var glossG = document.getElementById("gloss");
+var labelsG = document.getElementById("labels");
 var rimG   = document.getElementById("rim");
 var defsEl = document.querySelector("#drum defs");
 
@@ -678,11 +684,16 @@ function drawKey(note){
   var glow = el("path", {d:path, fill:"#fff4d2", filter:"url(#glowF)", opacity:"0",
                           "pointer-events":"none"}, g);
 
-  /* 이름표 — 15개 모두 연주자 시선 기준 0° */
-  var labTr = note.core
-    ? ("translate(0," + labelY + ")")
-    : ("translate(0," + labelY + ") rotate(" + (-a) + ")");
-  var lab = el("g", {transform:labTr, "pointer-events":"none"}, g);
+  /* 이름표 — 15개 모두 연주자 시선 기준 0°
+     혀 그룹(rotate a) 안이 아니라 #gloss 위의 #labels 레이어에 화면 좌표로 직접 놓는다.
+     rotate(a)·translate(0,labelY)·rotate(-a) = translate(-labelY·sin a, labelY·cos a) 이므로
+     위치·회전은 이전과 똑같고, 상판 조명(faceLight)·가장자리 비네팅(faceEdge)의
+     어두워짐을 받지 않아 우측 아래 혀의 숫자·점도 가운데와 같은 밝기로 보인다. */
+  var rad = a * Math.PI / 180;
+  var labTr = "translate(" + (-labelY * Math.sin(rad)).toFixed(4) + "," +
+              (labelY * Math.cos(rad)).toFixed(4) + ")";
+  var lab = el("g", {transform:labTr, "pointer-events":"none", opacity:"1",
+                     style:"mix-blend-mode:normal"}, labelsG);
   drawLabel(lab, note, fs);
 
   plate.addEventListener("pointerdown", onPointerDown, {passive:false});
