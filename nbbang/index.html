@@ -681,7 +681,7 @@
         if (p.attend[r.id]){
           attendCount++;
           amount += r.perHead;
-          parts.push({ label: r.label, amount: r.perHead });
+          if (r.perHead > 0) parts.push({ label: r.label, amount: r.perHead });
         }
       });
       return { id: p.id, name: p.name, amount: amount, parts: parts, attendCount: attendCount,
@@ -951,11 +951,12 @@
     /* 차수별 1인당 */
     var pr = $("perRound");
     pr.textContent = "";
-    if (!c.rounds.length || c.total === 0){
+    var shownRounds = c.rounds.filter(function(r){ return r.amount > 0; });
+    if (!shownRounds.length || c.total === 0){
       var e = el("div", "empty", "식비 금액을 입력하면 1인당 금액이 나와요.");
       pr.appendChild(e);
     } else {
-      c.rounds.forEach(function(r){
+      shownRounds.forEach(function(r){
         var wrap = el("div", "rr");
         var row = el("div", "rrow");
         var k = el("span", "k", r.label);
