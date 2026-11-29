@@ -280,8 +280,8 @@
   .copy-btn:hover{filter:brightness(1.04)}
   .copy-btn:active{transform:translateY(1px)}
   .copy-btn svg{width:16px;height:16px;flex:0 0 auto}
-  .sendfoot{display:flex;align-items:center;gap:6px;margin-top:1px}
-  details.preview{margin:0}
+  .sendfoot{position:relative;margin-top:1px}
+  details.preview{margin:0;width:100%}
   details.preview summary{
     cursor:pointer;font-size:10.5px;font-weight:800;color:var(--blue-800);list-style:none;
     padding:6px 2px;display:flex;align-items:center;gap:4px;
@@ -294,7 +294,7 @@
     font-family:var(--ui);font-size:11px;line-height:1.45;color:var(--ink-2);font-weight:600;
     white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;
   }
-  .tools{margin-left:auto}
+  .tools{position:absolute;top:1px;right:0;margin:0}
   .link-btn{
     border:0;background:transparent;font-family:inherit;font-size:10.5px;font-weight:800;color:var(--ink-3);
     cursor:pointer;padding:6px 4px;min-height:28px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#CBDCE8;
