@@ -178,6 +178,14 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 .btn.gred{background:#dc2626;border-color:#dc2626;color:#fff}
 .btn.gred:hover{background:#b91c1c;border-color:#b91c1c}
 @media(max-width:430px){.gbtns{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.gbtns .btn{padding:10px 6px;font-size:14px;width:100%}}
+/* 자동 저장 상태 — 저장 버튼 없이 "저장 중… → 자동 저장됨"만 작게 보여 준다 */
+.autosave{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;line-height:1.2}
+.autosave[data-s="ok"]{color:#127a4b}
+.autosave[data-s="err"]{color:var(--red)}
+.autosave::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.45;flex:none}
+.autosave[data-s="ok"]::before{content:"✓";width:auto;height:auto;background:none;opacity:1;font-size:12px;line-height:1}
+.autosave[data-s="ing"]::before{animation:asPulse .9s ease-in-out infinite}
+@keyframes asPulse{0%,100%{opacity:.2}50%{opacity:.9}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="bg" aria-hidden="true"></div>
 <div id="lock" class="on" role="dialog" aria-modal="true" aria-labelledby="lT">
@@ -222,7 +230,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
         </div>
         <p class="muted" id="dToneHint" style="margin:6px 0 8px;font-size:12.5px"></p>
         <textarea id="dText" style="min-height:180px" placeholder="관찰 기록을 바탕으로 초안을 만들거나 직접 써 보세요. &quot;기록으로 초안 만들기&quot;를 누르면 이 학생의 관찰 기록만으로 나이스 서술형 초안을 만듭니다."></textarea>
-        <div class="gic" style="margin-top:8px;flex-wrap:wrap"><span class="count" id="dCount"></span><span id="dGauge" class="gauge" style="max-width:160px"></span><span style="margin-inline-start:auto" class="row"><button class="btn sm" id="dCopy">복사</button><button class="btn sm pri" id="dSave">저장</button></span></div>
+        <div class="gic" style="margin-top:8px;flex-wrap:wrap"><span class="count" id="dCount"></span><span id="dGauge" class="gauge" style="max-width:160px"></span><span style="margin-inline-start:auto" class="row"><span class="autosave" id="dSaved" hidden aria-live="polite"></span><button class="btn sm" id="dCopy">복사</button></span></div>
         <div id="dGenNote" class="gsum" hidden></div>
         <div id="dPick" class="card" hidden style="margin:10px 0 0"><b>지울 문장을 고르세요</b> <span class="muted">추측·당부 표현이나 부정적 표현이 의심되는 문장은 미리 체크돼 있어요</span><div id="dPickList" style="margin-top:8px"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" id="dPickNo">취소</button><button class="btn sm pri" id="dPickGo">선택한 문장 지우기</button></div></div>
         <div id="dChk" class="dchk"></div>
@@ -418,10 +426,12 @@ function renderStudents(){
   $('#vBars').innerHTML=TONES.map(c=>{const k=all.filter(r=>r.tone===c).length;return `<div class="bar"><span>${esc(c)}</span><div><i style="width:${k/max*100}%"></i></div><span>${k}</span></div>`}).join('')+`<p class="muted">이 기간 관찰 기록 ${all.length}건</p>`;
   const list=all.filter(r=>!q||r.text.includes(q)).reverse();
   $('#vList').innerHTML=list.length?list.map(r=>recHTML(r,0)).join(''):'<li class="empty">조건에 맞는 기록이 없어요.</li>';
-  const ta=$('#dText');if(document.activeElement!==ta||ta.dataset.no!==cur){ta.value=S.drafts[cur]||'';ta.dataset.no=cur}
+  const ta=$('#dText');if(ta.dataset.no!==cur||(!dDirty&&document.activeElement!==ta)){ta.value=S.drafts[cur]||'';ta.dataset.no=cur}
   const cs=cur?consOf(cur,range($('#vPer').value)).sort(cSort).reverse():[];$('#vCons').innerHTML=cs.length?cs.map(r=>conHTML(r,0)).join(''):'<li class="empty">이 기간의 상담 기록이 없어요.</li>';
   $('#dNoNeg').checked=S.noNeg;
   countDraft();
+  if(typeof gNoteShow==='function')gNoteShow(cur);
+  if(typeof dStat==='function'&&!dT&&!dDirty)dStat((S.drafts[cur]||'')?'ok':'hide');
 }
 const SPEC=/[할될질갈올볼줄날룰] ?것(으로|임|이다|이라|이며|같)|[한된진]다면|[이]?라면|하게\s*된다면|가능성\s*이\s*높|잠재력|잠재\s*능력|예상|전망|장차|나중에|것으로\s*(보|생각|판단|여겨|예상|사료)|[ㄹ을를]\s*것(임|이|으로)|할\s*것(임|이)|될\s*것(임|이)|[인할]\s*듯|추측|짐작|틀림없|분명히\s*[가-힣]*할|반드시\s*[가-힣]*할/;
 const BANNED=[
@@ -454,6 +464,7 @@ function checkDraft(t,no){const out=[];if(!t.trim())return out;const n=[...t].le
   return out}
 function countDraft(){const v=$('#dText').value,c=$('#dCount'),n=[...v].length,b=bytes(v);c.textContent=`${n}자 / ${S.limit}자 · ${b}/${MAXB}바이트`;c.classList.toggle('over',n>S.limit||b>MAXB);
   const g=$('#dGauge');if(g)g.innerHTML=gGauge(b);
+  const gc=document.querySelector('#dGenNote .gcnum');if(gc)gc.textContent=`${n}자 · ${b}바이트`;
   const box=$('#dChk'),sc=gScan(v,$('#dText').dataset.no||'');
   const cnt=sc.warns.length+sc.soft.length+sc.issues.length;
   box.className='dchk'+(v.trim()?(cnt?' bad':' ok'):'');
@@ -621,7 +632,7 @@ $('#cToTable').onclick=()=>{tMode='counsel';document.querySelectorAll('[data-mod
   $('#tStu').value=$('#cFil').value;$('#tQ').value=$('#cQ').value;location.hash='result';$('#tMake').click()};
 
 /* 학생별 보기 */
-['#vStu','#vPer'].forEach(s=>$(s).addEventListener('change',renderStudents));
+['#vStu','#vPer'].forEach(s=>$(s).addEventListener('change',()=>{if(dDirty||dT)dFlush();renderStudents()}));
 $('#vQ').addEventListener('input',renderStudents);
 const step=d=>{$('#dPick').hidden=true;const o=$('#vStu').options,i=$('#vStu').selectedIndex+d;if(i>=0&&i<o.length){$('#vStu').selectedIndex=i;renderStudents()}};
 $('#vStu').addEventListener('change',()=>{$('#dPick').hidden=true});
@@ -639,8 +650,30 @@ $('#dPickGo').onclick=()=>{const del=new Set([...document.querySelectorAll('#dPi
   const ta=$('#dText'),before=ta.value;ta.value=pickSS.filter((_,k)=>!del.has(k)).join(' ');$('#dPick').hidden=true;countDraft();saveDraft(true);
   toast(`문장 ${del.size}개를 지웠어요`,()=>{ta.value=before;countDraft();saveDraft(true)})};
 const saveDraft=async(quiet)=>{const ta=$('#dText'),no=ta.dataset.no;if(!no)return;const v=ta.value.trim();if(v===(S.drafts[no]||''))return quiet||toast('이미 저장되어 있어요');
-  if(await put('d_'+key(no),{kind:'draft',no,text:v,updated:Date.now()})&&!quiet)toast('초안을 저장했어요')};
-$('#dSave').onclick=()=>saveDraft(false);$('#dText').addEventListener('blur',()=>saveDraft(true));
+  if(await put('d_'+key(no),{kind:'draft',no,text:v,meta:(S.dmeta||{})[no],updated:Date.now()})&&!quiet)toast('초안을 저장했어요')};
+/* ── 자동 저장: 저장 버튼 없이 입력이 멈추면(400ms)·포커스가 떠날 때·앱을 벗어날 때 저장 ── */
+const dStatEl=$('#dSaved');
+let dT=null,dDirty=false;
+function dStat(s){const el=dStatEl;if(!el)return;
+  if(s==='hide'){el.hidden=true;el.textContent='';el.removeAttribute('data-s');return}
+  el.hidden=false;el.dataset.s=s;el.textContent=s==='ing'?'저장 중…':s==='err'?'저장하지 못했어요':'자동 저장됨'}
+function dFlush(){clearTimeout(dT);dT=null;const ta=$('#dText'),no=ta?ta.dataset.no:'';if(!no)return false;
+  const v=ta.value,cur=store['d_'+key(no)],before=cur?cur.text:(S.drafts[no]||'');
+  if(!dDirty&&v===before){dStat(v?'ok':'hide');return true}
+  const rec={kind:'draft',no,text:v,updated:Date.now()};
+  if(S.dmeta&&S.dmeta[no])rec.meta=S.dmeta[no];
+  store['d_'+key(no)]=rec;
+  if(!saveStore()){if(cur===undefined)delete store['d_'+key(no)];else store['d_'+key(no)]=cur;dStat('err');toast('저장 공간이 가득 찼어요. 오래된 기록을 정리해 주세요.');return false}
+  S.drafts[no]=v;dDirty=false;dStat(v?'ok':'hide');
+  if(typeof gApplyDraft==='function')gApplyDraft(no,v,'d');
+  return true}
+function dSoon(){const ta=$('#dText');if(!ta||!ta.dataset.no)return;dDirty=true;dStat('ing');clearTimeout(dT);dT=setTimeout(dFlush,400)}
+function dLoaded(){clearTimeout(dT);dT=null;dDirty=false;const ta=$('#dText');dStat(ta&&ta.value?'ok':'hide')}
+$('#dText').addEventListener('input',dSoon);
+$('#dText').addEventListener('change',dFlush);
+$('#dText').addEventListener('blur',dFlush);
+window.addEventListener('pagehide',dFlush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dFlush()});
 $('#dCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#dText').value);toast('복사했어요')}catch{$('#dText').select();toast('복사가 막혀 있어요. 글을 길게 눌러 복사해 주세요')}};
 const badS=x=>SPEC.test(x)||(S.noNeg&&NEG.test(x));
 function scrub(t){const ss=splitS(t),keep=ss.filter(x=>!badS(x));return {text:keep.join(' '),removed:ss.length-keep.length}}
@@ -1977,7 +2010,7 @@ function gSummaryHTML(res,no){
   var dup=res.dropped.length-banned-negOut;
   if(banned)parts.push('기재 지침으로 제외 '+banned);
   if(dup)parts.push('중복 '+dup);
-  parts.push(res.chars+'자 · '+res.bytes+'바이트');
+  parts.push('<span class="gcnum">'+res.chars+'자 · '+res.bytes+'바이트</span>');
   var warn=res.negs?'<b class="warn">지도가 필요했던 기록 '+res.negs+'건 포함 — 성장 방향을 함께 적어 주세요.</b>':'';
   if(res.negNoChange)warn+=(warn?' ':'')+'<b class="warn">그중 '+res.negNoChange+'건은 변화 문장이 없어요. 부정적인 행동특성에는 변화 가능성을 함께 적어야 하니, 지도 후 달라진 모습을 한 문장 더해 주세요.</b>';
   if(negOut&&!res.negs)warn+=(warn?' ':'')+'<b>지도·부정 기록 '+negOut+'건은 뺐어요. 성장 과정까지 쓰려면 &quot;부정적인 내용 빼고 쓰기&quot;를 끄세요.</b>';
@@ -2004,6 +2037,65 @@ function gCountOf(no){
   var n=[...d].length,b=bytes(d);
   return {n:n,b:b};
 }
+/* ── 두 탭의 초안을 같은 값으로 맞춘다 ─────────────────────────────
+   개인별 초안 입력창(#dText) · 학급별 초안 카드(textarea.gt) · 카드 머리의 글자 수 태그 */
+function gSavedCard(no){
+  var d=S.drafts[no]||'',n=[...d].length,b=bytes(d);
+  var card=document.querySelector('.gcard[data-no="'+CSS.escape(String(no))+'"]');
+  if(!card)return;
+  var t=card.querySelector('[data-gtag]');
+  if(t){t.className='tag'+(d?' t-칭찬':'');t.textContent=d?('초안 '+n+'자 · '+b+'B'):'초안 없음'}
+  gCardCount(no);
+}
+function gApplyDraft(no,text,src){
+  no=String(no);
+  S.drafts[no]=text;
+  var card=document.querySelector('.gcard[data-no="'+CSS.escape(no)+'"]');
+  if(card&&src!=='g'){
+    var ta2=card.querySelector('textarea.gt');
+    if(ta2&&document.activeElement!==ta2)ta2.value=text;
+  }
+  gSavedCard(no);
+  var dt=$('#dText');
+  if(dt&&String(dt.dataset.no)===no&&src!=='d'&&document.activeElement!==dt){dt.value=text;countDraft();if(typeof dLoaded==='function')dLoaded()}
+}
+/* 학급별 초안 카드의 직접 수정도 입력이 멈추면(400ms) 자동 저장 */
+var gDirty={},gT={};
+function gCommit(no){
+  no=String(no);
+  if(!gDirty[no])return true;
+  var card=document.querySelector('.gcard[data-no="'+CSS.escape(no)+'"]');
+  var ta=card?card.querySelector('textarea.gt'):null;
+  var v=ta?ta.value:(S.drafts[no]||'');
+  var cur=store['d_'+key(no)];
+  var rec={kind:'draft',no:no,text:v,updated:Date.now()};
+  var meta=(S.dmeta||{})[no];if(meta)rec.meta=meta;
+  store['d_'+key(no)]=rec;
+  if(!saveStore()){if(cur===undefined)delete store['d_'+key(no)];else store['d_'+key(no)]=cur;
+    toast('저장 공간이 가득 찼어요. 오래된 기록을 정리해 주세요.');return false}
+  gDirty[no]=false;
+  gApplyDraft(no,v,'g');
+  return true;
+}
+/* 초안 생성 요약 — 학생별로 보관해 두고 학생을 바꾸면 그 학생 것만 보여 준다 */
+function gNoteSet(no,html){
+  if(!html)return;
+  if(!window.__gNote)window.__gNote={};
+  window.__gNote[String(no)]=html;
+  var el=$('#dGenNote');if(!el)return;
+  el.dataset.no=String(no);el.innerHTML=html;el.hidden=false;
+}
+function gNoteGet(no){return (window.__gNote||{})[String(no)]||''}
+function gNoteDrop(no){if(window.__gNote)delete window.__gNote[String(no)];
+  var el=$('#dGenNote');if(el){el.hidden=true;el.innerHTML='';delete el.dataset.no}}
+function gNoteShow(no){
+  var el=$('#dGenNote');if(!el)return;
+  no=String(no||'');
+  var html=no?gNoteGet(no):'';
+  if(html){if(el.dataset.no!==no){el.dataset.no=no;el.innerHTML=html}el.hidden=false}
+  else{el.hidden=true;el.innerHTML='';delete el.dataset.no}
+}
+function gNoteBuild(res,no){return gSummaryHTML(res,no)+gDropHTML(res)+gNotesHTML(gScan(res.text,no))}
 function renderDrafts(){
   var L=$('#gList');if(!L)return;
   var ae=document.activeElement;
@@ -2016,7 +2108,7 @@ function renderDrafts(){
     var d=S.drafts[s.no]||'',c=cnt[s.no]||0,cc=gCountOf(s.no);
     var meta=(S.dmeta&&S.dmeta[s.no])||null;
     var open=!!(gOpen&&gOpen[s.no]);
-    var tag=d?('<span class="tag t-칭찬">초안 '+cc.n+'자 · '+cc.b+'B</span>'):'<span class="tag">초안 없음</span>';
+    var tag=d?('<span class="tag t-칭찬" data-gtag="1">초안 '+cc.n+'자 · '+cc.b+'B</span>'):'<span class="tag" data-gtag="1">초안 없음</span>';
     var sub=meta?('<span class="gsum">'+(meta.kw&&meta.kw.total?'키워드 '+meta.kw.total+'개 '+(meta.kw.used>=meta.kw.total?'모두 반영':'중 '+meta.kw.used+'개 반영')+' · ':'')+(meta.changed?'변화 문장 '+meta.changed+'개 · ':'')+(meta.negs?'지도 기록 '+meta.negs+'건 포함 · ':'')+'관찰 문장 '+meta.total+'개 중 '+meta.used+'개 사용</span>'):'';
     var prev=!open&&d?('<p class="gprev">'+esc(d.slice(0,110))+(d.length>110?'…':'')+'</p>'):'';
     var body=open?('<textarea class="gt" data-no="'+esc(s.no)+'" placeholder="여기에 직접 써도 돼요">'+esc(d)+'</textarea>'+
@@ -2048,6 +2140,8 @@ function gPutDraft(no,text,meta){
   store['d_'+key(no)]={kind:'draft',no:no,text:text,meta:S.dmeta[no],updated:Date.now()};
   saveStore();
   renderDrafts();
+  var dt=$('#dText');
+  if(dt&&String(dt.dataset.no)===String(no)&&document.activeElement!==dt){dt.value=text;countDraft();if(typeof dLoaded==='function')dLoaded()}
 }
 async function gMakeOne(no,quiet,opt){
   opt=opt||{};
@@ -2065,6 +2159,7 @@ async function gMakeOne(no,quiet,opt){
   }
   if(!res.text.trim()){toast('기재 지침으로 뺀 문장이 많아 남는 내용이 없어요. 기록을 더 쌓아 주세요');return null}
   gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,negc:res.negNoChange||0,kw:{total:res.kwTotal,used:res.kwUsed},at:Date.now()});
+  gNoteSet(no,gNoteBuild(res,no));
   return res;
 }
 async function gMakeAll(){
@@ -2174,6 +2269,7 @@ if(gClearEl)gClearEl.onclick=function(){
   var removed=0;
   Object.keys(store).forEach(function(k){if(store[k]&&store[k].kind==='draft'){delete store[k];removed++}});
   S.drafts={};S.dmeta={};
+  if(window.__gNote)window.__gNote={};gNoteDrop();
   saveStore();
   var msg=$('#gMsg');
   applyStore();
@@ -2191,7 +2287,7 @@ if(dGenEl)dGenEl.onclick=async function(){
   var b=dGenEl;
   var ta=$('#dText');
   if(ta.value.trim()&&!b.dataset.sure){
-    b.dataset.sure='1';b.textContent='기존 초안 덮어쓰기 · 한 번 더 누르기';
+    b.dataset.sure='1';b.textContent='덮어쓰기 한 번 더';
     setTimeout(function(){if(b.dataset.sure){delete b.dataset.sure;b.textContent='기록으로 초안 만들기'}},3500);
     return;
   }
@@ -2202,10 +2298,9 @@ if(dGenEl)dGenEl.onclick=async function(){
   ta.value=res.text;countDraft();
   gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,negc:res.negNoChange||0,kw:{total:res.kwTotal,used:res.kwUsed},at:Date.now()});
   var noteEl=$('#dGenNote');
-  if(noteEl){
-    noteEl.innerHTML=gSummaryHTML(res,no)+gDropHTML(res)+gNotesHTML(gScan(res.text,no));
-    noteEl.hidden=false;
-  }
+  var nh=gNoteBuild(res,no);
+  gNoteSet(no,nh);
+  if(typeof dLoaded==='function')dLoaded();   /* 만든 초안도 바로 '자동 저장됨' */
   toast(res.text.length+'자 초안을 만들었어요'+(res.negs?' — 지도 기록 '+res.negs+'건이 들어 있어요':''));
 };
 
@@ -2222,15 +2317,16 @@ if(dClearEl)dClearEl.onclick=function(){
     return;
   }
   delete b.dataset.sure;b.textContent='개인별 초안 비우기';
-  var prev=S.drafts[no]||'',prevMeta=(S.dmeta||{})[no],nm=nameOf(no);
+  var prev=S.drafts[no]||'',prevMeta=(S.dmeta||{})[no],nm=nameOf(no),prevNote=gNoteGet(no);
   delete store['d_'+key(no)];delete S.drafts[no];if(S.dmeta)delete S.dmeta[no];
   saveStore();
-  ta.value='';
-  var noteEl=$('#dGenNote');if(noteEl){noteEl.hidden=true;noteEl.innerHTML=''}
+  ta.value='';if(typeof dLoaded==='function')dLoaded();
+  gNoteDrop(no);
   countDraft();renderStudents();renderDrafts();
   toast(nm+' 초안을 비웠어요. 관찰 기록과 명단은 그대로 있어요',function(){
     store['d_'+key(no)]={kind:'draft',no:no,text:prev,meta:prevMeta,updated:Date.now()};
     S.drafts[no]=prev;if(S.dmeta&&prevMeta)S.dmeta[no]=prevMeta;saveStore();applyStore();
+    if(prevNote){gNoteSet(no,prevNote);gNoteShow(no)}else gNoteDrop(no);
   });
 };
 
@@ -2262,16 +2358,20 @@ if(gListEl){
   });
   gListEl.addEventListener('input',function(e){
     var ta=e.target.closest('textarea.gt');if(!ta)return;
-    S.drafts[ta.dataset.no]=ta.value;
-    gCardCount(ta.dataset.no);
+    var no=ta.dataset.no;
+    gDirty[no]=true;
+    S.drafts[no]=ta.value;
+    gCardCount(no);gSavedCard(no);
+    var dt=$('#dText');
+    if(dt&&String(dt.dataset.no)===String(no)&&document.activeElement!==dt){dt.value=ta.value;countDraft();if(typeof dLoaded==='function')dLoaded()}
+    clearTimeout(gT[no]);
+    gT[no]=setTimeout(function(){gCommit(no)},400);
   });
   gListEl.addEventListener('blur',function(e){
     var ta=e.target.closest&&e.target.closest('textarea.gt');if(!ta)return;
     var no=ta.dataset.no;
-    if((S.drafts[no]||'')===ta.value.trim())return;
-    store['d_'+key(no)]={kind:'draft',no:no,text:ta.value.trim(),updated:Date.now()};
-    saveStore();S.drafts[no]=ta.value.trim();
-    toast('초안을 저장했어요');
+    clearTimeout(gT[no]);gT[no]=null;
+    if(gCommit(no))toast('초안을 자동 저장했어요');
   },true);
 }
 /* 관찰 메모 입력 중 자가점검 */
