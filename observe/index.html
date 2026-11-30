@@ -188,6 +188,13 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 .autosave[data-s="ok"]::before{content:"✓";width:auto;height:auto;background:none;opacity:1;font-size:12px;line-height:1}
 .autosave[data-s="ing"]::before{animation:asPulse .9s ease-in-out infinite}
 @keyframes asPulse{0%,100%{opacity:.2}50%{opacity:.9}}
+
+/* 상단 이름 — 관찰 톡·암호 설정 오른쪽 빈 자리에 작은 글씨로 */
+.top .hname{margin-inline-start:auto;align-self:center;flex:none;font-size:11.5px;font-weight:600;letter-spacing:.01em;line-height:1.25;color:#3f6b74;-webkit-text-size-adjust:100%;white-space:nowrap}
+.top .stats{margin-inline-start:14px}
+@media(max-width:600px){.top .stats{margin-inline-start:0}}
+@media(min-width:760px){.top .hname{align-self:baseline}}
+@media(max-width:430px){.top .hname{font-size:11px;letter-spacing:0}.top{gap:8px 14px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="bg" aria-hidden="true"></div>
 <div id="lock" class="on" role="dialog" aria-modal="true" aria-labelledby="lT">
@@ -202,7 +209,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
     <span class="pinwrap"><button class="btn sm lockbtn" id="pinBtn" aria-expanded="false" aria-controls="pinMenu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="pinLbl">암호 설정</span></button>
       <div class="pinmenu" id="pinMenu" hidden><h2>앱 잠금 암호 <span class="muted">(선택)</span></h2><p id="pinState"></p>
       <div class="row"><button class="btn sm pri" id="pinSet">암호 설정</button><button class="btn sm" id="pinChange">암호 변경</button><button class="btn sm" id="pinOff">암호 해제</button><button class="btn sm" id="pinNow">지금 잠그기</button></div>
-      <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><span class="stats" id="stats"></span></div>
+      <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><span class="hname">음악교사 이상미</span><span class="stats" id="stats"></span></div>
   <nav id="nav"><a href="#write">기록하기</a><a href="#students">개인별 초안</a><a href="#drafts">학급별 초안</a><a href="#counsel">학부모 상담</a><a href="#result">관찰 결과표</a><a href="#roster">학급 명단</a></nav>
   <div class="note" id="note"></div>
 </div></header>
