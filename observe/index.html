@@ -1169,10 +1169,10 @@ function gSummaryHTML(res,no){
   if(banned)parts.push('기재 지침으로 제외 '+banned);
   if(dup)parts.push('중복 '+dup);
   parts.push(res.chars+'자 · '+res.bytes+'바이트');
-  var warn=res.negs?' <b class="warn">지도가 필요했던 기록 '+res.negs+'건 포함 — 성장 방향을 함께 적어 주세요</b>':'';
-  if(negOut&&!res.negs)warn+=' <b>지도·부정 기록 '+negOut+'건은 뺐어요. 성장 과정까지 쓰려면 &quot;부정적인 내용 빼고 쓰기&quot;를 끄세요.</b>';
-  var short=res.short?' <b>기록이 적어 짧게 만들어졌어요. 관찰 기록을 더 쌓으면 풍부해져요.</b>':'';
-  return '<span class="gsum">'+parts.join(' · ')+warn+short+'</span>';
+  var warn=res.negs?'<b class="warn">지도가 필요했던 기록 '+res.negs+'건 포함 — 성장 방향을 함께 적어 주세요.</b>':'';
+  if(negOut&&!res.negs)warn+=(warn?' ':'')+'<b>지도·부정 기록 '+negOut+'건은 뺐어요. 성장 과정까지 쓰려면 &quot;부정적인 내용 빼고 쓰기&quot;를 끄세요.</b>';
+  var short=res.short?'기록이 적어 짧게 만들어졌어요. 관찰 기록을 더 쌓으면 풍부해져요.':'';
+  return '<span class="gsum">'+parts.join(' · ')+(warn?'<br>'+warn:'')+(short?'<br>'+short:'')+'</span>';
 }
 function gDropHTML(res){
   var d=res.dropped.filter(function(x){return x.why.indexOf('기재 금지')>=0}).slice(0,8);
