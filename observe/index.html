@@ -2297,7 +2297,6 @@ if(dGenEl)dGenEl.onclick=async function(){
   if(!res.text.trim())return toast('기재 지침으로 뺀 문장이 많아 남는 내용이 없어요');
   ta.value=res.text;countDraft();
   gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,negc:res.negNoChange||0,kw:{total:res.kwTotal,used:res.kwUsed},at:Date.now()});
-  var noteEl=$('#dGenNote');
   var nh=gNoteBuild(res,no);
   gNoteSet(no,nh);
   if(typeof dLoaded==='function')dLoaded();   /* 만든 초안도 바로 '자동 저장됨' */
