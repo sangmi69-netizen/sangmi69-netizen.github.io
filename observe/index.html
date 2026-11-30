@@ -460,7 +460,7 @@ function checkDraft(t,no){const out=[];if(!t.trim())return out;const n=[...t].le
   const badEnd=sents.filter(x=>{const h=[...x.replace(/[^가-힣]/g,'')].pop();return h&&(h.codePointAt(0)-0xAC00)%28!==16});
   if(badEnd.length)out.push(`명사형 어미(~함, ~임, ~음)로 끝나지 않은 문장 ${badEnd.length}개: “${badEnd[0].slice(-12)}”`);
   if(/[!?]/.test(t))out.push('느낌표·물음표 사용');
-  if(S.noNeg){const ng=splitS(t).filter(x=>NEG.test(x));if(ng.length)out.push(`부정적인 내용 의심 문장 ${ng.length}개: “${ng[0].length>24?ng[0].slice(0,24)+'…':ng[0]}” ('문장 골라 지우기'로 뺄 수 있어요)`)}
+  if(S.noNeg){const ng=splitS(t).filter(x=>(typeof gNegText==='function'?gNegText(x):NEG.test(x)));if(ng.length)out.push(`부정적인 내용 의심 문장 ${ng.length}개: “${ng[0].length>24?ng[0].slice(0,24)+'…':ng[0]}” ('문장 골라 지우기'로 뺄 수 있어요)`)}
   return out}
 function countDraft(){const v=$('#dText').value,c=$('#dCount'),n=[...v].length,b=bytes(v);c.textContent=`${n}자 / ${S.limit}자 · ${b}/${MAXB}바이트`;c.classList.toggle('over',n>S.limit||b>MAXB);
   const g=$('#dGauge');if(g)g.innerHTML=gGauge(b);
@@ -643,7 +643,7 @@ $('#dNoNeg').addEventListener('change',async e=>{S.noNeg=e.target.checked;countD
   toast(S.noNeg?'이제 초안에 부정적인 내용을 넣지 않고, 점검에서도 알려 드려요':'지도가 필요했던 내용도 노력과 변화 중심으로 초안에 넣을 수 있어요')});
 let pickSS=[];
 $('#dStrip').onclick=()=>{const ss=splitS($('#dText').value);if(!ss.length)return toast('지울 내용이 없어요');pickSS=ss;
-  $('#dPickList').innerHTML=ss.map((x,k)=>{const sp=SPEC.test(x),ng=NEG.test(x),on=sp||ng;return `<label class="pick ${on?'neg':''}"><input type="checkbox" data-k="${k}" ${on?'checked':''}><span>${on?`<small class="tag t-지도필요">${[sp?'추측·당부':'',ng?'부정적':''].filter(Boolean).join('·')}</small> `:''}${esc(x)}</span></label>`}).join('');
+  $('#dPickList').innerHTML=ss.map((x,k)=>{const sp=SPEC.test(x),ng=(typeof gNegText==='function'?gNegText(x):NEG.test(x)),on=sp||ng;return `<label class="pick ${on?'neg':''}"><input type="checkbox" data-k="${k}" ${on?'checked':''}><span>${on?`<small class="tag t-지도필요">${[sp?'추측·당부':'',ng?'부정적':''].filter(Boolean).join('·')}</small> `:''}${esc(x)}</span></label>`}).join('');
   $('#dPick').hidden=false;$('#dPick').scrollIntoView({block:'nearest',behavior:'smooth'})};
 $('#dPickNo').onclick=()=>{$('#dPick').hidden=true};
 $('#dPickGo').onclick=()=>{const del=new Set([...document.querySelectorAll('#dPickList input:checked')].map(x=>+x.dataset.k));if(!del.size)return toast('지울 문장을 골라 주세요');
@@ -675,7 +675,7 @@ $('#dText').addEventListener('blur',dFlush);
 window.addEventListener('pagehide',dFlush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)dFlush()});
 $('#dCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#dText').value);toast('복사했어요')}catch{$('#dText').select();toast('복사가 막혀 있어요. 글을 길게 눌러 복사해 주세요')}};
-const badS=x=>SPEC.test(x)||(S.noNeg&&NEG.test(x));
+const badS=x=>SPEC.test(x)||(S.noNeg&&(typeof gNegText==='function'?gNegText(x):NEG.test(x)));
 function scrub(t){const ss=splitS(t),keep=ss.filter(x=>!badS(x));return {text:keep.join(' '),removed:ss.length-keep.length}}
 $('#eClean').onclick=async()=>{const prev={...S.drafts};const ch=[];
   for(const [no,txt] of Object.entries(S.drafts)){if(!txt)continue;const c=scrub(txt);if(c.removed)ch.push([no,c.text,c.removed])}
@@ -896,6 +896,13 @@ function gClean(t,name){
   s=s.replace(/\s{2,}/g,' ').trim();
   s=s.replace(/^(그리고|그러나|하지만|그런데|그래서|또한|또|역시|즉)\s+/,'');
   s=s.replace(/^[은는이가을를]\s+/,'');
+  /* 붙여 쓴 부사+서술어 띄어쓰기 — '세심하게하며' → '세심하게 하며' (IMG_1166) */
+  s=s.replace(/(하게|히|껏)(하며|하여|하고|함|하는|해)(?=\s|$|[.,])/g,'$1 $2');
+  /* '학교 생활' → '학교생활' (표준어 표기로 통일) */
+  s=s.replace(/학교\s*생활/g,'학교생활');
+  /* '학생들 학교생활에 도움' → '학생들의 학교생활에 도움을 줌' (명사 종결 보정) */
+  s=s.replace(/([가-힣]+들)\s+학교생활/g,'$1의 학교생활');
+  s=s.replace(/(에|에게)\s*도움$/,'$1 도움을 줌');
   return s.trim();
 }
 /* 문장에 나온 영역 키워드 */
@@ -1609,6 +1616,40 @@ function gVetText(c){
   }
   return null;
 }
+/* ── 지도·부정 성격의 행동 판별 ────────────────────────────────────
+   교사가 '지도필요' 태그가 아닌 '관찰' 태그로 적어도 소란·고성·소리 지름처럼
+   지도가 필요한 행동은 부정/지도 문장으로 본다(상미 님 피드백 IMG_1166).
+   '큰 소리로 발표함'처럼 칭찬 맥락의 문장은 부정으로 보지 않는다. */
+var GNEGX=/(?:고음|고성|고함|비명|아우성)(?:을|를|으로|이|이란)?\s*(?:지르|질러|지름|질렀|치|쳐|냄|내는|내며)|고함|고성|소리(?:를|로)?\s*(?:지르|질러|지름|질렀|치|쳐)|(?:큰\s*)?소리(?:를)?\s*(?:내는|냄|내며|지르|질러)|떠들|소란|소란스|시끄럽|시끌|지껄|욕설|비속어/;
+var GPRAISE=/발표|노래|합창|응원|인사|축하|격려|질문|설명|독서/;
+function gNegText(t){
+  var s=String(t||'');
+  if(!s)return false;
+  if(NEG.test(s))return true;
+  if(!GNEGX.test(s))return false;
+  if(GPRAISE.test(s)&&!/(떠들|소란|욕설|비속어|고성|고함|비명|시끄럽)/.test(s))return false;
+  return true;
+}
+/* 짝이 되는 좋은 기록이 없는 지도·부정 문장 → 교육적 관점(변화 가능성) 문장 */
+var GGUIDE=[
+  {re:/(?:고음|고성|고함|비명|소리(?:를)?\s*지르|큰\s*소리)/,to:'스스로 소리를 조절하려는'},
+  {re:/떠들|소란|시끄럽|지껄/,to:'수업 흐름에 맞추어 차분히 행동하려는'},
+  {re:/지각|등교|결석/,to:'시간을 미리 확인하고 제때 등교하려는'},
+  {re:/과제|숙제|준비물/,to:'맡은 과제를 챙겨 해 오려는'},
+  {re:/집중|딴짓|산만|졸/,to:'수업에 마음을 다잡고 집중하려는'},
+  {re:/욕설|비속어|거짓말|다툼|싸움/,to:'말과 행동을 바르게 가다듬으려는'}
+];
+function gGuideSent(s){
+  var t=String(s||'').replace(/[.。…]+$/,'').trim();
+  if(!t)return '';
+  /* 이미 '~하였으나 …보임'처럼 변화가 담긴 문장은 그대로 둔다 */
+  if(/으나|지만|반면/.test(t))return '';
+  var attr=gAttrOf(t);
+  if(!attr)return '';
+  var to='스스로 행동을 고쳐 보려는';
+  for(var i=0;i<GGUIDE.length;i++){if(GGUIDE[i].re.test(t)){to=GGUIDE[i].to;break}}
+  return attr+' 때가 있었으나, '+to+' 모습을 보임.';
+}
 /* 영역이 바뀔 때 쓰는 전환 표현 */
 var GTRANS={'인성·생활':['또한','아울러','더불어','이와 함께','나아가','이어서'],'교우관계':['아울러','더불어','또한','이와 함께','나아가'],'학습·수업태도':['또한','나아가','아울러','이와 함께','이어서'],'리더십·자치':['아울러','또한','더불어','나아가','이와 함께'],'특기·진로·흥미':['특히','또한','이와 함께','더불어','나아가'],'정서·태도':['더불어','한편','또한','이와 함께','특히']};
 function gPlain(e){return !e.growth&&!e.neg&&!/으나|지만|한편|또한|아울러|특히|더불어|이와 함께/.test(e.text)}
@@ -1628,7 +1669,14 @@ function gWeave(seq,o,noMerge){
     }
     /* 전환어를 아예 놓지 않고 담백하게 잇는 경우도 학생마다 섞는다 */
     var skipTW=(parts.length&&!(warm&&tn===0)&&gRnd('tskip|'+i+'|'+e.area+'|'+e.text)%4===0);
-    if(parts.length&&e.area!==prevArea&&tn<maxT&&gPlain(e)&&!skipTW){
+    if(parts.length&&e.neg){
+      /* 지도·부정 문장은 긍정 문장과 순접으로 잇지 않고 별도 문장으로 두되,
+         앞이 긍정이면 자연스러운 전환어(다만·한편·때로는)로 이어 준다 */
+      var narr=['다만','한편','때로는'].filter(function(w){return !usedTW[w]});
+      var nw=gPick(narr.length?narr:['다만'],'ng|'+i+'|'+e.text);
+      usedTW[nw]=1;
+      txt=nw+' '+txt;
+    }else if(parts.length&&e.area!==prevArea&&tn<maxT&&gPlain(e)&&!skipTW){
       var arr=GTRANS[e.area]||['또한'];
       var cand=arr.filter(function(w){return !usedTW[w]});
       var tw=(warm&&tn===0)?'이와 함께':gPick(cand.length?cand:arr,'tr|'+i+'|'+e.area+'|'+e.text);
@@ -1674,7 +1722,7 @@ function gCore(recs,opt,useVet){
         var banned=null;
         for(var bi=0;bi<BANNED.length;bi++){if(BANNED[bi][0].test(c)){banned=BANNED[bi];break}}
         if(banned){dropped.push({s:c,why:'기재 금지 · '+banned[1]});continue}
-        var neg=(r.tone==='지도필요')||NEG.test(c);
+        var neg=(r.tone==='지도필요')||gNegText(c);
         /* 33년 경력 담임 문체: 메모투·명사구를 완결된 교육 문장으로 먼저 시도
            (압축 판에서도 짧은 키워드가 아닌 메모 문장은 그대로 거칠게 쓰지 않는다) */
         {
@@ -1753,7 +1801,10 @@ function gCore(recs,opt,useVet){
       for(var gj=0;gj<keep.length;gj++){
         var p=keep[gj];
         if(p.neg)continue;
-        if(!(p.area===n.area||gShared(n,p)>=2))continue;
+        /* 같은 영역이라는 이유만으로 무관한 좋은 기록과 묶으면
+           ('고음을 지름' + '마스크 착용') 엉뚱한 변화 문장이 되므로,
+           두 기록에 같은 영역 낱말이 실제로 겹칠 때만 변화 문장으로 잇는다 */
+        if(gShared(n,p)<1)continue;
         if(String(p.date)<=String(n.date))continue;
         if(!after||String(after.date)>String(p.date))after=p;
       }
@@ -1768,6 +1819,12 @@ function gCore(recs,opt,useVet){
     }
   }
   var blocked={};growth.forEach(function(g){blocked[g.s]=1;if(g.s2)blocked[g.s2]=1});
+  /* 짝이 되는 좋은 기록이 없는 지도·부정 기록은 교육적 관점(변화 가능성) 문장으로 다듬는다 */
+  keep.forEach(function(it){
+    if(!it.neg||it.used||blocked[it.s])return;
+    var gd=gGuideSent(it.s);
+    if(gd){it.src0=it.s;it.s=gd;it.c=gConnect(gd);it.guided=1}
+  });
   var pool=keep.filter(function(it){return !it.used&&!blocked[it.s]});
   var groups={};GORDER.forEach(function(k){groups[k]=[]});
   pool.forEach(function(it){groups[it.area].push(it)});
@@ -1836,7 +1893,7 @@ function gCore(recs,opt,useVet){
         var dupkw=false;
         for(var kt=0;kt<kwTexts.length;kt++){if(gSim(kwTexts[kt],it2.s)>=0.7){dupkw=true;break}}
         if(dupkw){it2.taken=true;dropped.push({s:it2.s,why:'중복'});continue}
-        if(fits(it2.s)){picked.push(it2);it2.taken=true;seq.push({area:it2.area,date:it2.date,text:it2.s,c:it2.c||gConnect(it2.s),neg:it2.neg,src:it2});take(it2.s);progress=true;break}
+        if(fits(it2.s)){picked.push(it2);it2.taken=true;seq.push({area:it2.area,date:it2.date,text:it2.s,c:it2.c||gConnect(it2.s),neg:it2.neg,guided:it2.guided,src:it2});take(it2.s);progress=true;break}
       }
     }
   }
@@ -1864,7 +1921,7 @@ function gCore(recs,opt,useVet){
   var areas={};seq.forEach(function(e){areas[e.area]=(areas[e.area]||0)+1});
   var negLeft=seq.filter(function(e){return e.neg}).length;
   /* 변화 문장과 짝을 이루지 못한 자유 서술형 지도 기록 — 변화 가능성 병기 확인용 */
-  var negNoChange=seq.filter(function(e){return e.neg&&!e.kw&&!e.growth}).length;
+  var negNoChange=seq.filter(function(e){return e.neg&&!e.kw&&!e.growth&&!e.guided}).length;
   var vUsed=vkeep.filter(function(v){return v.taken}).length;
   var kwTot=kwKeep.length+vrec;
   var kwUse=kwUsed+vUsed;
@@ -1917,7 +1974,7 @@ var GSOFT=[
 ];
 /* 부정적 행동특성 → 변화 가능성 병기(2026 기재요령 p.115): 지도가 필요했던 문장에
    달라진 모습·노력 표현이 함께 있어야 한다. 없으면 노란 칩으로 알린다. */
-var GNEGACT=/지도가\s*필요|부족|미흡|산만|지각|결석|다툼|싸움|말다툼|욕설|비속어|거짓말|떠들|큰\s*소리|소란|장난이\s*심|과제를\s*제출하지\s*못|집중하지\s*못|소극적|게으|나태|불성실|규칙을\s*어|약속을\s*어|휴대전화|졸음|졸려|딴짓|교실을\s*나가|편식|음식을\s*남|정리를\s*(안|못)|어지럽/;
+var GNEGACT=/지도가\s*필요|부족|미흡|산만|지각|결석|다툼|싸움|말다툼|욕설|비속어|거짓말|떠들|고음(?:을|를)?\s*지(?:르|름)|고성|고함|소리(?:를)?\s*지(?:르|름)|큰\s*소리|소란|장난이\s*심|과제를\s*제출하지\s*못|집중하지\s*못|소극적|게으|나태|불성실|규칙을\s*어|약속을\s*어|휴대전화|졸음|졸려|딴짓|교실을\s*나가|편식|음식을\s*남|정리를\s*(안|못)|어지럽/;
 var GCHANGE=/(하였으나|었으나|았으나|으나|반면|이후|뒤에|고쳐|고치려|개선|노력|성장|변화|차츰|점차|나아지|바른\s*행동|스스로\s*조절)/;
 function gScan(t,no){
   var out={warns:[],soft:[],issues:[],chars:[...String(t||'')].length,bytes:bytes(String(t||''))};
