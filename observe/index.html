@@ -1163,19 +1163,19 @@ function gSummaryHTML(res,no){
   var parts=[];
   parts.push('<b>관찰 문장 '+res.total+'개</b> 중 '+res.used+'개 사용');
   if(res.changed)parts.push('<b>변화 문장 '+res.changed+'개</b>(지도 후 좋아진 기록)');
-  var d=res.dropped.filter(function(x){return x.why.indexOf('중복')<0});
-  if(d.length)parts.push('기재 지침으로 제외 '+d.length);
-  var dup=res.dropped.length-d.length;
+  var banned=res.dropped.filter(function(x){return x.why.indexOf('기재 금지')>=0}).length;
+  var negOut=res.dropped.filter(function(x){return x.why.indexOf('지도·부정')>=0}).length;
+  var dup=res.dropped.length-banned-negOut;
+  if(banned)parts.push('기재 지침으로 제외 '+banned);
   if(dup)parts.push('중복 '+dup);
   parts.push(res.chars+'자 · '+res.bytes+'바이트');
   var warn=res.negs?' <b class="warn">지도가 필요했던 기록 '+res.negs+'건 포함 — 성장 방향을 함께 적어 주세요</b>':'';
-  var negOut=res.dropped.filter(function(x){return x.why.indexOf('지도')>=0}).length;
   if(negOut&&!res.negs)warn+=' <b>지도·부정 기록 '+negOut+'건은 뺐어요. 성장 과정까지 쓰려면 &quot;부정적인 내용 빼고 쓰기&quot;를 끄세요.</b>';
   var short=res.short?' <b>기록이 적어 짧게 만들어졌어요. 관찰 기록을 더 쌓으면 풍부해져요.</b>':'';
   return '<span class="gsum">'+parts.join(' · ')+warn+short+'</span>';
 }
 function gDropHTML(res){
-  var d=res.dropped.filter(function(x){return x.why.indexOf('중복')<0}).slice(0,8);
+  var d=res.dropped.filter(function(x){return x.why.indexOf('기재 금지')>=0}).slice(0,8);
   if(!d.length)return '';
   return '<details class="gdrop"><summary>기재 지침으로 뺀 기록 '+d.length+'건 보기</summary><ul>'+
     d.map(function(x){return '<li>'+esc(x.s.slice(0,60))+' — <span class="muted">'+esc(x.why)+'</span></li>'}).join('')+'</ul></details>';
