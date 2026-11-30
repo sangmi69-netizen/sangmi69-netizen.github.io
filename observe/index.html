@@ -321,7 +321,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
     <div class="row" style="margin-top:10px">
       <button class="btn" id="gCsv">CSV로 내려받기</button>
       <button class="btn" id="gTxt">TXT로 내려받기</button>
-      <button class="btn" id="gCopyAll">전체 복사</button>
+      <button class="btn" id="gCopyAll" title="스프레드시트에 붙이면 A열 번호 · B열 이름 · C열 초안으로 한 줄에 한 학생씩 들어갑니다">전체 복사</button>
       <span class="muted" id="dLimitNote" style="margin-inline-start:auto;font-size:12.5px"></span>
     </div>
     <p class="muted" id="gMsg" style="margin:10px 0 0"></p>
@@ -2226,12 +2226,47 @@ function gDownload(kind){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
   toast(name+' 저장을 시작했어요');
 }
+/* ── 전체 복사: 스프레드시트에 붙이면 A열=번호, B열=이름, C열=초안 ──
+   초안 안의 줄바꿈·탭은 공백으로 바꿔 붙여넣을 때 행·열이 깨지지 않게 한다. */
+function gCellText(v){
+  return String(v==null?'':v).replace(/\r\n?|\n/g,' ').replace(/\t/g,' ').replace(/\s{2,}/g,' ').trim();
+}
+function gCopyRows(){
+  return [...S.students].sort(byNo).map(function(s){return {no:s.no,name:s.name,text:gCellText(S.drafts[s.no]||'')}})
+    .filter(function(r){return r.text});
+}
+async function gCopyWrite(tsv,html){
+  if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+    try{await navigator.clipboard.write([new ClipboardItem({
+      'text/plain':new Blob([tsv],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);return true}catch(e){}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    try{await navigator.clipboard.writeText(tsv);return true}catch(e){}
+  }
+  try{
+    var ta=document.createElement('textarea');ta.value=tsv;ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    if(ta.setSelectionRange)ta.setSelectionRange(0,tsv.length);
+    var done=false;try{done=document.execCommand('copy')}catch(e){}
+    ta.remove();return !!done;
+  }catch(e){return false}
+}
 async function gCopyAll(){
-  var rows=[...S.students].sort(byNo).map(function(s){return {no:s.no,name:s.name,text:(S.drafts[s.no]||'').trim()}}).filter(function(r){return r.text});
-  if(!rows.length)return toast('복사할 초안이 없어요');
-  var txt=rows.map(function(r){return r.no+'번 '+r.name+'\n'+r.text}).join('\n\n');
-  try{await navigator.clipboard.writeText(txt);toast(rows.length+'명 초안을 복사했어요')}
-  catch{toast('자동 복사가 막혀 있어요. CSV로 내려받아 주세요')}
+  var rows=gCopyRows();
+  if(!rows.length)return toast('복사할 초안이 없어요. 먼저 초안을 만들어 주세요');
+  var M=rows.map(function(r){return [String(r.no),String(r.name),r.text]});
+  var cell=function(v){var s=String(v==null?'':v);return /[\t\n\r"]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  var tsv=M.map(function(r){return r.map(cell).join('\t')}).join('\r\n');
+  var html='<table border="1" style="border-collapse:collapse"><tbody>'+
+    M.map(function(r){return '<tr>'+r.map(function(v){return '<td>'+esc(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+  if(await gCopyWrite(tsv,html)){
+    var msg=$('#gMsg');
+    if(msg)msg.innerHTML='<b>'+rows.length+'명</b>의 초안을 복사했어요. 스프레드시트에서 붙여넣으면 <b>A열 번호 · B열 이름 · C열 초안</b>으로 한 학생이 한 줄씩 들어가요.';
+    toast(rows.length+'명 초안을 복사했어요 (A열 번호·B열 이름·C열 초안)');
+  }else{
+    toast('자동 복사가 막혀 있어요. CSV로 내려받아 주세요');
+  }
 }
 
 /* ── 이벤트 연결 ──────────────────────────────────────────── */
