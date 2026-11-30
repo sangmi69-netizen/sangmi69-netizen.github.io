@@ -11,24 +11,22 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <title>관찰 톡</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 차분하고 실무적인 담임 교무수첩
    IDEA: 빨간 여백선이 그어진 교무수첩 한 쪽
    PICTURE: 번호 칸이 줄지어 선 출석부 그리드 자체가 입력 화면
-   COLOUR and TYPE: 흰 종이, 먹색 잉크, 빨간펜 하나 / Gowun Batang + IBM Plex Sans KR
+   COLOUR and TYPE: 흰 종이, 먹색 잉크, 빨간펜 하나 / 기기 기본 명조·고딕 태생(외부 글꼴 없이 동작)
    LAYOUT: 상단 탭, 한 열 입력, 넓은 화면에선 오른쪽에 그날 기록 */
 :root{color-scheme:light;--bg:light-dark(#fff,#12151b);--ink:light-dark(#1b2130,#e7e9ee);--mute:light-dark(#5d6577,#9aa1b0);--rule:light-dark(#dde4f0,#2a303c);--chip:light-dark(#f2f5fa,#1b2029);--red:light-dark(#d93a24,#ff6b55);--redbg:light-dark(#fdeeeb,#3a1d19);--blue:light-dark(#2456c9,#86a6ff);--bluebg:light-dark(#e9effc,#1b2540)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 header{border-bottom:1px solid var(--rule);padding-bottom:0}
 .top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;border-inline-start:3px solid var(--red);padding-inline-start:14px}
-h1{font:700 clamp(30px,5vw,44px)/1.05 "Gowun Batang",serif;margin:0}
-h2{font:700 22px/1.2 "Gowun Batang",serif;margin:0 0 12px}
+h1{font:700 clamp(30px,5vw,44px)/1.05 "AppleMyungjo","Batang","Nanum Myeongjo",serif;margin:0}
+h2{font:700 22px/1.2 "AppleMyungjo","Batang","Nanum Myeongjo",serif;margin:0 0 12px}
 .cls{color:var(--mute);font-weight:500}
 .stats{margin-inline-start:auto;color:var(--mute);font-size:14px;white-space:nowrap}
 nav{display:flex;gap:4px;overflow-x:auto;margin-top:18px}
@@ -133,7 +131,7 @@ header .wrap{padding-bottom:0}
 .dots{display:flex;gap:16px;height:16px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}.dots i.f{background:var(--ink)}
 .dots.err i{border-color:var(--red)}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
-.pad button{height:72px;border-radius:50%;border:1px solid var(--rule);background:var(--chip);color:var(--ink);font:600 26px/1 "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.pad button{height:72px;border-radius:50%;border:1px solid var(--rule);background:var(--chip);color:var(--ink);font:600 26px/1 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;cursor:pointer}
 .pad button:empty{visibility:hidden}.pad button:disabled{opacity:.4}
 #lMsg{min-height:1.5em;margin:0}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.stats{margin-inline-start:0}}
@@ -224,11 +222,11 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
         </div>
         <p class="muted" id="dToneHint" style="margin:6px 0 8px;font-size:12.5px"></p>
         <textarea id="dText" style="min-height:180px" placeholder="관찰 기록을 바탕으로 초안을 만들거나 직접 써 보세요. &quot;기록으로 초안 만들기&quot;를 누르면 이 학생의 관찰 기록만으로 나이스 서술형 초안을 만듭니다."></textarea>
-        <div class="gic" style="margin-top:8px;flex-wrap:wrap"><span class="count" id="dCount"></span><span id="dGauge" class="gauge" style="max-width:160px"></span><span style="margin-inline-start:auto" class="row"><button class="btn sm" id="dAi" hidden>Claude로 초안 만들기</button><button class="btn sm" id="dCopy">복사</button><button class="btn sm pri" id="dSave">저장</button></span></div>
+        <div class="gic" style="margin-top:8px;flex-wrap:wrap"><span class="count" id="dCount"></span><span id="dGauge" class="gauge" style="max-width:160px"></span><span style="margin-inline-start:auto" class="row"><button class="btn sm" id="dCopy">복사</button><button class="btn sm pri" id="dSave">저장</button></span></div>
         <div id="dGenNote" class="gsum" hidden></div>
         <div id="dPick" class="card" hidden style="margin:10px 0 0"><b>지울 문장을 고르세요</b> <span class="muted">추측·당부 표현이나 부정적 표현이 의심되는 문장은 미리 체크돼 있어요</span><div id="dPickList" style="margin-top:8px"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" id="dPickNo">취소</button><button class="btn sm pri" id="dPickGo">선택한 문장 지우기</button></div></div>
         <div id="dChk" class="dchk"></div>
-        <p class="muted" id="dGenInfo" style="font-size:12.5px;margin:8px 0 0">초안은 <b>이 학생의 수시 관찰 기록만으로</b> 만들고, 기록에 없는 사실은 지어내지 않아요. 학부모 상담 기록은 초안에 쓰이지 않아요. <b>최종 입력 전 학생의 실제 수행과의 일치 여부, 허위·과장 기재 여부, 기재요령 준수 여부를 교사가 직접 확인</b>해 주세요.<span id="dAiNote" hidden></span></p>
+        <p class="muted" id="dGenInfo" style="font-size:12.5px;margin:8px 0 0">초안은 <b>이 학생의 수시 관찰 기록만으로</b> 만들고, 기록에 없는 사실은 지어내지 않아요. AI가 문장을 만들어 보내는 방식이 아니라, 이 기기에 저장된 기록만으로 문장을 짜 맞춥니다. 학부모 상담 기록은 초안에 쓰이지 않아요. <b>최종 입력 전 학생의 실제 수행과의 일치 여부, 허위·과장 기재 여부, 기재요령 준수 여부를 교사가 직접 확인</b>해 주세요.</p>
       </div>
       <h2>기록 요약</h2><div class="bars" id="vBars"></div><h2 style="margin-top:24px">학부모 상담 <span class="muted" style="font:500 13px/1.4 inherit">교사 참고용 · 행발 초안에 쓰이지 않음</span></h2><ul class="recs" id="vCons"></ul>
     </div>
@@ -262,7 +260,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
       <button class="btn sm" data-per="s1">1학기</button><button class="btn sm" data-per="s2">2학기</button><button class="btn sm" data-per="year">학년도 전체</button></div>
     <input id="tQ" placeholder="이름·번호·내용 검색">
     <div class="row"><label class="chk"><input type="checkbox" id="tNeed"> 지도필요 기록이 있는 학생만</label>
-      <button class="btn pri" id="tMake">결과표 만들기</button><button class="btn" id="eAi" hidden>초안 없는 학생 일괄 생성</button><button class="btn" id="eClean">저장된 초안 일괄 정리</button></div>
+      <button class="btn pri" id="tMake">결과표 만들기</button><button class="btn" id="eClean">저장된 초안 일괄 정리</button></div>
   </div>
   <div id="tOut" hidden>
     <div class="row tbar"><b id="tTitle"></b><span class="muted" id="tSel"></span>
@@ -292,7 +290,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
       <div class="row"><input id="nyConfirm" placeholder="삭제" style="width:140px" autocomplete="off"><button class="btn pri" id="nyGo" disabled>모든 기록 지우기</button></div>
       <p class="muted" id="nyMsg"></p>
     </div>
-    <div class="card"><h2>기록은 어디에 저장되나요?</h2><p>이 버전은 Claude 계정 없이 쓰는 버전이라, 명단과 기록이 <b>이 휴대폰(이 브라우저) 안에만</b> 저장돼요. 인터넷이나 다른 기기로 보내지지 않고, 다른 선생님에게도 보이지 않아요.</p><p class="muted">휴대폰을 바꾸거나, 브라우저의 방문 기록·웹사이트 데이터를 지우거나, 홈 화면 아이콘을 지우면 기록이 사라질 수 있어요. 아래 '백업 파일 내려받기'로 자주 백업해 두세요.</p></div>
+    <div class="card"><h2>기록은 어디에 저장되나요?</h2><p>이 앱은 인터넷에 연결하지 않고 쓰는 버전이라, 명단과 기록이 <b>이 휴대폰(이 브라우저) 안에만</b> 저장돼요. 인터넷이나 다른 기기로 보내지지 않고, 다른 선생님에게도 보이지 않아요.</p><p class="muted">휴대폰을 바꾸거나, 브라우저의 방문 기록·웹사이트 데이터를 지우거나, 홈 화면 아이콘을 지우면 기록이 사라질 수 있어요. 아래 '백업 파일 내려받기'로 자주 백업해 두세요.</p></div>
     <div class="card"><h2>백업 · 다른 기기로 옮기기</h2>
       <p class="muted" id="bkInfo"></p>
       <div class="row"><button class="btn pri" id="bkSave">백업 파일 내려받기</button><label class="btn" style="display:inline-flex;align-items:center">백업 파일 불러오기<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
@@ -362,7 +360,7 @@ const sy=()=>{const d=new Date();return d.getMonth()+1>=3?d.getFullYear():d.getF
 const range=p=>{const y=sy();return p==='s1'?[y+'-03-01',y+'-08-31']:p==='s2'?[y+'-09-01',(y+1)+'-02-29']:p==='all'?['0000','9999']:[y+'-03-01',(y+1)+'-02-29']};
 const S={cls:'',students:[],recs:[],cons:[],drafts:{},limit:300,noNeg:false};let wiping=false,firstNav=false;
 let lock=null,unlocked=false,pinMode=null,pinBuf='',pinFirst='',fails=0,waitUntil=0,hiddenAt=0,resetTimer=null,loaded=false;
-let col=null,downloads=null,sample=null,editId=null,lastDel=null,aiStop=false;
+let col=null,downloads=null,editId=null,lastDel=null;
 const sel=new Set();let T=null,built=false,tMode='sum',sA=null,sB=null,drag=false,tapA=false,down=null,prevSel=[],cells=[];
 let mTone='관찰',memoNos=[],multi=false;
 const key=no=>String(no).replace(/[^0-9A-Za-z_-]/g,'_');
@@ -370,7 +368,7 @@ const nameOf=no=>(S.students.find(s=>String(s.no)===String(no))||{}).name||([...
 const allNos=()=>[...new Set([...S.students.map(s=>String(s.no)),...S.recs.map(r=>String(r.no)),...S.cons.map(r=>String(r.no))])].sort((a,b)=>(+a||0)-(+b||0)||a.localeCompare(b));
 const byNo=(a,b)=>(+a.no||0)-(+b.no||0)||String(a.no).localeCompare(String(b.no));
 const recsOf=(no,[f,t])=>S.recs.filter(r=>String(r.no)===String(no)&&r.date>=f&&r.date<=t).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created);
-const bytes=s=>{let b=0;for(const ch of s)b+=ch==='\n'?1:ch.codePointAt(0)<128?1:3;return b};
+const bytes=s=>{s=String(s==null?'':s);if(typeof TextEncoder!=='undefined'){try{return new TextEncoder().encode(s).length}catch(e){}}let b=0;for(const ch of s){const c=ch.codePointAt(0);b+=c<128?1:c<0x800?2:c<0x10000?3:4}return b};
 const MAXC=300,MAXB=900;/* 2026학년도 중학교 행동특성 및 종합의견: 300자·900바이트 */const lim=v=>Math.min(MAXC,Math.max(100,+v||MAXC));
 const newId=()=>'r_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
@@ -423,20 +421,21 @@ function renderStudents(){
   const ta=$('#dText');if(document.activeElement!==ta||ta.dataset.no!==cur){ta.value=S.drafts[cur]||'';ta.dataset.no=cur}
   const cs=cur?consOf(cur,range($('#vPer').value)).sort(cSort).reverse():[];$('#vCons').innerHTML=cs.length?cs.map(r=>conHTML(r,0)).join(''):'<li class="empty">이 기간의 상담 기록이 없어요.</li>';
   $('#dNoNeg').checked=S.noNeg;
-  countDraft();$('#dAi').hidden=$('#dAiNote').hidden=!sample;
+  countDraft();
 }
 const SPEC=/[할될질갈올볼줄날룰] ?것(으로|임|이다|이라|이며|같)|[한된진]다면|[이]?라면|하게\s*된다면|가능성\s*이\s*높|잠재력|잠재\s*능력|예상|전망|장차|나중에|것으로\s*(보|생각|판단|여겨|예상|사료)|[ㄹ을를]\s*것(임|이|으로)|할\s*것(임|이)|될\s*것(임|이)|[인할]\s*듯|추측|짐작|틀림없|분명히\s*[가-힣]*할|반드시\s*[가-힣]*할/;
 const BANNED=[
- [/토익|TOEIC|토플|TOEFL|텝스|TEPS|HSK|JLPT|JPT|DELF|DALF|DELE|TORFL|TESTDAF|공인\s*어학|어학\s*시험/i,'공인어학시험'],
- [/한자\s*(능력|급수|자격|시험)|급수\s*(시험|취득|자격)|검정\s*시험|인증\s*시험|인증\s*취득|[0-9]+\s*급\s*(취득|합격)/,'인증시험·급수'],
+ [/토익|TOEIC|토플|TOEFL|텝스|TEPS|HSK|JLPT|JPT|DELF|DALF|DELE|TORFL|TESTDAF|IELTS|아이엘츠|ZD|DSD|DSH|공인\s*어학|어학\s*시험/i,'공인어학시험'],
+ [/한자\s*(능력|급수|자격|시험)|급수\s*(시험|취득|자격)|검정\s*시험|인증\s*시험|인증\s*취득|상공회의소|실용한자|YBM|[0-9]+\s*급\s*(취득|합격)/,'인증시험·급수'],
+ [/모의고사|학력평가|전국연합|모평/,'모의고사·학력평가'],
  [/대회/,"'대회'라는 말(수상경력 외 어떤 항목에도 쓸 수 없음)"],
- [/수상|상장|표창|감사장|공로상|입상|금상|은상|동상|최우수상|우수상|장려상|대상을/,'수상 실적'],
+ [/수상|상장|표창|감사장|공로상|교외\s*상|입상|금상|은상|동상|최우수상|우수상|장려상|대상을/,'수상 실적'],
  [/논문|학회/,'논문·학회 발표'],[/출간|출판/,'도서출간'],[/특허|실용신안|상표\s*(출원|등록)|지식\s*재산/,'지식재산권'],
  [/해외|어학\s*연수|유학/,'해외 활동'],[/장학/,'장학생·장학금'],
  [/대학교|[가-힣]{1,6}대학|학원|과외|강사|인강/,'대학명·기관명·학원·강사'],
  [/자격증|자격\s*취득/,'자격증'],[/방과\s*후/,'방과후학교 활동'],[/영재/,'영재교육 관련 내용'],
  [SPEC,'직접 관찰하지 않은 기대·예측·추측·당부 표현'],
- [/아버지|어머니|부모|아빠|엄마|친인척|친척|가정\s*형편|집안/,'부모·가정 관련 내용(사회·경제적 지위 암시 금지)'],
+ [/아버지|어머니|부모|아빠|엄마|부친|모친|양육자|보호자|친인척|친척|가정\s*형편|집안/,'부모·가정 관련 내용(사회·경제적 지위 암시 금지)'],
  [/개인\s*봉사/,'개인 봉사활동(학교교육계획에 따른 봉사만 기재)'],[/주식회사|\(주\)|㈜|법인/,'기관·상호명']];
 const NEG=/장난을?\s*치|장난이|장난을|유의하여|주의가\s*필요|조심성|위험한\s*행동|부족|미흡|미숙|산만|소극적|게으|나태|태만|불성실|성실하지\s*못|지각|무단|결석|다툼|싸움|싸우|갈등|말다툼|문제\s*행동|문제를\s*일으|잘못|어려움을\s*겪|어려워함|힘들어함|못함|못하는|못했|부주의|떠들|장난이\s*심|장난을\s*심|폭력|욕설|거짓말|불량|지적을\s*받|지적받|개선이\s*필요|개선할\s*점|노력이\s*필요|보완이\s*필요|아쉬|단점|약점|부정적|공격적|충동적|고집|이기적|무관심|무책임|불평|짜증|반항|따돌|괴롭|방해|규칙을\s*어|약속을\s*어|늦게\s*제출|제출하지\s*않|참여하지\s*않|집중하지\s*못|집중력이\s*낮|다소|때때로|가끔|간혹|종종/;
 const splitS=t=>t.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
@@ -518,7 +517,6 @@ async function copyM(M){
 function renderResult(){
   const o=$('#tStu'),cur=o.value;o.innerHTML='<option value="">전체 학생</option>'+allNos().map(n=>`<option value="${esc(n)}">${esc(n)}번 ${esc(nameOf(n))}</option>`).join('');
   o.value=[...o.options].some(x=>x.value===cur)?cur:'';
-  $('#eAi').hidden=!sample;
   if(built){buildTable();renderSheet()}
 }
 function renderRoster(){
@@ -631,7 +629,7 @@ $('#vPrev').onclick=()=>step(-1);$('#vNext').onclick=()=>step(1);
 $('#dText').addEventListener('input',countDraft);
 $('#dNoNeg').addEventListener('change',async e=>{S.noNeg=e.target.checked;countDraft();
   if(S.students.length||S.cls)await put('roster',{cls:S.cls,students:S.students,limit:S.limit,noNeg:S.noNeg});
-  toast(S.noNeg?'이제 Claude 초안에 부정적인 내용을 넣지 않고, 점검에서도 알려 드려요':'지도가 필요했던 내용도 노력과 변화 중심으로 초안에 넣을 수 있어요')});
+  toast(S.noNeg?'이제 초안에 부정적인 내용을 넣지 않고, 점검에서도 알려 드려요':'지도가 필요했던 내용도 노력과 변화 중심으로 초안에 넣을 수 있어요')});
 let pickSS=[];
 $('#dStrip').onclick=()=>{const ss=splitS($('#dText').value);if(!ss.length)return toast('지울 내용이 없어요');pickSS=ss;
   $('#dPickList').innerHTML=ss.map((x,k)=>{const sp=SPEC.test(x),ng=NEG.test(x),on=sp||ng;return `<label class="pick ${on?'neg':''}"><input type="checkbox" data-k="${k}" ${on?'checked':''}><span>${on?`<small class="tag t-지도필요">${[sp?'추측·당부':'',ng?'부정적':''].filter(Boolean).join('·')}</small> `:''}${esc(x)}</span></label>`}).join('');
@@ -644,56 +642,8 @@ const saveDraft=async(quiet)=>{const ta=$('#dText'),no=ta.dataset.no;if(!no)retu
   if(await put('d_'+key(no),{kind:'draft',no,text:v,updated:Date.now()})&&!quiet)toast('초안을 저장했어요')};
 $('#dSave').onclick=()=>saveDraft(false);$('#dText').addEventListener('blur',()=>saveDraft(true));
 $('#dCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#dText').value);toast('복사했어요')}catch{$('#dText').select();toast('복사가 막혀 있어요. 글을 길게 눌러 복사해 주세요')}};
-function mkPrompt(no,per){const rs=recsOf(no,range(per||$('#vPer').value||'year')).filter(r=>!S.noNeg||r.tone!=='지도필요');if(!rs.length)return null;
-  return `너는 대한민국 중학교 담임교사가 2026학년도 학교생활기록부 기재요령에 맞게 '행동특성 및 종합의견' 초안을 쓰도록 돕는다. 아래는 담임교사가 한 학생을 직접 관찰한 기록이다. 이 기록에 있는 사실만 근거로 쓴다.
-
-[작성 원칙 — 기재요령]
-- 학년 동안 학습, 행동, 인성 등 학교 교육활동 전반에서 지속적으로 관찰된 행동특성을 바탕으로, 학생을 총체적으로 이해할 수 있는 종합의견을 쓴다.
-- 학생의 성장 정도와 특기사항은 관찰 기록에 실제로 나타난 변화와 행동으로만 보여 주고, 성장을 지원하는 교육적 관점에서 쓴다.
-- 담임교사가 직접 관찰한 행동과 사실만 쓴다. 앞으로의 모습에 대한 기대, 예측, 가능성, 잠재력, 추측, 짐작이나 해석을 쓰지 않는다. '기대됨', '~할 것으로 보임', '~할 것임', '~하면 ~해질 것임', '가능성이 큼', '잠재력이 있음', '~인 듯함', '앞으로', '~할 필요가 있음', '~하기를 바람' 같은 기대·추측·조언·당부 표현을 쓰지 않는다. 마지막 문장도 관찰한 행동으로 끝낸다.
-- 관찰 기록에 없는 사실을 지어내거나, 단순한 사실을 과장하거나 부풀리지 않는다. 기록이 적으면 짧게 쓴다.
-- '고성방가', '청소 성실'처럼 서술어 없이 짧게 적힌 키워드도 그 단어를 그대로 쓰지 말고, 그 키워드가 뜻하는 학교생활 모습을 담은 완성된 서술형 문장으로 풀어 쓴다. 여러 키워드는 같은 영역끼리 한 문장으로 묶되, 어느 키워드도 빠뜨리지 않는다.
-${S.noNeg?'- 부정적인 내용은 전혀 쓰지 않는다. 단점, 부족한 점, 잘못한 행동, 지적받은 일, 갈등, 개선이 필요한 점, \'다소\', \'가끔\' 같은 부정적 뉘앙스도 쓰지 않는다. 관찰 기록 중 긍정적이거나 중립적인 행동만 골라 쓴다.':'- 지도가 필요했던 행동은 기록에 구체적으로 드러난 경우에만, 기록에 나타난 노력 과정과 변화를 중심으로 쓴다.'}
-
-[형식]
-- 모든 문장은 '~함', '~임', '~음', '~모습을 보임'처럼 명사형 어미로 끝낸다.
-- 학생 이름, '이 학생', '위 학생' 같은 주어를 쓰지 않는다.
-- 문자는 한글로, 숫자는 아라비아 숫자로 쓴다. 영문은 쓰지 않는다.
-- 특수문자, 따옴표, 괄호, 번호, 목록 기호, 날짜, 제목 없이 한 문단으로 쓴다.
-- 공백 포함 ${S.limit}자 이내로 쓴다.
-
-[절대 쓰지 않는 내용 — 관찰 기록에 있더라도 빼고 쓴다]
-공인어학시험, 각종 대회 참여 사실과 성적·수상 실적('대회'라는 낱말 자체도 쓰지 않음), 교내외 수상·표창·감사장, 인증시험·급수 시험, 논문·학회 발표, 도서출간, 특허 등 지식재산권, 어학연수 등 해외 활동, 부모나 친인척의 직업·직장·직위 등 사회·경제적 지위를 암시하는 내용, 장학생·장학금, 특정 대학명·기관명·상호명·학원·강사명, 자격증, 방과후학교 활동, 영재교육기관 관련 내용.
-
-초안 본문만 출력한다.
-
-관찰 기록:
-${rs.map(r=>`- [${r.tone}] ${r.text}`).join('\n')}`}
 const badS=x=>SPEC.test(x)||(S.noNeg&&NEG.test(x));
 function scrub(t){const ss=splitS(t),keep=ss.filter(x=>!badS(x));return {text:keep.join(' '),removed:ss.length-keep.length}}
-async function draftFor(no,onText,per){let t=await draftRaw(no,onText,per);if(t===null)return null;
-  for(let k=0;k<2&&splitS(t).some(badS);k++){const p=mkPrompt(no,per),bad=splitS(t).filter(badS);
-    const r=await sample([{role:'user',content:p},{role:'assistant',content:t},{role:'user',content:`다음 문장은 쓸 수 없다: ${bad.map(x=>'“'+x+'”').join(' ')} 이유: 직접 관찰하지 않은 기대·예측·추측·당부 표현${S.noNeg?' 또는 부정적인 내용':''}이 들어 있음. 이 문장들을 빼거나, 관찰 기록에 실제로 있는 행동만 사실대로 쓰는 문장으로 바꿔 전체 초안을 다시 써라. '기대됨', '~할 것으로 보임', '~필요가 있음', '~하면 ~할 것임' 같은 표현은 절대 쓰지 않는다. 본문만 출력한다.`}],{onText,modelTier:'default'});
-    const t2=(r.text||'').trim();if(t2)t=t2}
-  t=t.replace(/[“”"'‘’]/g,'').replace(/\s*\n+\s*/g,' ').trim();const sc=scrub(t);return sc.text}
-async function draftRaw(no,onText,per){const p=mkPrompt(no,per);if(!p)return null;
-  const r=await sample(p,{onText,modelTier:'default'});let t=(r.text||'').trim();
-  const iss=checkDraft(t,no);
-  if(iss.length){const r2=await sample([{role:'user',content:p},{role:'assistant',content:t},{role:'user',content:`위 초안을 기재요령에 맞게 고쳐 다시 써라. 고칠 점: ${iss.join(' / ')}. 관찰 기록에 없는 내용은 넣지 말고, 공백 포함 ${S.limit}자 이내, 모든 문장을 명사형 어미로 끝내며, 기대·예측·가능성·추측 표현 없이 직접 관찰한 사실만 쓴다. 본문만 출력한다.`}],{onText,modelTier:'default'});
-    const t2=(r2.text||'').trim();if(t2&&checkDraft(t2,no).length<=iss.length)t=t2}
-  return t}
-$('#dAi').onclick=async()=>{const ta=$('#dText'),no=ta.dataset.no,b=$('#dAi');if(!no)return;
-  if(ta.value.trim()&&!b.dataset.sure){b.dataset.sure=1;b.textContent='기존 초안 덮어쓰기 · 한 번 더 누르기';setTimeout(()=>{if(b.dataset.sure&&!b.disabled){delete b.dataset.sure;b.textContent='Claude로 초안 만들기'}},5000);return}
-  delete b.dataset.sure;b.disabled=true;ta.disabled=true;b.textContent='작성·점검 중…';const before=ta.value;
-  try{const t=await draftFor(no,({text})=>{b.textContent=`작성 중… ${[...text].length}자`});
-    if(t===null)toast('이 기간에 기록이 없어 초안을 만들 수 없어요');
-    else if(!t.trim())toast('추측·부정 문장을 빼고 나니 남는 내용이 없어요. 관찰 기록을 더 쌓아 주세요');
-    else if(ta.dataset.no===no){ta.value=t;countDraft();await saveDraft(true);toast(checkDraft(t,no).length?'초안을 저장했어요. 아래 점검 결과를 보고 고쳐 주세요':'초안을 저장했어요. 실제 모습과 맞는지 확인하고 다듬어 주세요')}
-    else{await put('d_'+key(no),{kind:'draft',no,text:t,updated:Date.now()});toast('초안을 저장했어요')}}
-  catch(e){ta.value=before;countDraft();toast(e&&e.code==='rate_limited'?'요청이 많아요. 잠시 후 다시 시도해 주세요':'초안을 만들지 못했어요');if(e&&e.code==='not_granted'){sample=null;renderStudents()}}
-  finally{b.disabled=false;ta.disabled=false;b.textContent='Claude로 초안 만들기'}};
-
-
 $('#eClean').onclick=async()=>{const prev={...S.drafts};const ch=[];
   for(const [no,txt] of Object.entries(S.drafts)){if(!txt)continue;const c=scrub(txt);if(c.removed)ch.push([no,c.text,c.removed])}
   if(!ch.length)return toast(`저장된 초안에서 추측·당부${S.noNeg?'·부정적':''} 문장을 찾지 못했어요`);
@@ -727,17 +677,6 @@ $('#sheet').addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!(e.ct
 $('#tAll').onclick=()=>{if(!T)return;sA={r:0,c:0};sB={r:T.rows.length,c:T.head.length-1};tapA=false;paintSel()};
 $('#tCopySel').onclick=async()=>{if(rect()&&await copyM(selMatrix()))toast('선택한 칸을 복사했어요. 엑셀이나 한글에 붙여넣으세요')};
 $('#tCopyAll').onclick=async()=>{if(T&&await copyM([T.head,...T.rows]))toast('표 전체를 복사했어요. 엑셀이나 한글에 붙여넣으세요')};
-
-$('#eAi').onclick=async()=>{const b=$('#eAi');if(b.dataset.run){aiStop=true;return}
-  
-  const todo=[...new Set(S.students.map(s=>String(s.no)))].filter(no=>!S.drafts[no]&&recsOf(no,range('year')).length>=3);
-  if(!todo.length){toast('기록이 3건 이상이면서 초안이 없는 학생이 없어요');return}
-  b.dataset.run=1;aiStop=false;let done=0;
-  try{for(const no of todo){if(aiStop)break;b.textContent=`생성 중 ${done+1}/${todo.length} · 멈추기`;
-    const t=await draftFor(no,null,'year');if(t){await put('d_'+key(no),{kind:'draft',no,text:t,updated:Date.now()});done++}}
-    toast(`${done}명의 초안을 만들었어요. 결과표의 '기재요령 점검' 열을 보고 학생별로 꼭 다듬어 주세요`)}
-  catch(e){toast(e&&e.code==='rate_limited'?`${done}명까지 만들었어요. 요청이 많아 잠시 멈췄어요`:`${done}명까지 만들고 멈췄어요`)}
-  finally{delete b.dataset.run;b.textContent='초안 없는 학생 일괄 생성';renderAll()}};
 
 /* 새 학년도 */
 $('#nyConfirm').addEventListener('input',e=>{$('#nyGo').disabled=e.target.value.trim()!=='삭제'});
@@ -808,7 +747,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Da
 window.addEventListener('hashchange',route);
 renderAll();setPer('year');
 
-/* 기기 저장소 (Claude 없이) */
+/* 기기 저장소 — 이 브라우저 안에서만 */
 const KEY='gwanchaltok-data-v1',BKEY='gwanchaltok-lastbackup';let store={};
 function loadStore(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');store=v&&typeof v==='object'?v:{}}catch{store={}}}
 function saveStore(){try{localStorage.setItem(KEY,JSON.stringify(store));return true}catch{return false}}
@@ -1638,11 +1577,11 @@ function gVetText(c){
   return null;
 }
 /* 영역이 바뀔 때 쓰는 전환 표현 */
-var GTRANS={'인성·생활':['또한','아울러','더불어','이와 함께','나아가'],'교우관계':['아울러','더불어','또한','이와 함께'],'학습·수업태도':['또한','나아가','아울러','이와 함께'],'리더십·자치':['아울러','또한','더불어','나아가'],'특기·진로·흥미':['특히','또한','이와 함께','더불어'],'정서·태도':['더불어','한편','또한','이와 함께']};
+var GTRANS={'인성·생활':['또한','아울러','더불어','이와 함께','나아가','이어서'],'교우관계':['아울러','더불어','또한','이와 함께','나아가'],'학습·수업태도':['또한','나아가','아울러','이와 함께','이어서'],'리더십·자치':['아울러','또한','더불어','나아가','이와 함께'],'특기·진로·흥미':['특히','또한','이와 함께','더불어','나아가'],'정서·태도':['더불어','한편','또한','이와 함께','특히']};
 function gPlain(e){return !e.growth&&!e.neg&&!/으나|지만|한편|또한|아울러|특히|더불어|이와 함께/.test(e.text)}
 /* 문장 잇기 : 같은 영역의 이웃 문장을 연결어미로 잇고, 영역이 바뀌면 전환어를 놓는다 */
 function gWeave(seq,o,noMerge){
-  var warm=o.tone==='따뜻',maxT=warm?3:(o.tone==='간결'?1:2);
+  var warm=o.tone==='따뜻',maxT=warm?3:(o.tone==='간결'?1:3);
   var parts=[],prevArea='',tn=0,usedTW={};
   for(var i=0;i<seq.length;i++){
     var e=seq[i],txt=e.text;
@@ -1654,10 +1593,12 @@ function gWeave(seq,o,noMerge){
         if([...m].length<=125){txt=m;i++}
       }
     }
-    if(parts.length&&e.area!==prevArea&&tn<maxT&&gPlain(e)){
+    /* 전환어를 아예 놓지 않고 담백하게 잇는 경우도 학생마다 섞는다 */
+    var skipTW=(parts.length&&!(warm&&tn===0)&&gRnd('tskip|'+i+'|'+e.area+'|'+e.text)%4===0);
+    if(parts.length&&e.area!==prevArea&&tn<maxT&&gPlain(e)&&!skipTW){
       var arr=GTRANS[e.area]||['또한'];
       var cand=arr.filter(function(w){return !usedTW[w]});
-      var tw=(warm&&tn===0)?'이와 함께':gPick(cand.length?cand:arr,'tr|'+i+'|'+e.area);
+      var tw=(warm&&tn===0)?'이와 함께':gPick(cand.length?cand:arr,'tr|'+i+'|'+e.area+'|'+e.text);
       usedTW[tw]=1;
       txt=tw+' '+txt;tn++;
     }
@@ -1871,6 +1812,14 @@ function gCore(recs,opt,useVet){
     var d=GORDER.indexOf(a.area)-GORDER.indexOf(b.area);
     return d||String(a.date).localeCompare(String(b.date));
   });
+  /* 학생마다 문장 순서를 달리해, 기록이 비슷한 학생끼리 같은 글이 나오지 않게 한다.
+     (맨 앞 문장은 그대로 두고 뒤 문장만 학생 시드로 섞는다 — 영역 순서가 크게 흐트러지지 않게) */
+  if(seq.length>=3){
+    for(var pi=seq.length-1;pi>=2;pi--){
+      var pj=1+(gRnd('sh|'+pi+'|'+seq[pi].text+'|'+o.no)%pi);
+      var tmps=seq[pi];seq[pi]=seq[pj];seq[pj]=tmps;
+    }
+  }
   var out=gWeave(seq,o,false).replace(/\s+/g,' ').trim();
   if(!gFitsTarget(out,target)){out=gWeave(seq,o,true).replace(/\s+/g,' ').trim()}
   if(!gFitsTarget(out,target)){
@@ -1881,6 +1830,8 @@ function gCore(recs,opt,useVet){
   }
   var areas={};seq.forEach(function(e){areas[e.area]=(areas[e.area]||0)+1});
   var negLeft=seq.filter(function(e){return e.neg}).length;
+  /* 변화 문장과 짝을 이루지 못한 자유 서술형 지도 기록 — 변화 가능성 병기 확인용 */
+  var negNoChange=seq.filter(function(e){return e.neg&&!e.kw&&!e.growth}).length;
   var vUsed=vkeep.filter(function(v){return v.taken}).length;
   var kwTot=kwKeep.length+vrec;
   var kwUse=kwUsed+vUsed;
@@ -1890,7 +1841,7 @@ function gCore(recs,opt,useVet){
     dropped:dropped,used:kwUsed+vUsed+usedGrowth.length+pickedS,total:items.length+kwKeep.length+vrec,
     kwTotal:kwTot,kwUsed:kwUse,kwLevel:kwLevel,
     chars:[...out].length,bytes:bytes(out),areas:areas,target:target,
-    short:!kwKeep.length&&!vkeep.length&&out.length<target*0.55,negs:negLeft,changed:usedGrowth.length,
+    short:!kwKeep.length&&!vkeep.length&&out.length<target*0.55,negs:negLeft,changed:usedGrowth.length,negNoChange:negNoChange,
     growthLog:usedGrowth.map(function(g){return {neg:g.s,pos:g.s2,date:g.date,date2:g.date2}})
   };
 }
@@ -1914,19 +1865,27 @@ function gBuild(recs,opt){
 
 /* ── 기재 지침 자가점검(노란 칩) ───────────────────────────────── */
 var GWARN=[
-  {re:/대회|수상|입상|상장|표창|감사장|공로상|금상|은상|동상|최우수상|우수상|장려상|대상을/,label:'대회·수상 실적',note:'교내·외 대회 참여 사실과 성적·수상 실적은 어떤 항목에도 기재할 수 없어요.'},
+  {re:/대회|수상|입상|상장|표창|감사장|공로상|금상|은상|동상|최우수상|우수상|장려상|대상을|교외\s*상/,label:'대회·수상 실적',note:'교내·외 대회 참여 사실과 성적·수상 실적(교외상·표창장·감사장·공로상 포함)은 어떤 항목에도 기재할 수 없어요.'},
   {re:/방과\s*후/,label:'방과후학교',note:'방과후학교 활동은 해당 항목에만 기재할 수 있어 행동특성 및 종합의견에는 쓰지 않아요.'},
-  {re:/자격증|급수|검정\s*시험|인증\s*시험|인증\s*취득/,label:'자격증·급수',note:'자격증 명칭과 취득 사실은 기재할 수 없어요.'},
-  {re:/대학교|[가-힣]{2,5}대학|학원|과외|인강|강사|주식회사|\(주\)|㈜|법인/,label:'대학·기관·상호명',note:'특정 대학명·기관명·상호명·학원명은 기재할 수 없어요.'},
+  {re:/자격증|자격\s*취득|한자\s*(능력|급수|자격|시험)|급수|검정\s*(시험|고사)|[0-9]+\s*급|인증\s*시험|인증\s*취득|상공회의소|실용한자|YBM/,label:'자격증·급수',note:'자격증 명칭과 취득 사실, 인증시험·급수 시험 참여 사실은 기재할 수 없어요.'},
+  {re:/대학교|[가-힣]{2,5}대학|학원|과외|인강|강사|주식회사|\(주\)|㈜|법인/,label:'대학·기관·상호명',note:'특정 대학명·기관명·상호명·학원명·강사명은 기재할 수 없어요.'},
   {re:/개인\s*봉사/,label:'개인 봉사활동',note:'학교교육계획에 따른 봉사활동만 기재할 수 있어요.'},
-  {re:/공인\s*어학|토익|TOEIC|토플|TOEFL|텝스|TEPS|HSK|JLPT|DELF|DELE|TESTDAF/i,label:'공인어학시험',note:'공인어학시험 성적은 기재할 수 없어요.'},
+  {re:/공인\s*어학|토익|TOEIC|토플|TOEFL|텝스|TEPS|HSK|JLPT|JPT|DELF|DALF|DELE|TORFL|TESTDAF|IELTS|아이엘츠|ZD|DSD|DSH/i,label:'공인어학시험',note:'공인어학시험 참여 사실과 성적은 기재할 수 없어요(TOEIC·TOEFL·TEPS·HSK·JLPT·DELF·DALF·ZD·TESTDAF·TORFL·DELE 등).'},
   {re:/논문|학회|특허|실용신안|출간|출판|지식\s*재산/,label:'논문·특허·출간',note:'논문·학회 발표, 특허, 도서 출간은 기재 대상이 아니에요.'},
   {re:/해외|어학\s*연수|유학|장학/,label:'해외 활동·장학',note:'해외 활동, 어학연수, 장학생·장학금 관련 내용은 기재할 수 없어요.'},
-  {re:/아버지|어머니|부모|아빠|엄마|친인척|친척|가정\s*형편|집안/,label:'부모·가정',note:'부모·가정 관련 내용은 사회·경제적 지위를 암시할 수 있어 기재하지 않아요.'}
+  {re:/모의고사|학력평가|전국연합|모평/,label:'모의고사·학력평가',note:'모의고사 등 각종 시험의 참여 사실과 성적은 기재할 수 없어요.'},
+  {re:/영재/,label:'영재교육',note:'영재교육기관 관련 내용은 기재할 수 없어요.'},
+  {re:/아버지|어머니|부모|아빠|엄마|부친|모친|양육자|보호자|친인척|친척|가정\s*형편|집안/,label:'부모·가정',note:'부모·가정 관련 내용은 사회·경제적 지위를 암시할 수 있어 기재하지 않아요.'}
 ];
 var GSOFT=[
-  {re:SPEC,label:'추측·예측 표현',note:'관찰하지 않은 앞으로의 모습·가능성·단정은 쓰지 않아요. 실제로 본 행동만 적어 주세요.'}
+  {re:SPEC,label:'추측·예측 표현',note:'관찰하지 않은 앞으로의 모습·가능성·단정은 쓰지 않아요. 실제로 본 행동만 적어 주세요.'},
+  {re:/최고|완벽|천재|비범|타의\s*모범|독보적|압도적|누구보다|가장\s*뛰어난/,label:'과장·단정 표현',note:'단순한 사실을 과장하거나 부풀린 표현이 아닌지 확인해 주세요(기재요령 p.19).'},
+  {re:/봉사/,label:'봉사활동',note:'학교교육계획에 따라 실시한 봉사활동에서 관찰된 내용만 기재할 수 있어요. 개인 봉사활동은 기재할 수 없어요.'}
 ];
+/* 부정적 행동특성 → 변화 가능성 병기(2026 기재요령 p.115): 지도가 필요했던 문장에
+   달라진 모습·노력 표현이 함께 있어야 한다. 없으면 노란 칩으로 알린다. */
+var GNEGACT=/지도가\s*필요|부족|미흡|산만|지각|결석|다툼|싸움|말다툼|욕설|비속어|거짓말|떠들|큰\s*소리|소란|장난이\s*심|과제를\s*제출하지\s*못|집중하지\s*못|소극적|게으|나태|불성실|규칙을\s*어|약속을\s*어|휴대전화|졸음|졸려|딴짓|교실을\s*나가|편식|음식을\s*남|정리를\s*(안|못)|어지럽/;
+var GCHANGE=/(하였으나|었으나|았으나|으나|반면|이후|뒤에|고쳐|고치려|개선|노력|성장|변화|차츰|점차|나아지|바른\s*행동|스스로\s*조절)/;
 function gScan(t,no){
   var out={warns:[],soft:[],issues:[],chars:[...String(t||'')].length,bytes:bytes(String(t||''))};
   var text=String(t||'');
@@ -1951,6 +1910,12 @@ function gScan(t,no){
   var sents=splitS(text);
   var badEnd=sents.filter(function(x){var h=[...x.replace(/[^가-힣]/g,'')].pop();return h&&(h.codePointAt(0)-0xAC00)%28!==16});
   if(badEnd.length)out.issues.push('명사형 어미(~함·~임·~음)로 끝나지 않은 문장 '+badEnd.length+'개: “'+gClipQ(badEnd[0])+'”');
+  /* 부정적 행동특성만 있고 변화·노력 표현이 없으면 노란 칩으로 알린다 */
+  if(typeof GNEGACT!=='undefined'){
+    var negS=sents.filter(function(x){return GNEGACT.test(x)});
+    if(negS.length&&!sents.some(function(x){return GCHANGE.test(x)}))
+      out.soft.push({label:'부정적 행동특성 — 변화 가능성 병기',tokens:[gClipQ(negS[0])],note:'부정적인 행동특성을 입력할 때는 변화 가능성을 함께 써야 해요(2026 기재요령 p.115). 지도 후 달라진 모습이나 노력한 점을 한 문장 더해 주세요.'});
+  }
   return out;
 }
 /* 자가점검 문구에 넣을 문장 — 앞에서부터 보여 주고 길면 줄임표 */
@@ -2014,6 +1979,7 @@ function gSummaryHTML(res,no){
   if(dup)parts.push('중복 '+dup);
   parts.push(res.chars+'자 · '+res.bytes+'바이트');
   var warn=res.negs?'<b class="warn">지도가 필요했던 기록 '+res.negs+'건 포함 — 성장 방향을 함께 적어 주세요.</b>':'';
+  if(res.negNoChange)warn+=(warn?' ':'')+'<b class="warn">그중 '+res.negNoChange+'건은 변화 문장이 없어요. 부정적인 행동특성에는 변화 가능성을 함께 적어야 하니, 지도 후 달라진 모습을 한 문장 더해 주세요.</b>';
   if(negOut&&!res.negs)warn+=(warn?' ':'')+'<b>지도·부정 기록 '+negOut+'건은 뺐어요. 성장 과정까지 쓰려면 &quot;부정적인 내용 빼고 쓰기&quot;를 끄세요.</b>';
   var short=res.short?'기록이 적어 짧게 만들어졌어요. 관찰 기록을 더 쌓으면 풍부해져요.':'';
   return '<span class="gsum">'+parts.join(' · ')+(warn?'<br>'+warn:'')+(short?'<br>'+short:'')+'</span>';
@@ -2098,7 +2064,7 @@ async function gMakeOne(no,quiet,opt){
     if(res.text)opt.used[res.text]=1;
   }
   if(!res.text.trim()){toast('기재 지침으로 뺀 문장이 많아 남는 내용이 없어요. 기록을 더 쌓아 주세요');return null}
-  gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,kw:{total:res.kwTotal,used:res.kwUsed},at:Date.now()});
+  gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,negc:res.negNoChange||0,kw:{total:res.kwTotal,used:res.kwUsed},at:Date.now()});
   return res;
 }
 async function gMakeAll(){
@@ -2119,9 +2085,30 @@ async function gMakeAll(){
     await new Promise(function(r){setTimeout(r,0)});
   }
   delete b.dataset.run;
+  /* 기재요령상 '학생 간 기재 내용 전체가 동일한 경우'는 정정 사유예요. 글자 그대로 겹친 초안은
+     시드를 바꿔 다시 만들어 한 반 안에서 같은 문장이 나오지 않게 한다. */
+  var dupFixed=0;
+  for(var pass=0;pass<3;pass++){
+    var seenT={},extra=[];
+    Object.keys(S.drafts||{}).sort().forEach(function(no){var t=(S.drafts[no]||'').trim();if(!t)return;if(seenT[t])extra.push(no);else seenT[t]=no});
+    if(!extra.length)break;
+    for(var ei=0;ei<extra.length;ei++){
+      var no2=extra[ei],rs2=recsOf(no2,range(S.gper||'year'));if(!rs2.length)continue;
+      var base=gBumpGet(no2),done2=false;
+      for(var k=1;k<=20&&!done2;k++){
+        var r2=gBuild(rs2,{no:no2,name:nameOf(no2),len:S.glen,tone:S.gtone,focus:S.gfocus,noNeg:S.noNeg,bump:base+k});
+        var t2=(r2.text||'').trim();
+        if(t2&&!seenT[t2]){seenT[t2]=no2;gPutDraft(no2,r2.text,{total:r2.total,used:r2.used,changed:r2.changed,negs:r2.negs,negc:r2.negNoChange||0,kw:{total:r2.kwTotal,used:r2.kwUsed},at:Date.now()});dupFixed++;done2=true}
+      }
+    }
+  }
+  var dupLeft=0,seenAll={};
+  Object.keys(S.drafts||{}).forEach(function(no){var t=(S.drafts[no]||'').trim();if(!t)return;if(seenAll[t])dupLeft++;else seenAll[t]=1});
   saveStore();applyStore();
   msg.innerHTML='<b>'+done+'명</b>의 초안을 만들었어요'+(fail?' (기록 부족·제외로 '+fail+'명은 건너뜀)':'')+
-    '. 학생별로 <b>고치기</b>로 열어 실제 모습과 맞는지 확인해 주세요.';
+    (dupFixed?' · 문장이 겹친 '+dupFixed+'명은 다르게 다시 만듦':'')+
+    '. 학생별로 <b>고치기</b>로 열어 실제 모습과 맞는지 확인해 주세요.'+
+    (dupLeft?'<br><b style="color:var(--red)">아직 '+dupLeft+'명의 초안이 글자 그대로 같아요. 기록이 비슷해 문장이 겹쳤으니 고치기에서 표현을 다듬어 주세요.</b>':'');
   toast(done+'명의 초안을 만들었어요');
 }
 function gDownload(kind){
@@ -2213,7 +2200,7 @@ if(dGenEl)dGenEl.onclick=async function(){
   var res=gBuild(rs,{no:no,name:nameOf(no),len:S.glen,tone:S.gtone,focus:S.gfocus,noNeg:S.noNeg,bump:gBumpNext(no)});
   if(!res.text.trim())return toast('기재 지침으로 뺀 문장이 많아 남는 내용이 없어요');
   ta.value=res.text;countDraft();
-  gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,kw:{total:res.kwTotal,used:res.kwUsed},at:Date.now()});
+  gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,negc:res.negNoChange||0,kw:{total:res.kwTotal,used:res.kwUsed},at:Date.now()});
   var noteEl=$('#dGenNote');
   if(noteEl){
     noteEl.innerHTML=gSummaryHTML(res,no)+gDropHTML(res)+gNotesHTML(gScan(res.text,no));
@@ -2289,7 +2276,7 @@ function gInitOpts(){
 }
 gInitOpts();
 /* 테스트·점검용 공개 */
-window.S=S;window.GD={state:function(){return S},storeRef:function(){return store},nom:gNom,clean:gClean,area:gArea,build:gBuild,scan:gScan,sim:gSim,bytes:bytes,kw:gKwi,wordish:gWordish,wordunits:gWordUnits,kwfind:gKwFind,kwsent:gKwGroup,kwneg:gKwNegSent,vet:gVetText,connect:gConnect,connectv:gConnectV,endvar:gEndVar,seed:gSeedSet,rnd:gRnd,pick:gPick,weave:gWeave,fixjosa:gFixJosa,pools:function(){return {vet:GVET,kw:GKW,tails:GKWT,kwv:GKWV}},bump:function(no){return gBumpGet(no)},opts:function(){return {len:S.glen,tone:S.gtone,focus:S.gfocus,per:S.gper}}};
+window.S=S;window.GD={state:function(){return S},storeRef:function(){return store},check:function(t,no){return checkDraft(t,no||'')},nom:gNom,clean:gClean,area:gArea,build:gBuild,scan:gScan,sim:gSim,bytes:bytes,kw:gKwi,wordish:gWordish,wordunits:gWordUnits,kwfind:gKwFind,kwsent:gKwGroup,kwneg:gKwNegSent,vet:gVetText,connect:gConnect,connectv:gConnectV,endvar:gEndVar,seed:gSeedSet,rnd:gRnd,pick:gPick,weave:gWeave,fixjosa:gFixJosa,pools:function(){return {vet:GVET,kw:GKW,tails:GKWT,kwv:GKWV}},bump:function(no){return gBumpGet(no)},opts:function(){return {len:S.glen,tone:S.gtone,focus:S.gfocus,per:S.gper}}};
 
 window.__mTick=function(){var t=document.getElementById('mText'),c=document.getElementById('mChk');if(!t||!c)return;var sc=gScan(t.value,'');c.className='dchk'+(t.value.trim()?' bad':'');c.innerHTML=t.value.trim()?('<b>기재 지침 자가점검</b> '+gChipsHTML(sc)+gNotesHTML(sc)):''};
 
