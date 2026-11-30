@@ -2114,7 +2114,13 @@ function gAltSub(t){
       return a[2];
     });
   }
-  return {t:gJosaRo(gSubDedup(s)),used:used,more:more};
+  var fin=gSubDedup(s);
+  /* 겹치는 낱말을 덜어 냈으면 실제로 넣은 말을 그대로 알려 준다
+     (유튜브 학급 동영상 제작 → '학급 온라인 영상 제작'이면 '유튜브 → 온라인 영상') */
+  if(/온라인 영상/.test(fin)&&/동영상\s*플랫폼/.test(s)&&!/동영상\s*플랫폼/.test(fin)){
+    more.forEach(function(m){if(m.to==='동영상 플랫폼')m.to='온라인 영상'});
+  }
+  return {t:gJosaRo(fin),used:used,more:more};
 }
 /* 대체 표현이 뒤 낱말과 겹치면 한 번만 남긴다 — '동영상 플랫폼 학급 동영상 제작'
    → '학급 온라인 영상 제작' (2026-12-01 상미 님 지시) */
