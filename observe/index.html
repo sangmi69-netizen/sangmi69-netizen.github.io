@@ -916,6 +916,17 @@ function gClean(t,name){
   s=s.replace(/^[은는이가을를]\s+/,'');
   return s.trim();
 }
+/* 문장에 나온 영역 키워드 */
+function gKws(s){
+  var out=[];
+  for(var i=0;i<GAREAS.length;i++){var ks=GAREAS[i][2];for(var j=0;j<ks.length;j++)if(s.indexOf(ks[j])>=0&&out.indexOf(ks[j])<0)out.push(ks[j])}
+  return out;
+}
+function gShared(a,b){
+  var n=0;
+  for(var i=0;i<a.kws.length;i++)if(b.kws.indexOf(a.kws[i])>=0)n++;
+  return n;
+}
 /* 영역 분류 */
 function gArea(s){
   var best='인성·생활',bs=0;
@@ -929,6 +940,11 @@ function gArea(s){
 var gNormS=function(s){return String(s).replace(/[^가-힣A-Za-z0-9]/g,'')};
 function gBig(s){var a=gNormS(s),m=new Set();for(var i=0;i<a.length-1;i++)m.add(a.slice(i,i+2));return m}
 function gSim(a,b){var A=gBig(a),B=gBig(b);if(!A.size||!B.size)return 0;var c=0;A.forEach(function(x){if(B.has(x))c++});return c/(A.size+B.size-c)}
+function gHasAfter(t){
+  var w=['이후','그 후','그 뒤','뒤에','후에','그다음'];
+  for(var i=0;i<w.length;i++){var p=String(t).indexOf(w[i]);if(p>=0&&p<10)return true}
+  return false;
+}
 function gDateEarly(d,lo,hi){
   var a=Date.parse(lo||d)||0,b=Date.parse(hi||d)||0,t=Date.parse(d)||0;
   return b>a&&t<a+(b-a)/3;
@@ -951,7 +967,7 @@ function gBuild(recs,opt){
       if(o.noNeg&&neg){dropped.push({s:c,why:'지도·부정 기록'});continue}
       var s=gNom(c);
       if(!s||s.length<4)continue;
-      items.push({s:s,area:gArea(s),tone:r.tone,neg:neg,date:String(r.date||''),c:c,used:false});
+      items.push({s:s,area:gArea(s),tone:r.tone,neg:neg,date:String(r.date||''),c:c,used:false,kws:gKws(s)});
     }
   }
   /* 중복 정리 */
@@ -984,7 +1000,8 @@ function gBuild(recs,opt){
       var after=null;
       for(var gj=0;gj<keep.length;gj++){
         var p=keep[gj];
-        if(p.neg||p.area!==n.area)continue;
+        if(p.neg)continue;
+        if(!(p.area===n.area||gShared(n,p)>=2))continue;
         if(String(p.date)<=String(n.date))continue;
         if(!after||String(after.date)>String(p.date))after=p;
       }
@@ -993,7 +1010,7 @@ function gBuild(recs,opt){
         growth.push({
           s:n.s,area:n.area,neg:true,date:n.date,used:true,
           s2:after.s,date2:after.date,
-          text:n.s+' 이후 '+after.s+' 변화하는 모습을 보이며 성장함.'
+          text:n.s+' '+(gHasAfter(after.c)?'':'이후 ')+after.s+' '+(/모습을 보임\.?$/.test(after.s)?'변화가 뚜렷함.':'변화하는 모습을 보이며 성장함.')
         });
       }
     }
@@ -1152,6 +1169,8 @@ function gSummaryHTML(res,no){
   if(dup)parts.push('중복 '+dup);
   parts.push(res.chars+'자 · '+res.bytes+'바이트');
   var warn=res.negs?' <b class="warn">지도가 필요했던 기록 '+res.negs+'건 포함 — 성장 방향을 함께 적어 주세요</b>':'';
+  var negOut=res.dropped.filter(function(x){return x.why.indexOf('지도')>=0}).length;
+  if(negOut&&!res.negs)warn+=' <b>지도·부정 기록 '+negOut+'건은 뺐어요. 성장 과정까지 쓰려면 &quot;부정적인 내용 빼고 쓰기&quot;를 끄세요.</b>';
   var short=res.short?' <b>기록이 적어 짧게 만들어졌어요. 관찰 기록을 더 쌓으면 풍부해져요.</b>':'';
   return '<span class="gsum">'+parts.join(' · ')+warn+short+'</span>';
 }
