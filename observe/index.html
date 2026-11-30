@@ -270,7 +270,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
   <h2>학급 명단</h2>
   <div class="cols"><div>
     <div class="lab">학급 이름</div><input id="rCls" placeholder="예) 2026학년도 3학년 2반">
-    <div class="lab">행발 초안 글자 수 기준 <span class="muted">(2026학년도 중학교 최대 500자 · 1,500바이트)</span></div><input id="rLimit" type="number" min="100" max="500" step="10" style="width:140px">
+    <div class="lab">행발 초안 글자 수 기준 <span class="muted">(2026학년도 중학교 최대 300자 · 900바이트)</span></div><input id="rLimit" type="number" min="100" max="300" step="10" style="width:140px">
     <div class="lab">명단 — 한 줄에 한 명, 번호와 이름</div>
     <textarea id="rText" style="min-height:260px" placeholder="1 김민준&#10;2 이서연&#10;3 박도윤"></textarea>
     <p class="muted">엑셀이나 나이스에서 번호·이름 두 열을 복사해 그대로 붙여넣어도 됩니다. 번호를 빼면 순서대로 번호가 붙어요.</p>
@@ -364,7 +364,7 @@ const allNos=()=>[...new Set([...S.students.map(s=>String(s.no)),...S.recs.map(r
 const byNo=(a,b)=>(+a.no||0)-(+b.no||0)||String(a.no).localeCompare(String(b.no));
 const recsOf=(no,[f,t])=>S.recs.filter(r=>String(r.no)===String(no)&&r.date>=f&&r.date<=t).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created);
 const bytes=s=>{let b=0;for(const ch of s)b+=ch==='\n'?1:ch.codePointAt(0)<128?1:3;return b};
-const MAXC=500,MAXB=1500;const lim=v=>Math.min(MAXC,Math.max(100,+v||MAXC));
+const MAXC=300,MAXB=900;/* 2026학년도 중학교 행동특성 및 종합의견: 300자·900바이트 */const lim=v=>Math.min(MAXC,Math.max(100,+v||MAXC));
 const newId=()=>'r_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 let undoFn=null;
@@ -808,7 +808,7 @@ function applyStore(){const recs=[],cons=[],drafts={},dm={};let roster=null,lk=n
   for(const [id,v] of Object.entries(store)){if(!v||typeof v!=='object')continue;
     if(id==='roster')roster=v;else if(id==='lock')lk=v;else if(v.kind==='settings')gs=v;else if(v.kind==='rec')recs.push({...v,id});else if(v.kind==='counsel')cons.push({...v,id});else if(v.kind==='draft'){drafts[v.no]=v.text||'';if(v.meta)dm[v.no]=v.meta}}
   S.cls=roster?roster.cls||'':'';S.students=roster&&Array.isArray(roster.students)?roster.students:[];S.limit=lim(roster&&roster.limit);S.noNeg=roster?roster.noNeg===true:true;
-  S.glen=gs&&+gs.glen?+gs.glen:500;S.gtone=(gs&&gs.gtone)||'담백';S.gfocus=(gs&&gs.gfocus)||'균형';S.gper=(gs&&gs.gper)||'year';
+  S.glen=(function(v){return v===150||v===250||v===300?v:300})(+((gs&&gs.glen)||0));S.gtone=(gs&&gs.gtone)||'담백';S.gfocus=(gs&&gs.gfocus)||'균형';S.gper=(gs&&gs.gper)||'year';
   lock=lk&&lk.hash?lk:null;if(!lock)unlocked=true;loaded=true;S.recs=recs;S.cons=cons;S.drafts=drafts;S.dmeta=dm;renderAll();cover();bkInfo()}
 col={doc:id=>({set:async o=>{const prev=store[id];store[id]=JSON.parse(JSON.stringify(o));if(!saveStore()){if(prev===undefined)delete store[id];else store[id]=prev;throw {code:'quota_exceeded'}}applyStore()},
   delete:async()=>{delete store[id];saveStore();applyStore()}})};
@@ -833,7 +833,7 @@ window.__mTick=null;
    ② 영역(인성·교우·학습·리더십·특기·정서)별로 묶어 ③ 분량에 맞춰 문단으로 엮습니다.
    기록에 없는 사실은 만들지 않으며, 기재 금지·유의 표현은 빼거나 노란 칩으로 알려 줍니다.
    ══════════════════════════════════════════════════════════════════ */
-var GLEN=[[250,'간략 · 250자'],[500,'표준 · 500자'],[800,'상세 · 800자']];
+var GLEN=[[150,'간략 · 150자'],[250,'표준 · 250자'],[300,'최대 · 300자']];
 var GTONE=['담백','따뜻','간결'];
 var GFOCUS=['균형','인성·교우','학습·태도','성장·변화'];
 var GTHINT={'담백':'관찰한 사실을 담담하게 이어 씁니다.','따뜻':'칭찬한 기록을 앞세우고 부드러운 연결어를 넣습니다.','간결':'짧은 문장만 골라 또렷하게 씁니다.'};
@@ -951,7 +951,7 @@ function gDateEarly(d,lo,hi){
 }
 /* 기록 배열 → 초안 */
 function gBuild(recs,opt){
-  var o=Object.assign({name:'',len:500,tone:'담백',focus:'균형',noNeg:false},opt||{});
+  var o=Object.assign({name:'',len:300,tone:'담백',focus:'균형',noNeg:false},opt||{});
   var rs=[].concat(recs).sort(function(a,b){return String(a.date).localeCompare(String(b.date))||((a.created||0)-(b.created||0))});
   var items=[],dropped=[];
   for(var ri=0;ri<rs.length;ri++){
@@ -1020,15 +1020,23 @@ function gBuild(recs,opt){
   var groups={};GORDER.forEach(function(k){groups[k]=[]});
   pool.forEach(function(it){groups[it.area].push(it)});
   GORDER.forEach(function(k){groups[k].sort(function(a,b){return score(b)-score(a)})});
-  var target=Math.max(120,+o.len||500);
-  var picked=[];var len=0;
+  var target=Math.min(MAXC,Math.max(120,+o.len||300));
+  var picked=[];var len=0,blen=0;
+  /* 문장 하나를 더 넣어도 300자·900바이트를 넘지 않는지 (글자 수와 바이트 모두 확인) */
+  var fits=function(txt){
+    var cAdd=(len?1:0)+[...txt].length,bAdd=(blen?1:0)+bytes(txt);
+    return len+cAdd<=Math.min(target*1.04,MAXC)&&blen+bAdd<=MAXB;
+  };
+  var take=function(txt){
+    len+=(len?1:0)+[...txt].length;
+    blen+=(blen?1:0)+bytes(txt);
+  };
   var usedGrowth=[];
   /* 변화 문장은 우선순위가 높다(교육적 관점 서술) */
   var gOrder=growth.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
   for(var gq=0;gq<gOrder.length;gq++){
     var g=gOrder[gq];
-    var add0=(len?1:0)+[...g.text].length;
-    if(len+add0<=target*1.04){usedGrowth.push(g);len+=add0}
+    if(fits(g.text)){usedGrowth.push(g);take(g.text)}
   }
   var progress=true;
   while(progress&&len<target){
@@ -1038,8 +1046,7 @@ function gBuild(recs,opt){
       for(var qi=0;qi<q.length;qi++){
         var it2=q[qi];
         if(it2.taken)continue;
-        var add=(len?1:0)+[...it2.s].length;
-        if(len+add<=target*1.04){picked.push(it2);it2.taken=true;len+=add;progress=true;break}
+        if(fits(it2.s)){picked.push(it2);it2.taken=true;take(it2.s);progress=true;break}
       }
     }
   }
