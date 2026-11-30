@@ -1125,7 +1125,10 @@ function gKwGroup(list){
     /* 지도가 필요한 키워드는 교육적 서술 문장으로 */
     if(one.neg)return gPick([one.s].concat(GKWV[one.n]||[]),'kwn|'+one.n+'|'+one.label);
     /* 좋은 키워드는 관형형 + 영역 꼬리로 5가지 문장을 만든다 */
-    return one.a+' '+gPick(tails,'kwt1|'+area+'|'+one.n);
+    var tl=gPick(tails,'kwt1|'+area+'|'+one.n);
+    /* '수업 태도가 좋은 편인 등 …'처럼 상태 서술에 '등'이 겹치지 않게 */
+    if(/편인$/.test(one.a))return (one.c||one.a)+' '+tl.replace(/^등\s*/,'');
+    return one.a+' '+tl;
   }
   var ph=list.map(function(it,i){return i<list.length-1?gKwConn(it):it.a}).join(' ');
   return ph+' '+gPick(tails,'kwt|'+area+'|'+ph);
@@ -1559,6 +1562,10 @@ function gNounSent(t){
     var obj=toks.slice(0,-1).join(' ');
     return gObjJosa(obj)+' '+GADVN[last]+' 하는 모습을 보임.';
   }
+  /* '수학 흥미', '집중력 향상', '수업 태도 좋음'처럼 상태를 적은 메모 */
+  if(toks.length>1&&GINT[last]){var bi1=toks.slice(0,-1).join(' ');return bi1+'에 '+GINT[last]+' 모습을 보임.';}
+  if(toks.length>1&&GQUAL[last]){var bi2=toks.slice(0,-1).join(' ');return gWithJosa(bi2,'이/가')+' '+GQUAL[last]+' 편임.';}
+  if(toks.length>1&&GHG[last]){var bi3=toks.slice(0,-1).join(' ');return gWithJosa(bi3,'이/가')+' '+GHG[last]+' 모습을 보임.';}
   /* '3층 복도', '급식실'처럼 장소만 적은 메모 */
   if(/(복도|교실|급식실|도서관|운동장|화장실|계단|강당|실험실|음악실|체육관)$/.test(s))return s+'에서의 생활 예절을 잘 지킴.';
   /* 목적격 조사로 끝난 메모는 그대로 목적어로 살린다 */
