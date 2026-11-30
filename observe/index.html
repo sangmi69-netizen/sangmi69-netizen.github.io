@@ -308,6 +308,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
       <button class="btn" id="gCsv">CSV로 내려받기</button>
       <button class="btn" id="gTxt">TXT로 내려받기</button>
       <button class="btn" id="gCopyAll">전체 복사</button>
+      <button class="btn" id="gClearAll" title="관찰 기록과 명단은 그대로 두고 저장된 초안만 지웁니다">전체 초안 비우기</button>
       <span class="muted" id="dLimitNote" style="margin-inline-start:auto;font-size:12.5px"></span>
     </div>
     <p class="muted" id="gMsg" style="margin:10px 0 0"></p>
@@ -1808,6 +1809,33 @@ var gAllEl=$('#gAll');if(gAllEl)gAllEl.onclick=gMakeAll;
 var gCsvEl=$('#gCsv');if(gCsvEl)gCsvEl.onclick=function(){gDownload('csv')};
 var gTxtEl=$('#gTxt');if(gTxtEl)gTxtEl.onclick=function(){gDownload('txt')};
 var gCopyEl=$('#gCopyAll');if(gCopyEl)gCopyEl.onclick=gCopyAll;
+/* 전체 초안 비우기 — 관찰 기록·명단은 그대로, 저장된 초안만 지운다(두 번 눌러 확인) */
+var gClearEl=$('#gClearAll');
+if(gClearEl)gClearEl.onclick=function(){
+  var b=gClearEl;
+  var nos=Object.keys(S.drafts||{}).filter(function(k){return (S.drafts[k]||'').trim()});
+  if(!nos.length&&!Object.keys(store).some(function(k){return store[k]&&store[k].kind==='draft'})){
+    toast('비울 초안이 없어요');return;
+  }
+  if(!b.dataset.sure){
+    b.dataset.sure='1';
+    b.textContent='한 번 더 누르면 전체 삭제';
+    b.classList.add('pri');
+    toast('초안만 지우고 관찰 기록과 학생 명단은 그대로 둘니다. 한 번 더 누르면 지워요');
+    setTimeout(function(){if(b.dataset.sure){delete b.dataset.sure;b.textContent='전체 초안 비우기';b.classList.remove('pri')}},5000);
+    return;
+  }
+  delete b.dataset.sure;b.textContent='전체 초안 비우기';b.classList.remove('pri');
+  var removed=0;
+  Object.keys(store).forEach(function(k){if(store[k]&&store[k].kind==='draft'){delete store[k];removed++}});
+  S.drafts={};S.dmeta={};
+  saveStore();
+  var msg=$('#gMsg');
+  applyStore();
+  renderDrafts();
+  if(msg)msg.innerHTML='<b>'+removed+'개</b>의 초안을 비웠어요. 관찰 기록과 명단은 그대로 남아 있어요. 필요하면 다시 <b>전체 학생 초안 만들기</b>로 만들 수 있어요.';
+  toast(removed+'개 초안을 비웠어요');
+};
 
 var dGenEl=$('#dGen');
 if(dGenEl)dGenEl.onclick=async function(){
