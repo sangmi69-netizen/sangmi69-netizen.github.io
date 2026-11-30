@@ -162,6 +162,8 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 .wchip{display:inline-flex;gap:5px;align-items:flex-start;font-size:12.5px;padding:3px 10px;border-radius:12px;background:#fff3c2;border:1px solid #f0d68b;color:#6b4d05;font-weight:600;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;max-width:100%;line-height:1.45;text-align:start}
 .wchip b{font-size:11px;background:#e9c862;color:#4a3400;border-radius:999px;padding:0 5px;flex:none}
 .wchip.soft{background:#fff8e0;border-color:#f2e2ad;color:#7a5f16}
+.wchip.alt{background:#eef7ff;border-color:#a9cdf0;color:#14406e}
+.wchip.alt::before{content:"↔";font-size:11px;font-weight:700;color:#2b6cb0;flex:none}
 .wchip.hard{background:var(--redbg);border-color:var(--red);color:var(--red)}
 .dchk{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .dchk .gnotes{margin:6px 0 0;padding-inline-start:16px;font-size:12.5px;color:var(--mute);line-height:1.5;overflow-wrap:anywhere}
@@ -234,7 +236,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
         <div id="dGenNote" class="gsum" hidden></div>
         <div id="dPick" class="card" hidden style="margin:10px 0 0"><b>지울 문장을 고르세요</b> <span class="muted">추측·당부 표현이나 부정적 표현이 의심되는 문장은 미리 체크돼 있어요</span><div id="dPickList" style="margin-top:8px"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" id="dPickNo">취소</button><button class="btn sm pri" id="dPickGo">선택한 문장 지우기</button></div></div>
         <div id="dChk" class="dchk"></div>
-        <p class="muted" id="dGenInfo" style="font-size:12.5px;margin:8px 0 0">초안은 <b>이 학생의 수시 관찰 기록만으로</b> 만들고, 기록에 없는 사실은 지어내지 않아요. AI가 문장을 만들어 보내는 방식이 아니라, 이 기기에 저장된 기록만으로 문장을 짜 맞춥니다. 학부모 상담 기록은 초안에 쓰이지 않아요. <b>최종 입력 전 학생의 실제 수행과의 일치 여부, 허위·과장 기재 여부, 기재요령 준수 여부를 교사가 직접 확인</b>해 주세요.</p>
+        <p class="muted" id="dGenInfo" style="font-size:12.5px;margin:8px 0 0">초안은 <b>이 학생의 수시 관찰 기록만으로</b> 만들고, 기록에 없는 사실은 지어내지 않아요. AI가 문장을 만들어 보내는 방식이 아니라, 이 기기에 저장된 기록만으로 문장을 짜 맞춥니다. 학부모 상담 기록은 초안에 쓰이지 않아요. <b>상호명·기관명(유튜브·구글·패들렛·유네스코 등)은 기재할 수 없어 ‘동영상 플랫폼’ 같은 일반 표현으로 바꾸어 넣고, 바꾼 곳은 위에 알려 드려요.</b> <b>최종 입력 전 학생의 실제 수행과의 일치 여부, 허위·과장 기재 여부, 기재요령 준수 여부를 교사가 직접 확인</b>해 주세요. 한글이나 엑셀·웹 화면에서 복사해 나이스에 붙여넣으면 글자가 정상적으로 출력되지 않을 수 있으니, <b>등록한 뒤에는 반드시 출력해서 확인</b>해 주세요.</p>
       </div>
       <h2>기록 요약</h2><div class="bars" id="vBars"></div><h2 style="margin-top:24px">학부모 상담 <span class="muted" style="font:500 13px/1.4 inherit">교사 참고용 · 행발 초안에 쓰이지 않음</span></h2><ul class="recs" id="vCons"></ul>
     </div>
@@ -260,7 +262,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 
 <section id="s-result">
   <h2>관찰 결과표</h2>
-  <p class="muted">한 학생 또는 전체 학생의 관찰 내용을 표로 만들어, 필요한 칸만 골라 복사해 엑셀·한글·나이스 등에 붙여넣을 수 있어요.</p>
+  <p class="muted">한 학생 또는 전체 학생의 관찰 내용을 표로 만들어, 필요한 칸만 골라 복사해 엑셀·한글·나이스 등에 붙여넣을 수 있어요. 붙여넣은 뒤에는 글자가 깨지지 않았는지 반드시 출력해서 확인해 주세요.</p>
   <div class="ctl">
     <div class="row"><select id="tStu" style="width:auto;flex:1;max-width:280px"></select>
       <span class="row" role="group" aria-label="표 형식"><button class="chip on" data-mode="sum">학생별 종합</button><button class="chip" data-mode="list">기록 목록</button><button class="chip" data-mode="counsel">학부모 상담</button></span></div>
@@ -309,7 +311,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 
 <section id="s-drafts">
   <h2>행동특성 및 종합의견 — 반 전체 초안</h2>
-  <p class="muted">쌓인 관찰 기록만으로 나이스 서술형 문체의 초안을 만들어요. 문장은 기록에 있는 사실만으로 짜 맞추고, 기재 지침상 쓸 수 없는 내용(대회·수상·어학시험·부모 관련 등)은 노란 칩으로 알려 드려요. 지도가 필요했던 기록 뒤에 같은 영역의 좋은 기록이 있으면 ‘변화 문장’으로 이어 성장 과정을 함께 적어요.</p>
+  <p class="muted">쌓인 관찰 기록만으로 나이스 서술형 문체의 초안을 만들어요. 문장은 기록에 있는 사실만으로 짜 맞추고, 기재 지침상 쓸 수 없는 내용(대회·수상·어학시험·부모 관련 등)은 노란 칩으로 알려 드려요. 상호명·기관명(유튜브·구글·패들렛·유네스코 등)은 기재할 수 없어 ‘동영상 플랫폼’ 같은 일반 표현으로 바꿔 넣고, 직접 쓴 글에서는 바꿔 쓸 말을 함께 보여 드려요. 지도가 필요했던 기록 뒤에 같은 영역의 좋은 기록이 있으면 ‘변화 문장’으로 이어 성장 과정을 함께 적어요.</p>
   <div class="card">
     <div class="gopt">
       <label class="fld">기간<select id="gPer"><option value="year">이번 학년도</option><option value="s1">1학기</option><option value="s2">2학기</option></select></label>
@@ -446,20 +448,24 @@ const BANNED=[
  [/자격증|자격\s*취득/,'자격증'],[/방과\s*후/,'방과후학교 활동'],[/영재/,'영재교육 관련 내용'],
  [SPEC,'직접 관찰하지 않은 기대·예측·추측·당부 표현'],
  [/아버지|어머니|부모|아빠|엄마|부친|모친|양육자|보호자|친인척|친척|가정\s*형편|집안/,'부모·가정 관련 내용(사회·경제적 지위 암시 금지)'],
+ [/유튜브|유튜부|유튭|구글|네이버|삼성|카카오|오픈\s*AI|챗\s*GPT|ChatGPT|마이크로소프트|패들렛|캔바|노션|인스타그램|틱톡|페이스북|넷플릭스|엑셀|파워포인트|YouTube|Google|Naver|Kakao|Padlet|Canva|Notion|Instagram|TikTok|Facebook|Netflix|Excel|PowerPoint/i,'상호명·플랫폼'],
+ [/유네스코|UNESCO|\bOECD\b|\bIMF\b|\bUN\b|유엔|\bWHO\b|유니세프|UNICEF|통계청/i,'기관명(국제기구·정부기관)'],
+ [/K-?\s*MOOC|KOCW|\bMOOC\b|소논문|연구\s*보고서|온라인\s*공개\s*강좌/i,'강좌·연구 관련'],
  [/개인\s*봉사/,'개인 봉사활동(학교교육계획에 따른 봉사만 기재)'],[/주식회사|\(주\)|㈜|법인/,'기관·상호명']];
 const NEG=/장난을?\s*치|장난이|장난을|유의하여|주의가\s*필요|조심성|위험한\s*행동|부족|미흡|미숙|산만|소극적|게으|나태|태만|불성실|성실하지\s*못|지각|무단|결석|다툼|싸움|싸우|갈등|말다툼|문제\s*행동|문제를\s*일으|잘못|어려움을\s*겪|어려워함|힘들어함|못함|못하는|못했|부주의|떠들|장난이\s*심|장난을\s*심|폭력|욕설|거짓말|불량|지적을\s*받|지적받|개선이\s*필요|개선할\s*점|노력이\s*필요|보완이\s*필요|아쉬|단점|약점|부정적|공격적|충동적|고집|이기적|무관심|무책임|불평|짜증|반항|따돌|괴롭|방해|규칙을\s*어|약속을\s*어|늦게\s*제출|제출하지\s*않|참여하지\s*않|집중하지\s*못|집중력이\s*낮|다소|때때로|가끔|간혹|종종/;
 const splitS=t=>t.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
 const ENG_OK=/^(AI|SNS|PPT|IT|TV|UCC|PAPS|CEO|PD|POP|CF|UCC|PC|IoT|STEAM)$/i;
 function checkDraft(t,no){const out=[];if(!t.trim())return out;const n=[...t].length,b=bytes(t);
   if(n>S.limit)out.push(`글자 수 초과: ${n}자 (기준 ${S.limit}자)`);if(b>MAXB)out.push(`나이스 입력 한도 초과: ${b}바이트 (최대 ${MAXB}바이트)`);
-  for(const [re,label] of BANNED){const m=t.match(new RegExp(re.source,'g'+re.flags.replace('g','')));if(m)out.push(`${label}: “${[...new Set(m)].slice(0,4).join('”, “')}”`)}
+  for(const [re,label] of BANNED){const m=t.match(new RegExp(re.source,'g'+re.flags.replace('g','')));if(m){const _u=[...new Set(m)].slice(0,4);out.push(`${label}: “${_u.join('”, “')}”`+(typeof gAltHint==='function'?gAltHint(_u):''))}}
   const nm=nameOf(no);if(nm&&nm.length>=2&&t.includes(nm))out.push(`학생 이름이 들어 있음: “${nm}”`);
-  if(/[①-⑳•▪■□◆◇○●◎※★☆#*~^|<>\[\]{}“”"']/.test(t)||/(^|\n)\s*([0-9]+[.)]|[가-하][.)]|-)\s/.test(t))out.push('특수문자·따옴표·번호 기호 사용(지양)');
+  if(/[①-⑳•▪■□◆◇○●◎※★☆#*^|<>\[\]{}“”"']/.test(t)||/(^|\n)\s*([0-9]+[.)]|[가-하][.)]|-)\s/.test(t))out.push('특수문자·따옴표·번호 기호 사용(지양)');
   const eng=(t.match(/[A-Za-z]{2,}/g)||[]).filter(w=>!ENG_OK.test(w));if(eng.length)out.push(`영문 사용(부득이한 경우만): ${[...new Set(eng)].slice(0,4).join(', ')}`);
   const sents=t.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
   const badEnd=sents.filter(x=>{const h=[...x.replace(/[^가-힣]/g,'')].pop();return h&&(h.codePointAt(0)-0xAC00)%28!==16});
   if(badEnd.length)out.push(`명사형 어미(~함, ~임, ~음)로 끝나지 않은 문장 ${badEnd.length}개: “${badEnd[0].slice(-12)}”`);
   if(/[!?]/.test(t))out.push('느낌표·물음표 사용');
+  const _fo=t.match(/[\u3040-\u30FA\u30FC-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u0370-\u03FF\u0400-\u04FF\u0600-\u06FF\u0E00-\u0E7F\u0900-\u097F]/g);if(_fo)out.push(`한글 외 문자(한자·일본어 등): “${[...new Set(_fo)].slice(0,4).join('”, “')}” — 한글로 풀어 써 주세요`);
   if(S.noNeg){const ng=splitS(t).filter(x=>(typeof gNegText==='function'?gNegText(x):NEG.test(x)));if(ng.length)out.push(`부정적인 내용 의심 문장 ${ng.length}개: “${ng[0].length>24?ng[0].slice(0,24)+'…':ng[0]}” ('문장 골라 지우기'로 뺄 수 있어요)`)}
   return out}
 function countDraft(){const v=$('#dText').value,c=$('#dCount'),n=[...v].length,b=bytes(v);c.textContent=`${n}자 / ${S.limit}자 · ${b}/${MAXB}바이트`;c.classList.toggle('over',n>S.limit||b>MAXB);
@@ -1708,7 +1714,7 @@ function gCore(recs,opt,useVet){
   /* 초점 선택을 없애고 기록 전체를 아우르는 통합 종합의견으로 만든다(2026-11-30 지시) */
   o.focus='균형';
   var rs=[].concat(recs).sort(function(a,b){return String(a.date).localeCompare(String(b.date))||((a.created||0)-(b.created||0))});
-  var items=[],kws=[],dropped=[],vets=[],vrec=0;
+  var items=[],kws=[],dropped=[],vets=[],vrec=0,subMore=[];
   for(var ri=0;ri<rs.length;ri++){
     var r=rs[ri];
     var sents=splitS(String(r.text||''));
@@ -1717,6 +1723,12 @@ function gCore(recs,opt,useVet){
       for(var ui=0;ui<units.length;ui++){
         var c=gClean(units[ui],o.name);
         if(!c)continue;
+        /* 상호명·기관명은 기재할 수 없으므로 대체 표현으로 바꿔 문장을 살린다 */
+        var asub=gAltSub(c);
+        if(asub.used.length){
+          c=asub.t;
+          asub.more.forEach(function(mm){if(!subMore.some(function(x){return x.t===mm.t}))subMore.push(mm)});
+        }
         c=gFixJosa(c);
         if(!gWordish(c))c=gFixParticle(c);
         var banned=null;
@@ -1932,6 +1944,7 @@ function gCore(recs,opt,useVet){
     kwTotal:kwTot,kwUsed:kwUse,kwLevel:kwLevel,
     chars:[...out].length,bytes:bytes(out),areas:areas,target:target,
     short:!kwKeep.length&&!vkeep.length&&out.length<target*0.55,negs:negLeft,changed:usedGrowth.length,negNoChange:negNoChange,
+    subs:subMore,
     growthLog:usedGrowth.map(function(g){return {neg:g.s,pos:g.s2,date:g.date,date2:g.date2}})
   };
 }
@@ -1953,13 +1966,94 @@ function gBuild(recs,opt){
   return a;
 }
 
+/* ── 상호명·기관명·강좌 이름 → 바로 바꿔 쓸 수 있는 대체 표현 ────────
+   2026학년도 학교생활기록부 기재요령(p.19): 상호명(구글·네이버·삼성·카카오·유튜브·
+   오픈AI·마이크로소프트·패들렛 등), 기관명(유네스코·OECD·UN·IMF·통계청 등),
+   K-MOOC·MOOC·KOCW, 소논문·연구보고서 작성 관련 사항은 기재할 수 없다.
+   단, 도서명·저자명에 쓰인 이름과 교육관련기관(교육부·교육청 등)은 기재할 수 있다(p.114). */
+var GALTS=[
+ /* [찾을 말, 안내할 대체 표현, 실제로 바꿔 넣을 말, 갈래] */
+ [/유튜브|유튜부|유튭|YouTube/i,'동영상 플랫폼, 온라인 영상 자료','동영상 플랫폼','brand'],
+ [/구글|Google/i,'온라인 검색, 웹 자료 탐색','온라인 검색','brand'],
+ [/네이버|Naver/i,'온라인 검색, 웹 자료 탐색','온라인 검색','brand'],
+ [/카카오\s*톡|카톡|카카오|KakaoTalk/i,'모바일 메신저','모바일 메신저','brand'],
+ [/삼성|Samsung/i,'전자 기기, 스마트 기기','전자 기기','brand'],
+ [/오픈\s*AI|OpenAI/i,'생성형 AI, 인공지능 도구','생성형 AI','brand'],
+ [/챗\s*GPT|ChatGPT/i,'생성형 AI, 인공지능 도구','생성형 AI','brand'],
+ [/마이크로소프트|Microsoft|MS\s*오피스/i,'문서·발표 제작 도구','문서 작성 도구','brand'],
+ [/패들렛|Padlet/i,'온라인 공유 게시판, 협업 게시판','온라인 공유 게시판','brand'],
+ [/캔바|Canva/i,'디자인 제작 도구','디자인 제작 도구','brand'],
+ [/노션|Notion/i,'온라인 기록장, 협업 노트','온라인 기록장','brand'],
+ [/인스타그램|Instagram/i,'SNS, 사진 공유 서비스','SNS','brand'],
+ [/틱톡|TikTok/i,'SNS, 짧은 영상 서비스','SNS','brand'],
+ [/페이스북|Facebook/i,'SNS','SNS','brand'],
+ [/넷플릭스|Netflix/i,'동영상 스트리밍 서비스','동영상 스트리밍 서비스','brand'],
+ [/엑셀|Excel/i,'스프레드시트, 표 계산 프로그램','표 계산 프로그램','brand'],
+ [/파워포인트|PowerPoint/i,'발표 자료 제작 도구','발표 자료 제작 도구','brand'],
+ [/줌\s*(?:화상|회의|수업|모임)|줌으로|Zoom/i,'화상 회의 도구, 온라인 화상 수업','화상 회의 도구','brand'],
+ [/유네스코|UNESCO/i,'국제기구','국제기구','inst'],
+ [/\bOECD\b/i,'국제기구','국제기구','inst'],
+ [/\bIMF\b/i,'국제기구','국제기구','inst'],
+ [/\bUN\b|유엔/i,'국제기구','국제기구','inst'],
+ [/\bWHO\b/i,'국제기구','국제기구','inst'],
+ [/유니세프|UNICEF/i,'국제기구','국제기구','inst'],
+ [/통계청/i,'공공 통계 자료, 정부 통계','공공 통계 자료','inst'],
+ [/K-?\s*MOOC|KOCW|\bMOOC\b|온라인\s*공개\s*강좌/i,'온라인 공개 강좌','온라인 공개 강좌','course'],
+ [/소논문|연구\s*보고서/i,'탐구 활동, 조사·발표 활동','탐구 활동','course']
+];
+/* 갈래별로 묶은 정규식 — 자가점검 칩에서 쓴다 */
+function gAltRe(kind){
+  var src=GALTS.filter(function(a){return a[3]===kind}).map(function(a){return '(?:'+a[0].source+')'});
+  return new RegExp(src.join('|'),'i');
+}
+/* 걸린 말 하나에 대한 대체 표현 찾기 */
+function gAltFind(tok){
+  var t=String(tok||'');
+  for(var i=0;i<GALTS.length;i++){
+    var a=GALTS[i];
+    try{if(new RegExp('^(?:'+a[0].source+')$','i').test(t))return a}catch(e){}
+  }
+  return null;
+}
+/* '유튜브→동영상 플랫폼, 온라인 영상 자료' 형태의 안내 문구 */
+function gAltHint(toks){
+  var seen={},out=[];
+  (toks||[]).forEach(function(t){var a=gAltFind(t);if(a&&!seen[t]){seen[t]=1;out.push(t+'→'+a[1])}});
+  return out.length?' → 대체: '+out.join(' / '):'';
+}
+/* 대체 표현 뒤의 조사 '로/으로'를 받침에 맞춰 고친다 */
+function gJosaRo(s){
+  return String(s||'').replace(/([가-힣])(으로|로)(?=\s|$|[.,])/g,function(m,ch,j){
+    var jong=(ch.charCodeAt(0)-0xAC00)%28;
+    if(j==='로')return (jong&&jong!==8)?ch+'으로':m;
+    return (!jong||jong===8)?ch+'로':m;
+  });
+}
+/* 지도·기록 문장 안의 상호명·기관명을 대체 표현으로 바꾼다(생성 초안이 금지어를 담지 않게) */
+function gAltSub(t){
+  var s=String(t||''),used=[],more=[];
+  for(var i=0;i<GALTS.length;i++){
+    var a=GALTS[i],fl=a[0].flags.indexOf('i')>=0?'gi':'g';
+    var probe=new RegExp(a[0].source,fl);
+    if(!probe.test(s))continue;
+    s=s.replace(new RegExp(a[0].source,fl),function(m){
+      if(used.indexOf(m)<0){used.push(m);more.push({t:m,a:a[1],to:a[2]})}
+      return a[2];
+    });
+  }
+  return {t:gJosaRo(s),used:used,more:more};
+}
 /* ── 기재 지침 자가점검(노란 칩) ───────────────────────────────── */
 var GWARN=[
   {re:/대회|수상|입상|상장|표창|감사장|공로상|금상|은상|동상|최우수상|우수상|장려상|대상을|교외\s*상/,label:'대회·수상 실적',note:'교내·외 대회 참여 사실과 성적·수상 실적(교외상·표창장·감사장·공로상 포함)은 어떤 항목에도 기재할 수 없어요.'},
   {re:/방과\s*후/,label:'방과후학교',note:'방과후학교 활동은 해당 항목에만 기재할 수 있어 행동특성 및 종합의견에는 쓰지 않아요.'},
   {re:/자격증|자격\s*취득|한자\s*(능력|급수|자격|시험)|급수|검정\s*(시험|고사)|[0-9]+\s*급|인증\s*시험|인증\s*취득|상공회의소|실용한자|YBM/,label:'자격증·급수',note:'자격증 명칭과 취득 사실, 인증시험·급수 시험 참여 사실은 기재할 수 없어요.'},
   {re:/대학교|[가-힣]{2,5}대학|학원|과외|인강|강사|주식회사|\(주\)|㈜|법인/,label:'대학·기관·상호명',note:'특정 대학명·기관명·상호명·학원명·강사명은 기재할 수 없어요.'},
-  {re:/개인\s*봉사/,label:'개인 봉사활동',note:'학교교육계획에 따른 봉사활동만 기재할 수 있어요.'},
+  {re:gAltRe('brand'),label:'상호명·플랫폼',alt:1,note:'회사·서비스 이름(상호명)은 기재할 수 없어요. 노란 칩의 대체 표현으로 바꿔 주세요. 도서명·저자명에 쓰인 상호명은 기재할 수 있어요(2026 기재요령 p.114).'},
+  {re:gAltRe('inst'),label:'기관명(국제기구·정부기관)',alt:1,note:'구체적인 기관명은 기재할 수 없어요. 교육관련기관(교육부·시도교육청·교육지원청 등)과 그 기관이 직접 운영하는 기구·단체는 기재할 수 있어요(2026 기재요령 p.114).'},
+  {re:gAltRe('course'),label:'강좌·연구 관련',alt:1,note:'K-MOOC·MOOC·KOCW 같은 온라인 공개 강좌와 소논문·연구보고서 작성 관련 사항은 기재할 수 없어요(기재요령 p.19).'},
+  {re:/[\u3040-\u30FA\u30FC-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u0370-\u03FF\u0400-\u04FF\u0600-\u06FF\u0E00-\u0E7F\u0900-\u097F]/,label:'한글 외 문자(한자·일본어 등)',note:'문자는 한글로 입력하고 부득이한 경우에만 영문을 쓸 수 있어요. 영문 외 외국어(한자·일본어·러시아어 등)는 기재할 수 없으니 한글로 풀어 써 주세요(기재요령 p.16).'},
+  {re:/개인\s*봉사/,label:'개인 봉사활동',note:'개인 봉사활동의 특기사항은 기재할 수 없어요. 학교교육계획에 따라 실시한 봉사활동에서 교사가 직접 관찰·평가한 내용만 기재할 수 있어요.'},
   {re:/공인\s*어학|토익|TOEIC|토플|TOEFL|텝스|TEPS|HSK|JLPT|JPT|DELF|DALF|DELE|TORFL|TESTDAF|IELTS|아이엘츠|ZD|DSD|DSH/i,label:'공인어학시험',note:'공인어학시험 참여 사실과 성적은 기재할 수 없어요(TOEIC·TOEFL·TEPS·HSK·JLPT·DELF·DALF·ZD·TESTDAF·TORFL·DELE 등).'},
   {re:/논문|학회|특허|실용신안|출간|출판|지식\s*재산/,label:'논문·특허·출간',note:'논문·학회 발표, 특허, 도서 출간은 기재 대상이 아니에요.'},
   {re:/해외|어학\s*연수|유학|장학/,label:'해외 활동·장학',note:'해외 활동, 어학연수, 장학생·장학금 관련 내용은 기재할 수 없어요.'},
@@ -1970,7 +2064,7 @@ var GWARN=[
 var GSOFT=[
   {re:SPEC,label:'추측·예측 표현',note:'관찰하지 않은 앞으로의 모습·가능성·단정은 쓰지 않아요. 실제로 본 행동만 적어 주세요.'},
   {re:/최고|완벽|천재|비범|타의\s*모범|독보적|압도적|누구보다|가장\s*뛰어난/,label:'과장·단정 표현',note:'단순한 사실을 과장하거나 부풀린 표현이 아닌지 확인해 주세요(기재요령 p.19).'},
-  {re:/봉사/,label:'봉사활동',note:'학교교육계획에 따라 실시한 봉사활동에서 관찰된 내용만 기재할 수 있어요. 개인 봉사활동은 기재할 수 없어요.'}
+  {re:/봉사/,label:'봉사활동',note:'개인 봉사활동의 특기사항은 기재할 수 없어요. 학교교육계획에 따라 실시한 봉사활동 중 교사가 직접 관찰·평가한 내용은 행동특성 및 종합의견에 기록할 수 있어요.'}
 ];
 /* 부정적 행동특성 → 변화 가능성 병기(2026 기재요령 p.115): 지도가 필요했던 문장에
    달라진 모습·노력 표현이 함께 있어야 한다. 없으면 노란 칩으로 알린다. */
@@ -1982,7 +2076,15 @@ function gScan(t,no){
   if(!text.trim())return out;
   (GWARN||[]).forEach(function(w){
     var m=text.match(new RegExp(w.re.source,'g'+w.re.flags.replace('g','')));
-    if(m){var uniq=[...new Set(m)].slice(0,4);out.warns.push({label:w.label,tokens:uniq,note:w.note})}
+    if(m){
+      var uniq=[...new Set(m)].slice(0,4);
+      var item={label:w.label,tokens:uniq,note:w.note};
+      if(w.alt){
+        item.alts=[];
+        uniq.forEach(function(t){var a=gAltFind(t);if(a)item.alts.push({t:t,alt:a[1],to:a[2]})});
+      }
+      out.warns.push(item);
+    }
   });
   (GSOFT||[]).forEach(function(w){
     var m=text.match(new RegExp(w.re.source,'g'+w.re.flags.replace('g','')));
@@ -1993,7 +2095,7 @@ function gScan(t,no){
   if(b>MAXB)out.issues.push('나이스 입력 한도 초과: '+b+'바이트 (최대 '+MAXB+'바이트)');
   var nm=no?nameOf(no):'';
   if(nm&&[...nm].length>=2&&text.indexOf(nm)>=0)out.issues.push('학생 이름이 들어 있음: '+nm);
-  if(/[①-⑳•▪■□◆◇○●◎※★☆#*~^|<>\[\]{}“”"']/.test(text)||/(^|\n)\s*([0-9]+[.)]|[가-하][.)]|-)\s/.test(text))out.issues.push('특수문자·따옴표·번호 기호 사용(지양)');
+  if(/[①-⑳•▪■□◆◇○●◎※★☆#*^|<>\[\]{}“”"']/.test(text)||/(^|\n)\s*([0-9]+[.)]|[가-하][.)]|-)\s/.test(text))out.issues.push('특수문자·따옴표·번호 기호 사용(지양)');
   if(/[!?]/.test(text))out.issues.push('느낌표·물음표 사용');
   var eng=(text.match(/[A-Za-z]{2,}/g)||[]).filter(function(v){return !ENG_OK.test(v)});
   if(eng.length)out.issues.push('영문 사용(부득이한 경우만): '+[...new Set(eng)].slice(0,4).join(', '));
@@ -2015,6 +2117,11 @@ function gChipsHTML(sc){
   sc.warns=sc.warns||[];sc.soft=sc.soft||[];sc.issues=sc.issues||[];
   if(sc.warns.length)h+='<div class="chips">'+sc.warns.map(function(w){
     return '<span class="wchip" title="'+esc(w.note)+'">'+esc(w.label)+' <b>'+w.tokens.length+'</b></span>'}).join('')+'</div>';
+  /* 걸린 상호명·기관명을 바로 바꿔 쓸 수 있는 대체 표현 */
+  var alts=[];
+  sc.warns.forEach(function(w){(w.alts||[]).forEach(function(a){if(!alts.some(function(x){return x.t===a.t}))alts.push(a)})});
+  if(alts.length)h+='<div class="chips">'+alts.map(function(a){
+    return '<span class="wchip alt">'+esc(a.t)+' → '+esc(a.alt)+'</span>'}).join('')+'</div>';
   if(sc.soft.length)h+='<div class="chips">'+sc.soft.map(function(w){
     return '<span class="wchip soft" title="'+esc(w.note)+'">'+esc(w.label)+'</span>'}).join('')+'</div>';
   if(sc.issues.length)h+='<div class="chips">'+sc.issues.map(function(x){
@@ -2068,11 +2175,17 @@ function gSummaryHTML(res,no){
   if(banned)parts.push('기재 지침으로 제외 '+banned);
   if(dup)parts.push('중복 '+dup);
   parts.push('<span class="gcnum">'+res.chars+'자 · '+res.bytes+'바이트</span>');
+  var subLine='';
+  if(res.subs&&res.subs.length){
+    subLine='<b>상호명·기관명 '+res.subs.length+'곳</b>은 기재할 수 없어 일반 표현으로 바꾸어 넣었어요: '+
+      res.subs.slice(0,4).map(function(m){return esc(m.t)+' → '+esc(m.to)}).join(', ')+
+      (res.subs.length>4?' 등':'')+'. 기록의 뜻은 그대로 두었으니 실제 모습과 맞는지 확인해 주세요.';
+  }
   var warn=res.negs?'<b class="warn">지도가 필요했던 기록 '+res.negs+'건 포함 — 성장 방향을 함께 적어 주세요.</b>':'';
   if(res.negNoChange)warn+=(warn?' ':'')+'<b class="warn">그중 '+res.negNoChange+'건은 변화 문장이 없어요. 부정적인 행동특성에는 변화 가능성을 함께 적어야 하니, 지도 후 달라진 모습을 한 문장 더해 주세요.</b>';
   if(negOut&&!res.negs)warn+=(warn?' ':'')+'<b>지도·부정 기록 '+negOut+'건은 뺐어요. 성장 과정까지 쓰려면 &quot;부정적인 내용 빼고 쓰기&quot;를 끄세요.</b>';
   var short=res.short?'기록이 적어 짧게 만들어졌어요. 관찰 기록을 더 쌓으면 풍부해져요.':'';
-  return '<span class="gsum">'+parts.join(' · ')+(warn?'<br>'+warn:'')+(short?'<br>'+short:'')+'</span>';
+  return '<span class="gsum">'+parts.join(' · ')+(warn?'<br>'+warn:'')+(short?'<br>'+short:'')+(subLine?'<br>'+subLine:'')+'</span>';
 }
 function gDropHTML(res){
   var d=res.dropped.filter(function(x){return x.why.indexOf('기재 금지')>=0}).slice(0,8);
@@ -2492,7 +2605,7 @@ function gInitOpts(){
 }
 gInitOpts();
 /* 테스트·점검용 공개 */
-window.S=S;window.GD={state:function(){return S},storeRef:function(){return store},check:function(t,no){return checkDraft(t,no||'')},nom:gNom,clean:gClean,area:gArea,build:gBuild,scan:gScan,sim:gSim,bytes:bytes,kw:gKwi,wordish:gWordish,wordunits:gWordUnits,kwfind:gKwFind,kwsent:gKwGroup,kwneg:gKwNegSent,vet:gVetText,connect:gConnect,connectv:gConnectV,endvar:gEndVar,seed:gSeedSet,rnd:gRnd,pick:gPick,weave:gWeave,fixjosa:gFixJosa,pools:function(){return {vet:GVET,kw:GKW,tails:GKWT,kwv:GKWV}},bump:function(no){return gBumpGet(no)},opts:function(){return {len:S.glen,tone:S.gtone,focus:S.gfocus,per:S.gper}}};
+window.S=S;window.GD={state:function(){return S},storeRef:function(){return store},check:function(t,no){return checkDraft(t,no||'')},nom:gNom,clean:gClean,area:gArea,build:gBuild,scan:gScan,sim:gSim,bytes:bytes,kw:gKwi,wordish:gWordish,wordunits:gWordUnits,kwfind:gKwFind,kwsent:gKwGroup,kwneg:gKwNegSent,vet:gVetText,connect:gConnect,connectv:gConnectV,endvar:gEndVar,seed:gSeedSet,rnd:gRnd,pick:gPick,weave:gWeave,fixjosa:gFixJosa,pools:function(){return {vet:GVET,kw:GKW,tails:GKWT,kwv:GKWV}},bump:function(no){return gBumpGet(no)},altfind:gAltFind,althint:gAltHint,altsub:gAltSub,alts:function(){return GALTS},opts:function(){return {len:S.glen,tone:S.gtone,focus:S.gfocus,per:S.gper}}};
 
 window.__mTick=function(){var t=document.getElementById('mText'),c=document.getElementById('mChk');if(!t||!c)return;var sc=gScan(t.value,'');c.className='dchk'+(t.value.trim()?' bad':'');c.innerHTML=t.value.trim()?('<b>기재 지침 자가점검</b> '+gChipsHTML(sc)+gNotesHTML(sc)):''};
 
