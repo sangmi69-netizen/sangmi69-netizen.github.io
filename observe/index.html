@@ -645,6 +645,7 @@ function mkPrompt(no,per){const rs=recsOf(no,range(per||$('#vPer').value||'year'
 - 학생의 성장 정도와 특기사항은 관찰 기록에 실제로 나타난 변화와 행동으로만 보여 주고, 성장을 지원하는 교육적 관점에서 쓴다.
 - 담임교사가 직접 관찰한 행동과 사실만 쓴다. 앞으로의 모습에 대한 기대, 예측, 가능성, 잠재력, 추측, 짐작이나 해석을 쓰지 않는다. '기대됨', '~할 것으로 보임', '~할 것임', '~하면 ~해질 것임', '가능성이 큼', '잠재력이 있음', '~인 듯함', '앞으로', '~할 필요가 있음', '~하기를 바람' 같은 기대·추측·조언·당부 표현을 쓰지 않는다. 마지막 문장도 관찰한 행동으로 끝낸다.
 - 관찰 기록에 없는 사실을 지어내거나, 단순한 사실을 과장하거나 부풀리지 않는다. 기록이 적으면 짧게 쓴다.
+- '고성방가', '청소 성실'처럼 서술어 없이 짧게 적힌 키워드도 그 단어를 그대로 쓰지 말고, 그 키워드가 뜻하는 학교생활 모습을 담은 완성된 서술형 문장으로 풀어 쓴다. 여러 키워드는 같은 영역끼리 한 문장으로 묶되, 어느 키워드도 빠뜨리지 않는다.
 ${S.noNeg?'- 부정적인 내용은 전혀 쓰지 않는다. 단점, 부족한 점, 잘못한 행동, 지적받은 일, 갈등, 개선이 필요한 점, \'다소\', \'가끔\' 같은 부정적 뉘앙스도 쓰지 않는다. 관찰 기록 중 긍정적이거나 중립적인 행동만 골라 쓴다.':'- 지도가 필요했던 행동은 기록에 구체적으로 드러난 경우에만, 기록에 나타난 노력 과정과 변화를 중심으로 쓴다.'}
 
 [형식]
@@ -937,6 +938,184 @@ function gArea(s){
   }
   return best;
 }
+/* ── 짧은 키워드·명사구 → 나이스 서술형 문장 ───────────────────────────
+   '고성방가', '청소 성실'처럼 서술어 없이 적은 메모는 그대로 두면
+   '고성방가.'처럼 단어만 남는다. 뜻을 담은 서술형 문장으로 풀어 쓰고,
+   같은 영역의 키워드는 한 문장으로 묶어 300자·900바이트 안에 모두 담는다.
+   n: 묶을 때 쓰는 짧은 이름 · c: 이어 붙이는 연결형(…하며) · a: 관형형(…하는)
+   s: 키워드 하나만 있을 때 쓰는 문장 · neg: 지도·보완이 필요한 키워드 */
+var GKWTAIL={'인성·생활':'등 바른 생활 태도를 보임.','교우관계':'등 원만한 교우관계를 유지함.','학습·수업태도':'등 수업에 성실히 참여함.','리더십·자치':'등 학급 활동에 앞장섬.','특기·진로·흥미':'등 자신의 흥미를 드러냄.','정서·태도':'등 밝은 태도로 학교생활에 참여함.'};
+var GADV={'성실':'성실히','꼼꼼':'꼼꼼히','철저':'철저히','충실':'충실히','열심':'열심히','꾸준':'꾸준히','정성':'정성껏','깔끔':'깔끔하게','단정':'단정하게','정확':'정확하게','신속':'신속하게','차분':'차분하게','밝':'밝게','적극':'적극적으로','자발':'자발적으로','솔선':'솔선하여','모범':'모범적으로','훌륭':'훌륭하게','친절':'친절하게','바르':'바르게','올바르':'올바르게','신중':'신중하게','세심':'세심하게','활발':'활발하게','성의':'성의 있게'};
+var GOBJ={'준비물':'챙기는','과제':'하는','숙제':'하는','교과서':'챙기는','자리':'정리하는','인사':'건네는','청소':'해내는','발표':'하는','노트':'정리하는','필기':'하는','질문':'하는','의견':'내는','모둠':'이끄는','악기':'다루는','피아노':'치는','운동':'하는','책':'읽는','환기':'하는','화분':'가꾸는','텃밭':'가꾸는','복도':'지키는','급식':'하는'};
+/* '수업 태도 좋음', '독서량 많음'처럼 상태를 적은 키워드 */
+var GQUAL={'좋음':'좋은','좋은':'좋은','많음':'많은','많은':'많은','훌륭함':'훌륭한','바름':'바른','양호함':'양호한','뛰어남':'뛰어난','우수함':'우수한','모범적임':'모범적인','훌륭':'훌륭한','뛰어남':'뛰어난'};
+/* '집중력 향상'처럼 달라진 모습을 적은 키워드 */
+var GHG={'향상':'나아지는','개선':'나아지는','발전':'나아지는','호전':'나아지는','증가':'늘어나는'};
+/* '수학 흥미', '발표 자신감'처럼 대상에 대한 흥미·자신감을 적은 키워드 */
+var GINT={'흥미':'흥미를 보이는','관심':'관심을 보이는','자신감':'자신감을 보이는','재능':'재능을 보이는','소질':'소질을 보이는'};
+var GKW=[
+{neg:1,re:/고성\s*방가|큰\s*소리|고함|소란|시끄럽|떠들/,n:'큰 소리',area:'인성·생활',c:'큰 소리를 내며',a:'큰 소리를 내는',s:'큰 소리를 내는 등 상황 조절이 필요한 모습이 보이기도 하였으나, 교사의 안내에 따라 차분하게 행동하려는 모습을 보임.'},
+{neg:1,re:/지각/,n:'지각',area:'인성·생활',c:'지각하는 일이 있으며',a:'지각하는 일이 있는',s:'등교 시간을 지키지 못해 지각하는 일이 있었으나, 시간을 확인하고 제때 등교하려는 모습을 보임.'},
+{neg:1,re:/결석/,n:'결석',area:'인성·생활',c:'결석한 날이 있으며',a:'결석한 날이 있는',s:'결석으로 수업에 참여하지 못한 날이 있었으나, 등교 후 수업 내용을 확인하고 따라가려는 모습을 보임.'},
+{neg:1,re:/과제\s*미제출|과제를\s*못|숙제\s*미제출|숙제를\s*못|미제출/,n:'과제 미제출',area:'학습·수업태도',c:'과제를 제출하지 못한 일이 있으며',a:'과제를 제출하지 못한 일이 있는',s:'과제를 제출하지 못한 일이 있었으나, 안내 후 제출 기한을 확인하고 과제를 마무리하는 모습을 보임.'},
+{neg:1,re:/산만|집중하지\s*못|집중\s*못|집중력이\s*낮|주의가\s*흐트/,n:'집중',area:'학습·수업태도',c:'집중이 흐트러지는 때가 있으며',a:'집중이 흐트러지는 때가 있는',s:'수업 중 집중이 흐트러지는 모습이 보이기도 하였으나, 안내에 따라 자세를 고치고 수업에 다시 참여하는 모습을 보임.'},
+{neg:1,re:/다툼|싸움|말다툼|갈등/,n:'다툼',area:'교우관계',c:'친구와 다투는 일이 있으며',a:'친구와 다투는 일이 있는',s:'친구와 생각이 달라 다투는 일이 있었으나, 대화로 풀어 보려 하고 함께 어울리려는 모습을 보임.'},
+{neg:1,re:/욕설|비속어|욕을/,n:'바르지 않은 말',area:'인성·생활',c:'바르지 않은 말을 쓰는 때가 있으며',a:'바르지 않은 말을 쓰는 때가 있는',s:'바르지 않은 말을 쓰는 모습이 보이기도 하였으나, 안내 후 말을 골라 쓰려는 모습을 보임.'},
+{neg:1,re:/스마트폰|휴대\s*전화|휴대폰|핸드폰/,n:'휴대전화',area:'학습·수업태도',c:'수업 중 휴대전화를 쓰는 때가 있으며',a:'수업 중 휴대전화를 쓰는 때가 있는',s:'수업 중 휴대전화를 사용하는 모습이 보이기도 하였으나, 안내에 따라 규칙을 지키려는 모습을 보임.'},
+{neg:1,re:/수업\s*방해/,n:'수업 방해',area:'학습·수업태도',c:'수업 흐름을 방해하는 때가 있으며',a:'수업 흐름을 방해하는 때가 있는',s:'수업 흐름을 방해하는 행동이 보이기도 하였으나, 안내 후 수업에 참여하려는 모습을 보임.'},
+{neg:1,re:/졸음|졸려|수업\s*중\s*잠/,n:'졸음',area:'학습·수업태도',c:'졸음을 참지 못하는 때가 있으며',a:'졸음을 참지 못하는 때가 있는',s:'수업 중 졸음을 참지 못하는 모습이 보이기도 하였으나, 안내 후 잠을 깨고 수업에 참여하려는 모습을 보임.'},
+{neg:1,re:/떠듦|딴짓|만지작|다른\s*행동/,n:'딴짓',area:'학습·수업태도',c:'다른 행동으로 주의가 흐트러지는 때가 있으며',a:'다른 행동으로 주의가 흐트러지는 때가 있는',s:'수업 중 다른 행동으로 주의가 흐트러지는 모습이 보이기도 하였으나, 안내에 따라 자리에 앉아 수업에 참여하는 모습을 보임.'},
+{neg:1,re:/무단\s*이탈|교실을\s*나가|수업\s*중\s*나가/,n:'교실 이탈',area:'학습·수업태도',c:'수업 중 자리를 비우는 때가 있으며',a:'수업 중 자리를 비우는 때가 있는',s:'수업 중 자리를 비우는 모습이 보이기도 하였으나, 안내 후 자리로 돌아와 수업에 참여하는 모습을 보임.'},
+{neg:1,re:/거짓말|거짓\s*말|속임/,n:'거짓말',area:'인성·생활',c:'사실과 다른 말을 하는 때가 있으며',a:'사실과 다른 말을 하는 때가 있는',s:'사실과 다른 말을 하는 모습이 보이기도 하였으나, 안내 후 자신의 행동을 사실대로 이야기하려는 모습을 보임.'},
+{neg:1,re:/준비물\s*미|교과서\s*미|준비물\s*못|준비물\s*안/,n:'준비물 미지참',area:'학습·수업태도',c:'준비물을 챙기지 못한 날이 있으며',a:'준비물을 챙기지 못한 날이 있는',s:'수업 준비물을 챙기지 못한 날이 있었으나, 안내 후 준비물을 확인해 챙기는 모습을 보임.'},
+{neg:1,re:/소극적|소극/,n:'소극적인 참여',area:'학습·수업태도',c:'활동에 나서지 않는 때가 있으며',a:'활동에 나서지 않는 때가 있는',s:'활동에 참여하지 않고 지켜보는 모습이 보이기도 하였으나, 안내 후 활동에 참여하려는 모습을 보임.'},
+{neg:1,re:/게으|나태|태만|불성실/,n:'게으름',area:'인성·생활',c:'맡은 일을 미루는 때가 있으며',a:'맡은 일을 미루는 때가 있는',s:'맡은 일을 미루는 모습이 보이기도 하였으나, 안내 후 맡은 일을 마무리하려는 모습을 보임.'},
+{neg:1,re:/정리\s*(안|못)|어지럽|흩어져/,n:'정리',area:'인성·생활',c:'자리가 어지러운 때가 있으며',a:'자리가 어지러운 때가 있는',s:'자리와 주변이 어지러운 모습이 보이기도 하였으나, 안내 후 스스로 정리하는 모습을 보임.'},
+{neg:1,re:/편식|음식을\s*남|급식을\s*남/,n:'편식',area:'인성·생활',c:'음식을 남기는 때가 있으며',a:'음식을 남기는 때가 있는',s:'급식에서 음식을 남기는 모습이 보이기도 하였으나, 안내 후 먹을 만큼 받아 먹으려는 모습을 보임.'},
+/* ── 인성·생활 ── */
+{re:/인사/,n:'인사',area:'인성·생활',c:'먼저 인사하며',a:'먼저 인사하는',s:'아침에 만난 선생님과 친구에게 먼저 인사하는 모습을 보임.'},
+{re:/청소|걸레|칠판|빗자루/,n:'청소',area:'인성·생활',c:'맡은 청소를 마무리하며',a:'맡은 청소를 마무리하는',s:'맡은 청소 구역을 책임 있게 마무리하는 모습을 보임.'},
+{re:/정리|정돈/,n:'정리',area:'인성·생활',c:'자리와 주변을 정리하며',a:'자리와 주변을 정리하는',s:'자기 자리와 주변을 스스로 정리하는 모습을 보임.'},
+{re:/성실/,n:'성실',area:'인성·생활',c:'맡은 일에 성실히 임하며',a:'맡은 일에 성실히 임하는',s:'맡은 일을 성실하게 해내는 모습을 보임.'},
+{re:/책임/,n:'책임감',area:'인성·생활',c:'맡은 역할에 책임감 있게 임하며',a:'맡은 역할에 책임감 있게 임하는',s:'맡은 역할에 책임감을 보이는 모습을 보임.'},
+{re:/규칙|질서|약속/,n:'규칙',area:'인성·생활',c:'학급 규칙을 지키며',a:'학급 규칙을 지키는',s:'학급 규칙과 약속을 지키는 모습을 보임.'},
+{re:/예의|존댓말|공손/,n:'예의',area:'인성·생활',c:'예의를 지키며',a:'예의를 지키는',s:'선생님과 친구에게 예의를 갖추는 모습을 보임.'},
+{re:/급식|배식/,n:'급식',area:'인성·생활',c:'급식 시간에 질서를 지키며',a:'급식 시간에 질서를 지키는',s:'급식 시간에 질서를 지키고 뒷정리를 돕는 모습을 보임.'},
+{re:/환기|창문/,n:'환기',area:'인성·생활',c:'교실을 환기하며',a:'교실을 환기하는',s:'쉬는 시간에 창문을 열어 교실을 환기하는 모습을 보임.'},
+{re:/아침|제시간|일찍/,n:'아침 등교',area:'인성·생활',c:'제시간에 등교하며',a:'제시간에 등교하는',s:'아침에 제시간에 등교해 하루를 준비하는 모습을 보임.'},
+{re:/단정|복장|바른\s*자세/,n:'단정한 모습',area:'인성·생활',c:'단정하게 생활하며',a:'단정하게 생활하는',s:'복장과 자세를 단정하게 하는 모습을 보임.'},
+{re:/정직|솔직/,n:'정직',area:'인성·생활',c:'솔직하게 이야기하며',a:'솔직하게 이야기하는',s:'자신의 행동을 솔직하게 이야기하는 모습을 보임.'},
+{re:/위생|손\s*씻|건강/,n:'위생',area:'인성·생활',c:'위생을 지키며',a:'위생을 지키는',s:'손 씻기 등 위생을 지키는 모습을 보임.'},
+{re:/스스로|자기\s*주도/,n:'스스로 하는 태도',area:'인성·생활',c:'스스로 일을 찾아 하며',a:'스스로 일을 찾아 하는',s:'맡은 일을 스스로 찾아 하는 모습을 보임.'},
+/* ── 교우관계 ── */
+{re:/배려/,n:'배려',area:'교우관계',c:'친구를 배려하며',a:'친구를 배려하는',s:'친구의 상황을 살피고 배려하는 모습을 보임.'},
+{re:/도움|도와|돕/,n:'도움',area:'교우관계',c:'친구를 도우며',a:'친구를 돕는',s:'도움이 필요한 친구에게 먼저 다가가 돕는 모습을 보임.'},
+{re:/양보/,n:'양보',area:'교우관계',c:'친구에게 양보하며',a:'친구에게 양보하는',s:'친구에게 양보하는 모습을 보임.'},
+{re:/친구\s*(관계|들과|사이)|어울/,n:'친구 관계',area:'교우관계',c:'친구들과 어울리며',a:'친구들과 어울리는',s:'친구들과 사이좋게 어울리는 모습을 보임.'},
+{re:/협동|협력|모둠/,n:'협력',area:'교우관계',c:'모둠에서 협력하며',a:'모둠에서 협력하는',s:'모둠 활동에서 친구들과 협력하는 모습을 보임.'},
+{re:/사과/,n:'사과',area:'교우관계',c:'자신의 잘못을 인정하고 사과하며',a:'자신의 잘못을 인정하고 사과하는',s:'자신의 잘못을 인정하고 사과하는 모습을 보임.'},
+{re:/화해/,n:'화해',area:'교우관계',c:'친구와 화해하며',a:'친구와 화해하는',s:'친구와 화해하고 다시 어울리는 모습을 보임.'},
+{re:/감사|고마움/,n:'감사',area:'교우관계',c:'고마운 마음을 표현하며',a:'고마운 마음을 표현하는',s:'친구에게 고마운 마음을 표현하는 모습을 보임.'},
+{re:/위로/,n:'위로',area:'교우관계',c:'힘든 친구를 위로하며',a:'힘든 친구를 위로하는',s:'힘들어하는 친구를 위로하는 모습을 보임.'},
+{re:/칭찬|격려/,n:'칭찬',area:'교우관계',c:'친구를 칭찬하며',a:'친구를 칭찬하는',s:'친구의 좋은 점을 찾아 칭찬하는 모습을 보임.'},
+{re:/경청|끝까지\s*듣/,n:'경청',area:'교우관계',c:'친구의 말을 끝까지 들으며',a:'친구의 말을 끝까지 듣는',s:'친구의 이야기를 끝까지 듣는 모습을 보임.'},
+{re:/존중/,n:'존중',area:'교우관계',c:'친구의 생각을 존중하며',a:'친구의 생각을 존중하는',s:'친구의 생각을 존중하는 모습을 보임.'},
+{re:/대화|조율/,n:'대화',area:'교우관계',c:'대화로 의견을 맞추며',a:'대화로 의견을 맞추는',s:'친구와 대화로 의견을 맞추는 모습을 보임.'},
+/* ── 학습·수업태도 ── */
+{re:/발표/,n:'발표',area:'학습·수업태도',c:'발표하며',a:'발표하는',s:'수업 시간에 자신의 생각을 발표하는 모습을 보임.'},
+{re:/질문/,n:'질문',area:'학습·수업태도',c:'질문하며',a:'질문하는',s:'궁금한 점을 선생님께 질문해 확인하는 모습을 보임.'},
+{re:/집중/,n:'집중',area:'학습·수업태도',c:'집중해 참여하며',a:'집중해 참여하는',s:'수업 시간에 집중해 참여하는 모습을 보임.'},
+{re:/과제|숙제/,n:'과제',area:'학습·수업태도',c:'과제를 해 오며',a:'과제를 해 오는',s:'과제를 성실히 해 오는 모습을 보임.'},
+{re:/준비물/,n:'준비물',area:'학습·수업태도',c:'준비물을 챙기며',a:'준비물을 챙기는',s:'수업 준비물을 스스로 챙기는 모습을 보임.'},
+{re:/필기|노트/,n:'필기',area:'학습·수업태도',c:'수업 내용을 필기하며',a:'수업 내용을 필기하는',s:'수업 내용을 노트에 정리하는 모습을 보임.'},
+{re:/독서|책을\s*읽|독서록|도서관/,n:'독서',area:'학습·수업태도',c:'책을 읽으며',a:'책을 읽는',s:'틈틈이 책을 읽는 모습을 보임.'},
+{re:/토론|토의/,n:'토론',area:'학습·수업태도',c:'토론에서 의견을 말하며',a:'토론에서 의견을 말하는',s:'모둠 토론에서 자신의 의견을 말하는 모습을 보임.'},
+{re:/탐구|조사/,n:'탐구',area:'학습·수업태도',c:'궁금한 점을 조사하며',a:'궁금한 점을 조사하는',s:'궁금한 점을 조사해 확인하는 모습을 보임.'},
+{re:/참여|적극/,n:'참여',area:'학습·수업태도',c:'활동에 참여하며',a:'활동에 참여하는',s:'수업과 활동에 적극적으로 참여하는 모습을 보임.'},
+{re:/노력|끈기|도전|포기하지/,n:'노력',area:'학습·수업태도',c:'포기하지 않고 도전하며',a:'포기하지 않고 도전하는',s:'어려운 과제에도 포기하지 않고 도전하는 모습을 보임.'},
+/* ── 리더십·자치 ── */
+{re:/이끌|리더십|앞장/,n:'모둠 이끌기',area:'리더십·자치',c:'친구들을 이끌며',a:'친구들을 이끄는',s:'모둠에서 친구들을 이끄는 모습을 보임.'},
+{re:/반장|조장|모둠장/,n:'모둠장',area:'리더십·자치',c:'모둠장을 맡아 의견을 모으며',a:'모둠장을 맡아 의견을 모으는',s:'모둠장을 맡아 친구들의 의견을 모으는 모습을 보임.'},
+{re:/의견|제안|건의/,n:'의견 내기',area:'리더십·자치',c:'의견을 내며',a:'의견을 내는',s:'자신의 의견을 조리 있게 내는 모습을 보임.'},
+{re:/학급회의|자치/,n:'학급회의',area:'리더십·자치',c:'학급회의에 참여하며',a:'학급회의에 참여하는',s:'학급회의에서 의견을 내고 결과를 따르는 모습을 보임.'},
+{re:/봉사/,n:'봉사',area:'리더십·자치',c:'봉사 활동에 참여하며',a:'봉사 활동에 참여하는',s:'학급을 위한 봉사 활동에 참여하는 모습을 보임.'},
+/* ── 특기·진로·흥미 ── */
+{re:/음악|악기|연주|피아노|기타|드럼|노래/,n:'음악 활동',area:'특기·진로·흥미',c:'음악 활동에 참여하며',a:'음악 활동에 참여하는',s:'음악 활동에서 악기 연주에 흥미를 보이는 모습을 보임.'},
+{re:/미술|그림|그리기/,n:'미술 활동',area:'특기·진로·흥미',c:'미술 활동에 참여하며',a:'미술 활동에 참여하는',s:'미술 활동에서 자신의 생각을 그림으로 표현하는 모습을 보임.'},
+{re:/운동|체육|축구|농구|배구|줄넘기/,n:'체육 활동',area:'특기·진로·흥미',c:'체육 활동에 참여하며',a:'체육 활동에 참여하는',s:'체육 활동에 즐겁게 참여하는 모습을 보임.'},
+{re:/만들기|코딩|발명|공작/,n:'만들기 활동',area:'특기·진로·흥미',c:'만들기 활동에 참여하며',a:'만들기 활동에 참여하는',s:'만들기 활동에 흥미를 보이며 작품을 완성하는 모습을 보임.'},
+{re:/진로|관심/,n:'관심 분야',area:'특기·진로·흥미',c:'관심 분야를 탐색하며',a:'관심 분야를 탐색하는',s:'자신의 관심 분야를 찾아 탐색하는 모습을 보임.'},
+/* ── 정서·태도 ── */
+{re:/밝|웃음|웃는/,n:'밝은 태도',area:'정서·태도',c:'밝은 표정으로 생활하며',a:'밝은 표정으로 생활하는',s:'밝은 표정으로 학교생활에 참여하는 모습을 보임.'},
+{re:/자신감|자신\s*있게/,n:'자신감',area:'정서·태도',c:'자신 있게 말하며',a:'자신 있게 말하는',s:'자신 있게 자신의 생각을 말하는 모습을 보임.'},
+{re:/차분|침착|안정/,n:'차분함',area:'정서·태도',c:'차분하게 행동하며',a:'차분하게 행동하는',s:'차분하게 상황을 살피는 모습을 보임.'},
+{re:/즐거|즐겁|재미/,n:'즐거움',area:'정서·태도',c:'즐겁게 생활하며',a:'즐겁게 생활하는',s:'학교생활을 즐겁게 하는 모습을 보임.'},
+{re:/성취|뿌듯|보람/,n:'성취감',area:'정서·태도',c:'성취감을 느끼며',a:'성취감을 느끼는',s:'해낸 일에 성취감을 느끼는 모습을 보임.'}
+];
+/* '~하지 않음', '~없음'처럼 뜻이 뒤집힌 메모는 키워드로 풀지 않는다 */
+var GKNEGUARD=/(지\s*않|하지\s*않|않음|않았|안\s*하|안\s*함|없음|없이|없었|말고|금지|삼가|지양|예방|고침|극복|개선됨|줄었|늘었)/;
+function gKwFind(t){
+  if(GKNEGUARD.test(t))return null;
+  for(var i=0;i<GKW.length;i++){if(GKW[i].re.test(t))return GKW[i]}
+  return null;
+}
+function gWithJosa(w,pair){
+  var p=String(pair).split('/'),j=gJong(String(w).slice(-1));
+  return w+(j>0?p[0]:p[1]);
+}
+function gAdvOf(w){
+  var t=String(w||'').replace(/[.。…]/g,'').trim();
+  if(GADV[t])return GADV[t];
+  var r=t.replace(/(함|음|히|하게|적으로)$/,'');
+  if(GADV[r])return GADV[r];
+  if(/적$/.test(t)&&GADV[t.slice(0,-1)])return GADV[t.slice(0,-1)];
+  return '';
+}
+/* 서술어가 없이 짧게 적은 메모인지 (완성된 문장이면 false) */
+function gWordish(s){
+  var t=String(s||'').replace(/[.。…]+$/,'').trim();
+  if(!t)return false;
+  if(t.split(/\s+/).length>3)return false;
+  if(/[다요네죠까니]$/.test(t))return false;
+  for(var i=0;i<GEND.length;i++)if(t.endsWith(GEND[i][0]))return false;
+  if(gJong(t.slice(-1))===16){
+    if(/(함|됨|임)$/.test(t))return false;
+    var tk=t.split(/\s+/);
+    if(tk.length===1)return [...t].length<=4;
+    /* '인사 밝음', '친구 도움'은 키워드, '책을 읽음', '풀어 냄'은 문장 */
+    var prev=tk[tk.length-2];
+    if(/(을|를|이|가|은|는|에|에서|으로|로|와|과|어|아|여|게)$/.test(prev))return false;
+    return true;
+  }
+  return true;
+}
+/* 쉼표·가운뎃점으로 나열한 짧은 키워드는 낱개로 나눈다 */
+function gWordUnits(t){
+  var s=String(t||'').trim();
+  var parts=s.split(/\s*[,、·;]\s*/).filter(function(x){return x});
+  if(parts.length>1&&parts.every(function(x){return [...x].length<=10}))return parts;
+  return [s];
+}
+/* 키워드 하나 → 서술형 문장 재료 */
+function gKwi(c){
+  var t=String(c||'').replace(/[.。…]+$/,'').trim();
+  var toks=t.split(/\s+/),last=toks[toks.length-1]||'',adv=gAdvOf(last);
+  if(adv&&toks.length>1){
+    var obj=toks.slice(0,-1).join(' '),vb=GOBJ[obj]||'하는',o=gWithJosa(obj,'을/를');
+    return {n:obj,c:o+' '+adv+' '+vb.replace(/는$/,'며'),a:o+' '+adv+' '+vb,s:o+' '+adv+' '+vb+' 모습을 보임.',area:gArea(obj),neg:0,label:t};
+  }
+  if(toks.length>1&&GQUAL[last]){
+    var oq=toks.slice(0,-1).join(' ');
+    return {n:oq,c:gWithJosa(oq,'이/가')+' '+GQUAL[last]+' 편이며',a:gWithJosa(oq,'이/가')+' '+GQUAL[last]+' 편인',s:gWithJosa(oq,'이/가')+' '+GQUAL[last]+' 편임.',area:gArea(oq),neg:0,label:t};
+  }
+  if(toks.length>1&&GINT[last]){
+    var oi2=toks.slice(0,-1).join(' ');
+    return {n:oi2,c:oi2+'에 '+GINT[last]+' 모습을 보이며',a:oi2+'에 '+GINT[last]+' 모습을 보이는',s:oi2+'에 '+GINT[last]+' 모습을 보임.',area:'특기·진로·흥미',neg:0,label:t};
+  }
+  if(toks.length>1&&GHG[last]){
+    var oh=toks.slice(0,-1).join(' ');
+    return {n:oh,c:gWithJosa(oh,'이/가')+' '+GHG[last]+' 모습을 보이며',a:gWithJosa(oh,'이/가')+' '+GHG[last]+' 모습을 보이는',s:gWithJosa(oh,'이/가')+' '+GHG[last]+' 모습을 보임.',area:gArea(oh),neg:0,label:t};
+  }
+  var e=gKwFind(t);
+  if(e)return {n:e.n||t,c:e.c,a:e.a,s:e.s,area:e.area||gArea(t),neg:e.neg?1:0,label:t};
+  if(adv)return {n:t,c:'맡은 일을 '+adv+' 해내며',a:'맡은 일을 '+adv+' 해내는',s:'맡은 일을 '+adv+' 해내는 모습을 보임.',area:'인성·생활',neg:0,label:t};
+  if(/기$/.test(last))return {n:t,c:t+'를 하며',a:t+'를 하는',s:t+'를 하는 모습을 보임.',area:gArea(t),neg:0,label:t};
+  var j=gWithJosa(t,'과/와');
+  return {n:t,c:j+' 관련한 활동에 참여하며',a:j+' 관련한 활동에 참여하는',s:j+' 관련한 활동에 참여하는 모습을 보임.',area:gArea(t),neg:0,label:t};
+}
+/* 같은 영역 키워드 → 한 문장 */
+function gKwGroup(list){
+  if(!list.length)return '';
+  if(list.length===1&&list[0].s)return list[0].s;
+  var ph=list.map(function(it,i){return i<list.length-1?it.c:it.a}).join(' ');
+  return ph+' '+GKWTAIL[list[0].area];
+}
+/* 지도가 필요했던 키워드 → 교육적 서술 */
+function gKwNegSent(list){
+  if(!list.length)return '';
+  if(list.length===1)return list[0].s||(list[0].a+' 등 지도가 필요한 모습이 보이기도 하였으나, 안내에 따라 고치려는 모습을 보임.');
+  return list.map(function(it){return it.n}).join(', ')+' 등 지도가 필요한 모습이 보이기도 하였으나, 안내에 따라 고치려는 모습을 보임.';
+}
 var gNormS=function(s){return String(s).replace(/[^가-힣A-Za-z0-9]/g,'')};
 function gBig(s){var a=gNormS(s),m=new Set();for(var i=0;i<a.length-1;i++)m.add(a.slice(i,i+2));return m}
 function gSim(a,b){var A=gBig(a),B=gBig(b);if(!A.size||!B.size)return 0;var c=0;A.forEach(function(x){if(B.has(x))c++});return c/(A.size+B.size-c)}
@@ -953,21 +1132,34 @@ function gDateEarly(d,lo,hi){
 function gBuild(recs,opt){
   var o=Object.assign({name:'',len:300,tone:'담백',focus:'균형',noNeg:false},opt||{});
   var rs=[].concat(recs).sort(function(a,b){return String(a.date).localeCompare(String(b.date))||((a.created||0)-(b.created||0))});
-  var items=[],dropped=[];
+  var items=[],kws=[],dropped=[];
   for(var ri=0;ri<rs.length;ri++){
     var r=rs[ri];
     var sents=splitS(String(r.text||''));
     for(var si=0;si<sents.length;si++){
-      var c=gClean(sents[si],o.name);
-      if(c.length<4)continue;
-      var banned=null;
-      for(var bi=0;bi<BANNED.length;bi++){if(BANNED[bi][0].test(c)){banned=BANNED[bi];break}}
-      if(banned){dropped.push({s:c,why:'기재 금지 · '+banned[1]});continue}
-      var neg=(r.tone==='지도필요')||NEG.test(c);
-      if(o.noNeg&&neg){dropped.push({s:c,why:'지도·부정 기록'});continue}
-      var s=gNom(c);
-      if(!s||s.length<4)continue;
-      items.push({s:s,area:gArea(s),tone:r.tone,neg:neg,date:String(r.date||''),c:c,used:false,kws:gKws(s)});
+      var units=gWordUnits(sents[si]);
+      for(var ui=0;ui<units.length;ui++){
+        var c=gClean(units[ui],o.name);
+        if(!c)continue;
+        var banned=null;
+        for(var bi=0;bi<BANNED.length;bi++){if(BANNED[bi][0].test(c)){banned=BANNED[bi];break}}
+        if(banned){dropped.push({s:c,why:'기재 금지 · '+banned[1]});continue}
+        var neg=(r.tone==='지도필요')||NEG.test(c);
+        /* 서술어 없이 적은 짧은 키워드·명사구 */
+        if(gWordish(c)){
+          if([...c].length<2)continue;
+          var kwk=gKwi(c);
+          if(kwk.neg)neg=true;
+          if(o.noNeg&&neg){dropped.push({s:c,why:'지도·부정 기록'});continue}
+          kws.push({n:kwk.n,c:kwk.c,a:kwk.a,s:kwk.s,area:kwk.area||gArea(c),tone:r.tone,neg:neg,date:String(r.date||''),src:c,label:kwk.label});
+          continue;
+        }
+        if([...c].length<4)continue;
+        if(o.noNeg&&neg){dropped.push({s:c,why:'지도·부정 기록'});continue}
+        var s=gNom(c);
+        if(!s||[...s].length<4)continue;
+        items.push({s:s,area:gArea(s),tone:r.tone,neg:neg,date:String(r.date||''),c:c,used:false,kws:gKws(s)});
+      }
     }
   }
   /* 중복 정리 */
@@ -977,6 +1169,13 @@ function gBuild(recs,opt){
     for(var kk=0;kk<keep.length;kk++){if(gSim(keep[kk].s,it.s)>=0.7){dup=keep[kk];break}}
     if(dup){dropped.push({s:it.s,why:'중복'});if(it.s.length>dup.s.length)dup.s=it.s;continue}
     keep.push(it);
+  }
+  /* 키워드 항목 중복 정리 (같은 키워드는 한 번만) */
+  var kwKeep=[],kwSeen={};
+  for(var kqi=0;kqi<kws.length;kqi++){
+    var kh=gNormS(kws[kqi].label)+'|'+(kws[kqi].neg?1:0);
+    if(kwSeen[kh]){dropped.push({s:kws[kqi].src,why:'중복'});continue}
+    kwSeen[kh]=1;kwKeep.push(kws[kqi]);
   }
   var ds=keep.map(function(x){return x.date}).sort();
   var dmin=ds[0]||'',dmax=ds[ds.length-1]||'';
@@ -1020,7 +1219,32 @@ function gBuild(recs,opt){
   var groups={};GORDER.forEach(function(k){groups[k]=[]});
   pool.forEach(function(it){groups[it.area].push(it)});
   GORDER.forEach(function(k){groups[k].sort(function(a,b){return score(b)-score(a)})});
+  /* 키워드 → 영역별 한 문장으로 묶기 (분량이 모자라면 더 압축해 모든 키워드를 담는다) */
   var target=Math.min(MAXC,Math.max(120,+o.len||300));
+  var poss=kwKeep.filter(function(x){return !x.neg}),negk=kwKeep.filter(function(x){return x.neg});
+  var negTxt=negk.length?gKwNegSent(negk):'';
+  var kwBudget=Math.max(70,Math.min(target-50,Math.round(target*0.9)));
+  var kwSeq=[],kwUsed=0,kwLevel=0;
+  for(var lv=0;lv<4;lv++){
+    kwSeq=[];kwUsed=0;
+    if(lv<2){
+      for(var ai=0;ai<GORDER.length;ai++){
+        var alist=poss.filter(function(x){return x.area===GORDER[ai]});
+        if(!alist.length)continue;
+        kwSeq.push({area:GORDER[ai],date:alist[0].date,neg:false,kw:true,
+          text:lv===0?gKwGroup(alist):(alist.map(function(x){return x.n}).join(', ')+' '+GKWTAIL[GORDER[ai]])});
+        kwUsed+=alist.length;
+      }
+    }else if(poss.length){
+      kwSeq.push({area:poss[0].area,date:poss[0].date,neg:false,kw:true,
+        text:poss.map(function(x){return x.n}).join(lv===2?', ':'·')+' 등 학교생활 전반에서 고른 모습을 보임.'});
+      kwUsed+=poss.length;
+    }
+    if(negTxt){kwSeq.push({area:negk[0].area,date:negk[0].date,text:negTxt,neg:true,kw:true});kwUsed+=negk.length}
+    var ksum=0;for(var ks=0;ks<kwSeq.length;ks++)ksum+=[...kwSeq[ks].text].length+(ks?1:0);
+    if(ksum<=kwBudget)break;
+  }
+  kwLevel=Math.min(lv,3);
   var picked=[];var len=0,blen=0;
   /* 문장 하나를 더 넣어도 300자·900바이트를 넘지 않는지 (글자 수와 바이트 모두 확인) */
   var fits=function(txt){
@@ -1031,12 +1255,15 @@ function gBuild(recs,opt){
     len+=(len?1:0)+[...txt].length;
     blen+=(blen?1:0)+bytes(txt);
   };
+  /* 키워드는 기록보기에 적은 내용 그대로이므로 하나도 빠짐없이 먼저 넣는다 */
+  var seq=[];
+  for(var kq=0;kq<kwSeq.length;kq++){seq.push(kwSeq[kq]);take(kwSeq[kq].text)}
   var usedGrowth=[];
   /* 변화 문장은 우선순위가 높다(교육적 관점 서술) */
   var gOrder=growth.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
   for(var gq=0;gq<gOrder.length;gq++){
     var g=gOrder[gq];
-    if(fits(g.text)){usedGrowth.push(g);take(g.text)}
+    if(fits(g.text)){usedGrowth.push(g);seq.push({area:g.area,date:g.date,text:g.text,growth:g,neg:true});take(g.text)}
   }
   var progress=true;
   while(progress&&len<target){
@@ -1046,14 +1273,11 @@ function gBuild(recs,opt){
       for(var qi=0;qi<q.length;qi++){
         var it2=q[qi];
         if(it2.taken)continue;
-        if(fits(it2.s)){picked.push(it2);it2.taken=true;take(it2.s);progress=true;break}
+        if(fits(it2.s)){picked.push(it2);it2.taken=true;seq.push({area:it2.area,date:it2.date,text:it2.s,neg:it2.neg,src:it2});take(it2.s);progress=true;break}
       }
     }
   }
-  /* 배열: 변화 문장 → 영역 순서 */
-  var seq=[];
-  usedGrowth.forEach(function(g){seq.push({area:g.area,date:g.date,text:g.text,growth:g,neg:true})});
-  picked.forEach(function(it){seq.push({area:it.area,date:it.date,text:it.s,neg:it.neg,src:it})});
+  /* 배열: 영역 순서 */
   seq.sort(function(a,b){
     var d=GORDER.indexOf(a.area)-GORDER.indexOf(b.area);
     return d||String(a.date).localeCompare(String(b.date));
@@ -1071,9 +1295,10 @@ function gBuild(recs,opt){
   var negLeft=seq.filter(function(e){return e.neg}).length;
   return {
     text:out,sentences:seq.map(function(e){return e.text}),
-    dropped:dropped,used:seq.length,total:items.length,
+    dropped:dropped,used:kwUsed+usedGrowth.length+picked.length,total:items.length+kwKeep.length,
+    kwTotal:kwKeep.length,kwUsed:kwUsed,kwLevel:kwLevel,
     chars:[...out].length,bytes:bytes(out),areas:areas,target:target,
-    short:out.length<target*0.55,negs:negLeft,changed:usedGrowth.length,
+    short:!kwKeep.length&&out.length<target*0.55,negs:negLeft,changed:usedGrowth.length,
     growthLog:usedGrowth.map(function(g){return {neg:g.s,pos:g.s2,date:g.date,date2:g.date2}})
   };
 }
@@ -1169,6 +1394,7 @@ function gDraftFor(no,per){
 function gSummaryHTML(res,no){
   var parts=[];
   parts.push('<b>관찰 문장 '+res.total+'개</b> 중 '+res.used+'개 사용');
+  if(res.kwTotal)parts.push('<b>키워드 '+res.kwTotal+'개</b> '+(res.kwUsed>=res.kwTotal?'모두 문장으로 반영':'중 '+res.kwUsed+'개만 반영'));
   if(res.changed)parts.push('<b>변화 문장 '+res.changed+'개</b>(지도 후 좋아진 기록)');
   var banned=res.dropped.filter(function(x){return x.why.indexOf('기재 금지')>=0}).length;
   var negOut=res.dropped.filter(function(x){return x.why.indexOf('지도·부정')>=0}).length;
@@ -1210,7 +1436,7 @@ function renderDrafts(){
     var meta=(S.dmeta&&S.dmeta[s.no])||null;
     var open=!!(gOpen&&gOpen[s.no]);
     var tag=d?('<span class="tag t-칭찬">초안 '+cc.n+'자 · '+cc.b+'B</span>'):'<span class="tag">초안 없음</span>';
-    var sub=meta?('<span class="gsum">'+(meta.changed?'변화 문장 '+meta.changed+'개 · ':'')+(meta.negs?'지도 기록 '+meta.negs+'건 포함 · ':'')+'관찰 문장 '+meta.total+'개 중 '+meta.used+'개 사용</span>'):'';
+    var sub=meta?('<span class="gsum">'+(meta.kw&&meta.kw.total?'키워드 '+meta.kw.total+'개 '+(meta.kw.used>=meta.kw.total?'모두 반영':'중 '+meta.kw.used+'개 반영')+' · ':'')+(meta.changed?'변화 문장 '+meta.changed+'개 · ':'')+(meta.negs?'지도 기록 '+meta.negs+'건 포함 · ':'')+'관찰 문장 '+meta.total+'개 중 '+meta.used+'개 사용</span>'):'';
     var prev=!open&&d?('<p class="gprev">'+esc(d.slice(0,110))+(d.length>110?'…':'')+'</p>'):'';
     var body=open?('<textarea class="gt" data-no="'+esc(s.no)+'" placeholder="여기에 직접 써도 돼요">'+esc(d)+'</textarea>'+
       '<div class="gic" data-for="'+esc(s.no)+'"><span class="gauge">'+gGauge(cc.b).replace(/^<span class="gauge[^"]*"><i/,'<i')+'</span><span class="gict">'+cc.n+'자 · '+cc.b+'/'+MAXB+'바이트</span></div>'):'';
@@ -1240,13 +1466,14 @@ function gPutDraft(no,text,meta){
   if(meta)S.dmeta[no]=meta;
   store['d_'+key(no)]={kind:'draft',no:no,text:text,meta:S.dmeta[no],updated:Date.now()};
   saveStore();
+  renderDrafts();
 }
 async function gMakeOne(no,quiet){
   var rs=recsOf(no,range(S.gper||'year'));
   if(!rs.length){if(!quiet)toast('이 기간에 관찰 기록이 없어요');return null}
   var res=gBuild(rs,{name:nameOf(no),len:S.glen,tone:S.gtone,focus:S.gfocus,noNeg:S.noNeg});
   if(!res.text.trim()){toast('기재 지침으로 뺀 문장이 많아 남는 내용이 없어요. 기록을 더 쌓아 주세요');return null}
-  gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,at:Date.now()});
+  gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,kw:{total:res.kwTotal,used:res.kwUsed},at:Date.now()});
   return res;
 }
 async function gMakeAll(){
@@ -1333,7 +1560,7 @@ if(dGenEl)dGenEl.onclick=async function(){
   }
   delete b.dataset.sure;b.textContent='기록으로 초안 만들기';
   ta.value=res.text;countDraft();
-  gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,at:Date.now()});
+  gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,kw:{total:res.kwTotal,used:res.kwUsed},at:Date.now()});
   var noteEl=$('#dGenNote');
   if(noteEl){
     noteEl.innerHTML=gSummaryHTML(res,no)+gDropHTML(res)+gNotesHTML(gScan(res.text,no));
@@ -1409,7 +1636,7 @@ function gInitOpts(){
 }
 gInitOpts();
 /* 테스트·점검용 공개 */
-window.S=S;window.GD={state:function(){return S},storeRef:function(){return store},nom:gNom,clean:gClean,area:gArea,build:gBuild,scan:gScan,sim:gSim,bytes:bytes,opts:function(){return {len:S.glen,tone:S.gtone,focus:S.gfocus,per:S.gper}}};
+window.S=S;window.GD={state:function(){return S},storeRef:function(){return store},nom:gNom,clean:gClean,area:gArea,build:gBuild,scan:gScan,sim:gSim,bytes:bytes,kw:gKwi,wordish:gWordish,wordunits:gWordUnits,kwfind:gKwFind,kwsent:gKwGroup,kwneg:gKwNegSent,opts:function(){return {len:S.glen,tone:S.gtone,focus:S.gfocus,per:S.gper}}};
 
 window.__mTick=function(){var t=document.getElementById('mText'),c=document.getElementById('mChk');if(!t||!c)return;var sc=gScan(t.value,'');c.className='dchk'+(t.value.trim()?' bad':'');c.innerHTML=t.value.trim()?('<b>기재 지침 자가점검</b> '+gChipsHTML(sc)+gNotesHTML(sc)):''};
 
