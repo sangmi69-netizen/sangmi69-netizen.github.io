@@ -1245,6 +1245,7 @@ function gBuild(recs,opt){
     if(ksum<=kwBudget)break;
   }
   kwLevel=Math.min(lv,3);
+  var kwTexts=kwSeq.map(function(e){return e.text});
   var picked=[];var len=0,blen=0;
   /* 문장 하나를 더 넣어도 300자·900바이트를 넘지 않는지 (글자 수와 바이트 모두 확인) */
   var fits=function(txt){
@@ -1273,6 +1274,10 @@ function gBuild(recs,opt){
       for(var qi=0;qi<q.length;qi++){
         var it2=q[qi];
         if(it2.taken)continue;
+        /* 이미 키워드로 문장화한 내용과 겹치면 넣지 않는다 */
+        var dupkw=false;
+        for(var kt=0;kt<kwTexts.length;kt++){if(gSim(kwTexts[kt],it2.s)>=0.7){dupkw=true;break}}
+        if(dupkw){it2.taken=true;dropped.push({s:it2.s,why:'중복'});continue}
         if(fits(it2.s)){picked.push(it2);it2.taken=true;seq.push({area:it2.area,date:it2.date,text:it2.s,neg:it2.neg,src:it2});take(it2.s);progress=true;break}
       }
     }
