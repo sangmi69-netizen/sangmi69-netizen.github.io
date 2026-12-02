@@ -198,62 +198,51 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 @media(min-width:760px){.top .hname{align-self:baseline}}
 @media(max-width:430px){.top .hname{font-size:11px;letter-spacing:0}.top{gap:8px 14px}}
 
-/* 학생 연락처 — 이름 오른쪽에 학생·보호자 번호, 번호를 누르면 통화·문자 */
-.ctcard{margin-top:18px}
-.ctbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
-.ctbar h2{margin:0 0 4px}
-.ctbar .autosave{margin-inline-start:auto}
+/* ── 학생 연락처·보호자 연락처 — Google Keep처럼 한 줄에 한 명 ── */
+#s-tel,#s-ptel{max-width:560px}
+.ctwrap{background:rgba(255,255,255,.72);border:1px solid var(--rule);border-radius:14px;padding:9px 10px 7px;margin-top:2px;box-shadow:0 1px 2px rgba(20,60,80,.06)}
+.ctbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.cttitle{font:700 16.5px/1.25 "AppleMyungjo","Batang","Nanum Myeongjo",serif;margin:0;white-space:nowrap}
+.ctcnt{font:600 12.5px/1.2 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--mute);margin-inline-start:1px;white-space:nowrap}
+.cttoggle{margin-inline-start:auto;flex:none;min-height:30px;padding:3px 11px;border:1px solid var(--rule);border-radius:999px;background:var(--chip);color:var(--ink);font:600 12.5px/1.2 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;cursor:pointer}
+.cttoggle[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ctpanel{margin:8px 0 6px;padding:9px 10px 10px;border:1px dashed var(--rule);border-radius:10px;background:var(--chip)}
+.ctpanel[hidden]{display:none}
+.ctlab{display:block;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--mute);margin:0 0 6px}
+.ctlab b{color:var(--ink)}
+.ctpaste{min-height:88px;max-height:240px;font-size:15px;line-height:1.55;padding:8px 10px;background:#fff;resize:none;overflow:auto}
+.ctprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ctprow .btn{min-height:38px;padding:6px 16px;font-size:14.5px}
+.ctpmsg{flex:1 1 9em;font-size:12.5px;line-height:1.4;color:var(--mute)}
+.ctpmsg.warn{color:var(--red)}
+.ctphint{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:var(--mute);word-break:keep-all}
+.ctlist{list-style:none;margin:5px 0 0;padding:0}
+.crow{display:grid;grid-template-columns:1.9em minmax(0,5.2em) minmax(0,1fr) 2.6em;gap:0 8px;align-items:center;min-height:35px;padding:0 2px;border-top:1px solid rgba(27,33,48,.09)}
+.crow:first-child{border-top:0}
+.cno{font-size:12px;color:var(--mute);text-align:end;font-variant-numeric:tabular-nums}
+.cnm{font-size:15.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cph{display:inline-flex;align-items:center;justify-self:start;min-height:32px;padding:0 1px;font-size:15px;line-height:1.2;color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;white-space:nowrap;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+.cph.none{font-size:11.5px;font-weight:500;color:var(--mute);text-decoration:none}
+.csms{display:inline-flex;align-items:center;justify-self:end;min-height:32px;font-size:10.5px;line-height:1.2;color:var(--mute);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.csms.off{visibility:hidden}
+.ctnote{margin:6px 2px 0;font-size:12px;line-height:1.45;color:var(--mute);word-break:keep-all}
+.ctnote:empty{display:none}
+.ctempty{margin:8px 2px;font-size:13px;line-height:1.5;color:var(--mute);list-style:none;word-break:keep-all}
+.ctempty b{color:var(--ink)}
+@media(max-width:600px){
+  .ctwrap{padding:8px 8px 6px;border-radius:12px}
+  .cttitle{font-size:16px}
+  .crow{min-height:34px;gap:0 6px;grid-template-columns:1.7em minmax(0,4.9em) minmax(0,1fr) 2.4em}
+  .cnm{font-size:15px}
+  .cph{font-size:14.5px}
+  .ctpaste{min-height:80px;font-size:16px}
+}
+@media(max-width:360px){.cttitle{font-size:15px}.ctcnt{font-size:12px}.cttoggle{padding:3px 9px;font-size:12px}}
+/* 자동 저장 표시(초안)가 hidden 일 때는 보이지 않게 — .autosave 의 display 를 이긴다 */
 .autosave[hidden]{display:none}
-#s-roster .cols{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
-@media(max-width:1100px){#s-roster .cols{grid-template-columns:minmax(0,1fr)}}
-.cthead,#ctList .ctrow{display:grid;grid-template-columns:8.5em minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center}
-.cthead{font-size:12px;font-weight:600;color:var(--mute);border-bottom:1px solid var(--rule);padding:12px 0 6px;margin-top:10px}
-#ctList .ctrow{border-bottom:1px dashed var(--rule);padding:7px 0}
-#ctList .ctrow:last-child{border-bottom:0}
-#ctList .ctwho{display:flex;gap:6px;align-items:baseline;min-width:0}
-#ctList .ctwho .n{font-size:12px;color:var(--mute);flex:none}
-#ctList .ctwho b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ctcell{display:flex;align-items:center;gap:6px;min-width:0}
-.ctcell .cl{display:none;font-size:12px;color:var(--mute);flex:none;width:3.2em}
-.ctcell input{min-height:40px;padding:7px 10px;font-size:15px;flex:1;min-width:0}
-.ctcell a.tel{min-height:40px;padding:6px 9px;font-size:13.5px;gap:5px;flex:0 1 auto;min-width:0;max-width:100%}
-.ctcell a.tel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ctcell a.sms{min-height:40px;padding:6px 9px;font-size:13px;flex:none}
-.ctpen{min-height:38px;padding:4px 5px;border:0;background:none;color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;flex:none}
-.ctpen:hover{color:var(--ink)}
-.ctraw{font-size:14px;color:var(--mute);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline dotted var(--rule);text-underline-offset:3px}
 /* 맨 아래 안내 — 외부 전송 없음·초안 참고용 */
 .footnote{margin:10px 2px 0;font-size:12px;line-height:1.55;color:var(--mute);text-align:center;word-break:keep-all;text-wrap:pretty}
 @media(max-width:600px){.footnote{font-size:11.5px;margin-top:8px}}
-@media(max-width:600px){
-  .ctcard{padding:14px}
-  .cthead{display:none}
-  #ctList .ctrow{grid-template-columns:minmax(0,1fr);gap:5px;padding:10px 0}
-  #ctList .ctwho{font-size:16px;padding-bottom:1px}
-  .ctcell .cl{display:block}
-  .ctcell a.tel{font-size:13.5px;padding:6px 10px;gap:5px}
-  .ctcell a.sms{font-size:13px;padding:6px 10px}
-}
-
-/* 연락처 탭은 넓은 화면에서도 한 줄이 너무 길어지지 않게 */
-#s-contacts{max-width:900px}
-
-/* 연락처 일괄 붙여넣기 — 엑셀·시트에서 복사해 한 번에 */
-.ctbulk{margin:12px 0 2px;padding:12px 13px 13px;border:1px dashed var(--rule);border-radius:10px;background:var(--chip)}
-.ctbulk .lab{margin:0 0 6px;font-size:13px}
-.ctbulk .lab + textarea{margin-bottom:10px}
-.ctbulk textarea{min-height:84px;max-height:260px;resize:vertical;font-size:15px;line-height:1.5;padding:8px 10px}
-.ctbulk .bhint{margin:0 0 10px;font-size:13px;line-height:1.5}
-.ctbulk .brow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
-.ctbulk .btn{min-height:42px;padding:8px 16px}
-.ctbulk .bmsg{font-size:13.5px;color:var(--mute);flex:1 1 12em;min-width:0}
-.ctbulk .bmsg.ok{color:var(--ink)}
-.ctbulk .bmsg.warn{color:var(--red)}
-@media(max-width:600px){
-  .ctbulk{padding:11px 11px 12px}
-  .ctbulk textarea{min-height:76px;font-size:16px}
-  .ctbulk .btn{width:100%}
-}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="bg" aria-hidden="true"></div>
 <div id="lock" class="on" role="dialog" aria-modal="true" aria-labelledby="lT">
@@ -269,7 +258,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
       <div class="pinmenu" id="pinMenu" hidden><h2>앱 잠금 암호 <span class="muted">(선택)</span></h2><p id="pinState"></p>
       <div class="row"><button class="btn sm pri" id="pinSet">암호 설정</button><button class="btn sm" id="pinChange">암호 변경</button><button class="btn sm" id="pinOff">암호 해제</button><button class="btn sm" id="pinNow">지금 잠그기</button></div>
       <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><span class="hname">음악교사 이상미<span class="hupd">(<span id="hupd">2026.12.03</span>.업데이트)</span></span><span class="stats" id="stats"></span></div>
-  <nav id="nav"><a href="#write">기록하기</a><a href="#students">개인별 초안</a><a href="#drafts">학급별 초안</a><a href="#counsel">학부모 상담</a><a href="#result">관찰 결과표</a><a href="#roster">학급 명단</a><a href="#contacts">연락처</a></nav>
+  <nav id="nav"><a href="#write">기록하기</a><a href="#students">개인별 초안</a><a href="#drafts">학급별 초안</a><a href="#counsel">학부모 상담</a><a href="#result">관찰 결과표</a><a href="#roster">학급 명단</a><a href="#tel">학생 연락처</a><a href="#ptel">보호자 연락처</a></nav>
   <div class="note" id="note"></div>
 </div></header>
 <main class="band"><div class="wrap">
@@ -396,24 +385,31 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
   </div>
   <div id="gList"></div>
 </section>
-<section id="s-contacts">
-  <h2>연락처</h2>
-  <p class="muted">학급 명단에 등록한 학생 순서대로 학생·보호자 번호를 넣어 두면, 번호를 눌러 바로 전화하거나 문자를 보낼 수 있어요. 엑셀이나 나이스에서 복사해 한 번에 넣을 수도 있어요.</p>
-    <div class="card ctcard">
-      <div class="ctbar"><h2>학생 연락처</h2><span class="autosave" id="ctSaved" hidden aria-live="polite"></span></div>
-      <p class="muted">이름 오른쪽에 학생·보호자 휴대폰 번호를 넣어 두면, 저장된 번호를 눌러 바로 전화하거나 문자를 보낼 수 있어요. 숫자만 넣어도 <b>010-1234-5678</b> 모양으로 맞춰 주고, 번호를 고치려면 <b>수정</b>을 누르면 돼요. 번호는 관찰 기록·명단과 같이 <b>이 기기에만</b> 저장되어 밖으로 보내지 않고, 백업 파일에도 함께 담겨요.</p>
-      <div class="ctbulk">
-        <div class="lab" id="ctPasteTelLab">학생 연락처 붙여넣기 — 한 줄에 한 명</div>
-        <textarea id="ctPasteTel" autocomplete="off" spellcheck="false" aria-labelledby="ctPasteTelLab" placeholder="1 010-1234-5678&#10;2 010-2345-6789&#10;3 010-3456-7890"></textarea>
-        <div class="lab" id="ctPastePtelLab">보호자 연락처 붙여넣기 — 한 줄에 한 명</div>
-        <textarea id="ctPastePtel" autocomplete="off" spellcheck="false" aria-labelledby="ctPastePtelLab" placeholder="1 010-9876-5432&#10;2 010-8765-4321&#10;3 010-7654-3210"></textarea>
-        <p class="muted bhint">엑셀이나 나이스에서 <b>번호·연락처 두 열</b>이나 <b>연락처 열만</b> 복사해 그대로 붙여넣어도 됩니다. 번호를 빼면 명단 순서대로 들어가요.</p>
-        <div class="brow"><button class="btn pri" id="ctApply" type="button">연락처 일괄 적용</button><span class="bmsg" id="ctBulkMsg" role="status" aria-live="polite"></span></div>
-      </div>
-      <div class="cthead" aria-hidden="true"><span>이름</span><span>학생 연락처</span><span>보호자 연락처</span></div>
-      <div id="ctList"></div>
-      <p class="muted" id="ctMsg" style="margin:8px 0 0"></p>
+<section id="s-tel" class="ctsec">
+  <div class="ctwrap">
+    <div class="ctbar"><h2 class="cttitle">학생 연락처<span class="ctcnt" id="telCnt"></span></h2><button type="button" class="cttoggle" id="telToggle" aria-expanded="false" aria-controls="telPanel">붙여넣기·수정</button></div>
+    <div class="ctpanel" id="telPanel" hidden>
+      <label class="ctlab" for="telPaste">학생 명단을 그대로 붙여넣으세요 — <b>1 김민준 010-1234-5678</b>처럼 한 줄에 한 명</label>
+      <textarea class="ctpaste" id="telPaste" rows="4" autocomplete="off" spellcheck="false" placeholder="1 김민준 010-1234-5678&#10;2 이서연 010-2345-6789&#10;3 박도윤 010-3456-7890"></textarea>
+      <div class="ctprow"><button type="button" class="btn pri" id="telSave">저장</button><button type="button" class="btn" id="telShut">닫기</button><span class="ctpmsg" id="telMsg" role="status" aria-live="polite"></span></div>
+      <p class="ctphint">엑셀에서 <b>번호·전화번호 두 열</b>이나 <b>전화번호 열만</b> 복사해 붙여넣어도 돼요. 학급 명단이 비어 있으면 붙여넣은 <b>이름·번호로 명단도 함께</b> 만들어요.</p>
     </div>
+    <ul class="ctlist" id="telList"></ul>
+    <p class="ctnote" id="telNote" role="status" aria-live="polite"></p>
+  </div>
+</section>
+<section id="s-ptel" class="ctsec">
+  <div class="ctwrap">
+    <div class="ctbar"><h2 class="cttitle">보호자 연락처<span class="ctcnt" id="ptelCnt"></span></h2><button type="button" class="cttoggle" id="ptelToggle" aria-expanded="false" aria-controls="ptelPanel">붙여넣기·수정</button></div>
+    <div class="ctpanel" id="ptelPanel" hidden>
+      <label class="ctlab" for="ptelPaste">보호자 번호를 붙여넣으세요 — 이름은 <b>학생 이름</b> 그대로 (예: <b>1 김민준 010-1234-5678</b>)</label>
+      <textarea class="ctpaste" id="ptelPaste" rows="4" autocomplete="off" spellcheck="false" placeholder="1 김민준 010-1234-5678&#10;2 이서연 010-2345-6789&#10;3 박도윤 010-3456-7890"></textarea>
+      <div class="ctprow"><button type="button" class="btn pri" id="ptelSave">저장</button><button type="button" class="btn" id="ptelShut">닫기</button><span class="ctpmsg" id="ptelMsg" role="status" aria-live="polite"></span></div>
+      <p class="ctphint">엑셀에서 <b>번호·전화번호 두 열</b>이나 <b>전화번호 열만</b> 복사해 붙여넣어도 돼요. 학급 명단이 비어 있으면 붙여넣은 <b>이름·번호로 명단도 함께</b> 만들어요.</p>
+    </div>
+    <ul class="ctlist" id="ptelList"></ul>
+    <p class="ctnote" id="ptelNote" role="status" aria-live="polite"></p>
+  </div>
 </section>
 <p class="credit">배경 그림 — 빈센트 반 고흐, 「꽃 피는 아몬드 나무」(Amandelbloesem), 1890, 반 고흐 미술관</p>
 <p class="footnote">※ 모든 기록은 외부 전송 없이 사용 중인 기기 브라우저에만 저장되며, 생성된 초안은 참고용으로 최종 내용은 교사 본인이 직접 확인·작성해야 합니다.</p>
@@ -446,7 +442,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 'use strict';{
 const CATS=['상담','생활지도','수업태도','교우관계','배려·봉사','책임·성실','리더십','진로·흥미','기타'];
 const TONES=['칭찬','관찰','지도필요'];
-const TABS=['write','students','drafts','counsel','result','roster','contacts'];
+const TABS=['write','students','drafts','counsel','result','roster','tel','ptel'];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -825,18 +821,22 @@ $('#rSave').onclick=async()=>{
     name=name.split(/\t/)[0].trim();if(!name||seen.has(no))continue;seen.add(no);const o=keep[no+'|'+name];students.push({no,name,tel:o?(o.tel||''):'',ptel:o?(o.ptel||''):''})}
   const limit=lim($('#rLimit').value);
   const lost=S.students.filter(s=>((s.tel||'')||(s.ptel||''))&&!students.some(x=>x.no===String(s.no)&&x.name===s.name)).length;
-  if(await put('roster',{cls:$('#rCls').value.trim(),students,limit,noNeg:S.noNeg})){$('#rMsg').textContent=`${students.length}명 저장했어요`+(lost?` · 이름이나 번호가 바뀐 ${lost}명의 연락처는 비웠어요.`:'')+(students.length?" · '연락처' 탭에 번호를 넣어 두면 바로 연결할 수 있어요.":'');if(!col)renderAll()}};
+  if(await put('roster',{cls:$('#rCls').value.trim(),students,limit,noNeg:S.noNeg})){$('#rMsg').textContent=`${students.length}명 저장했어요`+(lost?` · 이름이나 번호가 바뀐 ${lost}명의 연락처는 비웠어요.`:'')+(students.length?" · '학생 연락처' 탭에 번호를 넣어 두면 바로 연결할 수 있어요.":'');if(!col)renderAll()}};
 
-/* ── 학생·보호자 연락처 — 학급 명단 탭 ──────────────────────────────
-   이름 오른쪽에 학생(tel)·보호자(ptel) 번호. 번호를 누르면 통화(tel:)·문자(sms:).
-   번호는 명단(roster)과 함께 이 브라우저(localStorage)에만 저장하고 바깥으로 보내지 않는다.
-   숫자만 넣어도 010-1234-5678 모양으로 맞춘다. */
-let ctT=null,ctDirty=false,ctEdit=null;
-const ctKey=(no,f)=>String(no)+':'+f;
-const ctOf=(s,f)=>String((f==='tel'?s.tel:s.ptel)||'');
+/* ── 학생·보호자 연락처 — Google Keep처럼 한 줄에 한 명 ──────────────
+   두 탭 모두 `번호 + 학생 이름 + 전화번호`를 쓴다(학부모 이름은 받지 않는다).
+   번호를 누르면 전화(tel:), '문자'를 누르면 문자(sms:)가 열린다.
+   번호는 학급 명단(roster)과 함께 이 브라우저(localStorage)에만 저장하고 바깥으로 보내지 않는다. */
+let ctFlash={tel:'',ptel:''};
+const ctOpened={tel:false,ptel:false},ctTouched={tel:false,ptel:false};
+const ctEl=(f,suf)=>document.getElementById(f+suf);
+const ctStu=()=>[...S.students].sort(byNo);
+const ctVal=(s,f)=>String((f==='ptel'?s.ptel:s.tel)||'');
+const ctHas=f=>ctStu().filter(s=>ctVal(s,f)).length;
 const ctDigits=v=>String(v==null?'':v).replace(/[^0-9]/g,'');
 const ctHref=(v,kind)=>{const t=String(v==null?'':v).trim();return kind+':'+(t.charAt(0)==='+'?'+':'')+ctDigits(t)};
 const ctOk=v=>{const d=ctDigits(v);return d.length>=7&&d.length<=15};
+const ctName=n=>String(n||'').replace(/\([^)]*\)/g,'').replace(/\s+/g,'').replace(/(어머니|아버지|모친|부친|엄마|아빠|보호자|할머니|할아버지|외할머니|외할아버지)$/,'').trim();
 function fmtTel(v){
   const raw=String(v==null?'':v).trim();
   if(!raw)return '';
@@ -869,85 +869,51 @@ function fmtTel(v){
   if(d.length<=10)return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
   return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11);
 }
-const CT_PHONE='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.5 2.1L8.1 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2z"/></svg>';
-function ctStat(s){const el=$('#ctSaved');if(!el)return;
-  if(s==='hide'){el.hidden=true;el.textContent='';el.removeAttribute('data-s');return}
-  el.hidden=false;el.dataset.s=s;el.textContent=s==='ing'?'저장 중…':s==='err'?'저장하지 못했어요':'자동 저장됨'}
-function ctCount(){const msg=$('#ctMsg');if(!msg)return;const st=S.students;
-  const n=st.filter(s=>((s.tel||'')||(s.ptel||''))).length;
-  msg.textContent=!st.length?'':(n?`${st.length}명 중 ${n}명에게 연락처를 넣었어요.`:'번호를 넣으면 400ms 뒤 자동으로 저장돼요.')}
-function ctCellHTML(s,f){
-  const k=ctKey(s.no,f),v=ctOf(s,f),lab=f==='tel'?'학생':'보호자',who=esc(s.no)+'번 '+esc(s.name);
-  if(!v||ctEdit===k)
-    return '<span class="cl">'+lab+'</span><input class="ctin" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="done" data-in="'+esc(k)+'" value="'+esc(ctEdit===k?v:'')+'" placeholder="010-0000-0000" aria-label="'+who+' '+lab+' 연락처">';
-  const pen='<button type="button" class="ctpen" data-edit="'+esc(k)+'" aria-label="'+who+' '+lab+' 연락처 수정">수정</button>';
-  const shown=fmtTel(v);
-  if(!ctOk(v))return '<span class="cl">'+lab+'</span><span class="ctraw" title="전화번호를 다시 확인해 주세요">'+esc(shown)+'</span>'+pen;
-  return '<span class="cl">'+lab+'</span>'
-    +'<a class="tel ctnum" href="'+esc(ctHref(v,'tel'))+'" title="전화 걸기" aria-label="'+who+' '+lab+'에게 전화">'+CT_PHONE+'<span>'+esc(shown)+'</span></a>'
-    +'<a class="sms ctmsg" href="'+esc(ctHref(v,'sms'))+'" title="문자 보내기" aria-label="'+who+' '+lab+'에게 문자">문자</a>'
-    +pen;
+function ctRowHTML(s,f){
+  const v=ctVal(s,f),shown=fmtTel(v),who=esc(s.no)+'번 '+esc(s.name);
+  let ph,sms;
+  if(!v){ph='<span class="cph none">번호 없음</span>';sms='<span class="csms off">문자</span>'}
+  else if(!ctOk(v)){ph='<span class="cph none" title="전화번호를 다시 확인해 주세요">'+esc(shown||v)+'</span>';sms='<span class="csms off">문자</span>'}
+  else{
+    ph='<a class="cph" href="'+esc(ctHref(v,'tel'))+'" title="전화 걸기" aria-label="'+who+(f==='ptel'?' 보호자에게 전화':'에게 전화')+'">'+esc(shown)+'</a>';
+    sms='<a class="csms" href="'+esc(ctHref(v,'sms'))+'" title="문자 보내기" aria-label="'+who+(f==='ptel'?' 보호자에게 문자':'에게 문자')+'">문자</a>';
+  }
+  return '<li class="crow"><span class="cno">'+esc(s.no)+'</span><span class="cnm">'+esc(s.name)+'</span>'+ph+sms+'</li>';
 }
-function ctRowHTML(s){
-  return '<div class="ctrow"><span class="ctwho"><span class="n">'+esc(s.no)+'</span><b>'+esc(s.name)+'</b></span>'
-    +'<div class="ctcell" data-c="'+esc(ctKey(s.no,'tel'))+'">'+ctCellHTML(s,'tel')+'</div>'
-    +'<div class="ctcell" data-c="'+esc(ctKey(s.no,'ptel'))+'">'+ctCellHTML(s,'ptel')+'</div></div>';
+function ctNote(f,txt){
+  const el=ctEl(f,'Note');if(!el)return;
+  el.textContent=txt||'';
 }
-function renderContacts(force){
-  const list=$('#ctList');if(!list)return;
-  if(!force&&list.contains(document.activeElement))return;
-  const st=[...S.students].sort(byNo);
-  list.innerHTML=st.length?st.map(ctRowHTML).join(''):'<p class="empty">아직 명단이 없어요. <a href="#roster"><b>학급 명단</b></a> 탭에서 명단을 먼저 저장해 주세요.</p>';
-  ctCount();
+function ctRender(f){
+  const list=ctEl(f,'List');if(!list)return;
+  const st=ctStu(),n=ctHas(f),c=ctEl(f,'Cnt');
+  if(c)c.textContent=st.length?(n===st.length?' ('+st.length+'명)':' ('+n+'/'+st.length+'명)'):' (0명)';
+  list.innerHTML=st.length?st.map(s=>ctRowHTML(s,f)).join('')
+    :'<li class="ctempty">아직 학급 명단이 없어요. <b>1 김민준 010-1234-5678</b>처럼 붙여넣으면 학급 명단도 함께 만들어요.</li>';
+  if(ctFlash[f]){ctNote(f,ctFlash[f]);return}
+  if(st.length&&!n&&!ctOpened[f]){ctNote(f,'번호가 아직 없어요. 오른쪽 ‘붙여넣기·수정’을 눌러 명단을 붙여넣어 주세요.');return}
+  ctNote(f,'');
 }
-function ctCellOf(k){return [...document.querySelectorAll('#ctList .ctcell')].find(el=>el.dataset.c===k)||null}
-function ctPaint(k){const i=k.lastIndexOf(':'),no=k.slice(0,i),f=k.slice(i+1),s=S.students.find(x=>String(x.no)===no);
-  if(!s)return;const cell=ctCellOf(k);if(cell)cell.innerHTML=ctCellHTML(s,f)}
-function ctPut(k,v){const i=k.lastIndexOf(':'),no=k.slice(0,i),f=k.slice(i+1),s=S.students.find(x=>String(x.no)===no);
-  if(!s)return;if((f==='tel'?s.tel:s.ptel)===v)return;
-  if(f==='tel')s.tel=v;else s.ptel=v;
-  const r=store['roster'];
-  if(r&&Array.isArray(r.students)){const t=r.students.find(x=>String(x.no)===no);if(t){if(f==='tel')t.tel=v;else t.ptel=v}}
-  ctDirty=true;ctStat('ing');clearTimeout(ctT);ctT=setTimeout(ctFlush,400);}
-function ctFlush(){clearTimeout(ctT);ctT=null;if(!ctDirty)return true;
-  const prev=store['roster'];
-  store['roster']={cls:S.cls,students:S.students.map(s=>({no:String(s.no),name:s.name,tel:s.tel||'',ptel:s.ptel||''})),limit:S.limit,noNeg:S.noNeg};
-  if(!saveStore()){if(prev===undefined)delete store['roster'];else store['roster']=prev;ctDirty=false;ctStat('err');toast('저장 공간이 가득 찼어요. 오래된 기록을 정리해 주세요.');return false}
-  ctDirty=false;ctStat('ok');ctCount();return true}
-$('#ctList').addEventListener('input',e=>{
-  const el=e.target.closest('input[data-in]');if(!el)return;
-  const raw=el.value,caret=el.selectionStart==null?raw.length:el.selectionStart;
-  const want=raw.slice(0,caret).replace(/[^0-9]/g,'').length,f=fmtTel(raw);
-  if(f!==raw){el.value=f;
-    try{let pos=0,n=0;while(pos<f.length&&n<want){if(/[0-9]/.test(f.charAt(pos)))n++;pos++}el.setSelectionRange(pos,pos)}catch(err){}}
-  ctPut(el.dataset.in,el.value);
-});
-$('#ctList').addEventListener('focusout',e=>{
-  const el=e.target.closest('input[data-in]');if(!el)return;
-  const k=el.dataset.in,v=fmtTel(el.value.trim());
-  el.value=v;ctPut(k,v);ctFlush();
-  if(ctEdit===k)ctEdit=null;
-  ctPaint(k);
-});
-$('#ctList').addEventListener('click',e=>{
-  const ed=e.target.closest('[data-edit]');if(!ed)return;
-  e.preventDefault();const k=ed.dataset.edit;ctEdit=k;ctPaint(k);
-  const el=[...document.querySelectorAll('#ctList input[data-in]')].find(x=>x.dataset.in===k);
-  if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(err){}}
-});
-$('#ctList').addEventListener('keydown',e=>{
-  if(e.key!=='Enter')return;const el=e.target.closest('input[data-in]');if(!el)return;
-  e.preventDefault();el.blur();
-});
-window.addEventListener('pagehide',ctFlush);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)ctFlush()});
-
-/* ── 연락처 일괄 붙여넣기 — 엑셀·스프레드시트·나이스에서 복사해 한 번에 ──
-   연락처 열만 붙이면 명단 순서대로, 번호·연락처 두 열(3열 이상도) 붙이면 번호로 찾아 넣는다.
-   엑셀 숫자 서식으로 앞 0이 빠진 10자리(1012345678)는 010…으로 되살린다.
-   한쪽 칸이 비어 있으면 그쪽 기존 번호는 건드리지 않는다. 번호는 밖으로 보내지 않는다. */
-const ctHdrRx=/번호|전화|연락|휴대|핸드폰|이름|명단|학생|보호자|phone|tel|name/i;
+function renderContacts(){ctRender('tel');ctRender('ptel')}
+function ctFill(f){
+  const ta=ctEl(f,'Paste');if(!ta)return;
+  ta.value=ctStu().map(s=>{const v=ctVal(s,f);return s.no+' '+s.name+(v?' '+fmtTel(v):'')}).join('\n');
+  ctGrow(ta);try{ta.scrollTop=0}catch(e){}
+}
+function ctGrow(ta){try{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,240)+'px'}catch(e){}}
+function ctPanel(f,open,focus){
+  const p=ctEl(f,'Panel'),b=ctEl(f,'Toggle');if(!p)return;
+  ctOpened[f]=!!open;p.hidden=!open;
+  if(b){b.setAttribute('aria-expanded',open?'true':'false');b.textContent=open?'접기':'붙여넣기·수정'}
+  if(open){ctFill(f);const m=ctEl(f,'Msg');if(m){m.textContent='';m.className='ctpmsg'}
+    if(focus){const ta=ctEl(f,'Paste');if(ta){try{ta.focus()}catch(e){}}}}
+  ctRender(f);
+}
+/* ── 붙여넣기 한 줄 해석 ───────────────────────────────────────────────
+   `1 김민준 010-1234-5678` / `1 010-1234-5678` / `010-1234-5678` / 엑셀 두 열·한 열
+   번호·이름이 함께 있으면 이름으로 먼저 찾고, 없으면 번호로 찾는다. */
 const ctNoneRx=/^(?:[-–—./]+|없음|미정|미입력|모름|미확인|[xX]|n\/?a|\(?없음\)?)$/;
+const ctPhSrc='\\+?82[\\s.\\-]?\\(?\\d{1,2}\\)?[\\s.\\-]?\\d{3,4}[\\s.\\-]?\\d{4}|\\(?0\\d{1,2}\\)?[\\s.\\-]?\\d{3,4}[\\s.\\-]?\\d{4}|1\\d{3}[\\s.\\-]\\d{4}|\\d{10,11}';
 function ctNormTel(v){
   let d=ctDigits(v);if(!d)return '';
   if(/^0082/.test(d))d='0'+d.slice(4);
@@ -956,94 +922,127 @@ function ctNormTel(v){
   else if(d.length===9&&d.charAt(0)==='2')d='0'+d;
   return d;
 }
-function ctPickPhone(cells){
-  let at=-1,len=0;
-  cells.forEach((c,i)=>{const n=ctDigits(c).length;if(n>=7&&n>=len){at=i;len=n}});
-  return at;
+function ctParseLine(raw,f){
+  const s=String(raw==null?'':raw).replace(/\u00a0/g,' ').replace(/\r/g,'').trim();
+  if(!s)return {kind:'blank'};
+  if(ctNoneRx.test(s.replace(/\s+/g,'')))return {kind:'none'};
+  const re=new RegExp(ctPhSrc,'g'),ph=[];
+  let m;while((m=re.exec(s))!==null){ph.push({v:m[0],i:m.index});if(!m[0].length)re.lastIndex++}
+  const pick=ph.length?ph[f==='ptel'?ph.length-1:0]:null;
+  let pre=pick?s.slice(0,pick.i):s;
+  if(pick)for(const q of ph)if(q.i<pick.i)pre=pre.replace(q.v,' ');
+  pre=pre.replace(/[\t,;|]+/g,' ').replace(/\s+/g,' ').trim().replace(/^[-–—:·]+|[-–—:·]+$/g,'').trim();
+  let no=null,name=pre;
+  const a=pre.match(/^(\d{1,3})\s*(?:번|호)?\s*[.)]?\s+(.+)$/)||pre.match(/^(\d{1,3})\s*(?:번|호)?$/);
+  if(a){no=String(+a[1]);name=(a[2]||'').trim()}
+  if(name&&ctDigits(name).length>=7)name='';
+  if(!pick){
+    if(ctDigits(s).length>=7)return {kind:'bad',no,name};
+    if(no!=null||name)return {kind:'nophone',no,name};
+    return {kind:'skip'};
+  }
+  if(pick.v.trim().charAt(0)==='+')return {kind:'phone',no,name,tel:pick.v.trim()};
+  const d=ctNormTel(pick.v);
+  if(d.length<7||d.length>15)return {kind:'bad',no,name};
+  return {kind:'phone',no,name,tel:fmtTel(d)};
 }
-function ctParseLine(t){
-  if(!t)return {kind:'blank'};
-  if(ctNoneRx.test(t.replace(/\s+/g,'')))return {kind:'none'};
-  let cells=t.split(/\t/).map(s=>s.trim()).filter(Boolean);
-  if(cells.length===1){
-    const toks=t.split(/\s+/).filter(Boolean);
-    if(toks.length>1){
-      if(/^[1-9]\d?$/.test(toks[0])&&ctDigits(toks.slice(1).join('')).length>=7)cells=[toks[0],toks.slice(1).join(' ')];
-      else{const big=toks.filter(x=>ctDigits(x).length>=7);cells=big.length?[big[0]]:[t]}
-    }
-  }
-  let no=null,at=-1;
-  if(cells.length>=2){
-    const c0=cells[0],c0d=ctDigits(c0);
-    if(/^[0-9]{1,3}\s*(?:번|호)?[.)]?$/.test(c0)&&c0d.length>=1&&c0d.length<=3&&c0d.charAt(0)!=='0'){
-      no=c0d.replace(/^0+(?=\d)/,'');at=ctPickPhone(cells.slice(1));at=at<0?-1:at+1;
-    }
-  }
-  if(at<0&&no===null)at=ctPickPhone(cells);
-  if(at<0){
-    if(no!==null)return {kind:'skip',no};
-    if(/^[0-9]{1,3}$/.test(t))return {kind:'skip'};
-    return {kind:'ignore'};
-  }
-  if(/[eE][+\-]?\d/.test(cells[at]))return {kind:'bad',no};
-  const d=ctNormTel(cells[at]);
-  if(d.length<7||d.length>15)return {kind:'bad',no};
-  return {kind:'phone',no,tel:fmtTel(d)};
-}
-function ctParseBlock(text){
-  const lines=String(text||'').replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').split('\n');
+function ctParseBlock(text,f){
+  const lines=String(text||'').replace(/\r\n?/g,'\n').split('\n');
   let a=0,b=lines.length;
   while(a<b&&!lines[a].trim())a++;
   while(b>a&&!lines[b-1].trim())b--;
   const out=[];
-  for(let i=a;i<b;i++)out.push(ctParseLine(lines[i].trim()));
+  for(let i=a;i<b;i++)out.push(ctParseLine(lines[i],f));
   return out;
 }
-function ctApplyBulk(){
-  const msg=$('#ctBulkMsg');
-  const setMsg=(s,cls)=>{if(!msg)return;msg.className='bmsg'+(cls?' '+cls:'');msg.textContent=s};
-  const st=[...S.students].sort(byNo);
-  if(!st.length){setMsg('먼저 학급 명단 탭에서 명단을 저장해 주세요.','warn');toast('먼저 학급 명단을 저장해 주세요');return}
-  const plan=[['tel','#ctPasteTel','학생'],['ptel','#ctPastePtel','보호자']];
-  const done={};let any=false,total=0;const notes=[];
-  for(const [f,sel,lab] of plan){
-    const el=$(sel);if(!el||!el.value.trim())continue;
-    any=true;
-    let pos=0,n=0,skip=0,bad=0;const miss=[],skipNos=[];
-    for(const it of ctParseBlock(el.value)){
-      if(it.kind==='ignore')continue;
-      if(it.kind==='blank'||it.kind==='none'){if(it.no==null)pos++;else{skip++;skipNos.push(it.no)}continue}
-      let s=null;
-      if(it.no!=null){s=st.find(x=>String(x.no)===it.no);if(!s){miss.push(it.no);continue}}
-      else{pos++;s=st[pos-1];if(!s)continue}
-      if(it.kind==='bad'){bad++;if(it.no!=null)skipNos.push(it.no);continue}
-      if(it.kind==='skip'){skip++;if(it.no!=null)skipNos.push(it.no);continue}
-      if(f==='tel')s.tel=it.tel;else s.ptel=it.tel;
-      n++;
+function ctResolve(st,it){
+  const nm=ctName(it.name);
+  const byName=nm?st.filter(s=>ctName(s.name)===nm):[];
+  if(it.no!=null){
+    const byNo=st.find(s=>String(s.no)===String(it.no));
+    if(byNo){
+      if(!nm||ctName(byNo.name)===nm)return {s:byNo};
+      if(byName.length)return {s:byName[0]};
+      return {conflict:byNo};
     }
-    if(n){done[f]=n;el.value='';el.style.height='';}
-    total+=n;
-    if(miss.length)notes.push(lab+(miss.length>1?' '+miss.slice(0,3).join('·')+'번 외':' '+miss[0]+'번')+'이 명단에 없어 건너뛰었어요');
-    if(bad)notes.push(lab+' '+bad+'줄은 전화번호가 아니라 건너뛰었어요');
-    if(skipNos.length&&!bad)notes.push(lab+' '+skipNos.slice(0,3).join('·')+(skipNos.length>3?'번 외':'번')+'은 전화번호가 없어 건너뛰었어요');
-    else if(skip&&!skipNos.length&&!n&&!miss.length&&!bad)notes.push(lab+' 칸에서 전화번호를 찾지 못했어요');
   }
-  if(!any){setMsg('위 두 칸에 연락처를 붙여넣은 뒤 눌러 주세요.');return}
-  if(total){
-    const parts=[];if(done.tel)parts.push('학생 '+done.tel+'건');if(done.ptel)parts.push('보호자 '+done.ptel+'건');
-    ctDirty=true;ctFlush();renderContacts(true);ctCount();
-    setMsg(parts.join('·')+'을 넣었어요.'+(notes.length?' · '+notes.join(' · '):''),notes.length?'':'ok');
-    toast('연락처를 일괄로 넣었어요');
+  if(byName.length)return {s:byName[0]};
+  return {none:true};
+}
+function ctSave(f){
+  const ta=ctEl(f,'Paste'),msg=ctEl(f,'Msg');
+  const say=(t,warn)=>{if(msg){msg.textContent=t||'';msg.className='ctpmsg'+(warn?' warn':'')}};
+  if(!ta)return;
+  const items=ctParseBlock(ta.value,f),st=ctStu();
+  const pre={};st.forEach(s=>{pre[String(s.no)]=ctVal(s,f)});
+  const parts=[];let changed=0,cleared=0,bad=0,made=0,pos=0;const conf=[],miss=[];
+  if(!st.length){
+    const named=items.filter(it=>it.kind==='phone'&&it.name);
+    if(!named.length){say('이름이 없어 학급 명단을 만들 수 없어요. ‘1 김민준 010-1234-5678’처럼 이름을 함께 붙여넣어 주세요.',true);return}
+    const used={},list=[];
+    for(const it of items){
+      if(it.kind!=='phone'||!it.name)continue;
+      let no=it.no!=null&&!used[it.no]?String(it.no):String(list.length+1);
+      while(used[no])no=String((+no||list.length)+1);
+      used[no]=1;
+      const o={no:no,name:it.name,tel:'',ptel:''};o[f==='ptel'?'ptel':'tel']=it.tel;
+      list.push(o);
+    }
+    S.students=list;made=list.length;changed=made;
+    parts.push('학급 명단 '+made+'명과 '+(f==='ptel'?'보호자':'학생')+' 번호를 함께 저장했어요');
   }else{
-    setMsg(notes.length?notes.join(' · '):'붙여넣은 칸에 전화번호가 없어요. 번호를 그대로 붙여넣었는지 확인해 주세요.','warn');
+    for(const it of items){
+      if(it.kind==='phone'){
+        let s=null;
+        if(it.no==null&&!it.name){s=st[pos++];if(!s){miss.push('남는 줄');continue}}
+        else{
+          const r=ctResolve(st,it);
+          if(r.conflict){conf.push({no:String(r.conflict.no),name:it.name||''});continue}
+          if(!r.s){miss.push(it.name||(it.no!=null?it.no+'번':'이름 없음'));continue}
+          s=r.s;
+        }
+        const nv=it.tel;
+        if(ctVal(s,f)!==nv){s[f==='ptel'?'ptel':'tel']=nv;changed++}
+      }else if(it.kind==='nophone'){
+        if(it.no==null&&!it.name)continue;
+        const r=ctResolve(st,it);
+        if(r&&r.s&&pre[String(r.s.no)]&&ctVal(r.s,f)){r.s[f==='ptel'?'ptel':'tel']='';cleared++}
+      }else if(it.kind==='bad')bad++;
+    }
+    if(changed)parts.unshift((f==='ptel'?'보호자':'학생')+' 번호 '+changed+'명 저장했어요');
+  }
+  if(cleared)parts.push(cleared+'명 번호를 지웠어요');
+  if(conf.length)parts.push(conf.slice(0,3).map(c=>c.no+(c.name?'('+c.name+')':'')).join('·')+(conf.length>3?'번 외':'번')+'은 학급 명단의 이름과 달라 넣지 않았어요');
+  if(miss.length)parts.push(miss.slice(0,3).join('·')+(miss.length>3?' 외':'')+'은 명단에 없어 건너뛰었어요');
+  if(bad)parts.push(bad+'줄은 전화번호가 아니어서 건너뛰었어요');
+  const note=parts.length?parts.join(' · '):'바뀐 내용이 없어요';
+  if(!changed&&!cleared){say(note,!!(conf.length||miss.length||bad));return}
+  const prev=store['roster'];
+  store['roster']={cls:S.cls,students:S.students.map(s=>({no:String(s.no),name:s.name,tel:s.tel||'',ptel:s.ptel||''})),limit:S.limit,noNeg:S.noNeg};
+  if(!saveStore()){
+    if(prev===undefined)delete store['roster'];else store['roster']=prev;
+    say('저장 공간이 가득 찼어요. 오래된 기록을 정리해 주세요.',true);return;
+  }
+  ctFlash[f]=note;ctPanel(f,false);applyStore();toast(note);
+}
+['tel','ptel'].forEach(f=>{
+  const t=ctEl(f,'Toggle'),s=ctEl(f,'Save'),x=ctEl(f,'Shut'),ta=ctEl(f,'Paste');
+  if(t)t.addEventListener('click',()=>{ctTouched[f]=true;ctPanel(f,!ctOpened[f],!ctOpened[f])});
+  if(x)x.addEventListener('click',()=>{ctTouched[f]=true;ctPanel(f,false)});
+  if(s)s.addEventListener('click',()=>ctSave(f));
+  if(ta){ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();ctSave(f)}});
+    ta.addEventListener('input',()=>ctGrow(ta))}
+});
+function ctSync(){
+  const t=(location.hash||'').slice(1);
+  for(const f of ['tel','ptel']){
+    if(t!==f)continue;
+    if(ctTouched[f])continue;
+    if(ctHas(f)===0)ctPanel(f,true,false);
   }
 }
-$('#ctApply').addEventListener('click',ctApplyBulk);
-['#ctPasteTel','#ctPastePtel'].forEach(sel=>{
-  const el=$(sel);if(!el)return;
-  el.addEventListener('input',()=>{el.style.height='auto';el.style.height=Math.min(el.scrollHeight+2,260)+'px'});
-  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();ctApplyBulk()}});
-});
+window.addEventListener('hashchange',ctSync);
+setTimeout(ctSync,0);
 
 /* 앱 잠금 */
 const PADK=['1','2','3','4','5','6','7','8','9','','0','⌫'];
