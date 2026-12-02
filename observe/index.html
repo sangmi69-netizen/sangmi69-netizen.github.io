@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <title>관찰 톡</title>
+<meta name="build-date" content="2026.12.03">
 <style>
 /* VOICE: 차분하고 실무적인 담임 교무수첩
    IDEA: 빨간 여백선이 그어진 교무수첩 한 쪽
@@ -191,10 +192,48 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 
 /* 상단 이름 — 관찰 톡·암호 설정 오른쪽 빈 자리에 작은 글씨로 */
 .top .hname{margin-inline-start:auto;align-self:center;flex:none;font-size:11.5px;font-weight:600;letter-spacing:.01em;line-height:1.25;color:#3f6b74;-webkit-text-size-adjust:100%;white-space:nowrap}
+.top .hname .hupd{display:block;font-size:10px;font-weight:500;letter-spacing:0;line-height:1.3;margin-top:1px;text-align:end;color:#5b7f87}
 .top .stats{margin-inline-start:14px}
 @media(max-width:600px){.top .stats{margin-inline-start:0}}
 @media(min-width:760px){.top .hname{align-self:baseline}}
 @media(max-width:430px){.top .hname{font-size:11px;letter-spacing:0}.top{gap:8px 14px}}
+
+/* 학생 연락처 — 이름 오른쪽에 학생·보호자 번호, 번호를 누르면 통화·문자 */
+.ctcard{margin-top:18px}
+.ctbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.ctbar h2{margin:0 0 4px}
+.ctbar .autosave{margin-inline-start:auto}
+.autosave[hidden]{display:none}
+#s-roster .cols{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media(max-width:1100px){#s-roster .cols{grid-template-columns:minmax(0,1fr)}}
+.cthead,#ctList .ctrow{display:grid;grid-template-columns:8.5em minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center}
+.cthead{font-size:12px;font-weight:600;color:var(--mute);border-bottom:1px solid var(--rule);padding:12px 0 6px;margin-top:10px}
+#ctList .ctrow{border-bottom:1px dashed var(--rule);padding:7px 0}
+#ctList .ctrow:last-child{border-bottom:0}
+#ctList .ctwho{display:flex;gap:6px;align-items:baseline;min-width:0}
+#ctList .ctwho .n{font-size:12px;color:var(--mute);flex:none}
+#ctList .ctwho b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctcell{display:flex;align-items:center;gap:6px;min-width:0}
+.ctcell .cl{display:none;font-size:12px;color:var(--mute);flex:none;width:3.2em}
+.ctcell input{min-height:40px;padding:7px 10px;font-size:15px;flex:1;min-width:0}
+.ctcell a.tel{min-height:40px;padding:6px 9px;font-size:13.5px;gap:5px;flex:0 1 auto;min-width:0;max-width:100%}
+.ctcell a.tel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctcell a.sms{min-height:40px;padding:6px 9px;font-size:13px;flex:none}
+.ctpen{min-height:38px;padding:4px 5px;border:0;background:none;color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;flex:none}
+.ctpen:hover{color:var(--ink)}
+.ctraw{font-size:14px;color:var(--mute);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline dotted var(--rule);text-underline-offset:3px}
+/* 맨 아래 안내 — 외부 전송 없음·초안 참고용 */
+.footnote{margin:10px 2px 0;font-size:12px;line-height:1.55;color:var(--mute);text-align:center;word-break:keep-all;text-wrap:pretty}
+@media(max-width:600px){.footnote{font-size:11.5px;margin-top:8px}}
+@media(max-width:600px){
+  .ctcard{padding:14px}
+  .cthead{display:none}
+  #ctList .ctrow{grid-template-columns:minmax(0,1fr);gap:5px;padding:10px 0}
+  #ctList .ctwho{font-size:16px;padding-bottom:1px}
+  .ctcell .cl{display:block}
+  .ctcell a.tel{font-size:13.5px;padding:6px 10px;gap:5px}
+  .ctcell a.sms{font-size:13px;padding:6px 10px}
+}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="bg" aria-hidden="true"></div>
 <div id="lock" class="on" role="dialog" aria-modal="true" aria-labelledby="lT">
@@ -209,7 +248,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
     <span class="pinwrap"><button class="btn sm lockbtn" id="pinBtn" aria-expanded="false" aria-controls="pinMenu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="pinLbl">암호 설정</span></button>
       <div class="pinmenu" id="pinMenu" hidden><h2>앱 잠금 암호 <span class="muted">(선택)</span></h2><p id="pinState"></p>
       <div class="row"><button class="btn sm pri" id="pinSet">암호 설정</button><button class="btn sm" id="pinChange">암호 변경</button><button class="btn sm" id="pinOff">암호 해제</button><button class="btn sm" id="pinNow">지금 잠그기</button></div>
-      <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><span class="hname">음악교사 이상미</span><span class="stats" id="stats"></span></div>
+      <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><span class="hname">음악교사 이상미<span class="hupd">(<span id="hupd">2026.12.03</span>.업데이트)</span></span><span class="stats" id="stats"></span></div>
   <nav id="nav"><a href="#write">기록하기</a><a href="#students">개인별 초안</a><a href="#drafts">학급별 초안</a><a href="#counsel">학부모 상담</a><a href="#result">관찰 결과표</a><a href="#roster">학급 명단</a></nav>
   <div class="note" id="note"></div>
 </div></header>
@@ -298,6 +337,13 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
     <textarea id="rText" style="min-height:260px" placeholder="1 김민준&#10;2 이서연&#10;3 박도윤"></textarea>
     <p class="muted">엑셀이나 나이스에서 번호·이름 두 열을 복사해 그대로 붙여넣어도 됩니다. 번호를 빼면 순서대로 번호가 붙어요.</p>
     <button class="btn pri" id="rSave">명단 저장</button> <span class="muted" id="rMsg"></span>
+    <div class="card ctcard">
+      <div class="ctbar"><h2>학생 연락처</h2><span class="autosave" id="ctSaved" hidden aria-live="polite"></span></div>
+      <p class="muted">이름 오른쪽에 학생·보호자 휴대폰 번호를 넣어 두면, 저장된 번호를 눌러 바로 전화하거나 문자를 보낼 수 있어요. 숫자만 넣어도 <b>010-1234-5678</b> 모양으로 맞춰 주고, 번호를 고치려면 <b>수정</b>을 누르면 돼요. 번호는 관찰 기록·명단과 같이 <b>이 기기에만</b> 저장되어 밖으로 보내지 않고, 백업 파일에도 함께 담겨요.</p>
+      <div class="cthead" aria-hidden="true"><span>이름</span><span>학생 연락처</span><span>보호자 연락처</span></div>
+      <div id="ctList"></div>
+      <p class="muted" id="ctMsg" style="margin:8px 0 0"></p>
+    </div>
   </div><div>
     <div class="card" style="border-color:var(--red)"><h2>새 학년도 시작하기</h2>
       <p>지난 학년도의 <b>관찰 기록, 학부모 상담 기록, 행발 초안</b>을 모두 지워요. 지운 기록은 되살릴 수 없어요.</p>
@@ -338,6 +384,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
   <div id="gList"></div>
 </section>
 <p class="credit">배경 그림 — 빈센트 반 고흐, 「꽃 피는 아몬드 나무」(Amandelbloesem), 1890, 반 고흐 미술관</p>
+<p class="footnote">※ 모든 기록은 외부 전송 없이 사용 중인 기기 브라우저에만 저장되며, 생성된 초안은 참고용으로 최종 내용은 교사 본인이 직접 확인·작성해야 합니다.</p>
 </div></main>
 
 <div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
@@ -551,6 +598,7 @@ function renderRoster(){
   $('#pinState').textContent=!can?'이 브라우저에서는 앱 잠금을 설정할 수 없어요. https 주소로 열면 설정할 수 있어요.':lock?'잠금 사용 중이에요.':'잠금을 사용하지 않고 있어요.';
   $('#pinLbl').textContent=lock?'잠금 켜짐':'암호 설정';$('#pinBtn').classList.toggle('on',!!lock);
   $('#pinSet').hidden=!can||!!lock;$('#pinChange').hidden=$('#pinOff').hidden=$('#pinNow').hidden=!can||!lock;
+  if(typeof renderContacts==='function')renderContacts();
 }
 function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'write';
   for(const x of TABS)$('#s-'+x).classList.toggle('on',x===t);
@@ -739,12 +787,128 @@ $('#nyGo').onclick=async()=>{const b=$('#nyGo'),withRoster=$('#nyRoster').checke
 
 /* 명단 */
 $('#rSave').onclick=async()=>{
-  const lines=$('#rText').value.split(/\n/).map(l=>l.trim()).filter(Boolean);let auto=0;const seen=new Set(),students=[];
+  const lines=$('#rText').value.split(/\n/).map(l=>l.trim()).filter(Boolean);let auto=0;const seen=new Set(),students=[],keep={};S.students.forEach(s=>{keep[String(s.no)+'|'+s.name]=s});
   for(const l of lines){const m=l.match(/^(\d+)\s*(?:번|\.|\)|,|\t)?\s*(.+)$/);let no,name;
     if(m){no=m[1].replace(/^0+(?=\d)/,'');name=m[2]}else{no=String(++auto);name=l}auto=Math.max(auto,+no||0);
-    name=name.split(/\t/)[0].trim();if(!name||seen.has(no))continue;seen.add(no);students.push({no,name})}
+    name=name.split(/\t/)[0].trim();if(!name||seen.has(no))continue;seen.add(no);const o=keep[no+'|'+name];students.push({no,name,tel:o?(o.tel||''):'',ptel:o?(o.ptel||''):''})}
   const limit=lim($('#rLimit').value);
-  if(await put('roster',{cls:$('#rCls').value.trim(),students,limit,noNeg:S.noNeg})){$('#rMsg').textContent=`${students.length}명 저장했어요`;if(!col)renderAll()}};
+  const lost=S.students.filter(s=>((s.tel||'')||(s.ptel||''))&&!students.some(x=>x.no===String(s.no)&&x.name===s.name)).length;
+  if(await put('roster',{cls:$('#rCls').value.trim(),students,limit,noNeg:S.noNeg})){$('#rMsg').textContent=`${students.length}명 저장했어요`+(lost?` · 이름이나 번호가 바뀐 ${lost}명의 연락처는 비웠어요.`:'')+(students.length?" · 아래 '학생 연락처'에 번호를 넣어 두면 바로 연결할 수 있어요.":'');if(!col)renderAll()}};
+
+/* ── 학생·보호자 연락처 — 학급 명단 탭 ──────────────────────────────
+   이름 오른쪽에 학생(tel)·보호자(ptel) 번호. 번호를 누르면 통화(tel:)·문자(sms:).
+   번호는 명단(roster)과 함께 이 브라우저(localStorage)에만 저장하고 바깥으로 보내지 않는다.
+   숫자만 넣어도 010-1234-5678 모양으로 맞춘다. */
+let ctT=null,ctDirty=false,ctEdit=null;
+const ctKey=(no,f)=>String(no)+':'+f;
+const ctOf=(s,f)=>String((f==='tel'?s.tel:s.ptel)||'');
+const ctDigits=v=>String(v==null?'':v).replace(/[^0-9]/g,'');
+const ctHref=(v,kind)=>kind+':'+ctDigits(v);
+const ctOk=v=>{const d=ctDigits(v);return d.length>=7&&d.length<=15};
+function fmtTel(v){
+  const raw=String(v==null?'':v).trim();
+  if(!raw)return '';
+  if(raw.charAt(0)==='+')return raw;
+  if(/[^0-9\-\s().]/.test(raw))return raw;
+  const d=raw.replace(/[^0-9]/g,'');
+  if(!d)return '';
+  if(/^01[0-9]/.test(d)){
+    if(d.length<=3)return d;
+    if(d.length<=6)return d.slice(0,3)+'-'+d.slice(3);
+    if(d.length<=10)return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
+    return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11);
+  }
+  if(d.slice(0,2)==='02'){
+    if(d.length<=2)return d;
+    if(d.length<=5)return '02-'+d.slice(2);
+    if(d.length<=9)return '02-'+d.slice(2,d.length-4)+'-'+d.slice(-4);
+    return '02-'+d.slice(2,6)+'-'+d.slice(6,10);
+  }
+  if(d.charAt(0)==='1'){if(d.length<=4)return d;return d.slice(0,4)+'-'+d.slice(4,8)}
+  if(d.charAt(0)==='0'){
+    if(d.length<=3)return d;
+    if(d.length<=6)return d.slice(0,3)+'-'+d.slice(3);
+    if(d.length<=10)return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
+    return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11);
+  }
+  if(d.length===8)return d.slice(0,4)+'-'+d.slice(4);
+  if(d.length<=4)return d;
+  if(d.length<=7)return d.slice(0,3)+'-'+d.slice(3);
+  if(d.length<=10)return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
+  return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11);
+}
+const CT_PHONE='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.5 2.1L8.1 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2z"/></svg>';
+function ctStat(s){const el=$('#ctSaved');if(!el)return;
+  if(s==='hide'){el.hidden=true;el.textContent='';el.removeAttribute('data-s');return}
+  el.hidden=false;el.dataset.s=s;el.textContent=s==='ing'?'저장 중…':s==='err'?'저장하지 못했어요':'자동 저장됨'}
+function ctCount(){const msg=$('#ctMsg');if(!msg)return;const st=S.students;
+  const n=st.filter(s=>((s.tel||'')||(s.ptel||''))).length;
+  msg.textContent=!st.length?'':(n?`${st.length}명 중 ${n}명에게 연락처를 넣었어요.`:'번호를 넣으면 400ms 뒤 자동으로 저장돼요.')}
+function ctCellHTML(s,f){
+  const k=ctKey(s.no,f),v=ctOf(s,f),lab=f==='tel'?'학생':'보호자',who=esc(s.no)+'번 '+esc(s.name);
+  if(!v||ctEdit===k)
+    return '<span class="cl">'+lab+'</span><input class="ctin" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="done" data-in="'+esc(k)+'" value="'+esc(ctEdit===k?v:'')+'" placeholder="010-0000-0000" aria-label="'+who+' '+lab+' 연락처">';
+  const pen='<button type="button" class="ctpen" data-edit="'+esc(k)+'" aria-label="'+who+' '+lab+' 연락처 수정">수정</button>';
+  const shown=fmtTel(v);
+  if(!ctOk(v))return '<span class="cl">'+lab+'</span><span class="ctraw" title="전화번호를 다시 확인해 주세요">'+esc(shown)+'</span>'+pen;
+  return '<span class="cl">'+lab+'</span>'
+    +'<a class="tel ctnum" href="'+esc(ctHref(v,'tel'))+'" title="전화 걸기" aria-label="'+who+' '+lab+'에게 전화">'+CT_PHONE+'<span>'+esc(shown)+'</span></a>'
+    +'<a class="sms ctmsg" href="'+esc(ctHref(v,'sms'))+'" title="문자 보내기" aria-label="'+who+' '+lab+'에게 문자">문자</a>'
+    +pen;
+}
+function ctRowHTML(s){
+  return '<div class="ctrow"><span class="ctwho"><span class="n">'+esc(s.no)+'</span><b>'+esc(s.name)+'</b></span>'
+    +'<div class="ctcell" data-c="'+esc(ctKey(s.no,'tel'))+'">'+ctCellHTML(s,'tel')+'</div>'
+    +'<div class="ctcell" data-c="'+esc(ctKey(s.no,'ptel'))+'">'+ctCellHTML(s,'ptel')+'</div></div>';
+}
+function renderContacts(force){
+  const list=$('#ctList');if(!list)return;
+  if(!force&&list.contains(document.activeElement))return;
+  const st=[...S.students].sort(byNo);
+  list.innerHTML=st.length?st.map(ctRowHTML).join(''):'<p class="empty">아직 명단이 없어요. 위에서 <b>명단 저장</b>을 먼저 해 주세요.</p>';
+  ctCount();
+}
+function ctCellOf(k){return [...document.querySelectorAll('#ctList .ctcell')].find(el=>el.dataset.c===k)||null}
+function ctPaint(k){const i=k.lastIndexOf(':'),no=k.slice(0,i),f=k.slice(i+1),s=S.students.find(x=>String(x.no)===no);
+  if(!s)return;const cell=ctCellOf(k);if(cell)cell.innerHTML=ctCellHTML(s,f)}
+function ctPut(k,v){const i=k.lastIndexOf(':'),no=k.slice(0,i),f=k.slice(i+1),s=S.students.find(x=>String(x.no)===no);
+  if(!s)return;if((f==='tel'?s.tel:s.ptel)===v)return;
+  if(f==='tel')s.tel=v;else s.ptel=v;
+  const r=store['roster'];
+  if(r&&Array.isArray(r.students)){const t=r.students.find(x=>String(x.no)===no);if(t){if(f==='tel')t.tel=v;else t.ptel=v}}
+  ctDirty=true;ctStat('ing');clearTimeout(ctT);ctT=setTimeout(ctFlush,400);}
+function ctFlush(){clearTimeout(ctT);ctT=null;if(!ctDirty)return true;
+  const prev=store['roster'];
+  store['roster']={cls:S.cls,students:S.students.map(s=>({no:String(s.no),name:s.name,tel:s.tel||'',ptel:s.ptel||''})),limit:S.limit,noNeg:S.noNeg};
+  if(!saveStore()){if(prev===undefined)delete store['roster'];else store['roster']=prev;ctDirty=false;ctStat('err');toast('저장 공간이 가득 찼어요. 오래된 기록을 정리해 주세요.');return false}
+  ctDirty=false;ctStat('ok');ctCount();return true}
+$('#ctList').addEventListener('input',e=>{
+  const el=e.target.closest('input[data-in]');if(!el)return;
+  const raw=el.value,caret=el.selectionStart==null?raw.length:el.selectionStart;
+  const want=raw.slice(0,caret).replace(/[^0-9]/g,'').length,f=fmtTel(raw);
+  if(f!==raw){el.value=f;
+    try{let pos=0,n=0;while(pos<f.length&&n<want){if(/[0-9]/.test(f.charAt(pos)))n++;pos++}el.setSelectionRange(pos,pos)}catch(err){}}
+  ctPut(el.dataset.in,el.value);
+});
+$('#ctList').addEventListener('focusout',e=>{
+  const el=e.target.closest('input[data-in]');if(!el)return;
+  const k=el.dataset.in,v=fmtTel(el.value.trim());
+  el.value=v;ctPut(k,v);ctFlush();
+  if(ctEdit===k)ctEdit=null;
+  ctPaint(k);
+});
+$('#ctList').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]');if(!ed)return;
+  e.preventDefault();const k=ed.dataset.edit;ctEdit=k;ctPaint(k);
+  const el=[...document.querySelectorAll('#ctList input[data-in]')].find(x=>x.dataset.in===k);
+  if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(err){}}
+});
+$('#ctList').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;const el=e.target.closest('input[data-in]');if(!el)return;
+  e.preventDefault();el.blur();
+});
+window.addEventListener('pagehide',ctFlush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ctFlush()});
 
 /* 앱 잠금 */
 const PADK=['1','2','3','4','5','6','7','8','9','','0','⌫'];
@@ -800,7 +964,7 @@ function saveStore(){try{localStorage.setItem(KEY,JSON.stringify(store));return 
 function applyStore(){const recs=[],cons=[],drafts={},dm={};let roster=null,lk=null,gs=null;
   for(const [id,v] of Object.entries(store)){if(!v||typeof v!=='object')continue;
     if(id==='roster')roster=v;else if(id==='lock')lk=v;else if(v.kind==='settings')gs=v;else if(v.kind==='rec')recs.push({...v,id});else if(v.kind==='counsel')cons.push({...v,id});else if(v.kind==='draft'){drafts[v.no]=v.text||'';if(v.meta)dm[v.no]=v.meta}}
-  S.cls=roster?roster.cls||'':'';S.students=roster&&Array.isArray(roster.students)?roster.students:[];S.limit=lim(roster&&roster.limit);S.noNeg=roster?roster.noNeg===true:true;
+  S.cls=roster?roster.cls||'':'';S.students=(roster&&Array.isArray(roster.students)?roster.students:[]).map(s=>({no:String(s.no),name:String(s.name||''),tel:s.tel||'',ptel:s.ptel||''}));S.limit=lim(roster&&roster.limit);S.noNeg=roster?roster.noNeg===true:true;
   S.glen=(function(v){return v===150||v===250||v===300?v:300})(+((gs&&gs.glen)||0));S.gtone=(gs&&gs.gtone)||'담백';S.gfocus='균형'; /* 초점 선택 없음 — 항상 통합 */S.gper=(function(v){return v==='s1'||v==='s2'?v:'year'})((gs&&gs.gper)||'year');
   lock=lk&&lk.hash?lk:null;if(!lock)unlocked=true;loaded=true;S.recs=recs;S.cons=cons;S.drafts=drafts;S.dmeta=dm;renderAll();cover();bkInfo()}
 col={doc:id=>({set:async o=>{const prev=store[id];store[id]=JSON.parse(JSON.stringify(o));if(!saveStore()){if(prev===undefined)delete store[id];else store[id]=prev;throw {code:'quota_exceeded'}}applyStore()},
@@ -2710,4 +2874,9 @@ if(!S.students.length&&!location.hash){location.hash='roster';toast('처음 오�
 
 }
 </script>
+<script>/* 배포일 표시 — <meta name="build-date">(빌드할 때 이 날짜로 채워짐)를 읽어
+   '음악교사 이상미(YYYY.MM.DD.업데이트)'의 날짜를 맞춘다. */
+(function(){try{var m=document.querySelector('meta[name="build-date"]'),e=document.getElementById('hupd');
+  if(!m||!e)return;var d=(m.content||'').trim().replace(/[^0-9]/g,'');if(d.length<8)return;
+  e.textContent=d.slice(0,4)+'.'+d.slice(4,6)+'.'+d.slice(6,8)}catch(err){}})();</script>
 </body></html>
