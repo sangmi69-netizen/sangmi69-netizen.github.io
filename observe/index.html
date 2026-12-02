@@ -803,7 +803,7 @@ let ctT=null,ctDirty=false,ctEdit=null;
 const ctKey=(no,f)=>String(no)+':'+f;
 const ctOf=(s,f)=>String((f==='tel'?s.tel:s.ptel)||'');
 const ctDigits=v=>String(v==null?'':v).replace(/[^0-9]/g,'');
-const ctHref=(v,kind)=>kind+':'+ctDigits(v);
+const ctHref=(v,kind)=>{const t=String(v==null?'':v).trim();return kind+':'+(t.charAt(0)==='+'?'+':'')+ctDigits(t)};
 const ctOk=v=>{const d=ctDigits(v);return d.length>=7&&d.length<=15};
 function fmtTel(v){
   const raw=String(v==null?'':v).trim();
