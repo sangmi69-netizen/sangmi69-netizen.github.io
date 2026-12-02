@@ -235,6 +235,9 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
   .ctcell a.sms{font-size:13px;padding:6px 10px}
 }
 
+/* 연락처 탭은 넓은 화면에서도 한 줄이 너무 길어지지 않게 */
+#s-contacts{max-width:900px}
+
 /* 연락처 일괄 붙여넣기 — 엑셀·시트에서 복사해 한 번에 */
 .ctbulk{margin:12px 0 2px;padding:12px 13px 13px;border:1px dashed var(--rule);border-radius:10px;background:var(--chip)}
 .ctbulk .lab{margin:0 0 6px;font-size:13px}
@@ -266,7 +269,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
       <div class="pinmenu" id="pinMenu" hidden><h2>앱 잠금 암호 <span class="muted">(선택)</span></h2><p id="pinState"></p>
       <div class="row"><button class="btn sm pri" id="pinSet">암호 설정</button><button class="btn sm" id="pinChange">암호 변경</button><button class="btn sm" id="pinOff">암호 해제</button><button class="btn sm" id="pinNow">지금 잠그기</button></div>
       <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><span class="hname">음악교사 이상미<span class="hupd">(<span id="hupd">2026.12.03</span>.업데이트)</span></span><span class="stats" id="stats"></span></div>
-  <nav id="nav"><a href="#write">기록하기</a><a href="#students">개인별 초안</a><a href="#drafts">학급별 초안</a><a href="#counsel">학부모 상담</a><a href="#result">관찰 결과표</a><a href="#roster">학급 명단</a></nav>
+  <nav id="nav"><a href="#write">기록하기</a><a href="#students">개인별 초안</a><a href="#drafts">학급별 초안</a><a href="#counsel">학부모 상담</a><a href="#result">관찰 결과표</a><a href="#roster">학급 명단</a><a href="#contacts">연락처</a></nav>
   <div class="note" id="note"></div>
 </div></header>
 <main class="band"><div class="wrap">
@@ -354,21 +357,6 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
     <textarea id="rText" style="min-height:260px" placeholder="1 김민준&#10;2 이서연&#10;3 박도윤"></textarea>
     <p class="muted">엑셀이나 나이스에서 번호·이름 두 열을 복사해 그대로 붙여넣어도 됩니다. 번호를 빼면 순서대로 번호가 붙어요.</p>
     <button class="btn pri" id="rSave">명단 저장</button> <span class="muted" id="rMsg"></span>
-    <div class="card ctcard">
-      <div class="ctbar"><h2>학생 연락처</h2><span class="autosave" id="ctSaved" hidden aria-live="polite"></span></div>
-      <p class="muted">이름 오른쪽에 학생·보호자 휴대폰 번호를 넣어 두면, 저장된 번호를 눌러 바로 전화하거나 문자를 보낼 수 있어요. 숫자만 넣어도 <b>010-1234-5678</b> 모양으로 맞춰 주고, 번호를 고치려면 <b>수정</b>을 누르면 돼요. 번호는 관찰 기록·명단과 같이 <b>이 기기에만</b> 저장되어 밖으로 보내지 않고, 백업 파일에도 함께 담겨요.</p>
-      <div class="ctbulk">
-        <div class="lab" id="ctPasteTelLab">학생 연락처 붙여넣기 — 한 줄에 한 명</div>
-        <textarea id="ctPasteTel" autocomplete="off" spellcheck="false" aria-labelledby="ctPasteTelLab" placeholder="1 010-1234-5678&#10;2 010-2345-6789&#10;3 010-3456-7890"></textarea>
-        <div class="lab" id="ctPastePtelLab">보호자 연락처 붙여넣기 — 한 줄에 한 명</div>
-        <textarea id="ctPastePtel" autocomplete="off" spellcheck="false" aria-labelledby="ctPastePtelLab" placeholder="1 010-9876-5432&#10;2 010-8765-4321&#10;3 010-7654-3210"></textarea>
-        <p class="muted bhint">엑셀이나 나이스에서 <b>번호·연락처 두 열</b>이나 <b>연락처 열만</b> 복사해 그대로 붙여넣어도 됩니다. 번호를 빼면 명단 순서대로 들어가요.</p>
-        <div class="brow"><button class="btn pri" id="ctApply" type="button">연락처 일괄 적용</button><span class="bmsg" id="ctBulkMsg" role="status" aria-live="polite"></span></div>
-      </div>
-      <div class="cthead" aria-hidden="true"><span>이름</span><span>학생 연락처</span><span>보호자 연락처</span></div>
-      <div id="ctList"></div>
-      <p class="muted" id="ctMsg" style="margin:8px 0 0"></p>
-    </div>
   </div><div>
     <div class="card" style="border-color:var(--red)"><h2>새 학년도 시작하기</h2>
       <p>지난 학년도의 <b>관찰 기록, 학부모 상담 기록, 행발 초안</b>을 모두 지워요. 지운 기록은 되살릴 수 없어요.</p>
@@ -408,6 +396,25 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
   </div>
   <div id="gList"></div>
 </section>
+<section id="s-contacts">
+  <h2>연락처</h2>
+  <p class="muted">학급 명단에 등록한 학생 순서대로 학생·보호자 번호를 넣어 두면, 번호를 눌러 바로 전화하거나 문자를 보낼 수 있어요. 엑셀이나 나이스에서 복사해 한 번에 넣을 수도 있어요.</p>
+    <div class="card ctcard">
+      <div class="ctbar"><h2>학생 연락처</h2><span class="autosave" id="ctSaved" hidden aria-live="polite"></span></div>
+      <p class="muted">이름 오른쪽에 학생·보호자 휴대폰 번호를 넣어 두면, 저장된 번호를 눌러 바로 전화하거나 문자를 보낼 수 있어요. 숫자만 넣어도 <b>010-1234-5678</b> 모양으로 맞춰 주고, 번호를 고치려면 <b>수정</b>을 누르면 돼요. 번호는 관찰 기록·명단과 같이 <b>이 기기에만</b> 저장되어 밖으로 보내지 않고, 백업 파일에도 함께 담겨요.</p>
+      <div class="ctbulk">
+        <div class="lab" id="ctPasteTelLab">학생 연락처 붙여넣기 — 한 줄에 한 명</div>
+        <textarea id="ctPasteTel" autocomplete="off" spellcheck="false" aria-labelledby="ctPasteTelLab" placeholder="1 010-1234-5678&#10;2 010-2345-6789&#10;3 010-3456-7890"></textarea>
+        <div class="lab" id="ctPastePtelLab">보호자 연락처 붙여넣기 — 한 줄에 한 명</div>
+        <textarea id="ctPastePtel" autocomplete="off" spellcheck="false" aria-labelledby="ctPastePtelLab" placeholder="1 010-9876-5432&#10;2 010-8765-4321&#10;3 010-7654-3210"></textarea>
+        <p class="muted bhint">엑셀이나 나이스에서 <b>번호·연락처 두 열</b>이나 <b>연락처 열만</b> 복사해 그대로 붙여넣어도 됩니다. 번호를 빼면 명단 순서대로 들어가요.</p>
+        <div class="brow"><button class="btn pri" id="ctApply" type="button">연락처 일괄 적용</button><span class="bmsg" id="ctBulkMsg" role="status" aria-live="polite"></span></div>
+      </div>
+      <div class="cthead" aria-hidden="true"><span>이름</span><span>학생 연락처</span><span>보호자 연락처</span></div>
+      <div id="ctList"></div>
+      <p class="muted" id="ctMsg" style="margin:8px 0 0"></p>
+    </div>
+</section>
 <p class="credit">배경 그림 — 빈센트 반 고흐, 「꽃 피는 아몬드 나무」(Amandelbloesem), 1890, 반 고흐 미술관</p>
 <p class="footnote">※ 모든 기록은 외부 전송 없이 사용 중인 기기 브라우저에만 저장되며, 생성된 초안은 참고용으로 최종 내용은 교사 본인이 직접 확인·작성해야 합니다.</p>
 </div></main>
@@ -439,7 +446,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 'use strict';{
 const CATS=['상담','생활지도','수업태도','교우관계','배려·봉사','책임·성실','리더십','진로·흥미','기타'];
 const TONES=['칭찬','관찰','지도필요'];
-const TABS=['write','students','drafts','counsel','result','roster'];
+const TABS=['write','students','drafts','counsel','result','roster','contacts'];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -818,7 +825,7 @@ $('#rSave').onclick=async()=>{
     name=name.split(/\t/)[0].trim();if(!name||seen.has(no))continue;seen.add(no);const o=keep[no+'|'+name];students.push({no,name,tel:o?(o.tel||''):'',ptel:o?(o.ptel||''):''})}
   const limit=lim($('#rLimit').value);
   const lost=S.students.filter(s=>((s.tel||'')||(s.ptel||''))&&!students.some(x=>x.no===String(s.no)&&x.name===s.name)).length;
-  if(await put('roster',{cls:$('#rCls').value.trim(),students,limit,noNeg:S.noNeg})){$('#rMsg').textContent=`${students.length}명 저장했어요`+(lost?` · 이름이나 번호가 바뀐 ${lost}명의 연락처는 비웠어요.`:'')+(students.length?" · 아래 '학생 연락처'에 번호를 넣어 두면 바로 연결할 수 있어요.":'');if(!col)renderAll()}};
+  if(await put('roster',{cls:$('#rCls').value.trim(),students,limit,noNeg:S.noNeg})){$('#rMsg').textContent=`${students.length}명 저장했어요`+(lost?` · 이름이나 번호가 바뀐 ${lost}명의 연락처는 비웠어요.`:'')+(students.length?" · '연락처' 탭에 번호를 넣어 두면 바로 연결할 수 있어요.":'');if(!col)renderAll()}};
 
 /* ── 학생·보호자 연락처 — 학급 명단 탭 ──────────────────────────────
    이름 오른쪽에 학생(tel)·보호자(ptel) 번호. 번호를 누르면 통화(tel:)·문자(sms:).
@@ -890,7 +897,7 @@ function renderContacts(force){
   const list=$('#ctList');if(!list)return;
   if(!force&&list.contains(document.activeElement))return;
   const st=[...S.students].sort(byNo);
-  list.innerHTML=st.length?st.map(ctRowHTML).join(''):'<p class="empty">아직 명단이 없어요. 위에서 <b>명단 저장</b>을 먼저 해 주세요.</p>';
+  list.innerHTML=st.length?st.map(ctRowHTML).join(''):'<p class="empty">아직 명단이 없어요. <a href="#roster"><b>학급 명단</b></a> 탭에서 명단을 먼저 저장해 주세요.</p>';
   ctCount();
 }
 function ctCellOf(k){return [...document.querySelectorAll('#ctList .ctcell')].find(el=>el.dataset.c===k)||null}
@@ -995,7 +1002,7 @@ function ctApplyBulk(){
   const msg=$('#ctBulkMsg');
   const setMsg=(s,cls)=>{if(!msg)return;msg.className='bmsg'+(cls?' '+cls:'');msg.textContent=s};
   const st=[...S.students].sort(byNo);
-  if(!st.length){setMsg('먼저 위에서 명단을 저장해 주세요.','warn');toast('먼저 학급 명단을 저장해 주세요');return}
+  if(!st.length){setMsg('먼저 학급 명단 탭에서 명단을 저장해 주세요.','warn');toast('먼저 학급 명단을 저장해 주세요');return}
   const plan=[['tel','#ctPasteTel','학생'],['ptel','#ctPastePtel','보호자']];
   const done={};let any=false,total=0;const notes=[];
   for(const [f,sel,lab] of plan){
