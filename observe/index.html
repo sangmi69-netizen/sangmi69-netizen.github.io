@@ -234,6 +234,23 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
   .ctcell a.tel{font-size:13.5px;padding:6px 10px;gap:5px}
   .ctcell a.sms{font-size:13px;padding:6px 10px}
 }
+
+/* 연락처 일괄 붙여넣기 — 엑셀·시트에서 복사해 한 번에 */
+.ctbulk{margin:12px 0 2px;padding:12px 13px 13px;border:1px dashed var(--rule);border-radius:10px;background:var(--chip)}
+.ctbulk .lab{margin:0 0 6px;font-size:13px}
+.ctbulk .lab + textarea{margin-bottom:10px}
+.ctbulk textarea{min-height:84px;max-height:260px;resize:vertical;font-size:15px;line-height:1.5;padding:8px 10px}
+.ctbulk .bhint{margin:0 0 10px;font-size:13px;line-height:1.5}
+.ctbulk .brow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.ctbulk .btn{min-height:42px;padding:8px 16px}
+.ctbulk .bmsg{font-size:13.5px;color:var(--mute);flex:1 1 12em;min-width:0}
+.ctbulk .bmsg.ok{color:var(--ink)}
+.ctbulk .bmsg.warn{color:var(--red)}
+@media(max-width:600px){
+  .ctbulk{padding:11px 11px 12px}
+  .ctbulk textarea{min-height:76px;font-size:16px}
+  .ctbulk .btn{width:100%}
+}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="bg" aria-hidden="true"></div>
 <div id="lock" class="on" role="dialog" aria-modal="true" aria-labelledby="lT">
@@ -340,6 +357,14 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
     <div class="card ctcard">
       <div class="ctbar"><h2>학생 연락처</h2><span class="autosave" id="ctSaved" hidden aria-live="polite"></span></div>
       <p class="muted">이름 오른쪽에 학생·보호자 휴대폰 번호를 넣어 두면, 저장된 번호를 눌러 바로 전화하거나 문자를 보낼 수 있어요. 숫자만 넣어도 <b>010-1234-5678</b> 모양으로 맞춰 주고, 번호를 고치려면 <b>수정</b>을 누르면 돼요. 번호는 관찰 기록·명단과 같이 <b>이 기기에만</b> 저장되어 밖으로 보내지 않고, 백업 파일에도 함께 담겨요.</p>
+      <div class="ctbulk">
+        <div class="lab" id="ctPasteTelLab">학생 연락처 붙여넣기 — 한 줄에 한 명</div>
+        <textarea id="ctPasteTel" autocomplete="off" spellcheck="false" aria-labelledby="ctPasteTelLab" placeholder="1 010-1234-5678&#10;2 010-2345-6789&#10;3 010-3456-7890"></textarea>
+        <div class="lab" id="ctPastePtelLab">보호자 연락처 붙여넣기 — 한 줄에 한 명</div>
+        <textarea id="ctPastePtel" autocomplete="off" spellcheck="false" aria-labelledby="ctPastePtelLab" placeholder="1 010-9876-5432&#10;2 010-8765-4321&#10;3 010-7654-3210"></textarea>
+        <p class="muted bhint">엑셀이나 나이스에서 <b>번호·연락처 두 열</b>이나 <b>연락처 열만</b> 복사해 그대로 붙여넣어도 됩니다. 번호를 빼면 명단 순서대로 들어가요.</p>
+        <div class="brow"><button class="btn pri" id="ctApply" type="button">연락처 일괄 적용</button><span class="bmsg" id="ctBulkMsg" role="status" aria-live="polite"></span></div>
+      </div>
       <div class="cthead" aria-hidden="true"><span>이름</span><span>학생 연락처</span><span>보호자 연락처</span></div>
       <div id="ctList"></div>
       <p class="muted" id="ctMsg" style="margin:8px 0 0"></p>
@@ -909,6 +934,108 @@ $('#ctList').addEventListener('keydown',e=>{
 });
 window.addEventListener('pagehide',ctFlush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ctFlush()});
+
+/* ── 연락처 일괄 붙여넣기 — 엑셀·스프레드시트·나이스에서 복사해 한 번에 ──
+   연락처 열만 붙이면 명단 순서대로, 번호·연락처 두 열(3열 이상도) 붙이면 번호로 찾아 넣는다.
+   엑셀 숫자 서식으로 앞 0이 빠진 10자리(1012345678)는 010…으로 되살린다.
+   한쪽 칸이 비어 있으면 그쪽 기존 번호는 건드리지 않는다. 번호는 밖으로 보내지 않는다. */
+const ctHdrRx=/번호|전화|연락|휴대|핸드폰|이름|명단|학생|보호자|phone|tel|name/i;
+const ctNoneRx=/^(?:[-–—./]+|없음|미정|미입력|모름|미확인|[xX]|n\/?a|\(?없음\)?)$/;
+function ctNormTel(v){
+  let d=ctDigits(v);if(!d)return '';
+  if(/^0082/.test(d))d='0'+d.slice(4);
+  else if(/^82\d{9,10}$/.test(d))d='0'+d.slice(2);
+  if(d.length===10&&d.charAt(0)==='1')d='0'+d;
+  else if(d.length===9&&d.charAt(0)==='2')d='0'+d;
+  return d;
+}
+function ctPickPhone(cells){
+  let at=-1,len=0;
+  cells.forEach((c,i)=>{const n=ctDigits(c).length;if(n>=7&&n>=len){at=i;len=n}});
+  return at;
+}
+function ctParseLine(t){
+  if(!t)return {kind:'blank'};
+  if(ctNoneRx.test(t.replace(/\s+/g,'')))return {kind:'none'};
+  let cells=t.split(/\t/).map(s=>s.trim()).filter(Boolean);
+  if(cells.length===1){
+    const toks=t.split(/\s+/).filter(Boolean);
+    if(toks.length>1){
+      if(/^[1-9]\d?$/.test(toks[0])&&ctDigits(toks.slice(1).join('')).length>=7)cells=[toks[0],toks.slice(1).join(' ')];
+      else{const big=toks.filter(x=>ctDigits(x).length>=7);cells=big.length?[big[0]]:[t]}
+    }
+  }
+  let no=null,at=-1;
+  if(cells.length>=2){
+    const c0=cells[0],c0d=ctDigits(c0);
+    if(/^[0-9]{1,3}\s*(?:번|호)?[.)]?$/.test(c0)&&c0d.length>=1&&c0d.length<=3&&c0d.charAt(0)!=='0'){
+      no=c0d.replace(/^0+(?=\d)/,'');at=ctPickPhone(cells.slice(1));at=at<0?-1:at+1;
+    }
+  }
+  if(at<0&&no===null)at=ctPickPhone(cells);
+  if(at<0){
+    if(no!==null)return {kind:'skip',no};
+    if(/^[0-9]{1,3}$/.test(t))return {kind:'skip'};
+    return {kind:'ignore'};
+  }
+  const d=ctNormTel(cells[at]);
+  if(d.length<7||d.length>15)return {kind:'bad',no};
+  return {kind:'phone',no,tel:fmtTel(d)};
+}
+function ctParseBlock(text){
+  const lines=String(text||'').replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').split('\n');
+  let a=0,b=lines.length;
+  while(a<b&&!lines[a].trim())a++;
+  while(b>a&&!lines[b-1].trim())b--;
+  const out=[];
+  for(let i=a;i<b;i++)out.push(ctParseLine(lines[i].trim()));
+  return out;
+}
+function ctApplyBulk(){
+  const msg=$('#ctBulkMsg');
+  const setMsg=(s,cls)=>{if(!msg)return;msg.className='bmsg'+(cls?' '+cls:'');msg.textContent=s};
+  const st=[...S.students].sort(byNo);
+  if(!st.length){setMsg('먼저 위에서 명단을 저장해 주세요.','warn');toast('먼저 학급 명단을 저장해 주세요');return}
+  const plan=[['tel','#ctPasteTel','학생'],['ptel','#ctPastePtel','보호자']];
+  const done={};let any=false,total=0;const notes=[];
+  for(const [f,sel,lab] of plan){
+    const el=$(sel);if(!el||!el.value.trim())continue;
+    any=true;
+    let pos=0,n=0,skip=0,bad=0;const miss=[],skipNos=[];
+    for(const it of ctParseBlock(el.value)){
+      if(it.kind==='ignore')continue;
+      if(it.kind==='blank'||it.kind==='none'){if(it.no==null)pos++;else{skip++;skipNos.push(it.no)}continue}
+      let s=null;
+      if(it.no!=null){s=st.find(x=>String(x.no)===it.no);if(!s){miss.push(it.no);continue}}
+      else{pos++;s=st[pos-1];if(!s)continue}
+      if(it.kind==='bad'){bad++;if(it.no!=null)skipNos.push(it.no);continue}
+      if(it.kind==='skip'){skip++;if(it.no!=null)skipNos.push(it.no);continue}
+      if(f==='tel')s.tel=it.tel;else s.ptel=it.tel;
+      n++;
+    }
+    if(n){done[f]=n;el.value='';el.style.height='';}
+    total+=n;
+    if(miss.length)notes.push(lab+(miss.length>1?' '+miss.slice(0,3).join('·')+'번 외':' '+miss[0]+'번')+'이 명단에 없어 건너뛰었어요');
+    if(bad)notes.push(lab+' '+bad+'줄은 전화번호가 아니라 건너뛰었어요');
+    if(skipNos.length&&!bad)notes.push(lab+' '+skipNos.slice(0,3).join('·')+(skipNos.length>3?'번 외':'번')+'은 전화번호가 없어 건너뛰었어요');
+    else if(skip&&!skipNos.length&&!n&&!miss.length&&!bad)notes.push(lab+' 칸에서 전화번호를 찾지 못했어요');
+  }
+  if(!any){setMsg('위 두 칸에 연락처를 붙여넣은 뒤 눌러 주세요.');return}
+  if(total){
+    const parts=[];if(done.tel)parts.push('학생 '+done.tel+'건');if(done.ptel)parts.push('보호자 '+done.ptel+'건');
+    ctDirty=true;ctFlush();renderContacts(true);ctCount();
+    setMsg(parts.join('·')+'을 넣었어요.'+(notes.length?' · '+notes.join(' · '):''),notes.length?'':'ok');
+    toast('연락처를 일괄로 넣었어요');
+  }else{
+    setMsg(notes.length?notes.join(' · '):'붙여넣은 칸에 전화번호가 없어요. 번호를 그대로 붙여넣었는지 확인해 주세요.','warn');
+  }
+}
+$('#ctApply').addEventListener('click',ctApplyBulk);
+['#ctPasteTel','#ctPastePtel'].forEach(sel=>{
+  const el=$(sel);if(!el)return;
+  el.addEventListener('input',()=>{el.style.height='auto';el.style.height=Math.min(el.scrollHeight+2,260)+'px'});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();ctApplyBulk()}});
+});
 
 /* 앱 잠금 */
 const PADK=['1','2','3','4','5','6','7','8','9','','0','⌫'];
