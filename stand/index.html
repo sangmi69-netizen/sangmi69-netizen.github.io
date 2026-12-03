@@ -61,7 +61,8 @@ body.night .sheet canvas{filter:invert(.9) hue-rotate(180deg) saturate(.9) contr
 .brand em{font-style:normal;color:var(--acc);font-weight:700}
 .grow{flex:1}
 #bar .btn{height:32px;padding:0 11px;border-radius:9px;border:1px solid var(--line);
-  background:var(--glass2);font-size:13px;font-weight:600;color:var(--ink)}
+  background:var(--glass2);font-size:13px;font-weight:600;color:var(--ink);
+  flex:0 0 auto;white-space:nowrap}
 #bar .btn:active{transform:scale(.97)}
 .badge{font-size:11px;color:var(--dim);letter-spacing:.02em;padding-left:6px;white-space:nowrap;
   border-left:1px solid var(--line);margin-left:2px;display:none}
@@ -247,11 +248,12 @@ body.help-open{overflow:hidden}
 #bar .btn.on-acc{background:var(--acc);color:#151515;border-color:transparent}
 #bar .btn.help-btn{background:var(--acc-soft);border-color:rgba(185,132,36,.45);color:var(--acc);font-weight:800}
 @media(max-width:560px){
-  #bar{gap:6px;padding-left:10px;padding-right:10px}
-  #bar .btn{padding:0 9px;font-size:12.5px}
+  #bar{gap:5px;padding-left:10px;padding-right:10px}
+  #bar .btn{padding:0 8px;font-size:12.5px}
   #bar .btn .full{display:none}
   #bar .btn .short{display:inline}
-  .brand{font-size:12.5px}
+  .brand{font-size:13px}
+  .brand .long{display:none}
 }
 #acc{position:fixed;z-index:29;right:8px;top:52px;width:min(348px,calc(100vw - 16px));
   max-height:min(82vh,700px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
@@ -326,7 +328,7 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
 <div id="stage"><div id="col"></div></div>
 
 <header id="bar">
-  <div class="brand">악보 자동 넘김 <em>보면대</em></div>
+  <div class="brand"><span class="long">악보 자동 넘김 </span><em>보면대</em></div>
   <div class="grow"></div>
   <button class="btn" id="btnAcc" title="유튜브·MR 반주와 메트로놈을 함께">🎵 <span class="full">반주</span><span class="short">반주</span></button>
   <button class="btn" id="btnFile2"><span class="full">악보 불러오기</span><span class="short">악보</span></button>
