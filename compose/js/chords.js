@@ -164,6 +164,7 @@
     // 7화음은 구성음이 더 많아 유리해지지 않도록 감점
     if (cand.quality === '7' || cand.quality === 'maj7' || cand.quality === 'm7' || cand.quality === 'dim7') scoreV -= 0.7;
     if (cand.sec) scoreV -= 0.75;  // 부속화음은 정말 잘 맞을 때만
+    if (cand.quality === 'dim') scoreV -= 0.9;  // 감화음은 초보 작곡에서 거의 쓰지 않음
     return scoreV;
   }
 
