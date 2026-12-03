@@ -1,7 +1,7 @@
 /* 악보 자동 넘김 보면대 — 오프라인 캐시 (Service Worker)
    한 번 열어 둔 기기에서는 인터넷이 없어도 앱이 열립니다.
    유튜브 반주만 인터넷이 필요합니다(외부 요청은 건드리지 않습니다). */
-const CACHE = 'stand-offline-v1';
+const CACHE = 'stand-offline-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -46,13 +46,15 @@ self.addEventListener('fetch', event => {
 
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
+      const isAppShell = url.pathname.endsWith('/stand/') || url.pathname.endsWith('/stand/index.html') || url.pathname === '/stand';
       try {
         const res = await fetch(req);
-        if (res && res.ok) {
+        if (res && res.ok && isAppShell) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
           return res;
         }
+        if (res && res.ok) return res;
         const cached = await offlinePage();
         if (cached) return cached;
         return res;
