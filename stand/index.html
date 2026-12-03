@@ -815,19 +815,29 @@ function fireYTPlan(p) {
   } catch (e) {}
 }
 /* 유튜브는 seekTo 위치가 0.5초 안팎 어긋날 때가 있어, 재생이 시작된 뒤 한 번만 위치를 다시 맞춥니다 */
-let ytFixT = null;
-function scheduleYtFix() {
+let ytFixT = null, ytFixTries = 0;
+function scheduleYtFix(tries) {
   clearTimeout(ytFixT);
-  ytFixT = setTimeout(() => {
-    if (!ytReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
-    if (play.state !== 'playing' && play.state !== 'countin') return;
-    const want = accStartSec('yt') + syncOff() + (play.elapsedAt + (audioNow() - play.anchor));
-    let cur = 0;
-    try { cur = ytPlayer.getCurrentTime(); } catch (e) { return; }
-    if (Math.abs(cur - want) > 0.25 && Math.abs(cur - want) < 5) {
-      try { ytPlayer.seekTo(Math.max(0, want), true); } catch (e) {}
-    }
-  }, 900);
+  ytFixTries = (tries == null) ? 0 : tries;
+  ytFixT = setTimeout(checkYtAligned, 900);
+}
+function checkYtAligned() {
+  if (!ytReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+  if (play.state !== 'playing' && play.state !== 'countin') return;
+  let stt = null;
+  try { stt = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : null; } catch (e) { return; }
+  if (stt !== 1 && ytFixTries < 8) {          // 아직 재생 전(버퍼링·대기)이면 조금 뒤 다시 확인
+    ytFixTries++;
+    clearTimeout(ytFixT);
+    ytFixT = setTimeout(checkYtAligned, 600);
+    return;
+  }
+  const want = accStartSec('yt') + syncOff() + (play.elapsedAt + (audioNow() - play.anchor));
+  let cur = 0;
+  try { cur = ytPlayer.getCurrentTime(); } catch (e) { return; }
+  if (Math.abs(cur - want) > 0.25 && Math.abs(cur - want) < 30) {
+    try { ytPlayer.seekTo(Math.max(0, want), true); } catch (e) {}
+  }
 }
 function fireMRPlan(p) {
   if (!mrEl || !ACC.syncMR) return;
