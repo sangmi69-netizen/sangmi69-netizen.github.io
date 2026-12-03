@@ -1324,148 +1324,349 @@ function spreadEnd(al) {
   return Math.min(pages.length, al + 1);
 }
 
-/* ---------- 샘플 악보 (내장, 서버 전송 없음) ---------- */
-function drawX(g, x, y, r) {
-  g.lineWidth = 2.2; g.strokeStyle = '#111';
-  g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.stroke();
-  g.beginPath(); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke();
+/* ---------- 샘플 악보 (내장, 서버 전송 없음) ----------
+   실제 드럼 악보 기보법으로 그립니다.
+   · 타악기 보표(굵은 세로 두 줄) + 4/4 박자표
+   · 위 성부(기둥 위로, 박마다 빔): 하이햇 × · 오픈 하이햇 ×+o · 크래시 ×(위 덧줄)
+     · 스네어(3째 칸) · 고스트 노트 (작은 음표) · 하이탐 · 미드탐 · 플로어탐
+   · 아래 성부(기둥 아래로): 베이스드럼(1째 칸) — 8분음표는 한 박씩 빔 연결
+   · 기둥 끝(빔) 높이는 한 줄 안에서 모두 같게 맞춰 깔끔하게
+   · 마디 번호는 빔보다 더 위에 두어 음표와 절대 겹치지 않게
+*/
+const DRUM_Y = { cr: -1, hh: -0.5, oh: -0.5, th: 0.5, tm: 1, sn: 1.5, gh: 1.5, tf: 2.5, bd: 3.5 };
+const HH8 = [0, 2, 4, 6, 8, 10, 12, 14];
+const H16 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+
+function drumBar(o) {
+  const b = { hh: [], oh: [], sn: [], gh: [], cr: [], th: [], tm: [], tf: [], bd: [], rests: [] };
+  Object.keys(o || {}).forEach(k => { if (k in b) b[k] = (o[k] || []).slice().sort((x, y) => x - y); });
+  return b;
 }
-function head(g, x, y, rx, ry) {
-  g.beginPath(); g.ellipse(x, y, rx, ry, -0.32, 0, Math.PI * 2); g.fill();
+
+/* --- 음표 머리 --- */
+function dHead(g, inst, x, y, L) {
+  const rx = L * 0.46, ry = L * 0.34;
+  if (inst === 'hh' || inst === 'oh' || inst === 'cr') {
+    const r = L * 0.34;
+    g.strokeStyle = '#111'; g.lineWidth = Math.max(1.5, L * 0.145);
+    g.beginPath();
+    g.moveTo(x - r, y - r); g.lineTo(x + r, y + r);
+    g.moveTo(x + r, y - r); g.lineTo(x - r, y + r);
+    g.stroke();
+    if (inst === 'oh') {              // 오픈 하이햇: 머리 위 동그라미(o)
+      g.lineWidth = Math.max(1.2, L * 0.095);
+      g.beginPath(); g.arc(x, y - L * 1.05, L * 0.30, 0, Math.PI * 2); g.stroke();
+    }
+  } else if (inst === 'gh') {         // 고스트 노트: 작은 머리 + 괄호
+    g.fillStyle = '#111';
+    g.beginPath(); g.ellipse(x, y, rx * 0.56, ry * 0.56, -0.35, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#111'; g.lineWidth = Math.max(1.0, L * 0.075);
+    const pr = rx * 0.82;
+    g.beginPath(); g.arc(x - rx * 0.97, y, pr, Math.PI * 0.68, Math.PI * 1.32); g.stroke();
+    g.beginPath(); g.arc(x + rx * 0.97, y, pr, -Math.PI * 0.32, Math.PI * 0.32); g.stroke();
+  } else {
+    g.fillStyle = '#111';
+    const k = inst === 'bd' ? 1.06 : 1;
+    g.beginPath(); g.ellipse(x, y, rx * k, ry * k, -0.35, 0, Math.PI * 2); g.fill();
+  }
 }
-const KINDS = {
-  basic: { bd: [0, 4, 5], sn: [2, 6] },
-  var1:  { bd: [0, 3, 6], sn: [2, 4] },
-  open:  { bd: [0, 4], sn: [2, 6], open: [7] },
-  var2:  { bd: [0, 2, 5, 7], sn: [4] },
-  half:  { bd: [0], sn: [4], open: [6] }
-};
-function drawBarNotes(g, bx, barW, yTop, gapV, kind) {
-  const yHH = yTop - 13, ySN = yTop + gapV * 2, yBD = yTop + gapV * 4 + 20, beamY = yTop - 27;
-  g.fillStyle = '#111'; g.strokeStyle = '#111';
-  if (kind === 'fill16') {
-    const n = 16, sw = barW / n;
-    for (let i = 0; i < n; i++) {
-      const x = bx + sw * (i + 0.5);
-      head(g, x, ySN, 5.1, 3.7);
-      g.lineWidth = 1.5;
-      g.beginPath(); g.moveTo(x + 5, ySN); g.lineTo(x + 5, beamY); g.stroke();
-      if (i === 0 || i === 8) {
-        head(g, x, yBD, 7, 5);
-        g.beginPath(); g.moveTo(x - 6.2, yBD); g.lineTo(x - 6.2, yBD + 28); g.stroke();
+
+/* --- 빔 한 토막 --- */
+function dBeam(g, x1, x2, y, th) {
+  g.fillStyle = '#111';
+  if (x2 <= x1) x2 = x1 + th;
+  g.beginPath();
+  g.moveTo(x1, y); g.lineTo(x2, y); g.lineTo(x2, y + th); g.lineTo(x1, y + th);
+  g.closePath(); g.fill();
+}
+
+/* --- 홀로 선 8분·16분의 깃발(붓 모양으로 채움) --- */
+function dFlag(g, x, y, n, L, up) {
+  const s = up ? 1 : -1;
+  g.fillStyle = '#111';
+  for (let k = 0; k < n; k++) {
+    const y0 = y + s * k * L * 0.58;
+    g.beginPath();
+    g.moveTo(x, y0);
+    g.bezierCurveTo(x + L * 0.62, y0 + s * L * 0.18, x + L * 0.52, y0 + s * L * 0.62, x + L * 0.30, y0 + s * L * 0.96);
+    g.bezierCurveTo(x + L * 0.32, y0 + s * L * 0.60, x + L * 0.18, y0 + s * L * 0.30, x, y0 + s * L * 0.20);
+    g.closePath(); g.fill();
+  }
+}
+
+/* --- 쉼표 --- */
+function dQuarterRest(g, x, y, L) {          // 4분쉼표 (가운데 줄 높이에)
+  g.strokeStyle = '#111'; g.fillStyle = '#111';
+  g.lineWidth = Math.max(1.8, L * 0.185); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(x + L * 0.14, y - L * 1.32);
+  g.lineTo(x - L * 0.16, y - L * 0.60);
+  g.lineTo(x + L * 0.12, y - L * 0.26);
+  g.lineTo(x - L * 0.16, y + L * 0.34);
+  g.bezierCurveTo(x + L * 0.24, y + L * 0.02, x + L * 0.30, y + L * 0.66, x - L * 0.06, y + L * 1.02);
+  g.stroke();
+  g.lineCap = 'butt';
+}
+function dHalfRest(g, x, y, L) {             // 2분쉼표 (3째 줄 위에 얹은 블록)
+  g.fillStyle = '#111';
+  const w = L * 1.10, h = L * 0.44;
+  g.fillRect(x - w / 2, y - h, w, h);
+}
+
+/* --- 한 줄(보표 한 단) 그리기 --- */
+function drawDrumSystem(g, o) {
+  const L = o.L, yTop = o.yTop, xL = o.xL, xR = o.xR;
+  const lw = Math.max(1, L * 0.08);
+  g.strokeStyle = '#1c1c1c'; g.lineWidth = lw;
+  for (let k = 0; k < 5; k++) {
+    const y = Math.round(yTop + k * L) + 0.5;
+    g.beginPath(); g.moveTo(xL, y); g.lineTo(xR, y); g.stroke();
+  }
+  let x0 = xL;
+  if (o.clef) {                              // 타악기 보표 기호: 굵은 세로 두 줄
+    const cw = Math.max(2.6, L * 0.26), ch = L * 3.45, cy = yTop + L * 0.28;
+    g.fillStyle = '#111';
+    g.fillRect(xL + L * 0.80, cy, cw, ch);
+    g.fillRect(xL + L * 0.80 + L * 0.62, cy, cw, ch);
+    x0 = xL + L * 1.68;
+  }
+  if (o.ts) {                                // 4/4
+    g.fillStyle = '#111';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 ' + Math.round(L * 2.05) + 'px Georgia,"Times New Roman",serif';
+    g.fillText('4', x0 + L * 1.06, yTop + L * 0.88);
+    g.fillText('4', x0 + L * 1.06, yTop + L * 2.88);
+    x0 += L * 1.78;
+  }
+  const noteL = x0 + ((o.clef || o.ts) ? L * 0.45 : 0);
+  const barW = (xR - noteL) / o.per;
+  const beamY1 = yTop - L * 2.70;
+  const beamY2 = yTop + L * 5.45;
+  const beamTh = Math.max(3.2, L * 0.245), beamTh2 = Math.max(2.6, L * 0.205);
+  const beamGap = L * 0.50;
+
+  o.bars.forEach((bar, bi) => {
+    const bx = noteL + bi * barW;
+    const padL = L * 0.72, padR = L * 1.25;
+    const st = (barW - padL - padR) / 16;
+    const xOf = p => bx + padL + (p + 0.5) * st;
+    const yOf = inst => yTop + DRUM_Y[inst] * L;
+
+    /* 마디 번호 — 빔·음표보다 훨씬 위 */
+    g.fillStyle = '#9a9a9a';
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.font = '600 ' + Math.round(L * 1.10) + 'px "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
+    g.fillText(String(o.startNo + bi), bx + L * 0.22, yTop - L * 3.75);
+
+    /* ---- 위 성부 (기둥 위 · 빔) ---- */
+    const v1map = new Map();
+    const add = (arr, inst) => arr.forEach(p => {
+      if (!v1map.has(p)) v1map.set(p, []);
+      if (v1map.get(p).indexOf(inst) < 0) v1map.get(p).push(inst);
+    });
+    add(bar.hh, 'hh'); add(bar.oh, 'oh'); add(bar.sn, 'sn'); add(bar.gh, 'gh');
+    add(bar.cr, 'cr'); add(bar.th, 'th'); add(bar.tm, 'tm'); add(bar.tf, 'tf');
+    /* 크래시가 있는 자리는 하이햇을 겹쳐 그리지 않음 */
+    v1map.forEach((list, p) => { if (list.indexOf('cr') >= 0) v1map.set(p, list.filter(i => i !== 'hh' && i !== 'oh')); });
+    const v1 = [...v1map.entries()].sort((a, b) => a[0] - b[0]).map(([pos, insts]) => ({ pos, insts }));
+    const v1pos = v1.map(n => n.pos);
+    const stemUp = L * 0.45;
+    const durOf = pos => {
+      let nx = 16;
+      for (const q of v1pos) if (q > pos) { nx = q; break; }
+      const beatEnd = Math.floor(pos / 4) * 4 + 4;
+      return Math.min(nx, beatEnd) - pos;
+    };
+
+    for (let beat = 0; beat < 16; beat += 4) {
+      const grp = v1.filter(n => n.pos >= beat && n.pos < beat + 4);
+      if (!grp.length) continue;
+      grp.forEach(n => n.insts.forEach(inst => {
+        const y = yOf(inst);
+        dHead(g, inst, xOf(n.pos), y, L);
+        if (inst === 'cr') {                 // 위 덧줄
+          g.strokeStyle = '#1c1c1c'; g.lineWidth = lw;
+          g.beginPath(); g.moveTo(xOf(n.pos) - L * 0.80, Math.round(y) + 0.5);
+          g.lineTo(xOf(n.pos) + L * 0.80, Math.round(y) + 0.5); g.stroke();
+        }
+      }));
+      const sx = n => xOf(n.pos) + stemUp;
+      g.strokeStyle = '#111'; g.lineWidth = Math.max(1.3, L * 0.10);
+      grp.forEach(n => {
+        const yLow = Math.max(...n.insts.map(inst => yOf(inst)));
+        g.beginPath(); g.moveTo(sx(n), yLow - L * 0.02); g.lineTo(sx(n), beamY1); g.stroke();
+      });
+      if (grp.length === 1) {
+        const d = durOf(grp[0].pos);
+        if (d <= 2) dFlag(g, sx(grp[0]), beamY1, d === 1 ? 2 : 1, L, true);
+        if (d === 3) { g.fillStyle = '#111'; g.beginPath(); g.arc(xOf(grp[0].pos) + L * 0.62, yOf(grp[0].insts[0]), Math.max(1.6, L * 0.10), 0, Math.PI * 2); g.fill(); }
+      } else {
+        dBeam(g, sx(grp[0]), sx(grp[grp.length - 1]), beamY1, beamTh);
+        for (let i = 0; i < grp.length - 1; i++) {
+          if (grp[i + 1].pos - grp[i].pos === 1) {
+            dBeam(g, sx(grp[i]), sx(grp[i + 1]), beamY1 + beamGap, beamTh2);
+          }
+        }
       }
     }
-    for (let grp = 0; grp < 4; grp++) {
-      const x1 = bx + sw * (grp * 4 + 0.5) + 5, x2 = bx + sw * (grp * 4 + 3.5) + 5;
-      g.lineWidth = 4.2;
-      g.beginPath(); g.moveTo(x1, beamY); g.lineTo(x2, beamY); g.stroke();
-      g.lineWidth = 2.6;
-      g.beginPath(); g.moveTo(x1, beamY + 7); g.lineTo(x2, beamY + 7); g.stroke();
+    /* 위 성부 쉼표 [[자리, 'q'|'h'], ...] */
+    (bar.rests || []).forEach(r => {
+      const pos = r[0], kind = r[1] || 'q';
+      if (kind === 'h') dHalfRest(g, xOf(pos), yTop + L * 2.0, L);
+      else dQuarterRest(g, xOf(pos), yTop + L * 2.0, L);
+    });
+
+    /* ---- 아래 성부 (기둥 아래) ---- */
+    const bd = bar.bd;
+    const stemDn = L * 0.45;
+    const bdDur = pos => {
+      let nx = 16;
+      for (const q of bd) if (q > pos) { nx = q; break; }
+      const beatEnd = Math.floor(pos / 4) * 4 + 4;
+      return Math.min(nx, beatEnd) - pos;
+    };
+    for (let beat = 0; beat < 16; beat += 4) {
+      const grp = bd.filter(p => p >= beat && p < beat + 4);
+      if (!grp.length) continue;
+      grp.forEach(p => dHead(g, 'bd', xOf(p), yOf('bd'), L));
+      const sx = p => xOf(p) - stemDn;
+      g.strokeStyle = '#111'; g.lineWidth = Math.max(1.3, L * 0.10);
+      grp.forEach(p => { g.beginPath(); g.moveTo(sx(p), yOf('bd') + L * 0.02); g.lineTo(sx(p), beamY2); g.stroke(); });
+      if (grp.length === 1) {
+        const d = bdDur(grp[0]);
+        if (d <= 2) dFlag(g, sx(grp[0]), beamY2, d === 1 ? 2 : 1, L, false);
+      } else {
+        dBeam(g, sx(grp[0]), sx(grp[grp.length - 1]), beamY2, beamTh);
+        for (let i = 0; i < grp.length - 1; i++) {
+          if (grp[i + 1] - grp[i] === 1) {
+            dBeam(g, sx(grp[i]), sx(grp[i + 1]), beamY2 + beamGap, beamTh2);
+          }
+        }
+      }
     }
-    return;
-  }
-  const k = KINDS[kind] || KINDS.basic;
-  const n = 8, sw = barW / n;
-  for (let i = 0; i < n; i++) {
-    const x = bx + sw * (i + 0.5);
-    drawX(g, x, yHH, 5.2);
-    if (k.sn.includes(i)) head(g, x, ySN, 6.4, 4.6);
-    if (k.bd.includes(i)) {
-      head(g, x, yBD, 7, 5);
-      g.lineWidth = 1.6;
-      g.beginPath(); g.moveTo(x - 6.4, yBD); g.lineTo(x - 6.4, yBD + 28); g.stroke();
+
+    /* ---- 세로줄 ---- */
+    g.strokeStyle = '#1c1c1c'; g.lineWidth = Math.max(1.4, L * 0.10);
+    const bTop = Math.round(yTop) + 0.5, bBot = Math.round(yTop + 4 * L) + 0.5;
+    if (bi > 0) { g.beginPath(); g.moveTo(bx, bTop); g.lineTo(bx, bBot); g.stroke(); }
+    if (bi === o.per - 1) {
+      g.beginPath(); g.moveTo(bx + barW, bTop); g.lineTo(bx + barW, bBot); g.stroke();
+      if (o.finalBar) {                        // 끝 세로줄 ||
+        g.lineWidth = Math.max(1.4, L * 0.10);
+        g.beginPath(); g.moveTo(bx + barW - L * 0.95, bTop); g.lineTo(bx + barW - L * 0.95, bBot); g.stroke();
+        g.lineWidth = Math.max(4.2, L * 0.42);
+        g.beginPath(); g.moveTo(bx + barW - L * 0.30, bTop); g.lineTo(bx + barW - L * 0.30, bBot); g.stroke();
+        g.lineWidth = Math.max(1.4, L * 0.10);
+      }
     }
-    const topNote = k.sn.includes(i) ? ySN : yHH;
-    g.lineWidth = 1.6;
-    g.beginPath(); g.moveTo(x + 6, topNote); g.lineTo(x + 6, beamY); g.stroke();
-    if (k.open && k.open.includes(i)) {
-      g.lineWidth = 1.8;
-      g.beginPath(); g.arc(x, yHH - 14, 4.6, 0, Math.PI * 2); g.stroke();
-    }
-  }
-  // 8분음표 두 개씩 잇기
-  g.lineWidth = 4.4;
-  for (let i = 0; i < n; i += 2) {
-    const x1 = bx + sw * (i + 0.5) + 6, x2 = bx + sw * (i + 1.5) + 6;
-    g.beginPath(); g.moveTo(x1, beamY); g.lineTo(x2, beamY); g.stroke();
-  }
+  });
 }
+
+/* ---------- 4쪽 악보 만들기 ---------- */
 function buildSamplePages() {
   const W = 1240, H = 1754;
-  const meta = [
-    { t: '기본 8비트', s: '하이햇 8분 · 스네어 2·4박 · 베이스드럼 1·3박' },
-    { t: '8비트 변형', s: '베이스드럼 자리 바꾸기 · 오픈 하이햇' },
-    { t: '16분음표 필인', s: '한 마디 필인으로 다음 마디 잇기' },
-    { t: '엔딩 패턴', s: '크래시와 함께 마무리' }
+
+  /* 1쪽 — 기본 8비트 16마디 (마지막 한 마디만 가벼운 8분 스네어 필인) */
+  const P1 = [];
+  for (let i = 0; i < 4; i++) P1.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 8] }));
+  for (let i = 0; i < 3; i++) P1.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 8, 10] }));
+  P1.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 8, 10, 14] }));
+  for (let i = 0; i < 4; i++) P1.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 6, 8] }));
+  for (let i = 0; i < 3; i++) P1.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 8] }));
+  P1.push(drumBar({ hh: HH8, sn: [4, 8, 10, 12, 14], bd: [0] }));
+
+  /* 2쪽 — 8비트 베이스드럼 변형 & 오픈 하이햇(o) 16마디 */
+  const P2 = [];
+  for (let i = 0; i < 4; i++) P2.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 6, 10] }));
+  for (let i = 0; i < 3; i++) P2.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 6, 8] }));
+  P2.push(drumBar({ hh: HH8.filter(p => p !== 14), oh: [14], sn: [4, 12], bd: [0, 6, 8] }));
+  for (let i = 0; i < 3; i++) P2.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 8, 10, 14] }));
+  P2.push(drumBar({ hh: HH8.filter(p => p !== 10), oh: [10], sn: [4, 12], bd: [0, 8, 14] }));
+  for (let i = 0; i < 3; i++) P2.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 4, 8, 12] }));
+  P2.push(drumBar({ hh: [0, 2, 4, 6], sn: [8, 10], th: [12], tm: [14], tf: [15], bd: [0, 8] }));
+
+  /* 3쪽 — 16분 하이햇 · 고스트 노트 · 크래시 16마디 */
+  const P3 = [];
+  P3.push(drumBar({ cr: [0], hh: H16.filter(p => p !== 0), sn: [4, 12], bd: [0, 8] }));
+  for (let i = 0; i < 3; i++) P3.push(drumBar({ hh: H16, sn: [4, 12], bd: [0, 8] }));
+  P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [3, 7, 11, 15], bd: [0, 8] }));
+  P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [7, 15], bd: [0, 8] }));
+  P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [3, 7, 15], bd: [0, 6, 8] }));
+  P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [7, 11, 15], bd: [0, 8, 14] }));
+  P3.push(drumBar({ cr: [0], hh: H16.filter(p => p !== 0), sn: [4, 12], gh: [15], bd: [0, 8] }));
+  for (let i = 0; i < 3; i++) P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [15], bd: [0, 6, 8] }));
+  P3.push(drumBar({ cr: [0], hh: H16.filter(p => p !== 0), sn: [4, 12], bd: [0, 8] }));
+  P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [3, 15], bd: [0, 6, 8] }));
+  P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [7, 15], bd: [0, 8, 10] }));
+  P3.push(drumBar({ hh: H16.filter(p => p < 8), sn: [8, 9, 10, 11], th: [12, 13], tm: [14], tf: [15], bd: [0, 8] }));
+
+  /* 4쪽 — 필인 & 엔딩 16마디 */
+  const P4 = [];
+  P4.push(drumBar({ sn: H16, bd: [0, 8] }));                                                   // 1
+  P4.push(drumBar({ sn: [0, 1, 2, 3], th: [4, 5, 6, 7], tm: [8, 9, 10, 11], tf: [12, 13, 14, 15], bd: [0, 8] })); // 2
+  P4.push(drumBar({ cr: [0], hh: HH8.filter(p => p !== 0), sn: [4, 12], bd: [0, 8] }));         // 3 그루브
+  P4.push(drumBar({ sn: [0, 2, 4, 6], th: [8, 9], tm: [10, 11], tf: [12, 13, 14, 15], bd: [0, 8] })); // 4
+  P4.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 6, 8] }));                                    // 5 그루브
+  P4.push(drumBar({ sn: H16, bd: [0, 8] }));                                                    // 6
+  P4.push(drumBar({ cr: [0], hh: HH8.filter(p => p !== 0), sn: [4, 12], bd: [0, 8, 10] }));     // 7
+  P4.push(drumBar({ sn: [0, 1, 12, 13, 14, 15], th: [2, 3, 10, 11], tm: [4, 5, 8, 9], tf: [6, 7], bd: [0, 8] })); // 8
+  P4.push(drumBar({ tf: [0, 1], tm: [2, 3], th: [4, 5], sn: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], bd: [0, 8] })); // 9
+  P4.push(drumBar({ tf: [0, 1, 2, 3], tm: [4, 5, 6, 7], th: [8, 9, 10, 11], sn: [12, 13, 14, 15], bd: [0, 8] })); // 10
+  P4.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 8, 10] }));                                   // 11
+  P4.push(drumBar({ sn: [0, 1, 2, 3], th: [4, 5, 6, 7], tm: [8, 9, 10, 11], sn: [12, 13, 14, 15], bd: [0, 8] })); // 12
+  P4.push(drumBar({ cr: [0], hh: HH8.filter(p => p !== 0), sn: [4, 12], bd: [0, 8] }));         // 13
+  P4.push(drumBar({ sn: H16, bd: [0, 8] }));                                                    // 14
+  P4.push(drumBar({ sn: [0, 2, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15], bd: [0, 8] }));             // 15 롤
+  P4.push(drumBar({ cr: [0], bd: [0], rests: [[4, 'q'], [11, 'h']] }));                          // 16 엔딩 크래시+킥
+
+  const SPEC = [
+    { title: '기본 8비트', desc: '하이햇 8분 · 스네어 2·4박 · 베이스드럼 1·3박', bars: P1, per: 4, L: 16, top: 402, gap: 348 },
+    { title: '8비트 변형과 오픈 하이햇', desc: '베이스드럼 자리 바꾸기 · 오픈 하이햇 o', bars: P2, per: 4, L: 16, top: 402, gap: 348 },
+    { title: '16분음표 하이햇과 고스트 노트', desc: '16분 하이햇 · 고스트 노트 ( ) · 크래시 심벌', bars: P3, per: 2, L: 13.2, top: 306, gap: 172 },
+    { title: '필인과 엔딩', desc: '16분음표 4연음 RLRL · 스네어→하이탐→미드탐→플로어탐 · 크래시 엔딩', bars: P4, per: 2, L: 13.2, top: 306, gap: 172 }
   ];
-  const seq = [
-    ['basic', 'basic', 'basic', 'fill16'],
-    ['var1', 'var1', 'open', 'fill16'],
-    ['var2', 'var2', 'var1', 'fill16'],
-    ['basic', 'half', 'var1', 'fill16']
-  ];
+
   const out = [];
-  for (let p = 0; p < 4; p++) {
+  SPEC.forEach((sp, p) => {
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d', { alpha: false });
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-    g.textAlign = 'left';
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = '#141414';
     g.font = '700 42px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
     g.fillText('연습용 드럼 악보', 100, 118);
     g.font = '500 23px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
     g.fillStyle = '#3a3a3a';
-    g.fillText(meta[p].t + ' — ' + meta[p].s, 100, 160);
+    g.fillText((p + 1) + '. ' + sp.title + ' — ' + sp.desc, 100, 160);
     g.textAlign = 'right';
     g.fillStyle = '#141414';
     g.font = '700 27px "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
     g.fillText('BPM 100', 1140, 110);
     g.fillText('4 / 4', 1140, 147);
     g.textAlign = 'left';
+    g.fillStyle = '#8f8f8f';
+    g.font = '400 17px "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
+    g.fillText('타악기 보표 · 위 성부 = 하이햇·스네어·탐(기둥 위) · 아래 성부 = 베이스드럼(기둥 아래)', 100, 208);
 
-    const xL = 100, xR = 1140, clefW = 60, barsPer = 4;
-    const barW = (xR - xL - clefW) / barsPer;
-    const gapV = 13;
-    let barNo = p * 16 + 1;
-    for (let s = 0; s < 4; s++) {
-      const yTop = 350 + s * 322;
-      g.strokeStyle = '#2c2c2c'; g.lineWidth = 1.2;
-      for (let k = 0; k < 5; k++) {
-        const y = yTop + k * gapV;
-        g.beginPath(); g.moveTo(xL, y); g.lineTo(xR, y); g.stroke();
-      }
-      g.strokeStyle = '#111'; g.lineWidth = 5;
-      g.beginPath(); g.moveTo(xL + 18, yTop + gapV * 0.5); g.lineTo(xL + 18, yTop + gapV * 3.5); g.stroke();
-      g.beginPath(); g.moveTo(xL + 38, yTop + gapV * 0.5); g.lineTo(xL + 38, yTop + gapV * 3.5); g.stroke();
-      for (let b = 0; b < barsPer; b++) {
-        const bx = xL + clefW + b * barW;
-        g.fillStyle = '#9a9a9a';
-        g.font = '500 19px "Malgun Gothic",system-ui,sans-serif';
-        g.fillText(String(barNo), bx + 3, yTop - 12);
-        if (b > 0) {
-          g.strokeStyle = '#2c2c2c'; g.lineWidth = 1.5;
-          g.beginPath(); g.moveTo(bx, yTop); g.lineTo(bx, yTop + 4 * gapV); g.stroke();
-        }
-        if (!(s === 3 && b === barsPer - 1)) {
-          drawBarNotes(g, bx, barW, yTop, gapV, seq[p][s]);
-        } else {
-          drawBarNotes(g, bx, barW, yTop, gapV, seq[p][s]);
-          g.strokeStyle = '#111';
-          g.lineWidth = 5; g.beginPath(); g.moveTo(bx + barW, yTop); g.lineTo(bx + barW, yTop + 4 * gapV); g.stroke();
-          g.lineWidth = 1.6; g.beginPath(); g.moveTo(bx + barW + 7, yTop); g.lineTo(bx + barW + 7, yTop + 4 * gapV); g.stroke();
-        }
-        barNo++;
-      }
-      g.strokeStyle = '#2c2c2c'; g.lineWidth = 1.5;
-      g.beginPath(); g.moveTo(xR, yTop); g.lineTo(xR, yTop + 4 * gapV); g.stroke();
+    const xL = 100, xR = 1140;
+    const systems = Math.ceil(sp.bars.length / sp.per);
+    for (let s = 0; s < systems; s++) {
+      drawDrumSystem(g, {
+        xL, xR, L: sp.L, yTop: sp.top + s * sp.gap, per: sp.per,
+        bars: sp.bars.slice(s * sp.per, s * sp.per + sp.per),
+        startNo: s * sp.per + 1,
+        clef: true, ts: true, finalBar: s === systems - 1
+      });
     }
-    g.strokeStyle = '#dcdcdc'; g.lineWidth = 1; g.beginPath(); g.moveTo(100, 1650); g.lineTo(1140, 1650); g.stroke();
+
+    g.strokeStyle = '#dcdcdc'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(100, 1650); g.lineTo(1140, 1650); g.stroke();
     g.fillStyle = '#8a8a8a'; g.font = '400 19px "Malgun Gothic",system-ui,sans-serif';
     g.textAlign = 'left'; g.fillText('음악교사 이상미 · 연주 연습용 샘플 악보', 100, 1692);
     g.textAlign = 'right'; g.fillText((p + 1) + ' / 4', 1140, 1692);
     out.push({ canvas: c, w: W, h: H });
-  }
+  });
   return out;
 }
 
