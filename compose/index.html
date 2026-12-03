@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2563eb" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="description" content="로그인 없이 바로 쓰는 웹 작곡·사보 프로그램. 중학교 음악 수업용." />
+<title>Compose — 웹 작곡 스튜디오</title>
+<link rel="stylesheet" href="css/app.css?v=1" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= 보관함 ================= -->
+  <section id="libraryView" class="view">
+    <header class="lib-header">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#2563eb"/><path d="M9 16.5V8.2l7-1.4v7.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="7.4" cy="17" r="2" fill="#fff"/><circle cx="14.4" cy="15.6" r="2" fill="#fff"/></svg>
+        <span class="brand-name">Compose</span>
+        <span class="brand-sub">작곡 스튜디오</span>
+      </div>
+      <div class="lib-header-right">
+        <span class="teacher-badge">음악교사 이상미</span>
+        <button class="icon-btn" id="btnHelp" title="도움말 · 단축키">?</button>
+      </div>
+    </header>
+
+    <main class="lib-main">
+      <div class="lib-hero">
+        <div>
+          <h1>내 악보</h1>
+          <p class="muted">로그인 없이 바로 작곡하고, 악보는 이 기기에만 저장됩니다.</p>
+        </div>
+        <button class="btn primary big" id="btnNewScore">＋ 새 악보 만들기</button>
+      </div>
+
+      <div class="lib-tools">
+        <label class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#94a3b8" stroke-width="2"/><path d="m20 20-3.2-3.2" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="libSearch" type="search" placeholder="제목·작곡가로 검색" autocomplete="off" />
+        </label>
+        <select id="libSort" class="select" title="정렬">
+          <option value="updated">최근 수정순</option>
+          <option value="created">만든 날짜순</option>
+          <option value="title">제목순</option>
+        </select>
+        <button class="btn ghost" id="btnImportLib">가져오기</button>
+      </div>
+
+      <div id="scoreGrid" class="score-grid"></div>
+      <div id="libEmpty" class="lib-empty hidden">
+        <div class="empty-icon">🎼</div>
+        <h2>아직 악보가 없어요</h2>
+        <p>새 악보를 만들어 첫 곡을 시작해 보세요.</p>
+      </div>
+    </main>
+
+    <footer class="lib-footer">
+      <span>모든 데이터는 이 브라우저(localStorage)에만 저장됩니다 · 외부 서버 전송 없음</span>
+      <span class="dot">·</span>
+      <span>크롬북 · 웨일북 · 태블릿 · 아이폰에서 바로 사용</span>
+    </footer>
+  </section>
+
+  <!-- ================= 에디터 ================= -->
+  <section id="editorView" class="view hidden">
+    <header class="ed-header">
+      <button class="btn ghost back" id="btnBack" title="보관함으로 (자동 저장됨)">← 보관함</button>
+      <div class="ed-titles">
+        <input id="scoreTitle" class="title-input" placeholder="제목 없는 악보" maxlength="80" aria-label="악보 제목" />
+        <input id="scoreComposer" class="composer-input" placeholder="작곡가 · 예: 1학년 7반 1번 홍길동" maxlength="60" aria-label="작곡가" />
+      </div>
+      <div class="ed-status"><span id="saveState" class="save-state">저장됨</span></div>
+      <div class="ed-actions">
+        <button class="btn ghost only-wide" id="btnPrintTop" title="인쇄 / PDF 저장">PDF·인쇄</button>
+        <button class="btn primary" id="btnSubmit">제출·저장 <span class="caret">▾</span></button>
+        <div class="menu" id="submitMenu">
+          <button data-sub="print"><b>PDF로 인쇄 / 저장</b><small>인쇄 대화상자에서 PDF 저장</small></button>
+          <button data-sub="musicxml"><b>MusicXML 저장 (.musicxml)</b><small>MuseScore · Flat.io에서 열기</small></button>
+          <button data-sub="json"><b>프로젝트 파일 저장 (.json)</b><small>나중에 이어서 편집</small></button>
+          <button data-sub="midi"><b>MIDI 저장 (.mid)</b><small>DAW · 반주 프로그램용</small></button>
+          <button data-sub="import"><b>가져오기…</b><small>MusicXML · JSON 파일 열기</small></button>
+        </div>
+      </div>
+    </header>
+
+    <div id="toolbar" class="toolbar"></div>
+
+    <div class="editor-body">
+      <div class="score-scroll" id="scoreScroll">
+        <div id="scoreHost" class="score-host"></div>
+        <div id="scoreEmpty" class="hidden"></div>
+      </div>
+      <aside id="mixerPanel" class="mixer hidden"></aside>
+    </div>
+
+    <div id="pianoPanel" class="piano-panel hidden"></div>
+
+    <div class="transport" id="transport">
+      <div class="tr-left">
+        <button class="tr-btn play" id="btnPlay" title="재생 / 일시정지 (Space)"></button>
+        <button class="tr-btn" id="btnStop" title="정지"></button>
+        <button class="tr-btn" id="btnFromCursor" title="커서 마디부터 재생">커서부터</button>
+      </div>
+      <div class="tr-mid">
+        <span class="bpm-label">템포</span>
+        <input id="bpmRange" type="range" min="40" max="220" step="1" value="96" />
+        <input id="bpmInput" type="number" min="40" max="220" step="1" value="96" class="bpm-input" />
+        <span class="bpm-unit">BPM</span>
+        <button class="tr-toggle" id="btnMetro" title="메트로놈">메트로놈</button>
+        <button class="tr-toggle" id="btnLoop" title="선택 구간 반복">반복</button>
+        <button class="tr-toggle" id="btnChordPlay" title="코드 반주를 신스 소리로 함께 재생">코드 반주♪</button>
+      </div>
+      <div class="tr-right">
+        <button class="tr-toggle" id="btnPiano" title="가상 피아노 건반 (P)">건반</button>
+        <button class="tr-toggle" id="btnMixer" title="파트 음량·음소거">믹서</button>
+        <span class="pos-label" id="posLabel">1마디</span>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span id="statusHint">악보를 클릭하거나 A~G 키로 음을 넣으세요</span>
+      <span class="sb-right" id="statusRight"></span>
+    </div>
+  </section>
+
+  <!-- 모달 -->
+  <div id="modalRoot" class="modal-root hidden">
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div id="toastRoot" class="toast-root"></div>
+  <input type="file" id="fileInput" accept=".musicxml,.xml,.json,.mxl" class="hidden" />
+</div>
+<!-- 인쇄 영역 (인쇄할 때만 표시) -->
+<div id="printArea"></div>
+
+<script src="js/vexflow.js?v=1"></script>
+<script src="js/core.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/chords.js?v=1"></script>
+<script src="js/render.js?v=1"></script>
+<script src="js/io.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
