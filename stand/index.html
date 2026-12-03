@@ -184,24 +184,67 @@ body.panel-open #panel{transform:none}
   opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:86vw;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.3)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* ---------- 도움말 ---------- */
-#help{position:fixed;inset:0;z-index:70;background:rgba(10,11,13,.55);display:none;
-  align-items:center;justify-content:center;padding:18px}
+/* ---------- 사용설명서 ---------- */
+#help{position:fixed;inset:0;z-index:70;background:rgba(8,9,11,.62);display:none;
+  align-items:center;justify-content:center;padding:16px}
 #help.on{display:flex}
-#help .card{background:var(--paper);color:var(--ink);border-radius:16px;max-width:520px;width:100%;
-  max-height:86vh;overflow-y:auto;padding:22px 22px 18px;box-shadow:0 20px 70px rgba(0,0,0,.45)}
-#help h2{margin:0 0 4px;font-size:19px}
-#help p{font-size:13.5px;line-height:1.65;color:var(--dim);margin:8px 0}
-#help ol{margin:6px 0 12px;padding-left:20px;font-size:13.5px;line-height:1.7}
-#help table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}
-#help td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
-#help td:first-child{width:118px;font-weight:700;color:var(--acc);white-space:nowrap}
-#help .close{width:100%;height:42px;border-radius:11px;background:var(--acc);color:#151515;font-weight:800;margin-top:6px}
+#help .card{background:var(--paper);color:var(--ink);border-radius:18px;width:min(720px,100%);
+  max-height:min(88vh,880px);display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 24px 80px rgba(0,0,0,.5);border:1px solid var(--line)}
+#help .mh{display:flex;align-items:center;gap:9px;padding:16px 18px 9px}
+#help .mh h2{margin:0;font-size:18px;letter-spacing:.01em}
+#help .mh .sub{font-size:11.5px;color:var(--dim);font-weight:600}
+#help .mh .x{margin-left:auto;width:34px;height:34px;border-radius:50%;background:rgba(127,127,127,.13);
+  font-size:15px;line-height:1;color:var(--dim);font-weight:700;display:grid;place-items:center;flex:0 0 auto}
+#help .mtabs{display:flex;gap:3px;padding:0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;border-bottom:1px solid var(--line)}
+#help .mtabs::-webkit-scrollbar{display:none}
+#help .mtabs button{flex:0 0 auto;padding:9px 10px 10px;font-size:13px;font-weight:700;color:var(--dim);
+  border-bottom:2.5px solid transparent;white-space:nowrap}
+#help .mtabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+#help .mbody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:14px 18px calc(20px + env(safe-area-inset-bottom))}
+#help .mtab{display:none}
+#help .mtab.on{display:block}
+#help .lead{margin:0 0 12px;font-size:13.5px;line-height:1.65;color:var(--dim)}
+#help .step{display:flex;gap:11px;padding:12px 13px;border:1px solid var(--line);border-radius:13px;
+  background:rgba(127,127,127,.045);margin:0 0 9px}
+#help .step>i{flex:0 0 24px;height:24px;border-radius:50%;background:var(--acc);color:#151515;
+  font-style:normal;font-size:12.5px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+#help .step>b{display:block;font-size:13.5px;margin-bottom:2px}
+#help .step p{margin:0;font-size:12.8px;line-height:1.62;color:var(--dim)}
+#help .step p+p{margin-top:5px}
+#help .tip{display:flex;gap:8px;padding:10px 12px;border-radius:11px;background:var(--acc-soft);
+  font-size:12.5px;line-height:1.6;margin:10px 0 0}
+#help .tip.warn{background:rgba(224,99,43,.13)}
+#help .tip b{color:var(--acc)}
+#help h3{margin:16px 0 8px;font-size:12px;letter-spacing:.05em;color:var(--dim);font-weight:800}
+#help h3:first-child{margin-top:0}
+#help .feat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#help .feat>div{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:rgba(127,127,127,.04)}
+#help .feat b{display:block;font-size:12.8px;margin-bottom:2px}
+#help .feat span{font-size:12px;line-height:1.55;color:var(--dim)}
+#help table{width:100%;border-collapse:collapse;font-size:12.8px;margin:4px 0 0}
+#help td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+#help td:first-child{width:136px;font-weight:800;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums}
+#help code{font-family:inherit;font-weight:800;background:rgba(127,127,127,.15);border-radius:5px;padding:1px 5px;font-size:12px}
+@media(max-width:640px){
+  #help{padding:0;align-items:stretch}
+  #help .card{width:100%;max-height:none;height:100%;border-radius:0;border:0}
+  #help .mh{padding:calc(14px + env(safe-area-inset-top)) 16px 8px}
+  #help .mh h2{font-size:17px}
+  #help .mbody{padding:12px 16px calc(24px + env(safe-area-inset-bottom))}
+  #help .mtabs{padding:0 8px;gap:0}
+  #help .mtabs button{padding:9px 6px 10px;font-size:12.5px}
+  #help .feat{grid-template-columns:1fr}
+  #help td:first-child{width:118px;font-size:12px}
+}
 body.help-open{overflow:hidden}
 
 /* ---------- 반주 패널 (유튜브 · MR) ---------- */
 #bar .btn .short{display:none}
 #bar .btn.on-acc{background:var(--acc);color:#151515;border-color:transparent}
+#bar .btn.help-btn{background:var(--acc-soft);border-color:rgba(185,132,36,.45);color:var(--acc);font-weight:800}
 @media(max-width:560px){
   #bar{gap:6px;padding-left:10px;padding-right:10px}
   #bar .btn{padding:0 9px;font-size:12.5px}
@@ -287,6 +330,7 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
   <button class="btn" id="btnAcc" title="유튜브·MR 반주와 메트로놈을 함께">🎵 <span class="full">반주</span><span class="short">반주</span></button>
   <button class="btn" id="btnFile2"><span class="full">악보 불러오기</span><span class="short">악보</span></button>
   <button class="btn" id="btnPanel">설정</button>
+  <button class="btn help-btn" id="btnManual" title="사용설명서 (H)" aria-haspopup="dialog">📖<span class="full"> 사용설명서</span><span class="short"> 설명서</span></button>
   <span class="badge">음악교사 이상미</span>
 </header>
 
@@ -376,7 +420,7 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
     <div id="navinfo"><b id="pgNow">1<small> / 1쪽</small></b><span id="clock">–</span></div>
     <div id="lamps"></div>
     <button class="icon" id="btnMetro" title="메트로놈 (M)" aria-label="메트로놈"></button>
-    <button class="icon" id="btnHelp" title="도움말 (H)" aria-label="도움말"></button>
+    <button class="icon" id="btnHelp" title="사용설명서 (H)" aria-label="사용설명서"></button>
     <button class="icon" id="btnFull" title="전체화면 (F)" aria-label="전체화면"></button>
   </div>
 </div>
@@ -478,42 +522,136 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
     </section>
 
     <section>
-      <h3>도움말</h3>
-      <button class="btn ghost wide" id="btnHelp2">키보드 · 페달 사용법</button>
+      <h3>사용설명서</h3>
+      <button class="btn ghost wide" id="btnHelp2">📖 사용설명서 · 페달 사용법 열기</button>
       <p class="hint">템포·박자·쪽별 마디는 악보(파일 이름)마다 이 기기에 저장되어 다음에 열 때 그대로 이어집니다.</p>
       <p class="hint">음악교사 이상미</p>
     </section>
   </div>
 </aside>
 
-<div id="help">
+<div id="help" role="dialog" aria-modal="true" aria-labelledby="manTitle">
   <div class="card">
-    <h2>악보 자동 넘김 보면대</h2>
-    <p>연주 중에 악보를 넘기지 않아도 되도록, 템포와 마디 수로 넘길 때를 계산합니다.</p>
-    <ol>
-      <li><b>PDF · 이미지 불러오기</b>로 악보를 올립니다. (파일은 이 브라우저 밖으로 나가지 않습니다)</li>
-      <li>설정에서 <b>템포(BPM)·박자표·쪽마다 마디 수</b>를 정합니다. 쪽마다 마디 수가 다르면 쪽별 칸에 따로 적습니다.</li>
-      <li>▶ 를 누르면 카운트인 뒤 첫 쪽부터 시간이 흐르고, 그 쪽의 마디가 끝나는 순간 다음 쪽으로 넘어갑니다.</li>
-      <li>넘어가기 <b>3초 전</b>에 아래 띠가 노랗게 차오르고 남은 초가 표시됩니다.</li>
-    </ol>
-    <table>
-      <tr><td>Space</td><td>재생 / 일시정지 — 반주(유튜브·MR)도 함께 시작·정지합니다</td></tr>
-      <tr><td>→ · PageDown</td><td>다음 쪽 (블루투스 페달의 오른쪽 발)</td></tr>
-      <tr><td>← · PageUp</td><td>이전 쪽</td></tr>
-      <tr><td>↓ · ↑</td><td>다음 쪽 / 이전 쪽 (AirTurn·PageFlip·iRig BlueTurn 기본 키)</td></tr>
-      <tr><td>화면 탭</td><td>왼쪽 1/3 이전 쪽 · 오른쪽 1/3 다음 쪽 · 가운데 툴바 접기/펴기</td></tr>
-      <tr><td>F</td><td>전체화면 (아이폰은 툴바 접기로 대신)</td></tr>
-      <tr><td>+ / −</td><td>확대 / 축소</td></tr>
-      <tr><td>T</td><td>라이트(종이) / 다크(무대)</td></tr>
-      <tr><td>M</td><td>메트로놈 켜기 / 끄기</td></tr>
-      <tr><td>H</td><td>이 도움말</td></tr>
-    </table>
-    <p>블루투스 페달은 대부분 PageUp · PageDown이나 ← · →, ↑ · ↓ 신호를 보내므로 따로 설정하지 않아도 그대로 쓸 수 있습니다.</p>
-    <p><b>🎵 반주</b>를 누르면 위쪽에 작은 반주 패널이 열립니다. 유튜브 링크를 붙여 넣거나 MR 오디오 파일을 고르면, 악보 넘김·메트로놈과 <b>같이 시작하고 같이 멈춥니다</b>. 반주와 메트로놈 음량은 각각 따로 조절할 수 있고, ‘접기’로 악보를 가리지 않게 치울 수 있습니다.</p>
-    <p><b>시작 위치 · 싱크</b>: 반주 패널에서 <b>시작 위치</b>(예: 0:08, 8.5초)를 정하면 그 지점부터 반주가 시작됩니다. 반주를 들으며 멈춘 뒤 <b>현재 위치</b>를 누르면 그 자리가 바로 들어갑니다. <b>싱크 오프셋</b>은 악보·메트로놈이 반주보다 얼마나 늦게(+/전주 대기) 또는 빠르게(−) 시작할지를 정하고, 재생 중에 ±0.1·±0.5초를 눌러 귀로 맞출 수 있습니다. 모두 곡(파일 이름)별로 저장됩니다.</p>
-    <p>연주 중에는 3초 동안 손대지 않으면 툴바가 저절로 접혀 악보가 가장 크게 보입니다. 화면을 한 번 누르면 다시 나타납니다.</p>
-    <p><b>인터넷이 없어도</b> 한 번 열어 둔 기기에서는 그대로 열립니다(홈 화면에 추가하면 앱처럼). 악보 파일은 이 기기 안에서만 열리고, 반주는 <b>MR 오디오 파일</b>을 쓰면 오프라인에서도 함께 연주할 수 있습니다.</p>
-    <button class="close" id="helpClose">알겠습니다</button>
+    <div class="mh">
+      <h2 id="manTitle">📖 사용설명서</h2>
+      <span class="sub">악보 자동 넘김 보면대</span>
+      <button class="x" id="helpClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="mtabs" id="manTabs" role="tablist">
+      <button class="on" data-tab="start">빠른 시작</button>
+      <button data-tab="acc">반주·싱크</button>
+      <button data-tab="play">연주 기능</button>
+      <button data-tab="pedal">페달·단축키</button>
+      <button data-tab="off">오프라인</button>
+    </div>
+    <div class="mbody" id="manBody">
+
+      <section class="mtab on" data-tab="start">
+        <p class="lead">악보를 올리고, 템포만 맞추면 연주하는 동안 악보가 알아서 넘어갑니다. 세 단계면 충분합니다.</p>
+        <div class="step"><i>1</i><div>
+          <b>악보 불러오기</b>
+          <p>위쪽 <code>악보 불러오기</code>를 누르고 PDF나 사진을 고릅니다. PDF 여러 쪽, 사진 여러 장을 한 번에 올릴 수 있습니다.</p>
+          <p>악보 파일은 서버로 보내지 않고 이 기기 안에서만 열립니다.</p>
+        </div></div>
+        <div class="step"><i>2</i><div>
+          <b>설정에서 박자 맞추기</b>
+          <p><code>설정</code>에서 <b>템포(BPM)</b>·<b>박자표</b>·<b>쪽마다 마디 수</b>를 정합니다. 템포를 모르면 <b>탭</b>을 네 번 두드려 맞출 수 있습니다.</p>
+          <p>쪽마다 마디 수가 다르면 <b>쪽별 설정</b> 칸에 그 쪽만 따로 적습니다(비우면 위 값).</p>
+        </div></div>
+        <div class="step"><i>3</i><div>
+          <b>▶ 재생</b>
+          <p>카운트인으로 박자를 세고 첫 쪽부터 시간이 흐릅니다. 그 쪽의 마지막 마디가 끝나는 순간 다음 쪽으로 넘어갑니다.</p>
+          <p>넘어가기 <b>3초 전</b>에 아래 띠가 노랗게 차오르며 남은 초가 보입니다.</p>
+        </div></div>
+        <h3>화면 조작</h3>
+        <div class="feat">
+          <div><b>왼쪽 1/3 탭</b><span>이전 쪽</span></div>
+          <div><b>오른쪽 1/3 탭</b><span>다음 쪽</span></div>
+          <div><b>가운데 탭</b><span>툴바 접기 / 펴기</span></div>
+          <div><b>3초 손대지 않으면</b><span>툴바가 저절로 접혀 악보가 가장 크게 보입니다</span></div>
+        </div>
+        <div class="tip"><span>💡</span><span>템포·박자·쪽별 마디·반주 설정은 <b>악보 파일 이름별로 저장</b>됩니다. 다음에 같은 곡을 열면 그대로 이어집니다.</span></div>
+      </section>
+
+      <section class="mtab" data-tab="acc">
+        <p class="lead">유튜브 반주나 MR 파일을 악보 넘김·메트로놈과 한 몸처럼 함께 시작하고 멈출 수 있습니다.</p>
+        <div class="step"><i>1</i><div>
+          <b>🎵 반주 열기</b>
+          <p><code>🎵 반주</code>를 누르면 위쪽에 반주 패널이 열립니다. 유튜브 주소를 붙여 넣고 <b>연결</b>을 누르거나, <b>MR 오디오 파일</b>(mp3·wav·m4a)을 고릅니다.</p>
+          <p>연결한 유튜브 링크는 그 악보에 기억되어 다음에 열 때 다시 틀 수 있습니다.</p>
+        </div></div>
+        <div class="step"><i>2</i><div>
+          <b>시작 위치 정하기</b>
+          <p>악보 첫 마디에 해당하는 반주 지점을 <b>시작 위치</b>에 적습니다. <code>0:08</code>처럼 시:초로 적거나 <code>8.5</code>처럼 초로 적어도 됩니다.</p>
+          <p>반주를 들으며 멈춘 뒤 <b>현재 위치</b>를 누르면 그 자리가 바로 들어갑니다.</p>
+        </div></div>
+        <div class="step"><i>3</i><div>
+          <b>싱크 오프셋 맞추기</b>
+          <p><b>＋</b>는 반주(전주)가 먼저 시작하고 그만큼 뒤에 악보·메트로놈이 들어옵니다. <b>−</b>는 악보가 먼저 시작하고 반주가 나중에 들어옵니다.</p>
+          <p>재생 중에 <code>±0.1</code>·<code>±0.5</code>를 눌러 귀로 맞추면 됩니다. 맞춘 값은 곡별로 저장됩니다.</p>
+        </div></div>
+        <div class="tip warn"><span>⚠️</span><span><b>아이폰 사파리</b>에서는 기기 정책상 유튜브와 메트로놈을 동시에 소리 내기 어려울 수 있습니다. 그때는 <b>MR 파일</b>을 골라 쓰세요. 유튜브를 함께 틀면 한쪽 소리가 멈출 수 있습니다.</span></div>
+        <div class="tip"><span>💡</span><span>반주와 메트로놈 음량은 각각 따로 조절합니다. <b>접기</b>를 누르면 패널이 치워져 악보를 가리지 않습니다. <b>소리만</b>은 영상만 감추고, <b>연결 해제</b>는 완전히 끕니다.</span></div>
+      </section>
+
+      <section class="mtab" data-tab="play">
+        <p class="lead">연습실과 무대에서 바로 쓰는 기능들입니다. 대부분 <code>설정</code> 패널 안에 있습니다.</p>
+        <div class="feat">
+          <div><b>카운트인</b><span>1마디·2마디를 세고 시작합니다. 반주가 있어도 카운트인은 들립니다.</span></div>
+          <div><b>메트로놈</b><span>아래 <b>M</b> 버튼으로 켜고 끕니다. 아이폰이 무음 모드면 출력을 ‘무음 모드 대비’로 바꾸세요.</span></div>
+          <div><b>연속 스크롤</b><span>쪽을 넘기는 대신 악보가 위에서 아래로 흐릅니다. 속도 0.3~2.5배, 손가락으로 밀어 위치를 옮길 수 있습니다.</span></div>
+          <div><b>반복 구간(루프)</b><span>부터~까지 쪽을 정하면 그 구간만 계속 돌립니다. 어려운 곳 집중 연습에 좋습니다.</span></div>
+          <div><b>2쪽 나란히</b><span>태블릿이나 넓은 화면에서 두 쪽을 한 번에 봅니다.</span></div>
+          <div><b>야간 다크 모드</b><span>어두운 무대에서 눈부심 없이 봅니다. <b>T</b> 키로 바로 전환됩니다.</span></div>
+          <div><b>화면 꺼짐 방지</b><span>연주 중에 화면이 꺼지지 않습니다. 기본으로 켜져 있습니다.</span></div>
+          <div><b>곡별 자동 저장</b><span>템포·박자·쪽별 마디·반주·싱크가 파일 이름 기준으로 저장됩니다.</span></div>
+        </div>
+        <div class="tip"><span>💡</span><span><b>넘김 예고</b>는 기본 3초입니다. 미리 넘어가고 싶으면 설정에서 0~15초 사이로 바꾸세요. <b>쪽별 설정</b>에 초를 적으면 마디 대신 시간으로 넘깁니다.</span></div>
+      </section>
+
+      <section class="mtab" data-tab="pedal">
+        <p class="lead">블루투스 페달을 연결하면 두 손을 쓰지 않고 발로 악보를 넘길 수 있습니다.</p>
+        <div class="step"><i>1</i><div>
+          <b>기기에 페달 연결</b>
+          <p>페달 전원을 켜고 아이폰·아이패드의 <b>설정 → 블루투스</b>에서 페달 이름을 눌러 연결합니다. 한 번 연결해 두면 다음부터는 전원만 켜면 됩니다.</p>
+        </div></div>
+        <div class="step"><i>2</i><div>
+          <b>페달 모드 맞추기</b>
+          <p>페달이 보내는 신호를 <b>PageUp/PageDown</b>, <b>←/→</b>, <b>↑/↓</b> 중 하나로 맞추면 바로 작동합니다. 대부분은 따로 설정하지 않아도 그대로 됩니다.</p>
+        </div></div>
+        <h3>키보드 단축키</h3>
+        <table>
+          <tr><td>Space</td><td>재생 / 일시정지 — 반주(유튜브·MR)도 함께 시작·정지합니다</td></tr>
+          <tr><td>→ · PageDown</td><td>다음 쪽 (블루투스 페달의 오른쪽 발)</td></tr>
+          <tr><td>← · PageUp</td><td>이전 쪽</td></tr>
+          <tr><td>↑ · ↓</td><td>이전 쪽 / 다음 쪽 (AirTurn·PageFlip·iRig BlueTurn 기본 키)</td></tr>
+          <tr><td>Home · End</td><td>처음 쪽 / 마지막 쪽</td></tr>
+          <tr><td>F</td><td>전체화면 (아이폰은 툴바 접기로 대신)</td></tr>
+          <tr><td>+ / −</td><td>확대 / 축소</td></tr>
+          <tr><td>T</td><td>라이트(종이) / 다크(무대)</td></tr>
+          <tr><td>M</td><td>메트로놈 켜기 / 끄기</td></tr>
+          <tr><td>H</td><td>이 사용설명서</td></tr>
+        </table>
+      </section>
+
+      <section class="mtab" data-tab="off">
+        <p class="lead">연습실 와이파이가 약해도 한 번 열어 둔 기기에서는 그대로 열립니다.</p>
+        <div class="step"><i>1</i><div>
+          <b>인터넷이 될 때 한 번 열어 두기</b>
+          <p>웹 주소를 한 번 열면 앱과 PDF 엔진이 기기에 저장됩니다. 그다음부터는 인터넷이 없어도 악보 불러오기·자동 넘김·메트로놈이 동작합니다.</p>
+        </div></div>
+        <div class="step"><i>2</i><div>
+          <b>홈 화면에 추가하면 앱처럼</b>
+          <p>아이폰·아이패드는 사파리의 <b>공유 버튼 → 홈 화면에 추가</b>, 윈도우 크롬·엣지는 주소창의 <b>설치 아이콘</b>을 누릅니다. 아이콘을 누르면 주소창 없이 전체 화면으로 열립니다.</p>
+        </div></div>
+        <div class="step"><i>3</i><div>
+          <b>반주는 MR 파일로</b>
+          <p>MP3·WAV 반주 파일은 인터넷 없이도 재생됩니다. <b>유튜브 반주만</b> 인터넷 연결이 필요합니다.</p>
+        </div></div>
+        <div class="tip"><span>💡</span><span id="manOfflineNote">악보와 반주 파일은 이 기기 안에서만 열리고 어디로도 전송되지 않습니다.</span></div>
+      </section>
+
+    </div>
   </div>
 </div>
 
@@ -2004,12 +2142,28 @@ function toast(msg) {
 function showHelp(on) {
   helpEl.classList.toggle('on', on);
   document.body.classList.toggle('help-open', on);
+  $('#btnManual').classList.toggle('on-acc', on);
+  if (on) { const b = $('#manBody'); if (b) b.scrollTop = 0; }
+}
+
+/* 사용설명서 탭 */
+const manTabs = $('#manTabs');
+manTabs.addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  $$('button', manTabs).forEach(x => x.classList.toggle('on', x === b));
+  $$('#help .mtab').forEach(s => s.classList.toggle('on', s.dataset.tab === b.dataset.tab));
+  $('#manBody').scrollTop = 0;
+});
+function manTab(name) {
+  const b = manTabs.querySelector('button[data-tab="' + name + '"]');
+  if (b) b.click();
 }
 
 $('#btnPanel').addEventListener('click', openPanel);
 $('#pclose').addEventListener('click', closePanel);
 $('#btnHelp').addEventListener('click', () => showHelp(true));
-$('#btnHelp2').addEventListener('click', () => showHelp(true));
+$('#btnHelp2').addEventListener('click', () => { showHelp(true); manTab('pedal'); });
+$('#btnManual').addEventListener('click', () => { showHelp(!helpEl.classList.contains('on')); });
 $('#helpClose').addEventListener('click', () => showHelp(false));
 helpEl.addEventListener('click', e => { if (e.target === helpEl) showHelp(false); });
 $('#btnFull').addEventListener('click', toggleFull);
