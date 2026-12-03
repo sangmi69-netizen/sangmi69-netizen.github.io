@@ -258,6 +258,23 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
 #acc .msg{font-size:11px;color:var(--dim);line-height:1.5;margin:7px 0 0}
 #acc .msg b{color:var(--ink)}
 .mr-audio{position:absolute;width:1px;height:1px;left:-9999px;top:0;opacity:0;pointer-events:none}
+/* 시작 위치 · 싱크 */
+#acc .startrow{display:flex;align-items:center;gap:5px;margin:7px 0 0;font-size:11.5px;color:var(--dim);font-weight:600}
+#acc .startrow>span{flex:0 0 46px}
+#acc .startrow input{flex:1;min-width:0;height:32px;border-radius:8px;border:1px solid var(--line);
+  background:rgba(127,127,127,.08);padding:0 8px;font-size:12.5px;font-weight:700;text-align:center;
+  font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text}
+#acc .startrow button{height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);
+  background:transparent;font-size:11px;font-weight:700;color:var(--dim);white-space:nowrap}
+#acc .startrow button:active{background:var(--acc-soft);color:var(--acc)}
+#acc .syncnow{display:flex;align-items:baseline;justify-content:space-between;margin:10px 0 0;
+  font-size:11.5px;color:var(--dim);font-weight:600}
+#acc .syncnow b{font-size:16px;color:var(--acc);font-variant-numeric:tabular-nums;font-weight:800}
+#acc .syncrow{display:flex;align-items:center;gap:5px;margin-top:6px}
+#acc .syncrow button{flex:1;height:34px;border-radius:8px;border:1px solid var(--line);
+  font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(127,127,127,.06);padding:0}
+#acc .syncrow button:active{background:var(--acc-soft);color:var(--acc)}
+#acc .syncrow button.zero{flex:0 0 30px;font-size:11px;color:var(--dim)}
 </style>
 </head>
 <body class="mode-page">
@@ -310,6 +327,28 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
         <span class="tm" id="mrTime">0:00 / 0:00</span>
       </div>
       <div class="vol"><span>반주</span><input id="volMR" type="range" min="0" max="100" step="1" value="85"><output id="volMRV">85</output></div>
+    </section>
+
+    <section>
+      <h4>시작 위치 · 싱크</h4>
+      <div class="startrow"><span>유튜브</span>
+        <input id="ytStart" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0:00">
+        <button id="ytGrab">현재 위치</button>
+      </div>
+      <div class="startrow"><span>MR</span>
+        <input id="mrStart" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0:00">
+        <button id="mrGrab">현재 위치</button>
+      </div>
+      <div class="syncnow"><span>싱크 오프셋</span><b id="syncVal">0.0초</b></div>
+      <div class="syncrow">
+        <button data-sync="-0.5">−0.5</button>
+        <button data-sync="-0.1">−0.1</button>
+        <button data-sync="0.1">+0.1</button>
+        <button data-sync="0.5">+0.5</button>
+        <button id="syncZero" class="zero">0</button>
+      </div>
+      <p class="msg" id="syncHint">반주와 악보가 함께 시작합니다.</p>
+      <p class="msg">반주는 <b>시작 위치</b>부터 재생됩니다(0:08 · 8.5처럼 초로 적어도 됨). <b>싱크</b>는 악보·메트로놈이 반주보다 얼마나 늦게(+/전주) 또는 빠르게(−) 시작할지를 정합니다. 재생 중에 ±0.1·±0.5를 눌러 귀로 맞추면 곡별로 저장됩니다.</p>
     </section>
 
     <section>
@@ -471,6 +510,7 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
     </table>
     <p>블루투스 페달은 대부분 PageUp · PageDown이나 ← · →, ↑ · ↓ 신호를 보내므로 따로 설정하지 않아도 그대로 쓸 수 있습니다.</p>
     <p><b>🎵 반주</b>를 누르면 위쪽에 작은 반주 패널이 열립니다. 유튜브 링크를 붙여 넣거나 MR 오디오 파일을 고르면, 악보 넘김·메트로놈과 <b>같이 시작하고 같이 멈춥니다</b>. 반주와 메트로놈 음량은 각각 따로 조절할 수 있고, ‘접기’로 악보를 가리지 않게 치울 수 있습니다.</p>
+    <p><b>시작 위치 · 싱크</b>: 반주 패널에서 <b>시작 위치</b>(예: 0:08, 8.5초)를 정하면 그 지점부터 반주가 시작됩니다. 반주를 들으며 멈춘 뒤 <b>현재 위치</b>를 누르면 그 자리가 바로 들어갑니다. <b>싱크 오프셋</b>은 악보·메트로놈이 반주보다 얼마나 늦게(+/전주 대기) 또는 빠르게(−) 시작할지를 정하고, 재생 중에 ±0.1·±0.5초를 눌러 귀로 맞출 수 있습니다. 모두 곡(파일 이름)별로 저장됩니다.</p>
     <p>연주 중에는 3초 동안 손대지 않으면 툴바가 저절로 접혀 악보가 가장 크게 보입니다. 화면을 한 번 누르면 다시 나타납니다.</p>
     <p><b>인터넷이 없어도</b> 한 번 열어 둔 기기에서는 그대로 열립니다(홈 화면에 추가하면 앱처럼). 악보 파일은 이 기기 안에서만 열리고, 반주는 <b>MR 오디오 파일</b>을 쓰면 오프라인에서도 함께 연주할 수 있습니다.</p>
     <button class="close" id="helpClose">알겠습니다</button>
@@ -515,7 +555,8 @@ const DEF = {
   bpm: 100, ts: '4/4', compound: true,
   bars: 16, pageBars: {}, pageSecs: {},
   cue: 3, countIn: 1, metro: false, scrollMul: 1,
-  loop: false, loopFrom: 0, loopTo: 0, keepAwake: true
+  loop: false, loopFrom: 0, loopTo: 0, keepAwake: true,
+  ytStartSec: 0, mrStartSec: 0, syncOffsetSec: 0
 };
 const S = Object.assign({}, DEF);
 S.pageBars = {}; S.pageSecs = {};
@@ -620,7 +661,7 @@ function fireClick(when, accent) {
 
 /* --- 유튜브 --- */
 let ytApiP = null, ytPlayer = null, ytReady = false, ytMounting = false;
-let ytPendingEl = null, mrPendingEl = null, driftSkipUntil = 0;
+let ytPlan = null, mrPlan = null, driftSkipUntil = 0;
 function ensureYTAPI() {
   if (window.YT && window.YT.Player) return Promise.resolve();
   if (ytApiP) return ytApiP;
@@ -727,15 +768,71 @@ function onYTState(st) {
     if (ACC.syncYT && (play.state === 'playing' || play.state === 'countin')) pause();
   }
 }
-function startYTAt(el, deferred) {
+/* --- 시작 위치 · 싱크 계산 ---
+   반주는 '시작 위치'부터 재생되고, 악보 0초는 반주 (시작 위치 + 싱크) 지점에 맞춰집니다.
+   싱크 +3.0 = 반주(전주)가 먼저, 3초 뒤에 악보·메트로놈 시작
+   싱크 -3.0 = 악보·메트로놈이 먼저, 3초 뒤에 반주가 들어옴 */
+function accStartSec(kind) { return Math.max(0, Number(kind === 'yt' ? S.ytStartSec : S.mrStartSec) || 0); }
+function syncOff() { return clamp(Number(S.syncOffsetSec) || 0, -30, 30); }
+function parseTimeSec(str) {
+  let s = String(str == null ? '' : str).trim().replace(/[^0-9:.]/g, '');
+  if (!s) return 0;
+  let sec = 0;
+  if (s.indexOf(':') >= 0) {
+    const p = s.split(':');
+    sec = (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0);
+  } else sec = Number(s) || 0;
+  return clamp(Math.round(sec * 10) / 10, 0, 36000);
+}
+function fmtSec(t) {
+  t = Math.max(0, Number(t) || 0);
+  const m = Math.floor(t / 60);
+  let s = Math.round((t - m * 60) * 10) / 10;
+  if (s >= 60) return (m + 1) + ':00';
+  const i = Math.floor(s + 1e-9), f = Math.round((s - i) * 10);
+  return m + ':' + String(i).padStart(2, '0') + (f ? '.' + f : '');
+}
+/* 반주를 언제(벽시계) 어느 위치(파일 안 초)부터 틀지 계산 */
+function planAcc(startSec) {
+  const so = syncOff();
+  const tau = -so;                                // 악보 경과 기준 반주 시작 시각
+  const now = audioNow();
+  const zeroT = play.anchor - play.elapsedAt;     // 악보 0초의 벽시계 시각
+  const whenTau = zeroT + tau;
+  if (whenTau >= now - 0.05) return { when: whenTau, pos: startSec };
+  const elNow = play.elapsedAt + (now - play.anchor);
+  return { when: now, pos: Math.max(0, startSec + (elNow - tau)) };
+}
+function fireYTPlan(p) {
   if (!ACC.syncYT || !ytReady || !ytPlayer) return;
-  if (deferred) { ytPendingEl = el; return; }
   try {
+    const pos = p.pos + Math.max(0, audioNow() - p.when);
     ytPlayer.setVolume(clamp(Math.round(ACC.volYT), 0, 100));
     if (ACC.volYT <= 0) ytPlayer.mute(); else ytPlayer.unMute();
-    if (el < 0.4) ytPlayer.seekTo(0, true);
+    ytPlayer.seekTo(Math.max(0, pos), true);
     ytPlayer.playVideo();
   } catch (e) {}
+}
+function fireMRPlan(p) {
+  if (!mrEl || !ACC.syncMR) return;
+  try {
+    const d = isFinite(mrEl.duration) ? mrEl.duration : Infinity;
+    const pos = p.pos + Math.max(0, audioNow() - p.when);
+    if (pos >= d - 0.25) return;
+    mrEl.volume = clamp(ACC.volMR / 100, 0, 1);
+    mrEl.currentTime = Math.min(pos, Math.max(0, d - 0.15));
+    mrEl.play().catch(() => {});
+  } catch (e) {}
+}
+function armAcc() {
+  ytPlan = (ACC.syncYT && ytReady && ytPlayer) ? planAcc(accStartSec('yt')) : null;
+  mrPlan = (mrEl && ACC.syncMR) ? planAcc(accStartSec('mr')) : null;
+  fireDueAcc();
+}
+function fireDueAcc() {
+  const now = audioNow();
+  if (ytPlan && now >= ytPlan.when - 0.02) { const p = ytPlan; ytPlan = null; fireYTPlan(p); }
+  if (mrPlan && now >= mrPlan.when - 0.02) { const p = mrPlan; mrPlan = null; fireMRPlan(p); }
 }
 
 /* --- MR 오디오 --- */
@@ -756,20 +853,8 @@ function loadMRFile(file) {
   toast('반주 파일: ' + file.name);
   updateMRTime();
 }
-function startMRAt(el, deferred) {
-  if (!mrEl || !ACC.syncMR) return;
-  if (deferred) { mrPendingEl = el; return; }
-  try {
-    const d = isFinite(mrEl.duration) ? mrEl.duration : Infinity;
-    if (el >= d - 0.3) return;
-    mrEl.volume = clamp(ACC.volMR / 100, 0, 1);
-    if (el >= 0.25) mrEl.currentTime = Math.min(el, Math.max(0, d - 0.2));
-    else if (mrEl.currentTime > 0.3) mrEl.currentTime = 0;
-    mrEl.play().catch(() => {});
-  } catch (e) {}
-}
 function pauseAcc() {
-  ytPendingEl = null; mrPendingEl = null;
+  ytPlan = null; mrPlan = null;
   try { if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) {}
   try { if (mrEl && !mrEl.paused) mrEl.pause(); } catch (e) {}
 }
@@ -820,7 +905,69 @@ function syncAccUI() {
   $('#acc').classList.toggle('collapsed', !!ACC.collapsed);
   $('#accFold').textContent = ACC.collapsed ? '펼치기 ▾' : '접기 ▴';
   $('#mrName').textContent = mrName || '아직 반주 파일이 없습니다.';
+  updateStartUI();
   updateMRTime();
+}
+/* 시작 위치 · 싱크 UI */
+function updateStartUI() {
+  const ys = $('#ytStart'), ms = $('#mrStart');
+  if (ys) ys.value = fmtSec(accStartSec('yt'));
+  if (ms) ms.value = fmtSec(accStartSec('mr'));
+  const so = syncOff();
+  const sv = $('#syncVal');
+  if (sv) sv.textContent = (so > 0 ? '+' : so < 0 ? '−' : '') + Math.abs(so).toFixed(1) + '초';
+  const h = $('#syncHint');
+  if (!h) return;
+  if (Math.abs(so) < 0.05) {
+    h.textContent = '반주와 악보가 함께 시작합니다. (유튜브 ' + fmtSec(accStartSec('yt')) + ' · MR ' + fmtSec(accStartSec('mr')) + ')';
+  } else if (so > 0) {
+    h.textContent = '반주가 ' + so.toFixed(1) + '초 먼저 → 악보 시작은 유튜브 ' + fmtSec(accStartSec('yt') + so) + ' · MR ' + fmtSec(accStartSec('mr') + so) + ' 지점입니다.';
+  } else {
+    h.textContent = '악보가 ' + Math.abs(so).toFixed(1) + '초 먼저 → 그 뒤 유튜브 ' + fmtSec(accStartSec('yt')) + ' · MR ' + fmtSec(accStartSec('mr')) + '에서 반주가 들어옵니다.';
+  }
+}
+function replanAcc() {
+  if (play.state !== 'playing' && play.state !== 'countin') { ytPlan = null; mrPlan = null; return; }
+  if (play.state === 'countin') {
+    // 카운트인·전주 대기 중: 반주를 새 싱크에 맞춰 다시 잡습니다
+    try { if (mrEl && !mrEl.paused) mrEl.pause(); } catch (e) {}
+    try { if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) {}
+    ytPlan = (ACC.syncYT && ytReady && ytPlayer) ? planAcc(accStartSec('yt')) : null;
+    mrPlan = (mrEl && ACC.syncMR) ? planAcc(accStartSec('mr')) : null;
+    fireDueAcc();
+    return;
+  }
+  // 이미 재생 중: 아직 들어오지 않은 반주(음수 싱크)의 시각만 다시 계산합니다
+  if (ytPlan) ytPlan = (ACC.syncYT && ytReady && ytPlayer) ? planAcc(accStartSec('yt')) : null;
+  if (mrPlan) mrPlan = (mrEl && ACC.syncMR) ? planAcc(accStartSec('mr')) : null;
+  fireDueAcc();
+}
+/* 재생 중 ±0.1·±0.5: 귀로 들으며 악보를 앞/뒤로 밀어 맞춥니다 */
+function nudgeSync(delta) {
+  const old = syncOff();
+  const next = clamp(Math.round((old + delta) * 10) / 10, -30, 30);
+  if (Math.abs(next - old) < 1e-9) return;
+  S.syncOffsetSec = next;
+  const now = audioNow();
+  if (play.state === 'playing') {
+    const el = clamp(currentElapsed() - (next - old), 0, Math.max(0, totalTime() - 0.05));
+    play.elapsed = el; play.elapsedAt = el; play.anchor = now;
+    play.musicStart = now - el;
+    play.nextBeatM = Math.ceil(el / beatDur() - 1e-6);
+    play.countLeft = 0; play.ci = 0;
+    driftSkipUntil = now + 1.5;
+    shownKey = '';
+    render(el);
+  } else if (play.state === 'countin') {
+    replanAcc();
+  }
+  updateStartUI();
+  saveProfile();
+  toast('싱크 ' + (next > 0 ? '+' : next < 0 ? '−' : '') + Math.abs(next).toFixed(1) + '초');
+}
+function setSyncOffset(v) {
+  const old = syncOff();
+  nudgeSync((Number(v) || 0) - old);
 }
 function bindAccUI() {
   $('#btnAcc').addEventListener('click', () => { setAccOpen(!document.body.classList.contains('acc-open')); poke(); });
@@ -891,10 +1038,52 @@ function bindAccUI() {
     saveProfile();
   });
   $('#mrPick2').addEventListener('click', () => $('#mrFile').click());
+  const applyStart = (kind, raw) => {
+    const v = parseTimeSec(raw);
+    if (kind === 'yt') S.ytStartSec = v; else S.mrStartSec = v;
+    updateStartUI(); saveProfile();
+    if (play.state === 'playing' || play.state === 'countin') replanAcc();
+  };
+  [['ytStart', 'yt'], ['mrStart', 'mr']].forEach(([id, kind]) => {
+    const el = $('#' + id);
+    el.addEventListener('change', () => applyStart(kind, el.value));
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); applyStart(kind, el.value); } });
+  });
+  $('#ytGrab').addEventListener('click', () => {
+    if (!ytReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') {
+      toast('유튜브를 먼저 연결하고 재생해 주세요'); return;
+    }
+    let t = 0;
+    try { t = Number(ytPlayer.getCurrentTime()) || 0; } catch (e) {}
+    S.ytStartSec = Math.max(0, Math.round(t * 10) / 10);
+    updateStartUI(); saveProfile();
+    toast('유튜브 시작 위치를 ' + fmtSec(S.ytStartSec) + '로 잡았습니다');
+  });
+  $('#mrGrab').addEventListener('click', () => {
+    if (!mrEl || !mrEl.src) { toast('먼저 반주 파일을 골라 주세요'); return; }
+    const t = Number(mrEl.currentTime) || 0;
+    if (t < 0.05) { toast('반주를 조금 재생한 뒤에 눌러 주세요'); return; }
+    S.mrStartSec = Math.round(t * 10) / 10;
+    updateStartUI(); saveProfile();
+    toast('MR 시작 위치를 ' + fmtSec(S.mrStartSec) + '로 잡았습니다');
+  });
+  $$('#acc .syncrow button').forEach(b => {
+    b.addEventListener('click', () => {
+      if (b.dataset.sync != null) nudgeSync(Number(b.dataset.sync));
+      else setSyncOffset(0);
+      poke();
+    });
+  });
   $('#mrToggle').addEventListener('click', () => {
     if (!mrEl || !mrEl.src) { toast('먼저 오디오 파일을 골라 주세요'); return; }
+    const a = audio(); if (a && a.state === 'suspended') a.resume();
     if (mrEl.paused) {
-      const a = audio(); if (a && a.state === 'suspended') a.resume();
+      // 혼자 들을 때도 정해 둔 시작 위치부터 재생합니다
+      if (mrEl.ended || mrEl.currentTime > (isFinite(mrEl.duration) ? mrEl.duration : 1e9) - 0.4) {
+        try { mrEl.currentTime = accStartSec('mr'); } catch (e) {}
+      } else if (mrEl.currentTime < 0.25 && accStartSec('mr') > 0.05) {
+        try { mrEl.currentTime = accStartSec('mr'); } catch (e) {}
+      }
       mrEl.volume = clamp(ACC.volMR / 100, 0, 1);
       mrEl.play().catch(() => toast('반주 재생을 시작하지 못했습니다. 한 번 더 눌러 주세요'));
     } else mrEl.pause();
@@ -1376,8 +1565,6 @@ function frame() {
     if (bp >= 0) {
       play.state = 'playing';
       big.classList.remove('on');
-      if (ytPendingEl != null) { const e = ytPendingEl; ytPendingEl = null; startYTAt(e, false); }
-      if (mrPendingEl != null) { const e = mrPendingEl; mrPendingEl = null; startMRAt(e, false); }
     } else {
       big.classList.add('on');
       const left = Math.ceil(-bp);
@@ -1386,12 +1573,14 @@ function frame() {
   }
   if (play.state === 'playing') {
     let el = play.elapsedAt + (now - play.anchor);
+    if (el < 0) el = 0;   // 싱크 +: 전주 동안 악보는 첫 쪽에서 기다립니다
     // MR이 켜져 있으면 들리는 반주에 악보를 맞춥니다(미세한 드리프트만 보정)
     if (ACC.syncMR && mrEl && !mrEl.paused && !mrEl.ended && now > driftSkipUntil) {
       const act = mrEl.currentTime;
-      const diff = isFinite(act) ? act - el : 0;
-      if (Math.abs(diff) > 0.18 && Math.abs(diff) < 3) {
-        el = clamp(act, 0, totalTime());
+      const want = isFinite(act) ? act - (accStartSec('mr') + syncOff()) : 0;
+      const diff = want - el;
+      if (isFinite(act) && want > 0.2 && Math.abs(diff) > 0.18 && Math.abs(diff) < 3) {
+        el = clamp(want, 0, totalTime());
         play.elapsedAt = el; play.anchor = now;
         play.musicStart = now - el;
         play.nextBeatM = Math.ceil(el / beatDur() - 1e-6);
@@ -1416,6 +1605,7 @@ function frame() {
     play.elapsed = el;
     render(el);
   }
+  if (play.state === 'playing' || play.state === 'countin') fireDueAcc();
   updateLamps(now);
 }
 function updateLamps(now) {
@@ -1473,19 +1663,23 @@ function begin(el, withCountIn, fromYT) {
   const now = audioNow() + 0.1;
   const bd = beatDur();
   const ci = (withCountIn && S.countIn > 0) ? S.countIn * pulseCount() : 0;
+  const so = syncOff();
+  // +싱크(전주)가 카운트인보다 길면 그만큼 악보 시작을 늦춥니다
+  const waitT = Math.max(ci * bd, (el < 0.001 && so > 0) ? so : 0);
   play.elapsedAt = el;
   play.elapsed = el;
-  play.musicStart = now + ci * bd;
+  play.musicStart = now + waitT;
   play.anchor = play.musicStart;
   play.ci = ci;
   play.nextBeatM = Math.ceil(el / bd - 1e-6);
   play.countLeft = ci; play.countIdx = 0; play.countNext = now;
-  play.state = ci > 0 ? 'countin' : 'playing';
-  if (ci === 0) big.classList.remove('on');
-  // 반주(유튜브·MR)도 같이 시작 — 카운트인이 있으면 끝나는 순간 시작합니다
-  ytPendingEl = null; mrPendingEl = null;
-  if (!fromYT) startYTAt(el, ci > 0);
-  startMRAt(el, ci > 0);
+  play.state = waitT > 0 ? 'countin' : 'playing';
+  if (waitT <= 0) big.classList.remove('on');
+  // 반주(유튜브·MR)도 같이 시작 — 시작 위치·싱크에 맞춰 시작 시각과 위치를 계산합니다
+  ytPlan = null; mrPlan = null;
+  if (!fromYT && ACC.syncYT && ytReady && ytPlayer) ytPlan = planAcc(accStartSec('yt'));
+  if (mrEl && ACC.syncMR) mrPlan = planAcc(accStartSec('mr'));
+  fireDueAcc();
   startSched(); startFrame(); setPlayUI(true); requestWake();
   render(el);
 }
@@ -1543,8 +1737,13 @@ function gotoPage(i, keepPos) {
   } else { play.elapsed = t; }
   if (ACC.syncMR && mrEl && !mrEl.paused) {
     const d = isFinite(mrEl.duration) ? mrEl.duration : Infinity;
-    if (t < d - 0.3) { try { mrEl.currentTime = t; } catch (e) {} driftSkipUntil = audioNow() + 1.2; }
+    const target = accStartSec('mr') + syncOff() + t;
+    if (target < d - 0.3) { try { mrEl.currentTime = Math.max(0, target); } catch (e) {} driftSkipUntil = audioNow() + 1.2; }
     else { try { mrEl.pause(); } catch (e) {} }
+  }
+  if (ACC.syncYT && ytReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+    const ty = accStartSec('yt') + syncOff() + t;
+    if (ty >= 0) { try { ytPlayer.seekTo(ty, true); } catch (e) {} }
   }
   shownKey = '';
   render(play.elapsed);
@@ -1730,7 +1929,8 @@ const PKEY = 'stand.v1.profile.', GKEY = 'stand.v1.global';
 function profileSubset() {
   return { bpm: S.bpm, ts: S.ts, compound: S.compound, bars: S.bars,
     pageBars: S.pageBars, pageSecs: S.pageSecs, cue: S.cue, loop: S.loop,
-    loopFrom: S.loopFrom, loopTo: S.loopTo, ytUrl: ACC.url };
+    loopFrom: S.loopFrom, loopTo: S.loopTo, ytUrl: ACC.url,
+    ytStartSec: S.ytStartSec, mrStartSec: S.mrStartSec, syncOffsetSec: S.syncOffsetSec };
 }
 function globalSubset() {
   return { mode: S.mode, view: S.view, zoom: S.zoom, night: S.night,
@@ -2103,7 +2303,10 @@ function initOffline() {
     get pages() { return pages; }, get timings() { return timings; }, get cur() { return cur; },
     totalTime, loadFiles, parseYT, mountYT, setAccOpen, loadMRFile,
     get ytReady() { return ytReady; }, get mrEl() { return mrEl; },
-    startYTAt, startMRAt, pauseAcc, fireClick, elClick,
+    armAcc, fireDueAcc, planAcc, accStartSec, syncOff, parseTimeSec, fmtSec,
+    nudgeSync, setSyncOffset, updateStartUI,
+    get plans() { return { yt: ytPlan, mr: mrPlan }; },
+    pauseAcc, fireClick, elClick,
     offlineTxt, askOfflineStatus, get offlineReport() { return offlineReport; }
   };
 })();
