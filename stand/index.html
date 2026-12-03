@@ -195,6 +195,66 @@ body.panel-open #panel{transform:none}
 #help td:first-child{width:118px;font-weight:700;color:var(--acc);white-space:nowrap}
 #help .close{width:100%;height:42px;border-radius:11px;background:var(--acc);color:#151515;font-weight:800;margin-top:6px}
 body.help-open{overflow:hidden}
+
+/* ---------- 반주 패널 (유튜브 · MR) ---------- */
+#bar .btn .short{display:none}
+#bar .btn.on-acc{background:var(--acc);color:#151515;border-color:transparent}
+@media(max-width:560px){
+  #bar{gap:6px;padding-left:10px;padding-right:10px}
+  #bar .btn{padding:0 9px;font-size:12.5px}
+  #bar .btn .full{display:none}
+  #bar .btn .short{display:inline}
+  .brand{font-size:12.5px}
+}
+#acc{position:fixed;z-index:29;right:8px;top:52px;width:min(348px,calc(100vw - 16px));
+  max-height:min(70vh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  background:var(--glass2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  display:none;opacity:1;transition:opacity .18s}
+body.acc-open #acc{display:block}
+body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
+#acc .ah{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:2;background:var(--glass2);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#acc.collapsed .ah{border-bottom:0}
+#acc .ah b{font-size:13px;font-weight:800;white-space:nowrap}
+#acc .ah .sp{flex:1}
+#acc .ah .st{font-size:10.5px;color:var(--dim);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+#acc .ah button{font-size:11.5px;font-weight:700;color:var(--dim);border:1px solid var(--line);
+  border-radius:7px;padding:3px 8px;background:transparent;white-space:nowrap}
+#acc .accbody{padding:0 11px 10px}
+#acc section{padding:10px 0;border-top:1px solid var(--line)}
+#acc section:first-child{border-top:0}
+#acc h4{margin:0 0 7px;font-size:11px;letter-spacing:.06em;color:var(--dim);font-weight:800}
+#acc .urlrow{display:flex;gap:6px}
+#acc .urlrow input{flex:1;min-width:0;height:34px;border-radius:9px;border:1px solid var(--line);
+  background:rgba(127,127,127,.08);padding:0 9px;font-size:12.5px;user-select:text;-webkit-user-select:text}
+#acc .urlrow button{height:34px;padding:0 11px;border-radius:9px;background:var(--acc);color:#151515;font-weight:800;font-size:12.5px}
+#ytWrap{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#000;
+  aspect-ratio:16/9;width:100%}
+#ytWrap.small{aspect-ratio:16/9;width:62%}
+#ytWrap.hide{display:none}
+#ytWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#acc .mini{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+#acc .mini button{height:28px;padding:0 8px;border-radius:7px;border:1px solid var(--line);
+  font-size:11.5px;font-weight:700;color:var(--dim)}
+#acc .mini button.on{background:var(--acc-soft);color:var(--acc);border-color:transparent}
+#acc .mini .tm{margin-left:auto;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+#acc .chk{margin:0;font-size:12px;gap:6px;font-weight:600}
+#acc .chk input{width:16px;height:16px}
+#acc .vol{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:11.5px;color:var(--dim);font-weight:600}
+#acc .vol>span{flex:0 0 46px}
+#acc .vol input[type=range]{flex:1;min-width:0;accent-color:var(--acc);height:22px}
+#acc .vol output{flex:0 0 30px;text-align:right;font-variant-numeric:tabular-nums}
+#acc .fld{margin:8px 0 0;font-size:12px}
+#acc .fld>span{flex:0 0 46px;font-size:11.5px}
+#acc .fld select{height:32px;font-size:12.5px}
+#acc .filebtn{width:100%;height:34px;border-radius:9px;border:1px dashed var(--line);
+  font-size:12px;font-weight:700;background:rgba(127,127,127,.06);color:var(--ink)}
+#acc .nm{font-size:11px;color:var(--dim);margin:6px 0 0;word-break:break-all;line-height:1.4}
+#acc .msg{font-size:11px;color:var(--dim);line-height:1.5;margin:7px 0 0}
+#acc .msg b{color:var(--ink)}
+.mr-audio{position:absolute;width:1px;height:1px;left:-9999px;top:0;opacity:0;pointer-events:none}
 </style>
 </head>
 <body class="mode-page">
@@ -204,10 +264,65 @@ body.help-open{overflow:hidden}
 <header id="bar">
   <div class="brand">악보 자동 넘김 <em>보면대</em></div>
   <div class="grow"></div>
-  <button class="btn" id="btnFile2">악보 불러오기</button>
+  <button class="btn" id="btnAcc" title="유튜브·MR 반주와 메트로놈을 함께">🎵 <span class="full">반주</span><span class="short">반주</span></button>
+  <button class="btn" id="btnFile2"><span class="full">악보 불러오기</span><span class="short">악보</span></button>
   <button class="btn" id="btnPanel">설정</button>
   <span class="badge">음악교사 이상미</span>
 </header>
+
+<aside id="acc" aria-label="반주">
+  <div class="ah">
+    <b>🎵 반주</b>
+    <span class="st" id="accState"></span>
+    <span class="sp"></span>
+    <button id="accFold">접기 ▴</button>
+  </div>
+  <div class="accbody">
+    <section>
+      <h4>유튜브 링크로 연결</h4>
+      <div class="urlrow">
+        <input id="ytUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="youtu.be/… · watch?v=… · shorts/…">
+        <button id="ytLoad">연결</button>
+      </div>
+      <div id="ytWrap" class="hide"></div>
+      <div class="mini">
+        <button id="ytSmall">작게</button>
+        <button id="ytHide">소리만</button>
+        <button id="ytOff">연결 해제</button>
+        <label class="chk"><input id="syncYT" type="checkbox"><span>함께 시작·정지</span></label>
+      </div>
+      <div class="vol"><span>유튜브</span><input id="volYT" type="range" min="0" max="100" step="1" value="45"><output id="volYTV">45</output></div>
+      <p class="msg" id="ytMsg">유튜브 주소를 붙여 넣고 <b>연결</b>을 누르면 여기서 바로 재생됩니다. 이 악보에 연결한 링크는 다음에 같은 악보를 열 때 기억해 둡니다.</p>
+      <p class="msg">유튜브 없이도 악보 보기·자동 넘김·메트로놈은 그대로 동작합니다. 임시로 치우려면 <b>소리만</b>, 완전히 끄려면 <b>연결 해제</b>를 누르세요.</p>
+    </section>
+
+    <section>
+      <h4>오디오 반주 (MR)</h4>
+      <button class="filebtn" id="mrPick2">오디오 파일 고르기 (.mp3 · .wav · .m4a)</button>
+      <input type="file" id="mrFile" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" hidden>
+      <p class="nm" id="mrName">아직 반주 파일이 없습니다.</p>
+      <div class="mini">
+        <button id="mrToggle">▶ 반주</button>
+        <label class="chk"><input id="syncMR" type="checkbox" checked><span>함께 시작·정지</span></label>
+        <span class="tm" id="mrTime">0:00 / 0:00</span>
+      </div>
+      <div class="vol"><span>반주</span><input id="volMR" type="range" min="0" max="100" step="1" value="85"><output id="volMRV">85</output></div>
+    </section>
+
+    <section>
+      <h4>메트로놈</h4>
+      <div class="vol"><span>음량</span><input id="volMetro" type="range" min="0" max="100" step="1" value="70"><output id="volMetroV">70</output></div>
+      <label class="fld"><span>출력</span>
+        <select id="metroOutSel">
+          <option value="webaudio">기본 (Web Audio)</option>
+          <option value="element">무음 모드 대비 (오디오 태그)</option>
+        </select>
+      </label>
+      <p class="msg">아이폰이 <b>무음 모드</b>면 기본 출력은 소리가 나지 않을 수 있습니다. 그때는 ‘무음 모드 대비’를 고르세요. 유튜브를 함께 틀면 아이폰 정책상 한쪽이 멈출 수 있으니, 확실한 동시 연주는 <b>MR 파일</b> 쪽을 권합니다.</p>
+    </section>
+  </div>
+</aside>
+<audio id="mrAudio" class="mr-audio" preload="auto" playsinline></audio>
 
 <div id="foot">
   <div id="cue"><div id="cueFill"></div><span id="cueTxt"></span></div>
@@ -334,9 +449,10 @@ body.help-open{overflow:hidden}
       <li>넘어가기 <b>3초 전</b>에 아래 띠가 노랗게 차오르고 남은 초가 표시됩니다.</li>
     </ol>
     <table>
-      <tr><td>Space</td><td>재생 / 일시정지</td></tr>
+      <tr><td>Space</td><td>재생 / 일시정지 — 반주(유튜브·MR)도 함께 시작·정지합니다</td></tr>
       <tr><td>→ · PageDown</td><td>다음 쪽 (블루투스 페달의 오른쪽 발)</td></tr>
       <tr><td>← · PageUp</td><td>이전 쪽</td></tr>
+      <tr><td>↓ · ↑</td><td>다음 쪽 / 이전 쪽 (AirTurn·PageFlip·iRig BlueTurn 기본 키)</td></tr>
       <tr><td>화면 탭</td><td>왼쪽 1/3 이전 쪽 · 오른쪽 1/3 다음 쪽 · 가운데 툴바 접기/펴기</td></tr>
       <tr><td>F</td><td>전체화면 (아이폰은 툴바 접기로 대신)</td></tr>
       <tr><td>+ / −</td><td>확대 / 축소</td></tr>
@@ -344,7 +460,8 @@ body.help-open{overflow:hidden}
       <tr><td>M</td><td>메트로놈 켜기 / 끄기</td></tr>
       <tr><td>H</td><td>이 도움말</td></tr>
     </table>
-    <p>블루투스 페달은 대부분 PageUp · PageDown이나 ← · → 신호를 보내므로 따로 설정하지 않아도 그대로 쓸 수 있습니다.</p>
+    <p>블루투스 페달은 대부분 PageUp · PageDown이나 ← · →, ↑ · ↓ 신호를 보내므로 따로 설정하지 않아도 그대로 쓸 수 있습니다.</p>
+    <p><b>🎵 반주</b>를 누르면 위쪽에 작은 반주 패널이 열립니다. 유튜브 링크를 붙여 넣거나 MR 오디오 파일을 고르면, 악보 넘김·메트로놈과 <b>같이 시작하고 같이 멈춥니다</b>. 반주와 메트로놈 음량은 각각 따로 조절할 수 있고, ‘접기’로 악보를 가리지 않게 치울 수 있습니다.</p>
     <p>연주 중에는 3초 동안 손대지 않으면 툴바가 저절로 접혀 악보가 가장 크게 보입니다. 화면을 한 번 누르면 다시 나타납니다.</p>
     <button class="close" id="helpClose">알겠습니다</button>
   </div>
@@ -417,6 +534,376 @@ function audio() {
   return actx;
 }
 function audioNow() { return actx ? actx.currentTime : performance.now() / 1000; }
+
+/* ================= 반주 (유튜브 · MR) 와 메트로놈 음량 ================= */
+const ACC_DEF = { url: '', syncYT: false, syncMR: true, volYT: 45, volMR: 85, volMetro: 70,
+  out: 'webaudio', ytSmall: false, ytHidden: false, collapsed: false };
+const ACC = Object.assign({}, ACC_DEF);
+
+let metroGainNode = null;
+function metroOutNode() {
+  if (!actx) return null;
+  if (!metroGainNode) {
+    metroGainNode = actx.createGain();
+    metroGainNode.gain.value = clamp(ACC.volMetro / 100, 0, 1);
+    metroGainNode.connect(actx.destination);
+  }
+  return metroGainNode;
+}
+function applyMetroVol() {
+  if (metroGainNode) metroGainNode.gain.value = clamp(ACC.volMetro / 100, 0, 1);
+  applyClickPoolVol();
+}
+
+/* --- 무음 모드·외부 오디오 세션 대비: 오디오 태그 클릭음 --- */
+const _wavCache = {};
+function clickWavURI(freq, dur) {
+  const key = freq + '/' + dur;
+  if (_wavCache[key]) return _wavCache[key];
+  const sr = 44100, n = Math.max(1, Math.round(sr * dur));
+  const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+  const txt = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  txt(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); txt(8, 'WAVE'); txt(12, 'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  txt(36, 'data'); dv.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr, env = Math.exp(-t * 42);
+    const v = (Math.sin(2 * Math.PI * freq * t) * 0.72 + (Math.random() * 2 - 1) * 0.05) * env;
+    dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true);
+  }
+  let bin = '';
+  const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return (_wavCache[key] = 'data:audio/wav;base64,' + btoa(bin));
+}
+const clickPool = { a: [], n: [] };
+let poolI = 0;
+function applyClickPoolVol() {
+  const v = clamp(ACC.volMetro / 100, 0, 1);
+  clickPool.a.concat(clickPool.n).forEach(el => { try { el.volume = v; } catch (e) {} });
+}
+function initClickPool() {
+  if (clickPool.a.length) return;
+  for (let i = 0; i < 3; i++) {
+    const a = new Audio(clickWavURI(1568, 0.07)); a.preload = 'auto';
+    const nn = new Audio(clickWavURI(1046, 0.07)); nn.preload = 'auto';
+    clickPool.a.push(a); clickPool.n.push(nn);
+  }
+  applyClickPoolVol();
+}
+function elClick(accent) {
+  initClickPool();
+  const arr = accent ? clickPool.a : clickPool.n;
+  const el = arr.find(x => x.paused || x.ended) || arr[(poolI++) % arr.length];
+  try { el.currentTime = 0; el.play().catch(() => {}); } catch (e) {}
+}
+function fireClick(when, accent) {
+  if (ACC.out === 'element') {
+    const d = (when - audioNow()) * 1000;
+    if (d < -80) return;
+    setTimeout(() => elClick(accent), Math.max(0, d));
+  } else if (actx) {
+    click(when, accent);
+  }
+}
+
+/* --- 유튜브 --- */
+let ytApiP = null, ytPlayer = null, ytReady = false, ytMounting = false;
+let ytPendingEl = null, mrPendingEl = null;
+function ensureYTAPI() {
+  if (window.YT && window.YT.Player) return Promise.resolve();
+  if (ytApiP) return ytApiP;
+  ytApiP = new Promise(resolve => {
+    window.onYouTubeIframeAPIReady = () => resolve();
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.async = true;
+    s.onerror = () => { ytApiP = null; setYtMsg('유튜브 플레이어를 불러오지 못했습니다. 네트워크를 확인하거나 MR 파일을 써 주세요.'); };
+    document.head.appendChild(s);
+  });
+  return ytApiP;
+}
+function parseYT(u) {
+  let s = String(u || '').trim();
+  if (!s) return '';
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  let m = s.match(/[?&]v=([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  m = s.match(/youtu\.be\/([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  m = s.match(/\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  m = s.match(/(?:^|[^A-Za-z0-9_-])([A-Za-z0-9_-]{11})(?:[?&#\/]|$)/);
+  return m ? m[1] : '';
+}
+function setYtMsg(t) { const el = $('#ytMsg'); if (el) el.textContent = t; }
+function accStateTxt(t) { const el = $('#accState'); if (el) el.textContent = t; }
+async function mountYT(id) {
+  const wrap = $('#ytWrap');
+  if (!wrap || !id) return false;
+  if (ytMounting) return false;
+  ytMounting = true;
+  try { await ensureYTAPI(); } catch (e) { ytMounting = false; return false; }
+  if (!window.YT || !window.YT.Player) { ytMounting = false; return false; }
+  try { if (ytPlayer && ytPlayer.destroy) ytPlayer.destroy(); } catch (e) {}
+  ytPlayer = null; ytReady = false;
+  wrap.querySelectorAll('iframe').forEach(n => n.remove());
+  const host = document.createElement('div');
+  host.id = 'ytHost';
+  host.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+  wrap.appendChild(host);
+  wrap.classList.remove('hide');
+  wrap.dataset.id = id;
+  ytPlayer = new window.YT.Player(host, {
+    videoId: id,
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, fs: 0, origin: location.origin },
+    events: {
+      onReady: () => {
+        ytReady = true; ytMounting = false;
+        try {
+          ytPlayer.setVolume(clamp(Math.round(ACC.volYT), 0, 100));
+          if (ACC.volYT <= 0) ytPlayer.mute(); else ytPlayer.unMute();
+        } catch (e) {}
+        setYtMsg('유튜브 준비됨 (' + id + '). 재생은 플레이어에서 누르거나 보면대 ▶ 로 시작하세요.');
+        accStateTxt('유튜브');
+      },
+      onStateChange: e => onYTState(e.data),
+      onError: () => {
+        ytReady = false; ytMounting = false;
+        setYtMsg('이 영상은 삽입 재생이 안 됩니다(비공개·지역 제한·삽입 금지). 다른 링크나 MR 파일을 써 주세요.');
+      }
+    }
+  });
+  return true;
+}
+function destroyYt() {
+  try { if (ytPlayer && ytPlayer.destroy) ytPlayer.destroy(); } catch (e) {}
+  ytPlayer = null; ytReady = false;
+  const wrap = $('#ytWrap');
+  if (wrap) {
+    wrap.querySelectorAll('iframe').forEach(n => n.remove());
+    wrap.classList.add('hide');
+    delete wrap.dataset.id;
+  }
+  setYtMsg('유튜브 주소를 붙여 넣고 연결을 누르면 여기서 바로 재생됩니다.');
+  accStateTxt(mrName ? 'MR' : '');
+}
+/* 악보를 바꿨을 때: 그 악보에 저장해 둔 유튜브 링크로 플레이어를 맞춥니다 */
+function syncYTForScore(storedId, autoMount) {
+  const wrap = $('#ytWrap');
+  const mounted = wrap ? (wrap.dataset.id || '') : '';
+  if (mounted && mounted !== storedId) destroyYt();
+  if (storedId) {
+    ACC.ytHidden = false;
+    if (document.body.classList.contains('acc-open') || autoMount) {
+      setTimeout(() => {
+        if (parseYT(ACC.url) === storedId && (!ytPlayer || (wrap && wrap.dataset.id !== storedId))) mountYT(storedId);
+      }, 150);
+    }
+  }
+  syncAccUI();
+}
+function onYTState(st) {
+  if (!window.YT) return;
+  const P = window.YT.PlayerState;
+  if (st === P.PLAYING) {
+    if (ACC.syncYT && play.state !== 'playing' && play.state !== 'countin') {
+      const from = play.state === 'paused' ? play.elapsed : 0;
+      begin(from, false, true);
+    }
+  } else if (st === P.PAUSED || st === P.ENDED) {
+    if (ACC.syncYT && (play.state === 'playing' || play.state === 'countin')) pause();
+  }
+}
+function startYTAt(el, deferred) {
+  if (!ACC.syncYT || !ytReady || !ytPlayer) return;
+  if (deferred) { ytPendingEl = el; return; }
+  try {
+    ytPlayer.setVolume(clamp(Math.round(ACC.volYT), 0, 100));
+    if (ACC.volYT <= 0) ytPlayer.mute(); else ytPlayer.unMute();
+    if (el < 0.4) ytPlayer.seekTo(0, true);
+    ytPlayer.playVideo();
+  } catch (e) {}
+}
+
+/* --- MR 오디오 --- */
+let mrEl = null, mrURL = null, mrName = '';
+function loadMRFile(file) {
+  if (!file) return;
+  const ok = /^audio\//.test(file.type) || /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.name);
+  if (!ok) { toast('오디오 파일(mp3 · wav · m4a)을 골라 주세요'); return; }
+  if (mrURL) { try { URL.revokeObjectURL(mrURL); } catch (e) {} }
+  mrURL = URL.createObjectURL(file);
+  mrEl = $('#mrAudio');
+  mrEl.src = mrURL;
+  mrEl.volume = clamp(ACC.volMR / 100, 0, 1);
+  mrEl.load();
+  mrName = file.name;
+  $('#mrName').textContent = file.name;
+  accStateTxt('MR');
+  toast('반주 파일: ' + file.name);
+  updateMRTime();
+}
+function startMRAt(el, deferred) {
+  if (!mrEl || !ACC.syncMR) return;
+  if (deferred) { mrPendingEl = el; return; }
+  try {
+    mrEl.volume = clamp(ACC.volMR / 100, 0, 1);
+    const d = isFinite(mrEl.duration) ? mrEl.duration : Infinity;
+    if (el >= 0.25) mrEl.currentTime = Math.min(el, Math.max(0, d - 0.2));
+    else if (mrEl.currentTime > 0.3) mrEl.currentTime = 0;
+    mrEl.play().catch(() => {});
+  } catch (e) {}
+}
+function pauseAcc() {
+  ytPendingEl = null; mrPendingEl = null;
+  try { if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) {}
+  try { if (mrEl && !mrEl.paused) mrEl.pause(); } catch (e) {}
+}
+function updateMRTime() {
+  const el = $('#mrTime');
+  const tg = $('#mrToggle');
+  if (!el) return;
+  if (!mrEl || !mrEl.src) {
+    el.textContent = '0:00 / 0:00';
+    if (tg) tg.textContent = '▶ 반주';
+    return;
+  }
+  const d = isFinite(mrEl.duration) ? mrEl.duration : 0;
+  el.textContent = mmss(mrEl.currentTime || 0) + ' / ' + mmss(d);
+  if (tg) tg.textContent = mrEl.paused ? '▶ 반주' : '⏸ 반주';
+}
+
+/* --- 반주 패널 UI --- */
+function setAccOpen(on) {
+  document.body.classList.toggle('acc-open', !!on);
+  $('#btnAcc').classList.toggle('on-acc', !!on);
+  placeAcc();
+  if (on) {
+    const id = parseYT(ACC.url);
+    if (id && !ytPlayer && $('#ytWrap') && $('#ytWrap').classList.contains('hide')) mountYT(id).then(ok => {
+      if (ok) setYtMsg('유튜브를 불러오는 중…');
+    });
+  }
+}
+function toggleAccFold() {
+  ACC.collapsed = !ACC.collapsed;
+  $('#acc').classList.toggle('collapsed', ACC.collapsed);
+  $('#accFold').textContent = ACC.collapsed ? '펼치기 ▾' : '접기 ▴';
+  saveProfile();
+}
+function syncAccUI() {
+  $('#ytUrl').value = ACC.url || '';
+  $('#syncYT').checked = !!ACC.syncYT;
+  $('#syncMR').checked = !!ACC.syncMR;
+  $('#volYT').value = ACC.volYT; $('#volYTV').textContent = ACC.volYT;
+  $('#volMR').value = ACC.volMR; $('#volMRV').textContent = ACC.volMR;
+  $('#volMetro').value = ACC.volMetro; $('#volMetroV').textContent = ACC.volMetro;
+  $('#metroOutSel').value = ACC.out || 'webaudio';
+  $('#ytSmall').classList.toggle('on', !!ACC.ytSmall);
+  $('#ytHide').classList.toggle('on', !!ACC.ytHidden);
+  $('#ytWrap').classList.toggle('small', !!ACC.ytSmall);
+  $('#ytWrap').classList.toggle('hide', !!ACC.ytHidden || !$('#ytWrap').dataset.id);
+  $('#acc').classList.toggle('collapsed', !!ACC.collapsed);
+  $('#accFold').textContent = ACC.collapsed ? '펼치기 ▾' : '접기 ▴';
+  $('#mrName').textContent = mrName || '아직 반주 파일이 없습니다.';
+  updateMRTime();
+}
+function bindAccUI() {
+  $('#btnAcc').addEventListener('click', () => { setAccOpen(!document.body.classList.contains('acc-open')); poke(); });
+  $('#accFold').addEventListener('click', toggleAccFold);
+  const loadYt = () => {
+    const raw = $('#ytUrl').value.trim();
+    const id = parseYT(raw);
+    if (!id) { setYtMsg('유튜브 링크를 확인해 주세요. 예: https://youtu.be/XXXXXXXXXXX'); return; }
+    ACC.url = raw; ACC.ytHidden = false; saveProfile();
+    setYtMsg('유튜브를 불러오는 중…');
+    mountYT(id);
+  };
+  $('#ytLoad').addEventListener('click', loadYt);
+  $('#ytUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loadYt(); } });
+  $('#ytUrl').addEventListener('change', () => { ACC.url = $('#ytUrl').value.trim(); saveProfile(); });
+  $('#ytSmall').addEventListener('click', () => {
+    ACC.ytSmall = !ACC.ytSmall;
+    $('#ytWrap').classList.toggle('small', ACC.ytSmall);
+    $('#ytSmall').classList.toggle('on', ACC.ytSmall);
+    saveProfile();
+  });
+  $('#ytHide').addEventListener('click', () => {
+    ACC.ytHidden = !ACC.ytHidden;
+    $('#ytWrap').classList.toggle('hide', ACC.ytHidden);
+    $('#ytHide').classList.toggle('on', ACC.ytHidden);
+    if (ACC.ytHidden) setYtMsg('플레이어를 숨겼습니다. 소리는 계속 나고, ‘소리만’을 다시 누르면 보입니다.');
+    saveProfile();
+  });
+  $('#ytOff').addEventListener('click', () => {
+    destroyYt();
+    ACC.url = ''; ACC.ytHidden = false;
+    $('#ytUrl').value = '';
+    $('#ytWrap').classList.add('hide');
+    $('#ytHide').classList.remove('on');
+    setYtMsg('유튜브 연결을 해제했습니다. 악보·자동 넘김·메트로놈은 그대로 쓸 수 있습니다.');
+    accStateTxt(mrName ? 'MR' : '');
+    saveProfile();
+    toast('유튜브 연결을 해제했습니다');
+  });
+  $('#syncYT').addEventListener('change', e => { ACC.syncYT = e.target.checked; saveProfile(); });
+  $('#syncMR').addEventListener('change', e => { ACC.syncMR = e.target.checked; saveProfile(); });
+  $('#volYT').addEventListener('input', e => {
+    ACC.volYT = Number(e.target.value);
+    $('#volYTV').textContent = ACC.volYT;
+    try {
+      if (ytReady && ytPlayer) {
+        ytPlayer.setVolume(clamp(ACC.volYT, 0, 100));
+        if (ACC.volYT <= 0) ytPlayer.mute(); else ytPlayer.unMute();
+      }
+    } catch (err) {}
+    saveProfile();
+  });
+  $('#volMR').addEventListener('input', e => {
+    ACC.volMR = Number(e.target.value);
+    $('#volMRV').textContent = ACC.volMR;
+    if (mrEl) { try { mrEl.volume = clamp(ACC.volMR / 100, 0, 1); } catch (err) {} }
+    saveProfile();
+  });
+  $('#volMetro').addEventListener('input', e => {
+    ACC.volMetro = Number(e.target.value);
+    $('#volMetroV').textContent = ACC.volMetro;
+    applyMetroVol();
+    saveProfile();
+  });
+  $('#metroOutSel').addEventListener('change', e => {
+    ACC.out = e.target.value;
+    if (ACC.out === 'element') { initClickPool(); toast('메트로놈을 오디오 태그 출력으로 바꿨습니다 (아이폰 무음 모드 대비)'); }
+    saveProfile();
+  });
+  $('#mrPick2').addEventListener('click', () => $('#mrFile').click());
+  $('#mrToggle').addEventListener('click', () => {
+    if (!mrEl || !mrEl.src) { toast('먼저 오디오 파일을 골라 주세요'); return; }
+    if (mrEl.paused) {
+      const a = audio(); if (a && a.state === 'suspended') a.resume();
+      mrEl.volume = clamp(ACC.volMR / 100, 0, 1);
+      mrEl.play().catch(() => toast('반주 재생을 시작하지 못했습니다. 한 번 더 눌러 주세요'));
+    } else mrEl.pause();
+  });
+  $('#mrFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) loadMRFile(f);
+    e.target.value = '';
+  });
+  const a = $('#mrAudio');
+  ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ended'].forEach(t => a.addEventListener(t, updateMRTime));
+  a.addEventListener('error', () => { $('#mrName').textContent = (mrName || '파일') + ' — 이 형식을 이 브라우저가 재생하지 못합니다. mp3로 바꿔 보세요.'; });
+}
+function placeAcc() {
+  const el = $('#acc');
+  if (!el) return;
+  const idle = document.body.classList.contains('idle') || document.body.classList.contains('immersive');
+  el.style.top = (idle ? 6 : bar.offsetHeight + 6) + 'px';
+}
+
 function click(when, accent) {
   if (!actx) return;
   const o = actx.createOscillator(), g = actx.createGain();
@@ -425,7 +912,7 @@ function click(when, accent) {
   g.gain.setValueAtTime(0.0001, when);
   g.gain.linearRampToValueAtTime(accent ? 0.42 : 0.26, when + 0.004);
   g.gain.exponentialRampToValueAtTime(0.0008, when + 0.085);
-  o.connect(g); g.connect(actx.destination);
+  o.connect(g); g.connect(metroOutNode() || actx.destination);
   o.start(when); o.stop(when + 0.12);
 }
 
@@ -684,6 +1171,13 @@ function setPages(list, key, label) {
   });
   S.pageBars = {}; S.pageSecs = {};
   const hadProfile = loadProfile();
+  // 이 악보(파일)에 저장해 둔 유튜브 링크
+  let profYt = '';
+  try {
+    const raw = sourceKey ? localStorage.getItem(PKEY + sourceKey) : null;
+    if (raw) profYt = parseYT(JSON.parse(raw).ytUrl || '');
+  } catch (e) {}
+  syncYTForScore(profYt, hadProfile && !!profYt);
   S.loopFrom = clamp(S.loopFrom || 0, 0, pages.length - 1);
   S.loopTo = hadProfile ? clamp(S.loopTo == null ? pages.length - 1 : S.loopTo, 0, pages.length - 1) : pages.length - 1;
   if (S.loopTo < S.loopFrom) S.loopTo = S.loopFrom;
@@ -772,6 +1266,7 @@ function layout() {
   pan.y = clamp(pan.y, -panMax.y, panMax.y);
   measureScroll(availH);
   applyScroll();
+  placeAcc();
 }
 function measureScroll(availH) {
   const gap = 18;
@@ -870,6 +1365,8 @@ function frame() {
     if (bp >= 0) {
       play.state = 'playing';
       big.classList.remove('on');
+      if (ytPendingEl != null) { const e = ytPendingEl; ytPendingEl = null; startYTAt(e, false); }
+      if (mrPendingEl != null) { const e = mrPendingEl; mrPendingEl = null; startMRAt(e, false); }
     } else {
       big.classList.add('on');
       const left = Math.ceil(-bp);
@@ -878,6 +1375,16 @@ function frame() {
   }
   if (play.state === 'playing') {
     let el = play.elapsedAt + (now - play.anchor);
+    // MR이 켜져 있으면 들리는 반주에 악보를 맞춥니다(미세한 드리프트 보정)
+    if (ACC.syncMR && mrEl && !mrEl.paused && !mrEl.ended) {
+      const act = mrEl.currentTime;
+      if (isFinite(act) && Math.abs(act - el) > 0.18) {
+        el = clamp(act, 0, totalTime());
+        play.elapsedAt = el; play.anchor = now;
+        play.musicStart = now - el;
+        play.nextBeatM = Math.ceil(el / beatDur() - 1e-6);
+      }
+    }
     if (S.loop && pages.length > 1) {
       const ls = loopStart(), le = loopEnd();
       if (le > ls && el >= le) {
@@ -933,21 +1440,21 @@ function scheduleTick() {
   let guard = 0;
   // 카운트인은 메트로놈 설정과 상관없이 들립니다
   while (play.countLeft > 0 && play.countNext <= now + 0.3 && guard++ < 60) {
-    if (play.countNext >= now - 0.02) click(play.countNext, play.countIdx % cnt === 0);
+    if (play.countNext >= now - 0.02) fireClick(play.countNext, play.countIdx % cnt === 0);
     play.countIdx++; play.countLeft--; play.countNext += bd;
   }
   guard = 0;
   while (guard++ < 60) {
     const t = play.musicStart + play.nextBeatM * bd;
     if (t > now + 0.3) break;
-    if (S.metro && t >= now - 0.05) click(t, mod(play.nextBeatM, cnt) === 0);
+    if (S.metro && t >= now - 0.05) fireClick(t, mod(play.nextBeatM, cnt) === 0);
     play.nextBeatM++;
   }
 }
 function startSched() { stopSched(); schedT = setInterval(scheduleTick, 40); scheduleTick(); }
 function stopSched() { if (schedT) clearInterval(schedT); schedT = null; }
 
-function begin(el, withCountIn) {
+function begin(el, withCountIn, fromYT) {
   if (!pages.length) return;
   const a = audio();
   if (a && a.state === 'suspended') a.resume();
@@ -963,6 +1470,10 @@ function begin(el, withCountIn) {
   play.countLeft = ci; play.countIdx = 0; play.countNext = now;
   play.state = ci > 0 ? 'countin' : 'playing';
   if (ci === 0) big.classList.remove('on');
+  // 반주(유튜브·MR)도 같이 시작 — 카운트인이 있으면 끝나는 순간 시작합니다
+  ytPendingEl = null; mrPendingEl = null;
+  if (!fromYT) startYTAt(el, ci > 0);
+  startMRAt(el, ci > 0);
   startSched(); startFrame(); setPlayUI(true); requestWake();
   render(el);
 }
@@ -974,17 +1485,20 @@ function pause() {
   if (play.state !== 'playing' && play.state !== 'countin') return;
   play.elapsed = currentElapsed();
   play.state = 'paused';
+  pauseAcc();
   stopSched(); big.classList.remove('on'); setPlayUI(false); releaseWake(); render(play.elapsed);
 }
 function finish() {
   play.state = 'ended';
   play.elapsed = totalTime();
+  pauseAcc();
   stopSched(); big.classList.remove('on'); setPlayUI(false); releaseWake();
   toast('끝까지 연주했습니다');
 }
 function stopAll() {
   play.state = 'idle';
   play.elapsed = 0; play.elapsedAt = 0;
+  pauseAcc();
   stopSched(); big.classList.remove('on'); setPlayUI(false); releaseWake();
 }
 function togglePlay() {
@@ -1015,6 +1529,7 @@ function gotoPage(i, keepPos) {
     play.countLeft = 0; play.ci = 0;
     play.state = 'playing';
   } else { play.elapsed = t; }
+  if (ACC.syncMR && mrEl && !mrEl.paused && !mrEl.ended) { try { mrEl.currentTime = t; } catch (e) {} }
   shownKey = '';
   render(play.elapsed);
   if (S.mode === 'scroll') {
@@ -1026,6 +1541,15 @@ function step(d) {
   if (!pages.length) return;
   const jump = (S.mode === 'page' && S.view === 2) ? 2 : 1;
   gotoPage(cur + d * jump);
+}
+function nudgeScroll(dy) {
+  if (S.mode !== 'scroll') return;
+  scrollOff = clamp(scrollOff + dy, 0, maxOff);
+  applyScroll();
+  const sp = Math.max(0.01, baseSpeed * S.scrollMul);
+  play.elapsed = scrollOff / sp;
+  if (play.state === 'playing') { play.elapsedAt = play.elapsed; play.anchor = audioNow(); }
+  render(play.elapsed);
 }
 function restart() {
   if (!pages.length) return;
@@ -1189,11 +1713,14 @@ const PKEY = 'stand.v1.profile.', GKEY = 'stand.v1.global';
 function profileSubset() {
   return { bpm: S.bpm, ts: S.ts, compound: S.compound, bars: S.bars,
     pageBars: S.pageBars, pageSecs: S.pageSecs, cue: S.cue, loop: S.loop,
-    loopFrom: S.loopFrom, loopTo: S.loopTo };
+    loopFrom: S.loopFrom, loopTo: S.loopTo, ytUrl: ACC.url };
 }
 function globalSubset() {
   return { mode: S.mode, view: S.view, zoom: S.zoom, night: S.night,
-    countIn: S.countIn, metro: S.metro, scrollMul: S.scrollMul, keepAwake: S.keepAwake };
+    countIn: S.countIn, metro: S.metro, scrollMul: S.scrollMul, keepAwake: S.keepAwake,
+    acc: { url: ACC.url, syncYT: ACC.syncYT, syncMR: ACC.syncMR, volYT: ACC.volYT,
+      volMR: ACC.volMR, volMetro: ACC.volMetro, out: ACC.out,
+      ytSmall: ACC.ytSmall, ytHidden: ACC.ytHidden, collapsed: ACC.collapsed } };
 }
 let saveT = null;
 function saveProfile() {
@@ -1208,11 +1735,12 @@ function saveProfile() {
 function loadProfile() {
   try {
     const g = localStorage.getItem(GKEY);
-    if (g) Object.assign(S, JSON.parse(g));
+    if (g) { const gj = JSON.parse(g); Object.assign(S, gj); if (gj.acc) Object.assign(ACC, gj.acc); }
     const raw = sourceKey ? localStorage.getItem(PKEY + sourceKey) : null;
     if (raw) {
       const p = JSON.parse(raw);
       Object.assign(S, p);
+      if (typeof p.ytUrl === 'string') ACC.url = p.ytUrl;
       S.pageBars = p.pageBars || {};
       S.pageSecs = p.pageSecs || {};
       return true;
@@ -1242,6 +1770,7 @@ $('#btnHelp2').addEventListener('click', () => showHelp(true));
 $('#helpClose').addEventListener('click', () => showHelp(false));
 helpEl.addEventListener('click', e => { if (e.target === helpEl) showHelp(false); });
 $('#btnFull').addEventListener('click', toggleFull);
+bindAccUI();
 
 $('#btnPlay').addEventListener('click', togglePlay);
 $('#btnPrev').addEventListener('click', () => { step(-1); poke(); });
@@ -1395,8 +1924,16 @@ window.addEventListener('keydown', e => {
     if (helpEl.classList.contains('on')) { showHelp(false); return; }
     e.preventDefault(); poke(); togglePlay(); return;
   }
-  if (k === 'ArrowRight' || k === 'PageDown' || k === 'ArrowDown') { e.preventDefault(); poke(); step(1); return; }
-  if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); poke(); step(-1); return; }
+  if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); poke(); step(1); return; }
+  if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); poke(); step(-1); return; }
+  if (k === 'ArrowDown' || k === 'ArrowUp') {
+    e.preventDefault(); poke();
+    const d = k === 'ArrowDown' ? 1 : -1;
+    // 연속 스크롤 모드에서는 화면을 조금씩 흔려 주고, 쪽 보기에서는 한 쪽씩 넘깁니다
+    if (S.mode === 'scroll') nudgeScroll(d * 90);
+    else step(d);
+    return;
+  }
   if (k === 'Home') { e.preventDefault(); restart(); return; }
   if (k === 'End') { e.preventDefault(); poke(); gotoPage(pages.length - 1); return; }
   if (k === 'f' || k === 'F') { toggleFull(); return; }
@@ -1504,18 +2041,21 @@ window.addEventListener('beforeunload', () => { if (sourceKey) { try { localStor
   let hasGlobal = false;
   try {
     const g = localStorage.getItem(GKEY);
-    if (g) { Object.assign(S, JSON.parse(g)); hasGlobal = true; }
+    if (g) { const gj = JSON.parse(g); Object.assign(S, gj); if (gj.acc) Object.assign(ACC, gj.acc); hasGlobal = true; }
   } catch (e) {}
   // 넓은 가로 화면(노트북·태블릿)에서는 두 쪽 나란히로 시작
   if (!hasGlobal && window.innerWidth >= 1100 && window.innerWidth > window.innerHeight) S.view = 2;
   setPages(buildSamplePages(), 'sample', '샘플 악보');
   buildLamps();
+  syncAccUI();
   startFrame();
   setTimeout(layout, 60);
   window.__stand = {
-    S, play, pageAt, pageDur, gotoPage, render, begin, pause, setBpm, setMode, setView, refreshTiming,
+    S, play, ACC, pageAt, pageDur, gotoPage, render, begin, pause, setBpm, setMode, setView, refreshTiming,
     get pages() { return pages; }, get timings() { return timings; }, get cur() { return cur; },
-    totalTime, loadFiles
+    totalTime, loadFiles, parseYT, mountYT, setAccOpen, loadMRFile,
+    get ytReady() { return ytReady; }, get mrEl() { return mrEl; },
+    startYTAt, startMRAt, pauseAcc, fireClick, elClick
   };
 })();
 </script>
