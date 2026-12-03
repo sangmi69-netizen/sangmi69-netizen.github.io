@@ -1100,6 +1100,10 @@
 
       '<div class="tb-row">' +
       '<div class="tb-group">' +
+      '<button class="tb-btn text accent-btn" data-act="chords" title="선율을 분석해 마디마다 어울리는 코드를 붙입니다">' + ICO.chord + ' 코드 자동 완성</button>' +
+      '<button class="tb-btn text" data-act="accomp" title="코드에 맞춰 반주 음을 채웁니다">' + ICO.accomp + ' 반주 채우기</button>' +
+      '</div>' +
+      '<div class="tb-group">' +
       '<button class="tb-btn" data-act="addmeasure" title="마디 추가">' + ICO.addMeasure + '</button>' +
       '<button class="tb-btn" data-act="delmeasure" title="마디 삭제">' + ICO.delMeasure + '</button>' +
       '<button class="tb-btn" data-act="copymeasure" title="마디 복사">' + ICO.copy + '</button>' +
@@ -1127,10 +1131,6 @@
       '<div class="tb-group">' +
       '<button class="tb-btn" data-act="zoomout" title="작게">' + ICO.zoomOut + '</button>' +
       '<button class="tb-btn" data-act="zoomin" title="크게">' + ICO.zoomIn + '</button>' +
-      '</div>' +
-      '<div class="tb-group">' +
-      '<button class="tb-btn text accent-btn" data-act="chords" title="선율을 분석해 마디마다 어울리는 코드를 붙입니다">' + ICO.chord + ' 코드 자동 완성</button>' +
-      '<button class="tb-btn text" data-act="accomp" title="코드에 맞춰 반주 음을 채웁니다">' + ICO.accomp + ' 반주 채우기</button>' +
       '</div>' +
       '<div class="tb-group">' +
       '<button class="tb-btn" data-act="help" title="도움말 · 단축키">' + ICO.help + '</button>' +
