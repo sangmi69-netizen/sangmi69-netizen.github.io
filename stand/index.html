@@ -811,7 +811,23 @@ function fireYTPlan(p) {
     if (ACC.volYT <= 0) ytPlayer.mute(); else ytPlayer.unMute();
     ytPlayer.seekTo(Math.max(0, pos), true);
     ytPlayer.playVideo();
+    scheduleYtFix();
   } catch (e) {}
+}
+/* 유튜브는 seekTo 위치가 0.5초 안팎 어긋날 때가 있어, 재생이 시작된 뒤 한 번만 위치를 다시 맞춥니다 */
+let ytFixT = null;
+function scheduleYtFix() {
+  clearTimeout(ytFixT);
+  ytFixT = setTimeout(() => {
+    if (!ytReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+    if (play.state !== 'playing' && play.state !== 'countin') return;
+    const want = accStartSec('yt') + syncOff() + (play.elapsedAt + (audioNow() - play.anchor));
+    let cur = 0;
+    try { cur = ytPlayer.getCurrentTime(); } catch (e) { return; }
+    if (Math.abs(cur - want) > 0.25 && Math.abs(cur - want) < 5) {
+      try { ytPlayer.seekTo(Math.max(0, want), true); } catch (e) {}
+    }
+  }, 900);
 }
 function fireMRPlan(p) {
   if (!mrEl || !ACC.syncMR) return;
@@ -1743,7 +1759,7 @@ function gotoPage(i, keepPos) {
   }
   if (ACC.syncYT && ytReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
     const ty = accStartSec('yt') + syncOff() + t;
-    if (ty >= 0) { try { ytPlayer.seekTo(ty, true); } catch (e) {} }
+    if (ty >= 0) { try { ytPlayer.seekTo(ty, true); } catch (e) {} scheduleYtFix(); }
   }
   shownKey = '';
   render(play.elapsed);
