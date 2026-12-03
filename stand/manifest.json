@@ -1,0 +1,21 @@
+{
+  "name": "악보 자동 넘김 보면대",
+  "short_name": "보면대",
+  "description": "PDF·이미지 악보를 템포와 마디 수에 맞춰 자동으로 넘겨 주는 웹 보면대. 한 번 열어 두면 인터넷 없이도 열립니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "browser"],
+  "orientation": "any",
+  "background_color": "#e7e4de",
+  "theme_color": "#111214",
+  "categories": ["music", "education", "productivity"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

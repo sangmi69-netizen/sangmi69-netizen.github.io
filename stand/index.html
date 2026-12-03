@@ -9,6 +9,9 @@
 <meta name="theme-color" content="#111214">
 <meta name="format-detection" content="telephone=no">
 <meta name="description" content="PDF·이미지 악보를 템포와 마디 수에 맞춰 자동으로 넘겨 주는 웹 보면대. 파일은 기기 밖으로 전송되지 않습니다.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<meta name="apple-mobile-web-app-title" content="보면대">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316181c'/%3E%3Cg stroke='%23d9a441' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M16 22h32M16 30h32M16 38h32M16 46h32'/%3E%3C/g%3E%3Ccircle cx='27' cy='30' r='4.4' fill='%23f2e7d3'/%3E%3Ccircle cx='40' cy='38' r='4.4' fill='%23f2e7d3'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -430,6 +433,12 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
     </section>
 
     <section>
+      <h3>오프라인 · 홈 화면</h3>
+      <p class="hint" id="offlineState">오프라인 저장 확인 중…</p>
+      <p class="hint">한 번 열어 둔 기기에서는 인터넷이 없어도 앱이 열립니다. 아이폰·아이패드는 사파리 공유 버튼 → <b>홈 화면에 추가</b>, 윈도우 크롬·엣지는 주소창의 설치 아이콘을 누르면 앱처럼 쓸 수 있습니다. 유튜브 반주만 인터넷이 필요합니다.</p>
+    </section>
+
+    <section>
       <h3>도움말</h3>
       <button class="btn ghost wide" id="btnHelp2">키보드 · 페달 사용법</button>
       <p class="hint">템포·박자·쪽별 마디는 악보(파일 이름)마다 이 기기에 저장되어 다음에 열 때 그대로 이어집니다.</p>
@@ -463,6 +472,7 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
     <p>블루투스 페달은 대부분 PageUp · PageDown이나 ← · →, ↑ · ↓ 신호를 보내므로 따로 설정하지 않아도 그대로 쓸 수 있습니다.</p>
     <p><b>🎵 반주</b>를 누르면 위쪽에 작은 반주 패널이 열립니다. 유튜브 링크를 붙여 넣거나 MR 오디오 파일을 고르면, 악보 넘김·메트로놈과 <b>같이 시작하고 같이 멈춥니다</b>. 반주와 메트로놈 음량은 각각 따로 조절할 수 있고, ‘접기’로 악보를 가리지 않게 치울 수 있습니다.</p>
     <p>연주 중에는 3초 동안 손대지 않으면 툴바가 저절로 접혀 악보가 가장 크게 보입니다. 화면을 한 번 누르면 다시 나타납니다.</p>
+    <p><b>인터넷이 없어도</b> 한 번 열어 둔 기기에서는 그대로 열립니다(홈 화면에 추가하면 앱처럼). 악보 파일은 이 기기 안에서만 열리고, 반주는 <b>MR 오디오 파일</b>을 쓰면 오프라인에서도 함께 연주할 수 있습니다.</p>
     <button class="close" id="helpClose">알겠습니다</button>
   </div>
 </div>
@@ -610,7 +620,7 @@ function fireClick(when, accent) {
 
 /* --- 유튜브 --- */
 let ytApiP = null, ytPlayer = null, ytReady = false, ytMounting = false;
-let ytPendingEl = null, mrPendingEl = null;
+let ytPendingEl = null, mrPendingEl = null, driftSkipUntil = 0;
 function ensureYTAPI() {
   if (window.YT && window.YT.Player) return Promise.resolve();
   if (ytApiP) return ytApiP;
@@ -750,8 +760,9 @@ function startMRAt(el, deferred) {
   if (!mrEl || !ACC.syncMR) return;
   if (deferred) { mrPendingEl = el; return; }
   try {
-    mrEl.volume = clamp(ACC.volMR / 100, 0, 1);
     const d = isFinite(mrEl.duration) ? mrEl.duration : Infinity;
+    if (el >= d - 0.3) return;
+    mrEl.volume = clamp(ACC.volMR / 100, 0, 1);
     if (el >= 0.25) mrEl.currentTime = Math.min(el, Math.max(0, d - 0.2));
     else if (mrEl.currentTime > 0.3) mrEl.currentTime = 0;
     mrEl.play().catch(() => {});
@@ -1375,10 +1386,11 @@ function frame() {
   }
   if (play.state === 'playing') {
     let el = play.elapsedAt + (now - play.anchor);
-    // MR이 켜져 있으면 들리는 반주에 악보를 맞춥니다(미세한 드리프트 보정)
-    if (ACC.syncMR && mrEl && !mrEl.paused && !mrEl.ended) {
+    // MR이 켜져 있으면 들리는 반주에 악보를 맞춥니다(미세한 드리프트만 보정)
+    if (ACC.syncMR && mrEl && !mrEl.paused && !mrEl.ended && now > driftSkipUntil) {
       const act = mrEl.currentTime;
-      if (isFinite(act) && Math.abs(act - el) > 0.18) {
+      const diff = isFinite(act) ? act - el : 0;
+      if (Math.abs(diff) > 0.18 && Math.abs(diff) < 3) {
         el = clamp(act, 0, totalTime());
         play.elapsedAt = el; play.anchor = now;
         play.musicStart = now - el;
@@ -1524,12 +1536,16 @@ function gotoPage(i, keepPos) {
   if (play.state === 'playing' || play.state === 'countin') {
     const now = audioNow();
     play.elapsedAt = t; play.elapsed = t;
-    play.musicStart = now - t; play.anchor = play.musicStart;
+    play.musicStart = now - t; play.anchor = now;
     play.nextBeatM = Math.ceil(t / beatDur() - 1e-6);
     play.countLeft = 0; play.ci = 0;
     play.state = 'playing';
   } else { play.elapsed = t; }
-  if (ACC.syncMR && mrEl && !mrEl.paused && !mrEl.ended) { try { mrEl.currentTime = t; } catch (e) {} }
+  if (ACC.syncMR && mrEl && !mrEl.paused) {
+    const d = isFinite(mrEl.duration) ? mrEl.duration : Infinity;
+    if (t < d - 0.3) { try { mrEl.currentTime = t; } catch (e) {} driftSkipUntil = audioNow() + 1.2; }
+    else { try { mrEl.pause(); } catch (e) {} }
+  }
   shownKey = '';
   render(play.elapsed);
   if (S.mode === 'scroll') {
@@ -1697,10 +1713,11 @@ function setBpm(v) {
   play.elapsed = ne;
   if (wasPlaying) {
     const now = audioNow();
-    play.elapsedAt = ne; play.musicStart = now - ne; play.anchor = play.musicStart;
+    play.elapsedAt = ne; play.musicStart = now - ne; play.anchor = now;
     play.nextBeatM = Math.ceil(ne / beatDur() - 1e-6);
     play.countLeft = 0; play.ci = 0;
     if (play.state === 'countin') play.state = 'playing';
+    driftSkipUntil = now + 1.2;
   }
   $('#bpm').value = v;
   buildPageList(); buildLamps(); shownKey = ''; layout();
@@ -1750,7 +1767,7 @@ function loadProfile() {
 }
 
 /* ================= 이벤트 ================= */
-function openPanel() { document.body.classList.add('panel-open'); }
+function openPanel() { document.body.classList.add('panel-open'); offlineTxt(); }
 function closePanel() { document.body.classList.remove('panel-open'); }
 function toast(msg) {
   toastEl.textContent = msg;
@@ -2034,6 +2051,36 @@ window.addEventListener('orientationchange', onResize);
 if (window.ResizeObserver) { try { new ResizeObserver(onResize).observe(stage); } catch (e) {} }
 window.addEventListener('beforeunload', () => { if (sourceKey) { try { localStorage.setItem(PKEY + sourceKey, JSON.stringify(profileSubset())); } catch (e) {} } });
 
+/* ================= 오프라인 (Service Worker · PWA) ================= */
+let offlineReport = null;
+function offlineTxt() {
+  const el = $('#offlineState');
+  if (!el) return;
+  if (!('serviceWorker' in navigator)) { el.textContent = '이 브라우저는 오프라인 저장을 지원하지 않습니다.'; return; }
+  if (!navigator.serviceWorker.controller) { el.textContent = '오프라인 저장 준비 중… (잠시 뒤 다시 확인)'; return; }
+  if (!offlineReport) { el.textContent = '오프라인 저장 확인 중…'; askOfflineStatus(); return; }
+  const n = offlineReport.have.length;
+  el.innerHTML = n >= 5
+    ? '오프라인 저장됨 — ' + n + '개 파일 · 앱 ' + Math.round((offlineReport.htmlBytes || 0) / 1024) + 'KB. 인터넷 없이도 열립니다. (유튜브 반주만 온라인 필요)'
+    : '오프라인 저장 일부만 됨 — ' + n + '개 파일. 인터넷이 될 때 한 번 더 열어 주세요.';
+}
+function askOfflineStatus() {
+  try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'offline-status' }); } catch (e) {}
+}
+function initOffline() {
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') { offlineTxt(); return; }
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data && e.data.type === 'offline-status') { offlineReport = e.data.report; offlineTxt(); }
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { askOfflineStatus(); setTimeout(offlineTxt, 300); });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      setTimeout(() => { askOfflineStatus(); offlineTxt(); }, 1200);
+    }).catch(() => { offlineTxt(); });
+  });
+  setTimeout(() => { askOfflineStatus(); offlineTxt(); }, 2500);
+}
+
 /* ================= 시작 ================= */
 (function init() {
   document.body.classList.add('mode-page');
@@ -2048,6 +2095,7 @@ window.addEventListener('beforeunload', () => { if (sourceKey) { try { localStor
   setPages(buildSamplePages(), 'sample', '샘플 악보');
   buildLamps();
   syncAccUI();
+  initOffline();
   startFrame();
   setTimeout(layout, 60);
   window.__stand = {
@@ -2055,7 +2103,8 @@ window.addEventListener('beforeunload', () => { if (sourceKey) { try { localStor
     get pages() { return pages; }, get timings() { return timings; }, get cur() { return cur; },
     totalTime, loadFiles, parseYT, mountYT, setAccOpen, loadMRFile,
     get ytReady() { return ytReady; }, get mrEl() { return mrEl; },
-    startYTAt, startMRAt, pauseAcc, fireClick, elClick
+    startYTAt, startMRAt, pauseAcc, fireClick, elClick,
+    offlineTxt, askOfflineStatus, get offlineReport() { return offlineReport; }
   };
 })();
 </script>
