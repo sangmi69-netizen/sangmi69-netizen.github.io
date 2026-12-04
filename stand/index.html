@@ -12,6 +12,8 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <meta name="apple-mobile-web-app-title" content="보면대">
+<!-- 배포 표시 — 새 파일이 배포되면 앱이 스스로 알아보고 화면을 새로 고칩니다(빌드 스크립트가 날짜·시각을 갱신) -->
+<meta name="stand-build" content="2026.12.05 08:41">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316181c'/%3E%3Cg stroke='%23d9a441' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M16 22h32M16 30h32M16 38h32M16 46h32'/%3E%3C/g%3E%3Ccircle cx='27' cy='30' r='4.4' fill='%23f2e7d3'/%3E%3Ccircle cx='40' cy='38' r='4.4' fill='%23f2e7d3'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -4351,8 +4353,8 @@ function setBpm(v) {
 
 /* ================= 저장 ================= */
 const PKEY = 'stand.v1.profile.', GKEY = 'stand.v1.global';
-/* 화면 배치 버전 — 이 값이 바뀌면 한 번만 기본 배치(쪽 넘김·1쪽 보기·한 쪽 전체)로 맞춥니다 */
-const LAYOUT_V = 'stand.v4.onepage';
+/* 화면 배치 버전 — 이 값이 바뀌면 저장된 화면 설정을 기본 배치(쪽 넘김·1쪽 보기·한 쪽 전체)로 다시 맞춥니다 */
+const LAYOUT_V = 'stand.v5.onepage';
 function profileSubset() {
   return { bpm: S.bpm, ts: S.ts, compound: S.compound, bars: S.bars,
     pageBars: S.pageBars, pageSecs: S.pageSecs, pageTimestamps: S.pageTimestamps, cue: S.cue, loop: S.loop,
@@ -4775,16 +4777,68 @@ function askOfflineStatus() {
 }
 function initOffline() {
   if (!('serviceWorker' in navigator) || location.protocol !== 'https:') { offlineTxt(); return; }
+  // 이 화면이 열릴 때 이미 예전 워커가 붙어 있었는지 — 새 워커로 바뀌면 그때 한 번 새로 고칩니다.
+  const hadSW = !!navigator.serviceWorker.controller;
+  let swReloaded = false;
+  let swReg = null;
   navigator.serviceWorker.addEventListener('message', e => {
     if (e.data && e.data.type === 'offline-status') { offlineReport = e.data.report; offlineTxt(); }
   });
-  navigator.serviceWorker.addEventListener('controllerchange', () => { askOfflineStatus(); setTimeout(offlineTxt, 300); });
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then(() => {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    askOfflineStatus(); setTimeout(offlineTxt, 300);
+    if (!hadSW || swReloaded) return;
+    // 예전 화면(구버전 HTML)이 떠 있는 채로 새 워커가 자리를 잡은 경우 — 한 번만 새로 고칩니다.
+    // 악보를 이미 불러왔거나 연주 중이면 방해하지 않습니다(다음에 열 때 새 화면).
+    const fresh = (!sourceKey || sourceKey === 'sample') && play.state === 'idle';
+    if (!fresh) return;
+    swReloaded = true;
+    try { sessionStorage.setItem('stand.sw.reloaded', String(Date.now())); } catch (e) {}
+    location.reload();
+  });
+  const register = () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+      swReg = reg;
+      try { reg.update(); } catch (e) {}
       setTimeout(() => { askOfflineStatus(); offlineTxt(); }, 1200);
     }).catch(() => { offlineTxt(); });
+  };
+  window.addEventListener('load', register);
+  // 앱을 다시 열 때마다 새 버전이 있는지 확인합니다(캐시된 구버전 화면이 남지 않게).
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !swReg) return;
+    try { swReg.update(); } catch (e) {}
+    checkFreshHtml();
   });
+  setInterval(() => { if (swReg) { try { swReg.update(); } catch (e) {} } }, 300000);
+  setInterval(() => { if (document.visibilityState === 'visible') checkFreshHtml(); }, 300000);
   setTimeout(() => { askOfflineStatus(); offlineTxt(); }, 2500);
+}
+
+/* 앱을 켜 둔 채 새 파일이 배포되었는지 스스로 알아보고, 놀고 있을 때만 한 번 새 화면으로 바꿉니다.
+   (태블릿에서 앱을 며칠씩 켜 두어도 구버전 화면이 계속 뜨는 일이 없도록) */
+let freshCheckedAt = 0, freshBusy = false;
+async function checkFreshHtml(force) {
+  const now = Date.now();
+  if (freshBusy) return false;
+  if (!force && now - freshCheckedAt < 600000) return false;   // 10분에 한 번만
+  freshCheckedAt = now; freshBusy = true;
+  try {
+    const mine = document.querySelector('meta[name="stand-build"]');
+    if (!mine) return false;
+    const res = await fetch('./index.html?fresh=' + now, { cache: 'no-store' });
+    if (!res || !res.ok) return false;
+    const txt = await res.text();
+    const m = txt.match(/<meta name="stand-build" content="([^"]+)"/);
+    if (!m || !m[1] || m[1] === mine.content) return false;
+    // 악보를 이미 불러왔거나 연주 중이면 방해하지 않습니다(다음에 열 때 새 화면).
+    if (!((!sourceKey || sourceKey === 'sample') && play.state === 'idle')) return false;
+    location.reload();
+    return true;
+  } catch (e) {
+    return false;
+  } finally {
+    freshBusy = false;
+  }
 }
 
 /* 상단 배지 날짜 */
@@ -4804,12 +4858,14 @@ function initOffline() {
     const g = localStorage.getItem(GKEY);
     if (g) { const gj = JSON.parse(g); Object.assign(S, gj); if (gj.acc) Object.assign(ACC, gj.acc); hasGlobal = true; }
   } catch (e) {}
-  // 예전 저장값(연속 스크롤·2쪽 보기·가로 맞춤)이 남아 있어도,
-  // 이번 배포에서는 '한 화면에 오직 한 쪽(쪽 넘김 + 1쪽 보기 + 한 쪽 전체 맞춤)'으로 한 번 맞춰 줍니다.
-  // 이후에 사용자가 설정에서 2쪽 보기·연속 스크롤로 바꾼 값은 그대로 존중합니다.
+  // 예전 저장값(연속 스크롤·2쪽 보기·가로 맞춤)이 남아 있으면 여기서 지웁니다.
+  // 앱을 열 때는 언제나 '한 화면에 오직 한 쪽(쪽 넘김 + 1쪽 보기 + 한 쪽 전체 맞춤)'으로 시작합니다.
+  // (예전 버전이 저장해 둔 mode:'scroll' 하나 때문에 1쪽 아래로 2쪽이 이어져 보이던 문제를 원천 차단)
+  // 앱을 켜 둔 동안 설정에서 2쪽 보기·연속 스크롤로 바꾸는 것은 그대로 됩니다.
   let needMigrate = true;
   try { needMigrate = localStorage.getItem(LAYOUT_V) !== '1'; } catch (e) {}
-  if (needMigrate) {
+  const wasScroll = S.mode !== 'page' || S.view !== 1 || S.fit !== 'page';
+  if (needMigrate || wasScroll) {
     S.mode = 'page'; S.view = 1; S.fit = 'page'; S.zoom = 1;
     try {
       localStorage.setItem(LAYOUT_V, '1');
@@ -4835,7 +4891,7 @@ function initOffline() {
     get plans() { return { yt: ytPlan, mr: mrPlan }; },
     pauseAcc, fireClick, elClick,
     setManualMode, musicPlaying, toggleMusicOnly, manualClockText, musicElapsedNow, enterManualMode, leaveManualMode,
-    offlineTxt, askOfflineStatus, get offlineReport() { return offlineReport; },
+    offlineTxt, askOfflineStatus, get offlineReport() { return offlineReport; }, checkFreshHtml,
     applyAccFit, accLength, accLenFrom, syncAccFitUI, effBpm, get fitMul() { return fitMul; },
     get scrollInfo() { return { totalH, maxOff, baseSpeed, scrollOff, fitScale }; },
     voiceSetOn, voiceOnText, voiceMatch, headSetOn, gestureTurn,
