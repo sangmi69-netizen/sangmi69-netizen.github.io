@@ -451,6 +451,25 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
   font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(127,127,127,.06);padding:0}
 #acc .syncrow button:active{background:var(--acc-soft);color:var(--acc)}
 #acc .syncrow button.zero{flex:0 0 30px;font-size:11px;color:var(--dim)}
+/* 쪽별 시작 시각 (타임스탬프) */
+#acc .tslist{max-height:196px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);
+  border-radius:9px;background:rgba(127,127,127,.05)}
+#acc .tsrow{display:flex;align-items:center;gap:5px;padding:4px 6px;border-bottom:1px solid var(--line)}
+#acc .tsrow:last-child{border-bottom:0}
+#acc .tsrow .pn{flex:0 0 32px;font-size:11.5px;font-weight:700;color:var(--dim)}
+#acc .tsrow.set .pn{color:var(--acc)}
+#acc .tsrow.cur{background:var(--acc-soft)}
+#acc .tsrow input{flex:1;min-width:0;height:30px;border-radius:7px;border:1px solid var(--line);
+  background:var(--glass2);padding:0 6px;font-size:12.5px;font-weight:800;text-align:center;
+  font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text}
+#acc .tsrow.set input{border-color:rgba(185,132,36,.6);color:var(--acc)}
+#acc .tsrow button{height:30px;padding:0 7px;border-radius:7px;border:1px solid var(--line);
+  background:transparent;font-size:11px;font-weight:700;color:var(--dim);white-space:nowrap}
+#acc .tsrow button:active{background:var(--acc);color:#151515;border-color:transparent}
+#acc .tsact{display:flex;align-items:center;gap:6px;margin-top:7px}
+#acc .tsact button{height:30px;padding:0 9px;border-radius:7px;border:1px solid var(--line);
+  background:rgba(127,127,127,.06);font-size:11.5px;font-weight:700;color:var(--dim)}
+#acc .tsact .tsnow{margin-left:auto;font-size:11px;color:var(--dim);font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body class="mode-page">
@@ -533,6 +552,17 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
       </div>
       <p class="msg" id="syncHint">반주와 악보가 함께 시작합니다.</p>
       <p class="msg">반주는 <b>시작 위치</b>부터 재생됩니다(0:08 · 8.5처럼 초로 적어도 됨). <b>싱크</b>는 악보·메트로놈이 반주보다 얼마나 늦게(+/전주) 또는 빠르게(−) 시작할지를 정합니다. 재생 중에 ±0.1·±0.5를 눌러 귀로 맞추면 곡별로 저장됩니다.</p>
+    </section>
+
+    <section>
+      <h4>쪽별 시작 시각 (타임스탬프)</h4>
+      <div id="tsList" class="tslist"></div>
+      <div class="tsact">
+        <button id="tsClear">초기화 (비우기)</button>
+        <span class="tsnow" id="tsNow">반주 0:00</span>
+      </div>
+      <p class="msg" id="tsInfo">반주를 들으며 각 쪽이 시작되는 순간 <b>지금 찍기</b>를 누르면 그 자리가 바로 들어갑니다. 비워 두면 위 BPM·반주 길이 계산을 그대로 씁니다.</p>
+      <p class="msg">예: <b>1쪽 1:00 · 2쪽 2:57</b>처럼 유튜브·MR 반주 안에서 그 쪽이 시작하는 시각을 적으면, 반주가 그 시각에 닿는 순간 정확히 그 쪽으로 넘어갑니다(자동 스크롤도 그 시간에 맞춰 흐릅니다). 노란 예고 바는 다음 쪽 3초 전부터 차오릅니다.</p>
     </section>
 
     <section>
@@ -815,6 +845,12 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
           <p>유튜브 영상이나 MR 파일을 연결하면 <b>저절로</b> 악보 전체 시간이 반주 남은 길이에 1:1로 맞춰집니다. 유튜브는 재생이 시작되면서 실제 길이를 읽어 한 번 더 정확히 맞춥니다.</p>
           <p>맞춘 동안에는 실효 BPM이 함께 표시됩니다(예: BPM 100 → 118.2). <b>반주에 맞춰 자동 조절 중 · 끄기</b>를 누르거나 BPM을 직접 바꾸면 원래 BPM 계산으로 돌아갑니다.</p>
         </div></div>
+        <div class="step"><i>5</i><div>
+          <b>쪽별 시작 시각으로 넘기기</b>
+          <p>영상마다 전주·간주 길이가 달라 악보와 조금씩 어긋날 때는 <b>쪽별 시작 시각</b>을 직접 적습니다. <code>1쪽 1:00</code>, <code>2쪽 2:57</code>처럼 그 쪽이 시작하는 반주 시각을 적으면 됩니다(시:초 또는 초).</p>
+          <p>반주를 들으며 그 쪽이 시작되는 순간 <b>지금 찍기</b>를 누르면 지금 흐르는 반주 위치가 바로 들어갑니다. 찍은 시각은 곡별로 저장됩니다.</p>
+          <p>이 모드에서는 반주가 그 시각에 닿는 순간 정확히 그 쪽으로 넘어가고, 연속 스크롤은 쪽마다 그 시간에 맞춰 흐릅니다. <b>초기화</b>를 누르면 원래 BPM·반주 길이 계산으로 돌아갑니다.</p>
+        </div></div>
         <div class="tip warn"><span>⚠️</span><span><b>아이폰 사파리</b>에서는 기기 정책상 유튜브와 메트로놈을 동시에 소리 내기 어려울 수 있습니다. 그때는 <b>MR 파일</b>을 골라 쓰세요. 유튜브를 함께 틀면 한쪽 소리가 멈출 수 있습니다.</span></div>
         <div class="tip"><span>💡</span><span>반주와 메트로놈 음량은 각각 따로 조절합니다. <b>접기</b>를 누르면 패널이 치워져 악보를 가리지 않습니다. <b>소리만</b>은 영상만 감추고, <b>연결 해제</b>는 완전히 끕니다.</span></div>
       </section>
@@ -920,13 +956,13 @@ const STAND_BUILD_DATE = '2026.12.04';
 const DEF = {
   mode: 'page', view: 1, zoom: 1, night: false, fit: 'auto',
   bpm: 100, ts: '4/4', compound: true,
-  bars: 16, pageBars: {}, pageSecs: {},
+  bars: 16, pageBars: {}, pageSecs: {}, pageTimestamps: {},
   cue: 3, countIn: 1, metro: false, scrollMul: 1,
   loop: false, loopFrom: 0, loopTo: 0, keepAwake: true,
   ytStartSec: 0, mrStartSec: 0, syncOffsetSec: 0, accFit: false
 };
 const S = Object.assign({}, DEF);
-S.pageBars = {}; S.pageSecs = {};
+S.pageBars = {}; S.pageSecs = {}; S.pageTimestamps = {};
 
 let pages = [];          // {canvas, w, h}
 let sheetEls = [];
@@ -1327,6 +1363,123 @@ function updateStartUI() {
     h.textContent = '악보가 ' + Math.abs(so).toFixed(1) + '초 먼저 → 그 뒤 유튜브 ' + fmtSec(accStartSec('yt')) + ' · MR ' + fmtSec(accStartSec('mr')) + '에서 반주가 들어옵니다.';
   }
 }
+
+/* ---------- 쪽별 시작 시각 (타임스탬프) UI ---------- */
+let _tsNowTxt = '', _tsNowAt = 0;
+function updateTsNow(force) {
+  const el = $('#tsNow');
+  if (!el) return;
+  const now = performance.now();
+  if (!force && now - _tsNowAt < 240) return;
+  _tsNowAt = now;
+  const t = accNowSec();
+  const s = (t == null) ? '반주 —' : '반주 ' + fmtSec(t);
+  if (s !== _tsNowTxt) { _tsNowTxt = s; el.textContent = s; }
+  const rows = $('#tsList');
+  if (rows) {
+    const live = play.state === 'playing' || play.state === 'countin' || play.state === 'paused';
+    for (let i = 0; i < rows.children.length; i++) rows.children[i].classList.toggle('cur', live && i === cur);
+  }
+}
+function buildTsList() {
+  const wrap = $('#tsList');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  for (let i = 0; i < pages.length; i++) {
+    const row = document.createElement('div');
+    const v = tsPageVal(i);
+    row.className = 'tsrow' + (v != null ? ' set' : '');
+    row.innerHTML =
+      '<span class="pn">' + (i + 1) + '쪽</span>' +
+      '<input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-i="' + i + '" value="' + (v != null ? fmtSec(v) : '') + '" placeholder="' + fmtSec(timings[i] || 0) + '" aria-label="' + (i + 1) + '쪽 시작 시각">' +
+      '<button class="tsgrab" data-i="' + i + '">지금 찍기</button>';
+    wrap.appendChild(row);
+  }
+  updateTsInfo();
+  updateTsNow(true);
+}
+function updateTsInfo() {
+  const el = $('#tsInfo');
+  if (!el) return;
+  if (!tsActive()) {
+    el.innerHTML = '반주를 들으며 각 쪽이 시작되는 순간 <b>지금 찍기</b>를 누르면 그 자리가 바로 들어갑니다. 비워 두면 위 BPM·반주 길이 계산을 그대로 씁니다.';
+    return;
+  }
+  const parts = [];
+  for (let i = 0; i < pages.length; i++) { const v = tsPageVal(i); if (v != null) parts.push((i + 1) + '쪽 <b>' + fmtSec(v) + '</b>'); }
+  el.innerHTML = '<b>쪽별 시각으로 넘기는 중</b> — ' + parts.join(' · ') + '<br>1쪽 시각보다 앞 구간은 1쪽에서 기다리고, 적지 않은 쪽은 마디·초 비율로 잇습니다. <b>초기화</b>를 누르면 원래 계산으로 돌아갑니다.';
+}
+/* 지금 흐르는 반주 위치를 그 쪽 시작 시각으로 찍습니다 */
+function grabTs(i) {
+  const t = accNowSec();
+  if (t == null) { toast('반주를 먼저 연결하고 재생해 주세요'); return; }
+  if (t < 0.05) { toast('반주를 조금 재생한 뒤에 눌러 주세요'); return; }
+  setTs(i, Math.round(t * 10) / 10);
+  toast((i + 1) + '쪽 시작을 ' + fmtSec(t) + '(으)로 찍었습니다');
+}
+function setTs(i, v) {
+  if (!S.pageTimestamps) S.pageTimestamps = {};
+  const before = tsActive();
+  if (v == null || !isFinite(v) || v <= 0) delete S.pageTimestamps[i];
+  else S.pageTimestamps[i] = Math.round(v * 10) / 10;
+  // 쪽별 시각을 쓰기 시작하면 '반주 길이에 맞추기'는 끕니다(서로 겹치지 않게)
+  if (!before && tsActive() && S.accFit) { S.accFit = false; fitMul = 1; fitRawDur = 0; }
+  tsAnchors = null;
+  computeTimings();
+  const live = play.state === 'playing' || play.state === 'countin';
+  if (live) {
+    const m = accNowSec();
+    if (m != null) {
+      const el = clamp(m - tsBase(), 0, totalTime());
+      const now = audioNow();
+      play.elapsed = el; play.elapsedAt = el; play.anchor = now; play.musicStart = now - el;
+      play.nextBeatM = Math.ceil(el / beatDur() - 1e-6);
+      driftSkipUntil = now + 1.2;
+    }
+    shownKey = '';
+  } else {
+    play.elapsed = clamp(play.elapsed, 0, totalTime());
+  }
+  buildTsList(); buildPageList(); syncAccFitUI();
+  layout();
+  render(live ? currentElapsed() : play.elapsed);
+  saveProfile();
+}
+function clearTs() {
+  if (!tsActive()) { toast('쪽별 시작 시각이 이미 비어 있습니다'); return; }
+  S.pageTimestamps = {};
+  tsAnchors = null;
+  computeTimings();
+  buildTsList(); buildPageList();
+  layout();
+  render(play.state === 'playing' ? currentElapsed() : play.elapsed);
+  saveProfile();
+  toast('쪽별 시각을 비웠습니다 — BPM·반주 길이 계산으로 돌아갑니다');
+  fitOffByUser = false;
+  if (accLength()) autoFitAcc(0);
+}
+/* 시작 위치·싱크가 바뀌면 쪽별 시각도 기준이 움직입니다 — 지금 반주 위치에 화면을 다시 맞춥니다 */
+function rebaseTsPlayback() {
+  tsAnchors = null;
+  computeTimings();
+  const live = play.state === 'playing' || play.state === 'countin';
+  if (live) {
+    const m = accNowSec();
+    if (m != null) {
+      const el = clamp(m - tsBase(), 0, totalTime());
+      const now = audioNow();
+      play.elapsed = el; play.elapsedAt = el; play.anchor = now; play.musicStart = now - el;
+      play.nextBeatM = Math.ceil(el / beatDur() - 1e-6);
+      driftSkipUntil = now + 1.0;
+      shownKey = '';
+      render(el);
+    }
+  } else {
+    play.elapsed = clamp(play.elapsed, 0, totalTime());
+    render(play.elapsed);
+  }
+  layout();
+}
 function replanAcc() {
   if (play.state !== 'playing' && play.state !== 'countin') { ytPlan = null; mrPlan = null; return; }
   if (play.state === 'countin') {
@@ -1349,6 +1502,7 @@ function nudgeSync(delta) {
   const next = clamp(Math.round((old + delta) * 10) / 10, -30, 30);
   if (Math.abs(next - old) < 1e-9) return;
   S.syncOffsetSec = next;
+  if (tsActive()) { tsAnchors = null; computeTimings(); }
   const now = audioNow();
   if (play.state === 'playing') {
     const el = clamp(currentElapsed() - (next - old), 0, Math.max(0, totalTime() - 0.05));
@@ -1440,6 +1594,10 @@ function bindAccUI() {
     saveProfile();
   });
   $('#accFit').addEventListener('click', () => {
+    if (tsActive()) {
+      toast('쪽별 시작 시각을 쓰는 중입니다. 초기화하면 반주 길이 맞추기를 다시 쓸 수 있습니다.');
+      return;
+    }
     if (!accLength()) {
       toast('유튜브를 연결하거나 MR 파일을 먼저 골라 주세요.');
       return;
@@ -1458,6 +1616,7 @@ function bindAccUI() {
     updateStartUI(); saveProfile();
     if (S.accFit) applyAccFit(true);
     if (play.state === 'playing' || play.state === 'countin') replanAcc();
+    if (tsActive()) rebaseTsPlayback();
   };
   [['ytStart', 'yt'], ['mrStart', 'mr']].forEach(([id, kind]) => {
     const el = $('#' + id);
@@ -1512,6 +1671,37 @@ function bindAccUI() {
   ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ended'].forEach(t => a.addEventListener(t, updateMRTime));
   a.addEventListener('durationchange', () => { if (a.src) recheckAccFit(); });
   a.addEventListener('error', () => { $('#mrName').textContent = (mrName || '파일') + ' — 이 형식을 이 브라우저가 재생하지 못합니다. mp3로 바꿔 보세요.'; });
+
+  /* 쪽별 시작 시각 (타임스탬프) */
+  const tl = $('#tsList');
+  if (tl) {
+    tl.addEventListener('click', e => {
+      const b = e.target.closest('button.tsgrab');
+      if (!b) return;
+      const i = Number(b.dataset.i);
+      if (!isFinite(i)) return;
+      grabTs(i); poke();
+    });
+    tl.addEventListener('change', e => {
+      const inp = e.target.closest('input');
+      if (!inp) return;
+      const i = Number(inp.dataset.i);
+      const raw = String(inp.value || '').trim();
+      if (!raw) { setTs(i, null); return; }
+      const v = parseTimeSec(raw);
+      setTs(i, v > 0 ? v : null);
+      inp.value = v > 0 ? fmtSec(v) : '';
+    });
+    tl.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== 'Escape') return;
+      const inp = e.target.closest('input');
+      if (!inp) return;
+      e.preventDefault();
+      inp.blur();
+    });
+  }
+  const tc = $('#tsClear');
+  if (tc) tc.addEventListener('click', () => { clearTs(); poke(); });
 }
 function placeAcc() {
   const el = $('#acc');
@@ -1548,12 +1738,107 @@ function pageDur(i) {
   if (sec != null && sec > 0) return sec / (fitMul || 1);   // 쪽별 '초'도 반주 맞추기에서 같은 비율로 늘고 줄어듭니다
   return pageBarsOf(i) * pulseCount() * beatDur();
 }
+/* 반주 맞추기 배율을 쓰지 않은 원래 길이(쪽별 시각 사이의 빈 구간을 나눌 때 씁니다) */
+function pageDurNat(i) {
+  const sec = S.pageSecs[i];
+  if (sec != null && sec > 0) return sec;
+  return pageBarsOf(i) * pulseCount() * (60 / Math.max(20, S.bpm));
+}
+/* ---------- 쪽별 시작 시각 (타임스탬프) ----------
+   반주(유튜브·MR) 안에서 각 쪽이 시작하는 절대 시각을 직접 적어 맞춥니다.
+   비워 두면 지금까지처럼 BPM·반주 길이 계산으로 동작합니다. */
+function accKind() {
+  if (mrEl && mrEl.src) return 'mr';
+  if (ytReady && ytPlayer) return 'yt';
+  return (ACC.url && parseYT(ACC.url)) ? 'yt' : 'mr';
+}
+/* 악보 0초에 해당하는 반주 시각(초) */
+function tsBase() { return accStartSec(accKind()) + syncOff(); }
+function tsPageVal(i) {
+  const v = S.pageTimestamps ? S.pageTimestamps[i] : null;
+  return (v != null && isFinite(v) && v > 0) ? Number(v) : null;
+}
+function tsActive() {
+  for (let i = 0; i < pages.length; i++) if (tsPageVal(i) != null) return true;
+  return false;
+}
+/* 지금 반주가 흐르는 위치(초). 없으면 null */
+function accNowSec() {
+  if (accKind() === 'mr') {
+    if (!mrEl || !mrEl.src) return null;
+    const t = Number(mrEl.currentTime);
+    return isFinite(t) ? t : null;
+  }
+  if (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+    try { const t = Number(ytPlayer.getCurrentTime()); return isFinite(t) ? t : null; } catch (e) { return null; }
+  }
+  return null;
+}
+function accPlaying() {
+  if (accKind() === 'mr') return !!(mrEl && mrEl.src && !mrEl.paused && !mrEl.ended);
+  try {
+    if (ytReady && ytPlayer && typeof ytPlayer.getPlayerState === 'function') return ytPlayer.getPlayerState() === 1;
+  } catch (e) {}
+  return false;
+}
 function computeTimings() {
   const n = pages.length;
   timings = new Array(n + 1);
-  let t = 0;
-  for (let i = 0; i < n; i++) { timings[i] = t; t += pageDur(i); }
-  timings[n] = t;
+  if (!n) { timings[0] = 0; return; }
+  tsAnchors = null;
+  if (!tsActive()) {
+    let t = 0;
+    for (let i = 0; i < n; i++) { timings[i] = t; t += pageDur(i); }
+    timings[n] = t;
+    return;
+  }
+  const base = tsBase();
+  // 1) 적어 둔 쪽 시각(반주 절대 시각) → 악보 경과 초. 순서가 엉킨 값은 건너뜁니다.
+  const anc = [];
+  for (let i = 0; i < n; i++) {
+    const v = tsPageVal(i);
+    if (v == null) continue;
+    const t = Math.max(0, Math.round((v - base) * 1000) / 1000);
+    if (anc.length && (i <= anc[anc.length - 1].i || t <= anc[anc.length - 1].t)) continue;
+    anc.push({ i, t });
+  }
+  if (!anc.length) {                     // 전부 범위 밖이면 기존 계산으로
+    let t = 0;
+    for (let i = 0; i < n; i++) { timings[i] = t; t += pageDur(i); }
+    timings[n] = t;
+    return;
+  }
+  const ts = new Array(n).fill(null);
+  anc.forEach(a => { ts[a.i] = a.t; });
+  // 2) 시각을 적은 두 쪽 사이는 쪽 길이(마디·초) 비율로 나눕니다
+  for (let k = 0; k + 1 < anc.length; k++) {
+    const a = anc[k], b = anc[k + 1];
+    let sum = 0;
+    for (let i = a.i; i < b.i; i++) sum += pageDurNat(i);
+    const span = Math.max(0, b.t - a.t);
+    let acc = a.t;
+    for (let i = a.i; i < b.i; i++) {
+      ts[i] = acc;
+      acc += sum > 0 ? span * pageDurNat(i) / sum : span / Math.max(1, b.i - a.i);
+    }
+  }
+  // 3) 적은 쪽보다 앞·뒤는 쪽 길이로 이어 붙입니다
+  const first = anc[0], last = anc[anc.length - 1];
+  let back = first.t;
+  for (let i = first.i - 1; i >= 0; i--) { back -= pageDurNat(i); ts[i] = Math.max(0, back); back = ts[i]; }
+  let fwd = last.t;
+  for (let i = last.i + 1; i < n; i++) { fwd += pageDurNat(i - 1); ts[i] = fwd; }
+  for (let i = 0; i < n; i++) if (ts[i] == null) ts[i] = i ? ts[i - 1] : 0;
+  for (let i = 1; i < n; i++) if (ts[i] <= ts[i - 1]) ts[i] = ts[i - 1] + 0.3;
+  for (let i = 0; i < n; i++) timings[i] = Math.round(ts[i] * 1000) / 1000;
+  // 4) 끝은 반주가 끝나는 시각(읽었을 때) 또는 마지막 쪽 길이
+  let endT = timings[n - 1] + pageDurNat(n - 1);
+  const a = accRaw();
+  if (a && a.raw > 0) {
+    const mediaEnd = a.raw - base;          // 반주가 끝나는 때의 악보 경과 초
+    if (mediaEnd > timings[n - 1] + 0.2) endT = mediaEnd;
+  }
+  timings[n] = Math.round(Math.max(endT, timings[n - 1] + 0.05) * 1000) / 1000;
 }
 function totalTime() { return timings[pages.length] || 0; }
 function pageAt(t) {
@@ -2015,7 +2300,7 @@ function setPages(list, key, label) {
     col.appendChild(d);
     sheetEls.push(d);
   });
-  S.pageBars = {}; S.pageSecs = {};
+  S.pageBars = {}; S.pageSecs = {}; S.pageTimestamps = {};
   const hadProfile = loadProfile();
   // 악보를 새로 열 때 반주가 아직 없는데 '맞추기'만 켜져 있으면 원래 BPM으로 시작합니다(반주를 연결하면 다시 자동으로 켜집니다).
   if (S.accFit && !accLength()) { S.accFit = false; fitMul = 1; fitRawDur = 0; }
@@ -2032,7 +2317,7 @@ function setPages(list, key, label) {
   computeTimings();
   if (S.accFit) setTimeout(() => { if (accLength()) applyAccFit(true); }, 60);
   syncAccFitUI();
-  buildPageList(); buildLoopSelects(); syncUI();
+  buildPageList(); buildLoopSelects(); syncUI(); buildTsList();
   cur = 0; play.elapsed = 0; play.state = 'idle';
   shownKey = '';
   layout();
@@ -2669,6 +2954,58 @@ function measureScroll(availH) {
   maxOff = Math.max(0, totalH - (availH || stage.clientHeight));
   const T = Math.max(0.001, totalTime());
   baseSpeed = maxOff / T;
+  tsAnchors = null;
+}
+/* 쪽별 시각 모드의 연속 스크롤: 쪽마다 그 쪽 높이를 [시작 시각, 다음 쪽 시작 시각]에
+   꼭 맞춰 일정한 속도로 흘립니다. 그래서 다음 쪽 시작 시각에 정확히 그 쪽 맨 위를 지납니다. */
+let tsAnchors = null;      // [{t, off}] — 악보 경과 초와 스크롤 위치
+function buildTsAnchors() {
+  tsAnchors = null;
+  if (!tsActive() || !pages.length) return;
+  const gap = 18;
+  const offs = [];
+  let h = 0;
+  pages.forEach(p => { offs.push(h); h += p.h * fitScale + gap; });
+  offs.push(h - gap);
+  const arr = [];
+  for (let i = 0; i < pages.length; i++) arr.push({ t: timings[i] || 0, off: offs[i] });
+  arr.push({ t: timings[pages.length] || 0, off: offs[pages.length] });
+  const out = arr.filter((a, i) => i === 0 || a.t > arr[i - 1].t);
+  tsAnchors = out.length > 1 ? out : null;
+}
+function scrollOffForEl(el) {
+  if (!tsAnchors) buildTsAnchors();
+  const A = tsAnchors;
+  if (!A) return clamp(el * baseSpeed * S.scrollMul, 0, maxOff);
+  if (el <= A[0].t) return clamp(A[0].off, 0, maxOff);
+  for (let k = 0; k + 1 < A.length; k++) {
+    const a = A[k], b = A[k + 1];
+    if (el < b.t) {
+      const r = (el - a.t) / Math.max(0.001, b.t - a.t);
+      return clamp(a.off + r * (b.off - a.off), 0, maxOff);
+    }
+  }
+  return clamp(A[A.length - 1].off, 0, maxOff);
+}
+function elForScrollOff(off) {
+  if (!tsAnchors) buildTsAnchors();
+  const A = tsAnchors;
+  if (!A) return off / Math.max(0.01, baseSpeed * S.scrollMul);
+  for (let k = 0; k + 1 < A.length; k++) {
+    const a = A[k], b = A[k + 1];
+    const hi = Math.max(a.off, b.off);
+    if (off < hi || k === A.length - 2) {
+      const den = b.off - a.off;
+      const r = Math.abs(den) > 0.001 ? clamp((off - a.off) / den, 0, 1) : 1;
+      return a.t + r * (b.t - a.t);
+    }
+  }
+  return totalTime();
+}
+/* 스크롤 위치 → 악보 경과 초 (시간·화면을 함께 움직일 때) */
+function setElFromScrollOff() {
+  play.elapsed = tsActive() ? elForScrollOff(scrollOff) : scrollOff / Math.max(0.01, baseSpeed * S.scrollMul);
+  if (play.state === 'playing') { play.elapsedAt = play.elapsed; play.anchor = audioNow(); }
 }
 /* 기기 픽셀에 딱 맞춰 옮깁니다. 소수점 위치로 매 프레임 다시 그리면
    얇은 오선이 아른거리므로(서브픽셀 재표본화) 정수 픽셀 단위로만 움직입니다. */
@@ -2723,33 +3060,40 @@ function render(el) {
   if (key !== shownKey) { syncSheets(al); shownKey = key; }
 
   const endIdx = (S.mode === 'page' && S.view === 2) ? Math.min(n, (idx - (idx % 2)) + 2) : Math.min(n, idx + 1);
-  const segStart = timings[(S.mode === 'page' && S.view === 2) ? (idx - (idx % 2)) : idx] || 0;
-  const endT = timings[endIdx];
+  // 쪽별 시각 모드에서 1쪽 시작 시각보다 앞(전주 구간)은 1쪽에서 기다립니다
+  const pre0 = tsActive() ? (timings[0] || 0) : 0;
+  const preRoll = pre0 > 0.05 && el < pre0 - 0.02;
+  const segStart = preRoll ? 0 : (timings[(S.mode === 'page' && S.view === 2) ? (idx - (idx % 2)) : idx] || 0);
+  const endT = preRoll ? pre0 : timings[endIdx];
   const segDur = Math.max(0.01, endT - segStart);
   const prog = clamp((el - segStart) / segDur, 0, 1);
   const cuePct = Math.round(prog * 1000) / 10;
   if (cuePct !== _cuePct) { _cuePct = cuePct; cueFill.style.width = cuePct + '%'; }
 
   const remain = endT - el;
-  const warn = play.state === 'playing' && S.cue > 0 && remain <= S.cue && remain > 0.05 && endIdx < n;
+  const warn = play.state === 'playing' && S.cue > 0 && remain <= S.cue && remain > 0.05 && (preRoll || endIdx < n);
   cueFill.classList.toggle('warn', warn);
-  if (warn) {
-    cueTxt.textContent = (remain >= 1 ? Math.ceil(remain) : remain.toFixed(1)) + '초';
-    cueTxt.classList.add('on');
-  } else cueTxt.classList.remove('on');
+  let cueMsg = '';
+  if (warn) cueMsg = (preRoll ? '연주 시작 ' : '') + (remain >= 1 ? Math.ceil(remain) : remain.toFixed(1)) + '초';
+  else if (preRoll && (play.state === 'playing' || play.state === 'countin')) cueMsg = '연주 시작 대기';
+  if (cueMsg) { cueTxt.textContent = cueMsg; cueTxt.classList.add('on'); }
+  else cueTxt.classList.remove('on');
 
   const cur1 = idx + 1;
   const pgHtml = cur1 + '<small> / ' + n + '쪽</small>';
   if (pgHtml !== _pgHtml) { _pgHtml = pgHtml; pgNow.innerHTML = pgHtml; }
   const clkTxt = (play.state === 'playing' || play.state === 'countin')
-    ? '다음 넘김 ' + (remain > 0 ? (remain >= 10 ? Math.ceil(remain) : remain.toFixed(1)) : '0') + '초'
+    ? (preRoll
+        ? '연주 시작까지 ' + (remain > 0 ? (remain >= 10 ? Math.ceil(remain) : remain.toFixed(1)) : '0') + '초'
+        : '다음 넘김 ' + (remain > 0 ? (remain >= 10 ? Math.ceil(remain) : remain.toFixed(1)) : '0') + '초')
     : '전체 ' + mmss(totalTime());
   if (clkTxt !== _clkTxt) { _clkTxt = clkTxt; clockEl.textContent = clkTxt; }
 
   if (S.mode === 'scroll') {
-    const off = clamp(el * baseSpeed * S.scrollMul, 0, maxOff);
+    const off = tsActive() ? scrollOffForEl(el) : clamp(el * baseSpeed * S.scrollMul, 0, maxOff);
     if (Math.abs(off - scrollOff) > 0.01) { scrollOff = off; applyScroll(); }
   }
+  updateTsNow();
 }
 function mmss(t) {
   t = Math.max(0, t);
@@ -2780,8 +3124,21 @@ function frame() {
   if (play.state === 'playing') {
     let el = play.elapsedAt + (now - play.anchor);
     if (el < 0) el = 0;   // 싱크 +: 전주 동안 악보는 첫 쪽에서 기다립니다
-    // MR이 켜져 있으면 들리는 반주에 악보를 맞춥니다(미세한 드리프트만 보정)
-    if (ACC.syncMR && mrEl && !mrEl.paused && !mrEl.ended && now > driftSkipUntil) {
+    // 쪽별 시각 모드: 들리는 반주가 기준입니다 — 반주 위치에 악보를 계속 맞춥니다
+    if (tsActive() && now > driftSkipUntil && accPlaying()) {
+      const m = accNowSec();
+      if (m != null) {
+        const want = m - tsBase();
+        const diff = want - el;
+        const tol = accKind() === 'yt' ? 0.18 : 0.12;
+        if (Math.abs(diff) > tol && Math.abs(diff) < 5) {
+          el = clamp(want, 0, totalTime());
+          play.elapsedAt = el; play.anchor = now;
+          play.musicStart = now - el;
+          play.nextBeatM = Math.ceil(el / beatDur() - 1e-6);
+        }
+      }
+    } else if (!tsActive() && ACC.syncMR && mrEl && !mrEl.paused && !mrEl.ended && now > driftSkipUntil) {
       const act = mrEl.currentTime;
       const want = isFinite(act) ? act - (accStartSec('mr') + syncOff()) : 0;
       const diff = want - el;
@@ -2881,6 +3238,7 @@ function begin(el, withCountIn, fromYT) {
   play.countLeft = ci; play.countIdx = 0; play.countNext = now;
   play.state = waitT > 0 ? 'countin' : 'playing';
   if (waitT <= 0) big.classList.remove('on');
+  driftSkipUntil = audioNow() + 0.6;   // 시작 직후 반주 위치가 아직 예전 값일 때 흔들리지 않게
   // 반주(유튜브·MR)도 같이 시작 — 시작 위치·싱크에 맞춰 시작 시각과 위치를 계산합니다
   ytPlan = null; mrPlan = null;
   if (!fromYT && ACC.syncYT && ytReady && ytPlayer) ytPlan = planAcc(accStartSec('yt'));
@@ -2960,6 +3318,18 @@ function gotoPage(i, keepPos) {
     const ty = accStartSec('yt') + syncOff() + t;
     if (ty >= 0) { try { ytPlayer.seekTo(ty, true); } catch (e) {} scheduleYtFix(); }
   }
+  // 쪽별 시각 모드: 멈춰 있어도 그 쪽의 반주 시각으로 함께 이동합니다
+  if (tsActive() && play.state !== 'playing' && play.state !== 'countin') {
+    const kind = accKind();
+    const target = accStartSec(kind) + syncOff() + t;      // = 그 쪽의 반주 시각
+    if (kind === 'mr' && mrEl && mrEl.src) {
+      const d = isFinite(mrEl.duration) ? mrEl.duration : Infinity;
+      if (target < d - 0.2) { try { mrEl.currentTime = Math.max(0, target); } catch (e) {} }
+    } else if (kind === 'yt' && ytReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+      try { ytPlayer.seekTo(Math.max(0, target), true); } catch (e) {}
+    }
+    updateMRTime(); updateTsNow(true);
+  }
   shownKey = '';
   render(play.elapsed);
   if (S.mode === 'scroll') {
@@ -2976,9 +3346,7 @@ function nudgeScroll(dy) {
   if (S.mode !== 'scroll') return;
   scrollOff = clamp(scrollOff + dy, 0, maxOff);
   applyScroll();
-  const sp = Math.max(0.01, baseSpeed * S.scrollMul);
-  play.elapsed = scrollOff / sp;
-  if (play.state === 'playing') { play.elapsedAt = play.elapsed; play.anchor = audioNow(); }
+  setElFromScrollOff();
   render(play.elapsed);
 }
 function restart() {
@@ -3080,7 +3448,7 @@ function buildPageList() {
   for (let i = 0; i < pages.length; i++) {
     const row = document.createElement('div');
     row.className = 'prow';
-    const dur = pageDur(i);
+    const dur = tsActive() ? Math.max(0, (timings[i + 1] || 0) - (timings[i] || 0)) : pageDur(i);
     row.innerHTML =
       '<span class="pn">' + (i + 1) + '쪽</span>' +
       '<input type="number" min="1" max="128" step="1" data-i="' + i + '" data-k="bars" value="' + (S.pageBars[i] != null ? S.pageBars[i] : '') + '" placeholder="' + S.bars + '">' +
@@ -3135,6 +3503,7 @@ function naturalTotal() {
 }
 function applyAccFit(on) {
   if (on != null) S.accFit = !!on;
+  if (S.accFit && tsActive()) S.accFit = false;      // 쪽별 시각을 쓰는 동안은 자동 맞추기를 쓰지 않습니다
   if (!S.accFit) {
     fitMul = 1; fitRawDur = 0;
     computeTimings();
@@ -3164,6 +3533,7 @@ let autoFitT = null;
 function autoFitAcc(attempt) {
   attempt = attempt || 0;
   if (fitOffByUser) return false;
+  if (tsActive()) return false;
   const a = accLength();
   if (!a) {
     if (attempt < 8) {
@@ -3206,6 +3576,7 @@ function syncAccFitUI() {
 function refreshTiming() {
   computeTimings();
   buildPageList();
+  buildTsList();
   const n = pages.length;
   S.loopFrom = clamp(S.loopFrom, 0, Math.max(0, n - 1));
   S.loopTo = clamp(S.loopTo, 0, Math.max(0, n - 1));
@@ -3250,7 +3621,7 @@ function setBpm(v) {
 const PKEY = 'stand.v1.profile.', GKEY = 'stand.v1.global';
 function profileSubset() {
   return { bpm: S.bpm, ts: S.ts, compound: S.compound, bars: S.bars,
-    pageBars: S.pageBars, pageSecs: S.pageSecs, cue: S.cue, loop: S.loop,
+    pageBars: S.pageBars, pageSecs: S.pageSecs, pageTimestamps: S.pageTimestamps, cue: S.cue, loop: S.loop,
     loopFrom: S.loopFrom, loopTo: S.loopTo, ytUrl: ACC.url,
     ytStartSec: S.ytStartSec, mrStartSec: S.mrStartSec, syncOffsetSec: S.syncOffsetSec,
     accFit: S.accFit, fitOff: fitOffByUser };
@@ -3284,6 +3655,7 @@ function loadProfile() {
       fitOffByUser = !!p.fitOff;
       S.pageBars = p.pageBars || {};
       S.pageSecs = p.pageSecs || {};
+      S.pageTimestamps = (p.pageTimestamps && typeof p.pageTimestamps === 'object') ? p.pageTimestamps : {};
       return true;
     }
   } catch (e) {}
@@ -3571,9 +3943,7 @@ stage.addEventListener('pointermove', e => {
     if (S.mode === 'scroll') {
       scrollOff = clamp(ptr.off - dy, 0, maxOff);
       applyScroll();
-      const sp = Math.max(0.01, baseSpeed * S.scrollMul);
-      play.elapsed = scrollOff / sp;
-      if (play.state === 'playing') { play.elapsedAt = play.elapsed; play.anchor = audioNow(); }
+      setElFromScrollOff();
       render(play.elapsed);
     } else {
       pan.x = clamp(ptr.pan0.x + dx, -panMax.x, panMax.x);
@@ -3611,9 +3981,7 @@ stage.addEventListener('wheel', e => {
   e.preventDefault();
   scrollOff = clamp(scrollOff + e.deltaY, 0, maxOff);
   applyScroll();
-  const sp = Math.max(0.01, baseSpeed * S.scrollMul);
-  play.elapsed = scrollOff / sp;
-  if (play.state === 'playing') { play.elapsedAt = play.elapsed; play.anchor = audioNow(); }
+  setElFromScrollOff();
   render(play.elapsed);
 }, { passive: false });
 document.addEventListener('pointermove', poke);
@@ -3697,8 +4065,10 @@ function initOffline() {
     get pages() { return pages; }, get timings() { return timings; }, get cur() { return cur; },
     totalTime, loadFiles, parseYT, mountYT, setAccOpen, loadMRFile,
     get ytReady() { return ytReady; }, get mrEl() { return mrEl; }, get ytPlayer() { return ytPlayer; },
-    armAcc, fireDueAcc, planAcc, accStartSec, syncOff, parseTimeSec, fmtSec,
+    armAcc, fireDueAcc, planAcc, accStartSec, syncOff, parseTimeSec, fmtSec, audioNow,
     nudgeSync, setSyncOffset, updateStartUI,
+    setTs, grabTs, clearTs, tsActive, tsBase, buildTsList, updateTsInfo, accNowSec, accKind,
+    scrollOffForEl, elForScrollOff, get scrollAnchors() { return tsAnchors; },
     get plans() { return { yt: ytPlan, mr: mrPlan }; },
     pauseAcc, fireClick, elClick,
     offlineTxt, askOfflineStatus, get offlineReport() { return offlineReport; },
