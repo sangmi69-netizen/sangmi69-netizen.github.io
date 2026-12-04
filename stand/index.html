@@ -64,6 +64,15 @@ body.night .sheet canvas{filter:invert(.9) hue-rotate(180deg) saturate(.9) contr
   background:var(--glass2);font-size:13px;font-weight:600;color:var(--ink);
   flex:0 0 auto;white-space:nowrap}
 #bar .btn:active{transform:scale(.97)}
+/* 자동 넘김 ON/OFF — 수동이면 반주는 그대로 흐르고 악보만 손으로 넘깁니다 */
+#bar .btn.atbtn{display:inline-flex;align-items:center;gap:6px}
+#bar .btn.atbtn .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);
+  box-shadow:0 0 0 3px var(--acc-soft);transition:background .15s,box-shadow .15s}
+#bar .btn.atbtn b{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--acc)}
+#bar .btn.atbtn.manual{border-color:rgba(190,132,36,.55);background:rgba(240,190,90,.2);color:#a96f12}
+#bar .btn.atbtn.manual .dot{background:#c7871f;box-shadow:0 0 0 3px rgba(240,190,90,.24)}
+body.night #bar .btn.atbtn.manual{background:rgba(240,190,90,.16);color:#f3cf8e}
+body.night #bar .btn.atbtn.manual b{color:#f3cf8e}
 .badge{font-size:11px;color:var(--dim);letter-spacing:.02em;padding-left:8px;white-space:nowrap;
   border-left:1px solid var(--line);margin-left:2px;display:none;max-width:46vw}
 .badge i{font-style:normal;color:#9a9a9a;font-size:10.5px;letter-spacing:0}
@@ -479,6 +488,7 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
 <header id="bar">
   <div class="brand"><span class="long">악보 자동 넘김 </span><em>보면대</em></div>
   <div class="grow"></div>
+  <button class="btn atbtn" id="btnAutoTurn" aria-pressed="true" title="지금 자동 넘김 — 눌러서 수동 넘김 (음악은 그대로, 악보만 손으로)"><span class="dot"></span><span id="atLabel">자동 넘김</span></button>
   <button class="btn" id="btnAcc" title="유튜브·MR 반주와 메트로놈을 함께">🎵 <span class="full">반주</span><span class="short">반주</span></button>
   <button class="btn" id="btnFile2"><span class="full">악보 불러오기</span><span class="short">악보</span></button>
   <button class="btn" id="btnPanel">설정</button>
@@ -612,6 +622,8 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
 
     <section>
       <h3>자동 넘김</h3>
+      <label class="chk"><input id="autoTurn" type="checkbox" checked><span>자동 넘김 (끄면 수동 — 음악은 계속 흐르고 악보만 직접 넘김)</span></label>
+      <p class="hint" id="autoTurnHint">지금 자동 넘김: 반주(유튜브·MR) 위치에 맞춰 악보가 저절로 넘어갑니다.</p>
       <div class="seg" id="segMode">
         <button data-mode="page" class="on">쪽 넘김</button>
         <button data-mode="scroll">자동 스크롤</button>
@@ -858,6 +870,7 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
       <section class="mtab" data-tab="play">
         <p class="lead">연습실과 무대에서 바로 쓰는 기능들입니다. 대부분 <code>설정</code> 패널 안에 있습니다.</p>
         <div class="feat">
+          <div><b>수동 넘김 (자동 넘김 OFF)</b><span>위쪽 <b>자동 넘김 ON</b> 단추를 눌러 <b>OFF</b>로 두면 유튜브·MR 음악은 그대로 흐르고 악보만 직접 넘깁니다. ▶/⏸는 음악만 재생·정지하고, ◀ ▶·화면 탭·페달로 쪽을 넘겨도 음악은 멈추지도 위치가 바뀌지도 않습니다.</span></div>
           <div><b>카운트인</b><span>1마디·2마디를 세고 시작합니다. 반주가 있어도 카운트인은 들립니다.</span></div>
           <div><b>메트로놈</b><span>아래 <b>M</b> 버튼으로 켜고 끕니다. 아이폰이 무음 모드면 출력을 ‘무음 모드 대비’로 바꾸세요.</span></div>
           <div><b>연속 스크롤</b><span>쪽을 넘기는 대신 악보가 위에서 아래로 흐릅니다. 속도 0.3~2.5배, 손가락으로 밀어 위치를 옮길 수 있습니다.</span></div>
@@ -883,7 +896,7 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
         </div></div>
         <h3>키보드 단축키</h3>
         <table>
-          <tr><td>Space</td><td>재생 / 일시정지 — 반주(유튜브·MR)도 함께 시작·정지합니다</td></tr>
+          <tr><td>Space</td><td>재생 / 일시정지 — 자동 넘김이면 반주도 함께, 수동 넘김이면 반주만</td></tr>
           <tr><td>→ · PageDown</td><td>다음 쪽 (블루투스 페달의 오른쪽 발)</td></tr>
           <tr><td>← · PageUp</td><td>이전 쪽</td></tr>
           <tr><td>↑ · ↓</td><td>이전 쪽 / 다음 쪽 (AirTurn·PageFlip·iRig BlueTurn 기본 키)</td></tr>
@@ -958,7 +971,7 @@ const DEF = {
   bpm: 100, ts: '4/4', compound: true,
   bars: 16, pageBars: {}, pageSecs: {}, pageTimestamps: {},
   cue: 3, countIn: 1, metro: false, scrollMul: 1,
-  loop: false, loopFrom: 0, loopTo: 0, keepAwake: true,
+  loop: false, loopFrom: 0, loopTo: 0, keepAwake: true, manual: false,
   ytStartSec: 0, mrStartSec: 0, syncOffsetSec: 0, accFit: false
 };
 const S = Object.assign({}, DEF);
@@ -1166,11 +1179,13 @@ function onYTState(st) {
   const P = window.YT.PlayerState;
   if (st === P.PLAYING) {
     recheckAccFit();
+    if (S.manual) { reflectMusic(); return; }          // 수동 넘김: 음악만 재생, 악보는 그대로
     if (ACC.syncYT && play.state !== 'playing' && play.state !== 'countin') {
       const from = play.state === 'paused' ? play.elapsed : 0;
       begin(from, false, true);
     }
   } else if (st === P.PAUSED || st === P.ENDED) {
+    if (S.manual) { reflectMusic(); return; }
     if (ACC.syncYT && (play.state === 'playing' || play.state === 'countin')) pause();
   }
 }
@@ -1668,7 +1683,10 @@ function bindAccUI() {
     e.target.value = '';
   });
   const a = $('#mrAudio');
-  ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ended'].forEach(t => a.addEventListener(t, updateMRTime));
+  ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ended'].forEach(t => a.addEventListener(t, () => {
+    updateMRTime();
+    if (t === 'play' || t === 'pause' || t === 'ended') reflectMusic();
+  }));
   a.addEventListener('durationchange', () => { if (a.src) recheckAccFit(); });
   a.addEventListener('error', () => { $('#mrName').textContent = (mrName || '파일') + ' — 이 형식을 이 브라우저가 재생하지 못합니다. mp3로 바꿔 보세요.'; });
 
@@ -3066,12 +3084,12 @@ function render(el) {
   const segStart = preRoll ? 0 : (timings[(S.mode === 'page' && S.view === 2) ? (idx - (idx % 2)) : idx] || 0);
   const endT = preRoll ? pre0 : timings[endIdx];
   const segDur = Math.max(0.01, endT - segStart);
-  const prog = clamp((el - segStart) / segDur, 0, 1);
+  const prog = S.manual ? 0 : clamp((el - segStart) / segDur, 0, 1);
   const cuePct = Math.round(prog * 1000) / 10;
   if (cuePct !== _cuePct) { _cuePct = cuePct; cueFill.style.width = cuePct + '%'; }
 
   const remain = endT - el;
-  const warn = play.state === 'playing' && S.cue > 0 && remain <= S.cue && remain > 0.05 && (preRoll || endIdx < n);
+  const warn = !S.manual && play.state === 'playing' && S.cue > 0 && remain <= S.cue && remain > 0.05 && (preRoll || endIdx < n);
   cueFill.classList.toggle('warn', warn);
   let cueMsg = '';
   if (warn) cueMsg = (preRoll ? '연주 시작 ' : '') + (remain >= 1 ? Math.ceil(remain) : remain.toFixed(1)) + '초';
@@ -3082,7 +3100,7 @@ function render(el) {
   const cur1 = idx + 1;
   const pgHtml = cur1 + '<small> / ' + n + '쪽</small>';
   if (pgHtml !== _pgHtml) { _pgHtml = pgHtml; pgNow.innerHTML = pgHtml; }
-  const clkTxt = (play.state === 'playing' || play.state === 'countin')
+  const clkTxt = S.manual ? manualClockText() : (play.state === 'playing' || play.state === 'countin')
     ? (preRoll
         ? '연주 시작까지 ' + (remain > 0 ? (remain >= 10 ? Math.ceil(remain) : remain.toFixed(1)) : '0') + '초'
         : '다음 넘김 ' + (remain > 0 ? (remain >= 10 ? Math.ceil(remain) : remain.toFixed(1)) : '0') + '초')
@@ -3219,7 +3237,7 @@ function scheduleTick() {
 function startSched() { stopSched(); schedT = setInterval(scheduleTick, 40); scheduleTick(); }
 function stopSched() { if (schedT) clearInterval(schedT); schedT = null; }
 
-function begin(el, withCountIn, fromYT) {
+function begin(el, withCountIn, fromYT, keepAcc) {
   if (!pages.length) return;
   const a = audio();
   if (a && a.state === 'suspended') a.resume();
@@ -3240,9 +3258,12 @@ function begin(el, withCountIn, fromYT) {
   if (waitT <= 0) big.classList.remove('on');
   driftSkipUntil = audioNow() + 0.6;   // 시작 직후 반주 위치가 아직 예전 값일 때 흔들리지 않게
   // 반주(유튜브·MR)도 같이 시작 — 시작 위치·싱크에 맞춰 시작 시각과 위치를 계산합니다
+  // keepAcc: 수동 넘김에서 돌아올 때처럼 이미 흐르는 반주는 그대로 두고 악보만 이어 붙입니다
   ytPlan = null; mrPlan = null;
-  if (!fromYT && ACC.syncYT && ytReady && ytPlayer) ytPlan = planAcc(accStartSec('yt'));
-  if (mrEl && ACC.syncMR) mrPlan = planAcc(accStartSec('mr'));
+  if (!keepAcc) {
+    if (!fromYT && ACC.syncYT && ytReady && ytPlayer) ytPlan = planAcc(accStartSec('yt'));
+    if (mrEl && ACC.syncMR) mrPlan = planAcc(accStartSec('mr'));
+  }
   fireDueAcc();
   startSched(); startFrame(); setPlayUI(true); requestWake();
   render(el);
@@ -3282,6 +3303,7 @@ function stopAll() {
 }
 function togglePlay() {
   if (!pages.length) { toast('먼저 악보를 불러와 주세요'); openPanel(); return; }
+  if (S.manual) { toggleMusicOnly(); return; }   // 수동 넘김: ▶/⏸는 반주만 재생·정지
   if (play.state === 'playing' || play.state === 'countin') { pause(); return; }
   let from;
   if (play.state === 'paused') from = play.elapsed;
@@ -3291,9 +3313,170 @@ function togglePlay() {
   begin(from, play.state !== 'paused');
 }
 function setPlayUI(on) {
-  $('#btnPlay').innerHTML = on ? IC.pause : IC.play;
+  const b = $('#btnPlay');
+  b.innerHTML = on ? IC.pause : IC.play;
+  if (!S.manual) {
+    b.title = '재생 / 일시정지 (Space)';
+    b.setAttribute('aria-label', on ? '일시정지' : '재생');
+  }
   document.body.classList.toggle('playing', on);
   if (on) armIdle(); else clearIdle();
+}
+
+/* ================= 수동 넘김 모드 (음악과 악보 분리) =================
+   자동 넘김 OFF에서는 ▶/⏸가 반주(유튜브·MR)만 재생·정지하고, 악보는 ◀ ▶·화살표·
+   화면 탭·페달로만 넘어갑니다. 쪽을 넘겨도 반주는 멈추지도, 위치를 옮기지도 않습니다. */
+function musicPlaying() {
+  if (ytReady && ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+    try { if (ytPlayer.getPlayerState() === 1) return true; } catch (e) {}
+  }
+  return !!(mrEl && mrEl.src && !mrEl.paused && !mrEl.ended);
+}
+function hasMusic() { return !!((ytReady && ytPlayer) || (mrEl && mrEl.src)); }
+function isActivePlay() {
+  return play.state === 'playing' || play.state === 'countin' || (!!S.manual && musicPlaying());
+}
+function pauseMusicOnly() {
+  ytPlan = null; mrPlan = null;
+  try { if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) {}
+  try { if (mrEl && !mrEl.paused) mrEl.pause(); } catch (e) {}
+}
+function playMusicOnly() {
+  const a = audio(); if (a && a.state === 'suspended') a.resume();
+  // 앱의 기준 반주(accKind)와 같은 순서: MR 파일이 있으면 MR, 없으면 유튜브
+  if (mrEl && mrEl.src) {
+    try { if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo(); } catch (e) {}
+    try {
+      const d = isFinite(mrEl.duration) ? mrEl.duration : 1e9;
+      if (mrEl.ended || mrEl.currentTime > d - 0.4) mrEl.currentTime = accStartSec('mr');
+      mrEl.volume = clamp(ACC.volMR / 100, 0, 1);
+      mrEl.play().catch(() => {});
+      return true;
+    } catch (e) {}
+  }
+  if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+    try {
+      ytPlayer.setVolume(clamp(Math.round(ACC.volYT), 0, 100));
+      if (ACC.volYT <= 0) ytPlayer.mute(); else ytPlayer.unMute();
+      ytPlayer.playVideo();
+      return true;
+    } catch (e) {}
+  }
+  return false;
+}
+/* 지금 반주 위치를 악보 경과 초로 환산 — 자동 넘김으로 돌아올 때 이어 붙일 지점 */
+function musicElapsedNow() {
+  const t = accNowSec();
+  if (t == null) return clamp(play.elapsed, 0, totalTime());
+  return clamp(t - (accStartSec(accKind()) + syncOff()), 0, totalTime());
+}
+function manualClockText() {
+  if (!hasMusic()) return '수동 넘김';
+  const t = accNowSec();
+  if (musicPlaying() && t != null) return '수동 · ' + mmss(t);
+  return '수동 · 일시정지';
+}
+function updateManualClock() {
+  if (!S.manual) return;
+  const txt = manualClockText();
+  if (clockEl.textContent !== txt) { clockEl.textContent = txt; _clkTxt = txt; }
+}
+let manTick = null;
+function startManualTick() {
+  if (manTick) return;
+  manTick = setInterval(() => { if (!S.manual) { stopManualTick(); return; } updateManualClock(); }, 500);
+  updateManualClock();
+}
+function stopManualTick() { if (manTick) { clearInterval(manTick); manTick = null; } }
+/* 음악만 재생되는 동안의 화면 상태(▶ 아이콘·툴바 자동 집기·화면 꺼짐 방지) */
+function reflectMusic() {
+  if (!S.manual) return;
+  if (play.state === 'playing' || play.state === 'countin') return;
+  const on = musicPlaying();
+  const b = $('#btnPlay');
+  b.innerHTML = on ? IC.pause : IC.play;
+  b.title = on ? '반주 일시정지 (수동 넘김)' : '반주 재생 (수동 넘김)';
+  b.setAttribute('aria-label', on ? '반주 일시정지' : '반주 재생');
+  document.body.classList.toggle('playing', on);
+  if (on) { armIdle(); requestWake(); } else { clearIdle(); releaseWake(); }
+  updateManualClock();
+}
+function toggleMusicOnly() {
+  if (musicPlaying()) pauseMusicOnly();
+  else if (!hasMusic()) {
+    toast('수동 넘김에서는 ▶가 반주만 재생합니다. 🎵 반주에서 유튜브나 MR을 연결해 주세요');
+    setAccOpen(true);
+    return;
+  } else if (!playMusicOnly()) {
+    toast('반주 재생을 시작하지 못했습니다. 한 번 더 눌러 주세요');
+  }
+  reflectMusic(); poke();
+}
+function enterManualMode() {
+  const wasScore = play.state === 'playing' || play.state === 'countin';
+  if (wasScore) play.elapsed = currentElapsed();
+  ytPlan = null; mrPlan = null;              // 예약된 반주 이동만 취소 — 소리는 그대로 흐릅니다
+  if (wasScore) play.state = 'paused';
+  stopSched(); stopFrame(); big.classList.remove('on');
+  [...lampsEl.children].forEach(el => el.classList.remove('on', 'acc'));
+  if (pages.length) render(play.elapsed);
+  reflectMusic();
+  startManualTick();
+}
+function leaveManualMode() {
+  stopManualTick();
+  const live = musicPlaying();
+  const el = musicElapsedNow();
+  if (live && pages.length) {
+    if (el >= totalTime() - 0.05) {          // 반주가 악보 끝을 지났으면 마지막 쪽에서 기다립니다
+      play.state = 'paused'; play.elapsed = totalTime(); render(play.elapsed); reflectMusic(); return;
+    }
+    play.elapsed = el; play.elapsedAt = el;
+    begin(el, false, true, true);            // 반주는 건드리지 않고 지금 위치에서 악보 넘김만 이어 붙입니다
+    return;
+  }
+  play.elapsed = clamp(el, 0, totalTime());
+  if (play.state === 'playing' || play.state === 'countin') pause();
+  play.state = 'paused';
+  if (pages.length) render(play.elapsed);
+  setPlayUI(false); releaseWake();
+}
+function setManualMode(on, quiet) {
+  on = !!on;
+  if (on === !!S.manual) { syncManualUI(); return; }
+  S.manual = on;
+  if (on) enterManualMode(); else leaveManualMode();
+  syncManualUI();
+  saveProfile();
+  if (!quiet) {
+    toast(on
+      ? '수동 넘김 — 음악은 그대로, 악보는 ◀ ▶·화면 탭·페달로 넘기세요'
+      : (musicPlaying() ? '자동 넘김 — 지금 반주 위치부터 악보가 따라갑니다'
+                        : '자동 넘김 — ▶를 누르면 반주와 함께 넘어갑니다'));
+  }
+  poke();
+}
+function syncManualUI() {
+  const manual = !!S.manual;
+  document.body.classList.toggle('manual', manual);
+  const btn = $('#btnAutoTurn');
+  if (btn) {
+    btn.classList.toggle('manual', manual);
+    btn.setAttribute('aria-pressed', manual ? 'false' : 'true');
+    btn.title = manual
+      ? '지금 수동 넘김 — 눌러서 자동 넘김 켜기 (음악은 계속 흐릅니다)'
+      : '지금 자동 넘김 — 눌러서 수동 넘김 (음악은 그대로, 악보만 손으로)';
+  }
+  const st = $('#atLabel'); if (st) st.textContent = manual ? '수동 넘김' : '자동 넘김';
+  const chk = $('#autoTurn'); if (chk) chk.checked = !manual;
+  const h = $('#autoTurnHint');
+  if (h) h.textContent = manual
+    ? '지금 수동 넘김: 유튜브·MR 음악은 그대로 흐르고, 악보는 ◀ ▶·화면 탭·페달로 직접 넘깁니다. ▶/⏸는 음악만 재생·정지합니다.'
+    : '지금 자동 넘김: 반주(유튜브·MR) 위치에 맞춰 악보가 저절로 넘어갑니다.';
+  if (manual) {
+    startManualTick();
+    if (play.state !== 'playing' && play.state !== 'countin') reflectMusic();
+  } else stopManualTick();
 }
 function gotoPage(i, keepPos) {
   if (!pages.length) return;
@@ -3308,27 +3491,30 @@ function gotoPage(i, keepPos) {
     play.countLeft = 0; play.ci = 0;
     play.state = 'playing';
   } else { play.elapsed = t; }
-  if (ACC.syncMR && mrEl && !mrEl.paused) {
-    const d = isFinite(mrEl.duration) ? mrEl.duration : Infinity;
-    const target = accStartSec('mr') + syncOff() + t;
-    if (target < d - 0.3) { try { mrEl.currentTime = Math.max(0, target); } catch (e) {} driftSkipUntil = audioNow() + 1.2; }
-    else { try { mrEl.pause(); } catch (e) {} }
-  }
-  if (ACC.syncYT && ytReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
-    const ty = accStartSec('yt') + syncOff() + t;
-    if (ty >= 0) { try { ytPlayer.seekTo(ty, true); } catch (e) {} scheduleYtFix(); }
-  }
-  // 쪽별 시각 모드: 멈춰 있어도 그 쪽의 반주 시각으로 함께 이동합니다
-  if (tsActive() && play.state !== 'playing' && play.state !== 'countin') {
-    const kind = accKind();
-    const target = accStartSec(kind) + syncOff() + t;      // = 그 쪽의 반주 시각
-    if (kind === 'mr' && mrEl && mrEl.src) {
+  // 수동 넘김에서는 쪽을 넘겨도 반주를 멈추거나 위치를 옮기지 않습니다
+  if (!S.manual) {
+    if (ACC.syncMR && mrEl && !mrEl.paused) {
       const d = isFinite(mrEl.duration) ? mrEl.duration : Infinity;
-      if (target < d - 0.2) { try { mrEl.currentTime = Math.max(0, target); } catch (e) {} }
-    } else if (kind === 'yt' && ytReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
-      try { ytPlayer.seekTo(Math.max(0, target), true); } catch (e) {}
+      const target = accStartSec('mr') + syncOff() + t;
+      if (target < d - 0.3) { try { mrEl.currentTime = Math.max(0, target); } catch (e) {} driftSkipUntil = audioNow() + 1.2; }
+      else { try { mrEl.pause(); } catch (e) {} }
     }
-    updateMRTime(); updateTsNow(true);
+    if (ACC.syncYT && ytReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+      const ty = accStartSec('yt') + syncOff() + t;
+      if (ty >= 0) { try { ytPlayer.seekTo(ty, true); } catch (e) {} scheduleYtFix(); }
+    }
+    // 쪽별 시각 모드: 멈춰 있어도 그 쪽의 반주 시각으로 함께 이동합니다
+    if (tsActive() && play.state !== 'playing' && play.state !== 'countin') {
+      const kind = accKind();
+      const target = accStartSec(kind) + syncOff() + t;      // = 그 쪽의 반주 시각
+      if (kind === 'mr' && mrEl && mrEl.src) {
+        const d = isFinite(mrEl.duration) ? mrEl.duration : Infinity;
+        if (target < d - 0.2) { try { mrEl.currentTime = Math.max(0, target); } catch (e) {} }
+      } else if (kind === 'yt' && ytReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        try { ytPlayer.seekTo(Math.max(0, target), true); } catch (e) {}
+      }
+      updateMRTime(); updateTsNow(true);
+    }
   }
   shownKey = '';
   render(play.elapsed);
@@ -3351,6 +3537,13 @@ function nudgeScroll(dy) {
 }
 function restart() {
   if (!pages.length) return;
+  if (S.manual) {                              // 수동 넘김: 음악은 그대로 두고 첫 쪽으로
+    cur = 0; play.elapsed = 0; shownKey = '';
+    render(0);
+    if (S.mode === 'scroll') { scrollOff = 0; applyScroll(); }
+    toast('처음 쪽으로 — 음악은 그대로 흐릅니다');
+    return;
+  }
   const was = play.state === 'playing' || play.state === 'countin';
   stopAll();
   cur = 0; play.elapsed = 0; shownKey = '';
@@ -3364,7 +3557,7 @@ let idleT = null;
 function armIdle() {
   clearIdle();
   idleT = setTimeout(() => {
-    if (play.state === 'playing' || play.state === 'countin') {
+    if (isActivePlay()) {
       document.body.classList.add('idle');
       layout();
     }
@@ -3379,7 +3572,7 @@ function clearIdle() {
 }
 function poke() {
   clearIdle();
-  if (play.state === 'playing' || play.state === 'countin') armIdle();
+  if (isActivePlay()) armIdle();
 }
 
 /* ================= 화면 잠금 · 전체화면 ================= */
@@ -3393,7 +3586,7 @@ async function requestWake() {
 }
 function releaseWake() { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && (play.state === 'playing' || play.state === 'countin')) requestWake();
+  if (document.visibilityState === 'visible' && isActivePlay()) requestWake();
 });
 function toggleFull() {
   const d = document.documentElement;
@@ -3436,6 +3629,8 @@ function syncUI() {
   $('#loop').checked = !!S.loop;
   $('#loopRow').style.display = S.loop ? '' : 'none';
   $('#keepAwake').checked = !!S.keepAwake;
+  $('#autoTurn').checked = !S.manual;
+  syncManualUI();
   $('#zoom').value = S.zoom;
   $('#zoomV').textContent = Math.round(S.zoom * 100) + '%';
   $('#rowCompound').style.display = /\/8$/.test(S.ts) ? '' : 'none';
@@ -3629,6 +3824,7 @@ function profileSubset() {
 function globalSubset() {
   return { mode: S.mode, view: S.view, zoom: S.zoom, night: S.night, fit: S.fit,
     countIn: S.countIn, metro: S.metro, scrollMul: S.scrollMul, keepAwake: S.keepAwake,
+    manual: !!S.manual,
     acc: { url: ACC.url, syncYT: ACC.syncYT, syncMR: ACC.syncMR, volYT: ACC.volYT,
       volMR: ACC.volMR, volMetro: ACC.volMetro, out: ACC.out,
       ytSmall: ACC.ytSmall, ytHidden: ACC.ytHidden, collapsed: ACC.collapsed } };
@@ -3702,6 +3898,8 @@ $('#btnFull').addEventListener('click', toggleFull);
 bindAccUI();
 
 $('#btnPlay').addEventListener('click', togglePlay);
+$('#btnAutoTurn').addEventListener('click', () => { setManualMode(!S.manual); });
+$('#autoTurn').addEventListener('change', e => { setManualMode(!e.target.checked); });
 $('#btnPrev').addEventListener('click', () => { step(-1); poke(); });
 $('#btnNext').addEventListener('click', () => { step(1); poke(); });
 $('#btnFirst').addEventListener('click', () => { restart(); poke(); });
@@ -3968,7 +4166,7 @@ stage.addEventListener('pointerup', e => {
   if (S.mode === 'page') {
     if (x < w * 0.3) { step(-1); poke(); return; }
     if (x > w * 0.7) { step(1); poke(); return; }
-    if (play.state === 'playing' || play.state === 'countin') {
+    if (isActivePlay()) {
       document.body.classList.add('idle'); layout(); return;
     }
     poke(); return;
@@ -4071,6 +4269,7 @@ function initOffline() {
     scrollOffForEl, elForScrollOff, get scrollAnchors() { return tsAnchors; },
     get plans() { return { yt: ytPlan, mr: mrPlan }; },
     pauseAcc, fireClick, elClick,
+    setManualMode, musicPlaying, toggleMusicOnly, manualClockText, musicElapsedNow, enterManualMode, leaveManualMode,
     offlineTxt, askOfflineStatus, get offlineReport() { return offlineReport; },
     applyAccFit, accLength, accLenFrom, syncAccFitUI, effBpm, get fitMul() { return fitMul; },
     get scrollInfo() { return { totalH, maxOff, baseSpeed, scrollOff, fitScale }; }
