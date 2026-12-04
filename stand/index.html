@@ -4159,7 +4159,14 @@ stage.addEventListener('pointerup', e => {
   if (moved > 10 || dt > 700) { if (!wasIdle) poke(); return; }
   if (wasIdle) {
     document.body.classList.remove('immersive');
-    clearIdle(); poke(); return;
+    clearIdle(); poke();
+    // 수동 넘김에서는 툴바를 깨우는 탭이 곷 페이지도 넘깁니다(음악은 그대로)
+    if (S.manual && S.mode === 'page') {
+      const w0 = stage.clientWidth, x0 = e.clientX;
+      if (x0 < w0 * 0.3) { step(-1); return; }
+      if (x0 > w0 * 0.7) { step(1); return; }
+    }
+    return;
   }
   const w = stage.clientWidth;
   const x = e.clientX;
