@@ -64,9 +64,31 @@ body.night .sheet canvas{filter:invert(.9) hue-rotate(180deg) saturate(.9) contr
   background:var(--glass2);font-size:13px;font-weight:600;color:var(--ink);
   flex:0 0 auto;white-space:nowrap}
 #bar .btn:active{transform:scale(.97)}
-.badge{font-size:11px;color:var(--dim);letter-spacing:.02em;padding-left:6px;white-space:nowrap;
-  border-left:1px solid var(--line);margin-left:2px;display:none}
+.badge{font-size:11px;color:var(--dim);letter-spacing:.02em;padding-left:8px;white-space:nowrap;
+  border-left:1px solid var(--line);margin-left:2px;display:none;max-width:46vw}
+.badge i{font-style:normal;color:#9a9a9a;font-size:10.5px;letter-spacing:0}
+.badge b{font-weight:600}
+.badge .short{display:none}
 @media(min-width:560px){.badge{display:inline-block}}
+@media(max-width:559px){
+  /* 좁은 화면: 툴바를 두 줄로 두고 배지를 오른쪽에 온전히 보여 줍니다 */
+  #bar{flex-wrap:wrap;row-gap:3px;padding-bottom:4px}
+  #bar .help-btn .short{display:none}
+  .badge{display:block;flex:0 0 auto;margin-left:auto;font-size:10px;border-left:0;padding-left:0;
+    max-width:none;line-height:1.2}
+  .badge i{font-size:9.5px}
+  .badge .full{display:none}
+  .badge .short{display:inline}
+}
+
+/* ---------- 가로 화면: 여백을 줄여 악보를 더 크게 ---------- */
+@media (orientation:landscape) and (max-height:620px){
+  #bar{min-height:38px;padding-top:calc(3px + env(safe-area-inset-top));padding-bottom:3px;gap:6px}
+  #bar .btn{height:28px;font-size:12px;padding:0 9px}
+  .brand{font-size:13px}
+  #col{left:4px;right:4px}
+  #foot{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+}
 
 /* ---------- 아래 막대 ---------- */
 #foot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--glass);
@@ -297,6 +319,8 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
 #acc .vol output{flex:0 0 30px;text-align:right;font-variant-numeric:tabular-nums}
 #acc .fld{margin:8px 0 0;font-size:12px}
 #acc .fld>span{flex:0 0 46px;font-size:11.5px}
+#accFit{width:100%}
+#accFit.on{background:var(--acc);color:#151515;border-color:transparent;font-weight:800}
 #acc .fld select{height:32px;font-size:12.5px}
 #acc .filebtn{width:100%;height:34px;border-radius:9px;border:1px dashed var(--line);
   font-size:12px;font-weight:700;background:rgba(127,127,127,.06);color:var(--ink)}
@@ -334,7 +358,7 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
   <button class="btn" id="btnFile2"><span class="full">악보 불러오기</span><span class="short">악보</span></button>
   <button class="btn" id="btnPanel">설정</button>
   <button class="btn help-btn" id="btnManual" title="사용설명서 (H)" aria-haspopup="dialog">📖<span class="full"> 사용설명서</span><span class="short"> 설명서</span></button>
-  <span class="badge">음악교사 이상미</span>
+  <span class="badge" id="authorBadge" title="제작 · 배포 날짜"><span class="bn"><span class="full">음악교사 이상미</span><span class="short">이상미</span></span> <i>(<b id="buildDate">2026.12.04</b>.업데이트)</i></span>
 </header>
 
 <aside id="acc" aria-label="반주">
@@ -374,6 +398,13 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
         <span class="tm" id="mrTime">0:00 / 0:00</span>
       </div>
       <div class="vol"><span>반주</span><input id="volMR" type="range" min="0" max="100" step="1" value="85"><output id="volMRV">85</output></div>
+    </section>
+
+    <section>
+      <h4>반주 길이에 맞추기</h4>
+      <button class="filebtn" id="accFit">🎵 반주 길이에 맞추기</button>
+      <p class="msg" id="accFitInfo">유튜브나 MR 반주를 연결하면 남은 길이를 읽어 악보 전체 시간을 맞춥니다.</p>
+      <p class="msg">반주가 끝나는 순간 마지막 쪽(연속 스크롤은 맨 아래)에 도착하도록 박자 길이를 자동으로 늘리거나 줄입니다. BPM을 직접 바꾸면 원래 BPM으로 돌아갑니다.</p>
     </section>
 
     <section>
@@ -508,6 +539,13 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
         <button data-view="1" class="on">1쪽 보기</button>
         <button data-view="2">2쪽 나란히</button>
       </div>
+      <div class="subh"><span>악보 크게 보기</span><small>가로 화면이면 자동</small></div>
+      <div class="seg" id="segFit">
+        <button data-fit="auto" class="on">자동</button>
+        <button data-fit="page">전체 쪽</button>
+        <button data-fit="width">가로 맞춤</button>
+      </div>
+      <p class="hint">가로 맞춤은 악보를 화면 가로 폭에 꽉 채워 크게 봅니다. 폰을 눕히면 자동으로 켜지고, 남는 위아래는 손가락으로 밀어 봅니다.</p>
       <div class="fld"><span>확대</span>
         <input id="zoom" type="range" min="0.6" max="2" step="0.02" value="1">
         <output id="zoomV">100%</output>
@@ -690,14 +728,17 @@ $('#btnMetro').innerHTML = IC.metro;
 $('#btnHelp').innerHTML = IC.help;
 $('#btnFull').innerHTML = IC.full;
 
+/* 배포 날짜 — 빌드할 때마다 이 값을 오늘 날짜로 바꿉니다(오프라인 빌드 스크립트가 자동 반영). */
+const STAND_BUILD_DATE = '2026.12.04';
+
 /* ================= 상태 ================= */
 const DEF = {
-  mode: 'page', view: 1, zoom: 1, night: false,
+  mode: 'page', view: 1, zoom: 1, night: false, fit: 'auto',
   bpm: 100, ts: '4/4', compound: true,
   bars: 16, pageBars: {}, pageSecs: {},
   cue: 3, countIn: 1, metro: false, scrollMul: 1,
   loop: false, loopFrom: 0, loopTo: 0, keepAwake: true,
-  ytStartSec: 0, mrStartSec: 0, syncOffsetSec: 0
+  ytStartSec: 0, mrStartSec: 0, syncOffsetSec: 0, accFit: false
 };
 const S = Object.assign({}, DEF);
 S.pageBars = {}; S.pageSecs = {};
@@ -709,8 +750,9 @@ let cur = 0;
 let sourceKey = '';
 let sourceLabel = '';
 let fitScale = 1;
-let pan = { x: 0, y: 0 }, panMax = { x: 0, y: 0 };
+let pan = { x: 0, y: 0 }, panMax = { x: 0, y: 0 }, panMin = { x: 0, y: 0 };
 let totalH = 0, maxOff = 0, baseSpeed = 0, scrollOff = 0;
+let fitMul = 1;                 // 「반주 길이에 맞추기」 배율 (1이면 원래 BPM)
 let shownKey = '';
 
 const play = { state: 'idle', elapsed: 0, elapsedAt: 0, anchor: 0, musicStart: 0, nextBeatM: 0, countLeft: 0, countIdx: 0, countNext: 0, ci: 0 };
@@ -854,6 +896,7 @@ async function mountYT(id) {
     events: {
       onReady: () => {
         ytReady = true; ytMounting = false;
+        setTimeout(() => { syncAccFitUI(); if (S.accFit) applyAccFit(true); }, 300);
         try {
           ytPlayer.setVolume(clamp(Math.round(ACC.volYT), 0, 100));
           if (ACC.volYT <= 0) ytPlayer.mute(); else ytPlayer.unMute();
@@ -1019,6 +1062,10 @@ function loadMRFile(file) {
   accStateTxt('MR');
   toast('반주 파일: ' + file.name);
   updateMRTime();
+  mrEl.addEventListener('loadedmetadata', () => {
+    syncAccFitUI();
+    if (S.accFit) applyAccFit(true);
+  }, { once: true });
 }
 function pauseAcc() {
   ytPlan = null; mrPlan = null;
@@ -1129,6 +1176,7 @@ function nudgeSync(delta) {
     replanAcc();
   }
   updateStartUI();
+  if (S.accFit) applyAccFit(true);
   saveProfile();
   toast('싱크 ' + (next > 0 ? '+' : next < 0 ? '−' : '') + Math.abs(next).toFixed(1) + '초');
 }
@@ -1204,11 +1252,23 @@ function bindAccUI() {
     if (ACC.out === 'element') { initClickPool(); toast('메트로놈을 오디오 태그 출력으로 바꿨습니다 (아이폰 무음 모드 대비)'); }
     saveProfile();
   });
+  $('#accFit').addEventListener('click', () => {
+    if (!accLength()) {
+      toast('유튜브를 연결하거나 MR 파일을 먼저 골라 주세요.');
+      return;
+    }
+    const on = !S.accFit;
+    if (applyAccFit(on)) {
+      toast(on ? '반주 남은 길이(' + mmss(accLength().dur) + ')에 악보 전체를 맞췄습니다.' : '원래 BPM으로 돌아왔습니다.');
+    }
+    syncAccFitUI();
+  });
   $('#mrPick2').addEventListener('click', () => $('#mrFile').click());
   const applyStart = (kind, raw) => {
     const v = parseTimeSec(raw);
     if (kind === 'yt') S.ytStartSec = v; else S.mrStartSec = v;
     updateStartUI(); saveProfile();
+    if (S.accFit) applyAccFit(true);
     if (play.state === 'playing' || play.state === 'countin') replanAcc();
   };
   [['ytStart', 'yt'], ['mrStart', 'mr']].forEach(([id, kind]) => {
@@ -1289,7 +1349,7 @@ function pulseCount() {
   if (d === 8) return (S.compound && n % 3 === 0) ? n / 3 : n;
   return n;
 }
-function beatDur() { return 60 / Math.max(20, S.bpm); }
+function beatDur() { return 60 / Math.max(20, S.bpm * fitMul); }
 function pageBarsOf(i) {
   const v = S.pageBars[i];
   return (v != null && v > 0) ? v : S.bars;
@@ -1325,140 +1385,167 @@ function spreadEnd(al) {
 }
 
 /* ---------- 샘플 악보 (내장, 서버 전송 없음) ----------
-   실제 드럼 악보 기보법으로 그립니다.
-   · 타악기 보표(굵은 세로 두 줄) + 4/4 박자표
-   · 위 성부(기둥 위로, 박마다 빔): 하이햇 × · 오픈 하이햇 ×+o · 크래시 ×(위 덧줄)
-     · 스네어(3째 칸) · 고스트 노트 (작은 음표) · 하이탐 · 미드탐 · 플로어탐
-   · 아래 성부(기둥 아래로): 베이스드럼(1째 칸) — 8분음표는 한 박씩 빔 연결
-   · 기둥 끝(빔) 높이는 한 줄 안에서 모두 같게 맞춰 깔끔하게
-   · 마디 번호는 빔보다 더 위에 두어 음표와 절대 겹치지 않게
+   정식 타악기 기보법으로 그립니다. 글리프는 Bravura(SIL Open Font License 1.1)의
+   실제 활자 윤곽을 그대로 옮겨 그려서, 인쇄 악보와 같은 모양이 나옵니다.
+   · 타악기 보표 + 4/4 박자표 · 음표 머리 기울기 · 굵은 빔 · X자 하이햇
+   · 위 성부(기둥 위): 하이햇 × · 오픈 하이햇 ×+o · 크래시(덧줄) · 스네어 · 고스트 노트 · 탐
+   · 아래 성부(기둥 아래): 베이스드럼 — 매 마디 4/4를 꽉 채우도록 남는 자리에
+     정식 2분·4분·8분·16분 쉼표를 넣습니다.
 */
-const DRUM_Y = { cr: -1, hh: -0.5, oh: -0.5, th: 0.5, tm: 1, sn: 1.5, gh: 1.5, tf: 2.5, bd: 3.5 };
+const GLY = {"clefPerc":{"d":"M160 -235V235C160 243 154 250 146 250H14C6 250 0 243 0 235V-235C0 -243 6 -250 14 -250H146C154 -250 160 -243 160 -235ZM382 235C382 243 376 250 368 250H236C228 250 222 243 222 235V-235C222 -243 228 -250 236 -250H368C376 -250 382 -243 382 -235Z","b":[0,-250,382,250]},"ts4":{"d":"M362 -74V140C362 148 361 157 350 157C341 157 336 155 330 148L235 33C231 28 226 22 226 10V-74H91C171 -6 331 221 334 232C334 234 335 235 335 237C335 245 328 251 320 251C311 251 270 249 252 249C234 249 189 251 181 251C172 251 158 248 158 232C158 108 60 -31 30 -73L24 -81C24 -82 23 -83 23 -84C21 -88 20 -92 20 -95C20 -105 28 -112 40 -112H226V-175C226 -202 204 -210 186 -210C170 -210 163 -219 163 -229C163 -239 167 -250 182 -250H395C405 -250 415 -243 415 -229C415 -215 403 -209 393 -209C383 -209 362 -203 362 -171V-112H435C445 -112 450 -105 450 -93C450 -81 446 -74 435 -74Z","b":[20,-250,450,251]},"nhBlack":{"d":"M97 -125C186 -125 295 -43 295 42C295 93 255 125 198 125C88 125 0 44 0 -42C0 -94 43 -125 97 -125Z","b":[0,-125,295,125]},"nhX":{"d":"M285 -99 166 0 285 100C288 102 290 107 290 111C290 119 283 125 277 125C275 125 272 124 270 123L144 18L20 123C18 124 15 125 12 125C5 125 0 118 0 112C0 108 2 103 5 100L124 0L5 -99C1 -102 0 -106 0 -110C0 -118 5 -125 13 -125C16 -125 18 -124 20 -122L144 -17L270 -122C272 -124 275 -125 277 -125C285 -125 290 -117 290 -111C290 -106 288 -102 285 -99Z","b":[0,-125,290,125]},"nhHalf":{"d":"M97 -125C262 -125 295 9 295 42C295 93 254 125 196 125C47 125 0 10 0 -42C0 -95 42 -125 97 -125ZM173 -46C128 -76 97 -87 75 -87C54 -87 42 -76 35 -64C32 -58 29 -51 29 -44C29 -22 51 5 120 45C170 74 201 84 221 84C240 84 251 75 258 63C261 57 264 51 264 44C264 24 243 0 173 -46Z","b":[0,-125,295,125]},"restWhole":{"d":"M282 -109V-17C282 -2 270 9 256 9H26C11 9 0 -2 0 -17V-109C0 -123 11 -135 26 -135H256C270 -135 282 -123 282 -109Z","b":[0,-135,282,9]},"restHalf":{"d":"M282 24V116C282 131 270 142 256 142H26C11 142 0 131 0 116V24C0 10 11 -2 26 -2H256C270 -2 282 10 282 24Z","b":[0,-2,282,142]},"restQuarter":{"d":"M78 -38C94 -58 108 -77 121 -98C123 -102 127 -110 127 -112C127 -113 127 -115 126 -116C124 -120 120 -121 115 -121C111 -121 103 -119 99 -118C94 -118 88 -115 83 -115C40 -115 1 -158 1 -211C1 -261 44 -310 117 -366C125 -372 135 -375 143 -375C150 -375 157 -373 158 -369C159 -366 160 -364 160 -362C160 -353 152 -345 144 -338C131 -338 120 -311 118 -302C115 -294 114 -285 114 -276C114 -245 129 -210 161 -204C166 -203 171 -203 177 -203C206 -203 239 -214 255 -220C256 -220 257 -221 258 -221C261 -222 263 -222 265 -222C268 -222 270 -221 270 -218C270 -206 244 -173 233 -161C195 -115 164 -78 164 -22C164 -18 165 -13 165 -9C169 49 205 97 231 138C234 143 235 148 235 153C235 163 231 172 231 172C231 172 83 348 66 365C61 370 54 373 48 373C38 373 28 366 28 352C28 347 29 342 32 336C36 325 93 274 93 202C93 165 78 122 33 75C23 65 19 54 19 46C19 32 29 22 29 22Z","b":[1,-375,270,373]},"rest8th":{"d":"M134 107C134 144 104 174 67 174C30 174 0 144 0 107C0 86 12 68 27 56C36 50 45 45 55 43C63 41 72 39 81 39C95 39 109 42 120 46C134 50 143 54 156 61C158 62 160 62 161 62C165 62 166 58 166 53C166 50 166 46 165 42C162 27 90 -172 72 -238C72 -250 95 -251 101 -251C112 -251 126 -249 136 -241C139 -239 237 112 237 112C241 130 246 146 247 151C247 161 237 166 235 167C233 167 230 167 224 163C217 157 167 97 134 97Z","b":[0,-251,247,174]},"rest16th":{"d":"M208 111C208 149 178 179 140 179C103 179 72 149 72 111C72 91 84 72 100 60C108 54 118 49 128 46C135 44 143 43 152 43C166 43 182 46 194 50C208 54 217 58 230 65C233 66 235 67 237 67C240 67 242 65 242 60C242 57 241 52 239 45C237 37 193 -101 184 -120C176 -139 149 -151 135 -151C136 -147 136 -144 136 -141C136 -103 105 -73 68 -73C30 -73 0 -103 0 -141C0 -161 12 -180 28 -192C36 -198 45 -203 55 -206C63 -208 71 -209 80 -209C94 -209 110 -206 122 -202C136 -198 142 -195 155 -188C157 -188 159 -190 159 -193C159 -194 158 -195 158 -196L63 -479C63 -480 62 -481 62 -482C62 -490 71 -500 93 -500C122 -500 127 -488 131 -477L247 -96C273 -11 292 56 292 56C292 56 317 144 319 157C319 159 320 160 320 161C320 167 312 171 310 172C305 172 302 170 299 168C292 162 242 102 208 101Z","b":[0,-500,320,179]},"flag8up":{"d":"M238 -790C238 -790 264 -695 264 -617C264 -492 212 -374 149 -274C98 -195 56 -109 40 -13C37 3 29 9 19 9C8 9 0 6 0 -6V-245C66 -257 161 -393 197 -478C212 -512 221 -569 221 -628C221 -673 214 -720 197 -765C195 -771 194 -776 194 -780C194 -796 204 -805 210 -809C211 -810 213 -810 215 -810C222 -810 234 -804 238 -790Z","b":[0,-810,264,9]},"flag8dn":{"d":"M240 760C254 718 261 668 261 623C261 564 236 480 221 446C184 362 134 281 0 236V1C0 -9 8 -14 16 -14C25 -14 38 -8 40 8C57 103 131 190 182 269C245 368 306 487 306 612C306 690 286 761 278 793C275 804 269 808 262 808C250 808 237 796 237 777C237 772 238 766 240 760Z","b":[0,-14,306,808]},"flag16up":{"d":"M272 -796C276 -791 279 -734 279 -686V-664C279 -622 268 -581 250 -544C250 -541 249 -539 249 -535C249 -533 249 -531 250 -528C253 -522 275 -462 275 -401C275 -388 274 -377 272 -365C262 -297 236 -269 164 -191C110 -133 54 -117 37 -11C35 0 23 2 17 2C11 2 0 -1 0 -8V-396H5C67 -398 138 -400 207 -540C230 -588 239 -637 239 -689C239 -718 236 -748 231 -778C230 -782 230 -784 230 -787C230 -801 237 -809 244 -811C247 -812 249 -813 252 -813C259 -813 266 -809 272 -796ZM209 -459C193 -434 176 -414 155 -390C108 -336 62 -312 41 -230C40 -229 40 -228 40 -227C40 -223 46 -217 54 -217H62C123 -217 177 -273 210 -322C228 -348 237 -379 237 -411C237 -418 237 -424 236 -431C234 -439 234 -449 229 -457C228 -460 221 -463 216 -463C213 -463 211 -462 209 -459Z","b":[0,-813,279,2]},"flag16dn":{"d":"M240 786C246 754 249 720 249 687C249 634 240 581 217 533C148 393 67 390 5 388H0V1C0 -4 7 -9 17 -9C24 -9 35 -7 37 4C61 158 258 201 282 358C284 369 285 381 285 394C285 455 263 515 260 521C259 523 259 525 259 528C259 532 260 534 260 537C282 583 291 637 291 691C291 725 287 759 281 790C276 813 269 812 257 812C245 811 237 803 240 786ZM226 456C231 456 238 453 239 449C244 442 244 432 246 424C247 417 247 410 247 404C247 371 238 341 220 315C187 266 123 210 62 210H54C46 210 40 215 40 220C40 221 40 222 41 223C62 305 118 328 165 383C186 406 203 426 219 452C221 455 223 456 226 456Z","b":[0,-9,291,812]},"dot":{"d":"M100 0C100 28 78 50 50 50C22 50 0 28 0 0C0 -28 22 -50 50 -50C78 -50 100 -28 100 0Z","b":[0,-50,100,50]},"nhWhole":{"d":"M216 125C83 125 0 70 0 2C0 -65 57 -125 206 -125C370 -125 422 -68 422 2C422 73 309 125 216 125ZM111 63C122 98 159 103 190 103C259 103 314 29 314 -31C314 -38 313 -44 312 -50C307 -75 293 -92 268 -98C258 -101 247 -102 237 -102C228 -102 220 -101 211 -98C194 -93 178 -84 164 -72C156 -65 149 -58 143 -50C123 -27 108 7 108 39C108 47 109 55 111 63Z","b":[0,-125,422,125]}};
+
+const GLY_U = 250;                 // Bravura: 오선 한 칸 = 250 units
+const _glyPath = {};
+function gPath(k) { return _glyPath[k] || (_glyPath[k] = new Path2D(GLY[k].d)); }
+/* x,y = 글리프 상자의 (ax,ay) 지점이 놓일 좌표. ax: 0=왼쪽 1=오른쪽, ay: 0=위 1=아래 */
+function glyph(g, k, x, y, L, ax, ay, scale) {
+  const b = GLY[k].b, s = (L / GLY_U) * (scale || 1);
+  const px = b[0] + (ax == null ? 0.5 : ax) * (b[2] - b[0]);
+  const py = b[3] - (ay == null ? 0.5 : ay) * (b[3] - b[1]);
+  g.save();
+  g.translate(x, y);
+  g.scale(s, -s);
+  g.translate(-px, -py);
+  g.fill(gPath(k));
+  g.restore();
+}
+
+const DRUM_Y = { cr: -1.5, hh: -0.5, oh: -0.5, th: 0.5, tm: 1, sn: 1.5, gh: 1.5, tf: 2.5, bd: 3.5 };
 const HH8 = [0, 2, 4, 6, 8, 10, 12, 14];
 const H16 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+const INK = '#151515';
 
 function drumBar(o) {
-  const b = { hh: [], oh: [], sn: [], gh: [], cr: [], th: [], tm: [], tf: [], bd: [], rests: [] };
+  const b = { hh: [], oh: [], sn: [], gh: [], cr: [], th: [], tm: [], tf: [], bd: [] };
   Object.keys(o || {}).forEach(k => { if (k in b) b[k] = (o[k] || []).slice().sort((x, y) => x - y); });
   return b;
 }
 
 /* --- 음표 머리 --- */
 function dHead(g, inst, x, y, L) {
-  const rx = L * 0.46, ry = L * 0.34;
+  g.fillStyle = INK;
   if (inst === 'hh' || inst === 'oh' || inst === 'cr') {
-    const r = L * 0.34;
-    g.strokeStyle = '#111'; g.lineWidth = Math.max(1.5, L * 0.145);
-    g.beginPath();
-    g.moveTo(x - r, y - r); g.lineTo(x + r, y + r);
-    g.moveTo(x + r, y - r); g.lineTo(x - r, y + r);
-    g.stroke();
-    if (inst === 'oh') {              // 오픈 하이햇: 머리 위 동그라미(o)
-      g.lineWidth = Math.max(1.2, L * 0.095);
-      g.beginPath(); g.arc(x, y - L * 1.05, L * 0.30, 0, Math.PI * 2); g.stroke();
+    glyph(g, 'nhX', x, y, L);
+    if (inst === 'oh') {                 // 오픈 하이햇: 머리 위 동그라미(o)
+      g.strokeStyle = INK; g.lineWidth = Math.max(1.1, L * 0.085);
+      g.beginPath(); g.arc(x, y - L * 1.02, L * 0.29, 0, Math.PI * 2); g.stroke();
     }
-  } else if (inst === 'gh') {         // 고스트 노트: 작은 머리 + 괄호
-    g.fillStyle = '#111';
-    g.beginPath(); g.ellipse(x, y, rx * 0.56, ry * 0.56, -0.35, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#111'; g.lineWidth = Math.max(1.0, L * 0.075);
-    const pr = rx * 0.82;
-    g.beginPath(); g.arc(x - rx * 0.97, y, pr, Math.PI * 0.68, Math.PI * 1.32); g.stroke();
-    g.beginPath(); g.arc(x + rx * 0.97, y, pr, -Math.PI * 0.32, Math.PI * 0.32); g.stroke();
+  } else if (inst === 'gh') {            // 고스트 노트: 작은 머리 + 괄호
+    glyph(g, 'nhBlack', x, y, L, 0.5, 0.5, 0.66);
+    g.strokeStyle = INK; g.lineWidth = Math.max(1.0, L * 0.068);
+    g.beginPath(); g.moveTo(x - L * 0.54, y - L * 0.58);
+    g.quadraticCurveTo(x - L * 1.00, y, x - L * 0.54, y + L * 0.58); g.stroke();
+    g.beginPath(); g.moveTo(x + L * 0.54, y - L * 0.58);
+    g.quadraticCurveTo(x + L * 1.00, y, x + L * 0.54, y + L * 0.58); g.stroke();
   } else {
-    g.fillStyle = '#111';
-    const k = inst === 'bd' ? 1.06 : 1;
-    g.beginPath(); g.ellipse(x, y, rx * k, ry * k, -0.35, 0, Math.PI * 2); g.fill();
+    glyph(g, 'nhBlack', x, y, L);
   }
 }
 
-/* --- 빔 한 토막 --- */
+/* --- 빔 한 토막 (두꺼운 사각 빔) --- */
 function dBeam(g, x1, x2, y, th) {
-  g.fillStyle = '#111';
-  if (x2 <= x1) x2 = x1 + th;
-  g.beginPath();
-  g.moveTo(x1, y); g.lineTo(x2, y); g.lineTo(x2, y + th); g.lineTo(x1, y + th);
-  g.closePath(); g.fill();
+  g.fillStyle = INK;
+  const a = Math.min(x1, x2), b = Math.max(x1, x2);
+  g.fillRect(a, y, Math.max(b - a, th), th);
 }
 
-/* --- 홀로 선 8분·16분의 깃발(붓 모양으로 채움) --- */
-function dFlag(g, x, y, n, L, up) {
-  const s = up ? 1 : -1;
-  g.fillStyle = '#111';
-  for (let k = 0; k < n; k++) {
-    const y0 = y + s * k * L * 0.58;
-    g.beginPath();
-    g.moveTo(x, y0);
-    g.bezierCurveTo(x + L * 0.62, y0 + s * L * 0.18, x + L * 0.52, y0 + s * L * 0.62, x + L * 0.30, y0 + s * L * 0.96);
-    g.bezierCurveTo(x + L * 0.32, y0 + s * L * 0.60, x + L * 0.18, y0 + s * L * 0.30, x, y0 + s * L * 0.20);
-    g.closePath(); g.fill();
+/* --- 아래 성부(베이스드럼)를 16분 16칸으로 꽉 채우기 ---
+   음표가 없는 자리는 정식 쉼표로 채웁니다. 2·3박이 통째로 비면 2분쉼표 하나. */
+function bdVoice(bd) {
+  const ev = [];
+  const beatEmpty = [];
+  for (let b = 0; b < 4; b++) beatEmpty[b] = !bd.some(p => p >= b * 4 && p < b * 4 + 4);
+  const merge23 = beatEmpty[1] && beatEmpty[2];
+  for (let beat = 0; beat < 4; beat++) {
+    if (merge23 && (beat === 1 || beat === 2)) {
+      if (beat === 1) ev.push({ pos: 4, dur: 8, rest: 'h' });
+      continue;
+    }
+    const notes = bd.filter(p => p >= beat * 4 && p < beat * 4 + 4);
+    let p = beat * 4;
+    while (p < beat * 4 + 4) {
+      const nx = notes.find(q => q >= p);
+      if (nx === p) {
+        const after = notes.find(q => q > p);
+        const end = Math.min(after == null ? beat * 4 + 4 : after, beat * 4 + 4);
+        ev.push({ pos: p, dur: end - p, inst: 'bd' });
+        p = end;
+      } else {
+        let len = Math.min(nx == null ? beat * 4 + 4 : nx, beat * 4 + 4) - p;
+        while (len > 0) {
+          const d = len >= 4 ? 4 : len >= 2 ? 2 : 1;
+          ev.push({ pos: p, dur: d, rest: d === 4 ? 'q' : d === 2 ? '8' : '16' });
+          p += d; len -= d;
+        }
+      }
+    }
   }
+  return ev;
 }
 
-/* --- 쉼표 --- */
-function dQuarterRest(g, x, y, L) {          // 4분쉼표 (가운데 줄 높이에)
-  g.strokeStyle = '#111'; g.fillStyle = '#111';
-  g.lineWidth = Math.max(1.8, L * 0.185); g.lineCap = 'round'; g.lineJoin = 'round';
-  g.beginPath();
-  g.moveTo(x + L * 0.14, y - L * 1.32);
-  g.lineTo(x - L * 0.16, y - L * 0.60);
-  g.lineTo(x + L * 0.12, y - L * 0.26);
-  g.lineTo(x - L * 0.16, y + L * 0.34);
-  g.bezierCurveTo(x + L * 0.24, y + L * 0.02, x + L * 0.30, y + L * 0.66, x - L * 0.06, y + L * 1.02);
-  g.stroke();
-  g.lineCap = 'butt';
-}
-function dHalfRest(g, x, y, L) {             // 2분쉼표 (3째 줄 위에 얹은 블록)
-  g.fillStyle = '#111';
-  const w = L * 1.10, h = L * 0.44;
-  g.fillRect(x - w / 2, y - h, w, h);
+/* --- 아래 성부 쉼표: 오선 안쪽 아래 성부 자리에 정식 모양으로 --- */
+function dRest(g, kind, x, yTop, L) {
+  g.fillStyle = INK;
+  if (kind === 'h') glyph(g, 'restHalf', x, yTop + 3.0 * L, L, 0.5, 1);      // 아래 성부: 4째 줄에 얹기
+  else if (kind === 'q') glyph(g, 'restQuarter', x, yTop + 2.55 * L, L, 0.5, 0);
+  else if (kind === '8') glyph(g, 'rest8th', x, yTop + 2.60 * L, L, 0.5, 0);
+  else glyph(g, 'rest16th', x, yTop + 2.60 * L, L, 0.5, 0);
 }
 
-/* --- 한 줄(보표 한 단) 그리기 --- */
+/* --- 한 줄(보표 한 단) --- */
 function drawDrumSystem(g, o) {
   const L = o.L, yTop = o.yTop, xL = o.xL, xR = o.xR;
-  const lw = Math.max(1, L * 0.08);
-  g.strokeStyle = '#1c1c1c'; g.lineWidth = lw;
-  for (let k = 0; k < 5; k++) {
-    const y = Math.round(yTop + k * L) + 0.5;
+  const lw = Math.max(1, L * 0.125);
+  const stemW = Math.max(1.2, L * 0.125);
+  const beamTh = L * 0.50, beamTh2 = L * 0.42, beamGap = L * 0.25;
+  const stem1 = L * 0.56;
+  let v1top = 99;                                  // 이 단에서 가장 높은 위 성부 음
+  (o.bars || []).forEach(bar => {
+    ['hh', 'oh', 'th', 'tm', 'sn', 'gh', 'tf'].forEach(k => {
+      if (bar[k] && bar[k].length) v1top = Math.min(v1top, DRUM_Y[k]);
+    });
+  });
+  if (v1top > 90) v1top = 1.5;
+  const beamY1 = yTop + v1top * L - L * 3.45;      // 위 성부 빔 (오선 위)
+  const beamY2 = yTop + L * 3.50 + L * 3.22;      // 아래 성부 빔 (오선 아래)
+
+  g.strokeStyle = INK; g.fillStyle = INK;
+  for (let k = 0; k < 5; k++) {                   // 오선 다섯 줄
+    const y = yTop + k * L;
+    g.lineWidth = lw;
     g.beginPath(); g.moveTo(xL, y); g.lineTo(xR, y); g.stroke();
   }
+  g.lineWidth = Math.max(1.3, L * 0.125);         // 왼쪽 세로줄
+  g.beginPath(); g.moveTo(xL, yTop); g.lineTo(xL, yTop + 4 * L); g.stroke();
+
   let x0 = xL;
-  if (o.clef) {                              // 타악기 보표 기호: 굵은 세로 두 줄
-    const cw = Math.max(2.6, L * 0.26), ch = L * 3.45, cy = yTop + L * 0.28;
-    g.fillStyle = '#111';
-    g.fillRect(xL + L * 0.80, cy, cw, ch);
-    g.fillRect(xL + L * 0.80 + L * 0.62, cy, cw, ch);
-    x0 = xL + L * 1.68;
+  if (o.clef) {                                   // 타악기 보표 기호
+    glyph(g, 'clefPerc', xL + L * 1.00, yTop + 2 * L, L, 0.5, 0.5);
+    x0 = xL + L * 2.15;
   }
-  if (o.ts) {                                // 4/4
-    g.fillStyle = '#111';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '700 ' + Math.round(L * 2.05) + 'px Georgia,"Times New Roman",serif';
-    g.fillText('4', x0 + L * 1.06, yTop + L * 0.88);
-    g.fillText('4', x0 + L * 1.06, yTop + L * 2.88);
-    x0 += L * 1.78;
+  if (o.ts) {                                     // 4/4
+    const cx = x0 + L * 1.00;
+    glyph(g, 'ts4', cx, yTop + 1 * L, L, 0.5, 0.5);
+    glyph(g, 'ts4', cx, yTop + 3 * L, L, 0.5, 0.5);
+    x0 = cx + L * 0.90;
   }
-  const noteL = x0 + ((o.clef || o.ts) ? L * 0.45 : 0);
+  const noteL = x0 + (o.clef || o.ts ? L * 0.55 : 0);
   const barW = (xR - noteL) / o.per;
-  const beamY1 = yTop - L * 2.70;
-  const beamY2 = yTop + L * 5.45;
-  const beamTh = Math.max(3.2, L * 0.245), beamTh2 = Math.max(2.6, L * 0.205);
-  const beamGap = L * 0.50;
 
   o.bars.forEach((bar, bi) => {
     const bx = noteL + bi * barW;
-    const padL = L * 0.72, padR = L * 1.25;
+    const padL = L * (bi === 0 ? 1.15 : 0.82), padR = L * 0.95;
     const st = (barW - padL - padR) / 16;
     const xOf = p => bx + padL + (p + 0.5) * st;
     const yOf = inst => yTop + DRUM_Y[inst] * L;
 
-    /* 마디 번호 — 빔·음표보다 훨씬 위 */
-    g.fillStyle = '#9a9a9a';
+    /* 마디 번호 — 빔보다 위, 작고 차분하게 */
+    g.fillStyle = '#8b8b8b';
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.font = '600 ' + Math.round(L * 1.10) + 'px "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
-    g.fillText(String(o.startNo + bi), bx + L * 0.22, yTop - L * 3.75);
+    g.font = '600 ' + Math.round(L * 0.95) + 'px "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
+    g.fillText(String(o.startNo + bi), bx + L * 0.10, yTop - L * 4.85);
 
-    /* ---- 위 성부 (기둥 위 · 빔) ---- */
+    /* ---- 위 성부 ---- */
     const v1map = new Map();
     const add = (arr, inst) => arr.forEach(p => {
       if (!v1map.has(p)) v1map.set(p, []);
@@ -1466,16 +1553,13 @@ function drawDrumSystem(g, o) {
     });
     add(bar.hh, 'hh'); add(bar.oh, 'oh'); add(bar.sn, 'sn'); add(bar.gh, 'gh');
     add(bar.cr, 'cr'); add(bar.th, 'th'); add(bar.tm, 'tm'); add(bar.tf, 'tf');
-    /* 크래시가 있는 자리는 하이햇을 겹쳐 그리지 않음 */
     v1map.forEach((list, p) => { if (list.indexOf('cr') >= 0) v1map.set(p, list.filter(i => i !== 'hh' && i !== 'oh')); });
     const v1 = [...v1map.entries()].sort((a, b) => a[0] - b[0]).map(([pos, insts]) => ({ pos, insts }));
     const v1pos = v1.map(n => n.pos);
-    const stemUp = L * 0.45;
-    const durOf = pos => {
+    const dur1 = pos => {
       let nx = 16;
       for (const q of v1pos) if (q > pos) { nx = q; break; }
-      const beatEnd = Math.floor(pos / 4) * 4 + 4;
-      return Math.min(nx, beatEnd) - pos;
+      return Math.min(nx, Math.floor(pos / 4) * 4 + 4) - pos;
     };
 
     for (let beat = 0; beat < 16; beat += 4) {
@@ -1484,79 +1568,79 @@ function drawDrumSystem(g, o) {
       grp.forEach(n => n.insts.forEach(inst => {
         const y = yOf(inst);
         dHead(g, inst, xOf(n.pos), y, L);
-        if (inst === 'cr') {                 // 위 덧줄
-          g.strokeStyle = '#1c1c1c'; g.lineWidth = lw;
-          g.beginPath(); g.moveTo(xOf(n.pos) - L * 0.80, Math.round(y) + 0.5);
-          g.lineTo(xOf(n.pos) + L * 0.80, Math.round(y) + 0.5); g.stroke();
+        if (inst === 'cr') {                       // 크래시 아래 덧줄
+          g.strokeStyle = INK; g.lineWidth = lw;
+          g.beginPath(); g.moveTo(xOf(n.pos) - L * 0.72, y + L * 0.5); g.lineTo(xOf(n.pos) + L * 0.72, y + L * 0.5); g.stroke();
         }
       }));
-      const sx = n => xOf(n.pos) + stemUp;
-      g.strokeStyle = '#111'; g.lineWidth = Math.max(1.3, L * 0.10);
+      const stemEnd = beamY1 + beamTh;
+      g.strokeStyle = INK; g.lineWidth = stemW;
       grp.forEach(n => {
+        const x = xOf(n.pos) + stem1;
         const yLow = Math.max(...n.insts.map(inst => yOf(inst)));
-        g.beginPath(); g.moveTo(sx(n), yLow - L * 0.02); g.lineTo(sx(n), beamY1); g.stroke();
+        const crOnly = n.insts.length === 1 && n.insts[0] === 'cr';
+        const end = crOnly ? yLow - L * 2.70 : stemEnd;
+        g.beginPath(); g.moveTo(x, yLow); g.lineTo(x, end); g.stroke();
       });
+      const sx = n => xOf(n.pos) + stem1;
       if (grp.length === 1) {
-        const d = durOf(grp[0].pos);
-        if (d <= 2) dFlag(g, sx(grp[0]), beamY1, d === 1 ? 2 : 1, L, true);
-        if (d === 3) { g.fillStyle = '#111'; g.beginPath(); g.arc(xOf(grp[0].pos) + L * 0.62, yOf(grp[0].insts[0]), Math.max(1.6, L * 0.10), 0, Math.PI * 2); g.fill(); }
+        const d = dur1(grp[0].pos);
+        if (d <= 2) glyph(g, d === 1 ? 'flag16up' : 'flag8up', sx(grp[0]), stemEnd, L, 0, 0);
+        else if (d === 3) glyph(g, 'dot', sx(grp[0]) + L * 1.38, yOf(grp[0].insts[0]), L);
       } else {
-        dBeam(g, sx(grp[0]), sx(grp[grp.length - 1]), beamY1, beamTh);
+        dBeam(g, sx(grp[0]) - stemW * 0.5, sx(grp[grp.length - 1]) + stemW * 0.5, beamY1, beamTh);
         for (let i = 0; i < grp.length - 1; i++) {
           if (grp[i + 1].pos - grp[i].pos === 1) {
-            dBeam(g, sx(grp[i]), sx(grp[i + 1]), beamY1 + beamGap, beamTh2);
+            dBeam(g, sx(grp[i]) - stemW * 0.5, sx(grp[i + 1]) + stemW * 0.5, beamY1 + beamTh + beamGap, beamTh2);
           }
         }
       }
     }
-    /* 위 성부 쉼표 [[자리, 'q'|'h'], ...] */
-    (bar.rests || []).forEach(r => {
-      const pos = r[0], kind = r[1] || 'q';
-      if (kind === 'h') dHalfRest(g, xOf(pos), yTop + L * 2.0, L);
-      else dQuarterRest(g, xOf(pos), yTop + L * 2.0, L);
+
+    /* ---- 아래 성부 (베이스드럼 + 쉼표, 4/4 꽉 차게) ---- */
+    const v2 = bdVoice(bar.bd);
+    const notes2 = v2.filter(e => e.inst);
+    notes2.forEach(n => dHead(g, 'bd', xOf(n.pos), yOf('bd'), L));
+    for (let beat = 0; beat < 16; beat += 4) {
+      const grp = notes2.filter(n => n.pos >= beat && n.pos < beat + 4);
+      if (!grp.length) continue;
+      const stemEnd = beamY2 + beamTh;
+      g.strokeStyle = INK; g.lineWidth = stemW;
+      grp.forEach(n => {
+        const x = xOf(n.pos) - stem1;
+        g.beginPath(); g.moveTo(x, yOf('bd')); g.lineTo(x, stemEnd); g.stroke();
+      });
+      const sx = n => xOf(n.pos) - stem1;
+      if (grp.length === 1) {
+        const d = grp[0].dur;
+        if (d <= 2) glyph(g, d === 1 ? 'flag16dn' : 'flag8dn', sx(grp[0]), stemEnd, L, 0, 1);
+        else if (d === 3) glyph(g, 'dot', sx(grp[0]) - L * 1.38, yOf('bd'), L);
+      } else {
+        dBeam(g, sx(grp[0]) - stemW * 0.5, sx(grp[grp.length - 1]) + stemW * 0.5, beamY2, beamTh);
+        for (let i = 0; i < grp.length - 1; i++) {
+          if (grp[i + 1].pos - grp[i].pos === 1) {
+            dBeam(g, sx(grp[i]) - stemW * 0.5, sx(grp[i + 1]) + stemW * 0.5, beamY2 + beamTh + beamGap, beamTh2);
+          }
+        }
+      }
+    }
+    v2.filter(e => e.rest).forEach(e => {
+      const cx = bx + padL + (e.pos + e.dur / 2) * st - L * 0.20;
+      dRest(g, e.rest, cx, yTop, L);
     });
 
-    /* ---- 아래 성부 (기둥 아래) ---- */
-    const bd = bar.bd;
-    const stemDn = L * 0.45;
-    const bdDur = pos => {
-      let nx = 16;
-      for (const q of bd) if (q > pos) { nx = q; break; }
-      const beatEnd = Math.floor(pos / 4) * 4 + 4;
-      return Math.min(nx, beatEnd) - pos;
-    };
-    for (let beat = 0; beat < 16; beat += 4) {
-      const grp = bd.filter(p => p >= beat && p < beat + 4);
-      if (!grp.length) continue;
-      grp.forEach(p => dHead(g, 'bd', xOf(p), yOf('bd'), L));
-      const sx = p => xOf(p) - stemDn;
-      g.strokeStyle = '#111'; g.lineWidth = Math.max(1.3, L * 0.10);
-      grp.forEach(p => { g.beginPath(); g.moveTo(sx(p), yOf('bd') + L * 0.02); g.lineTo(sx(p), beamY2); g.stroke(); });
-      if (grp.length === 1) {
-        const d = bdDur(grp[0]);
-        if (d <= 2) dFlag(g, sx(grp[0]), beamY2, d === 1 ? 2 : 1, L, false);
-      } else {
-        dBeam(g, sx(grp[0]), sx(grp[grp.length - 1]), beamY2, beamTh);
-        for (let i = 0; i < grp.length - 1; i++) {
-          if (grp[i + 1] - grp[i] === 1) {
-            dBeam(g, sx(grp[i]), sx(grp[i + 1]), beamY2 + beamGap, beamTh2);
-          }
-        }
-      }
-    }
-
     /* ---- 세로줄 ---- */
-    g.strokeStyle = '#1c1c1c'; g.lineWidth = Math.max(1.4, L * 0.10);
-    const bTop = Math.round(yTop) + 0.5, bBot = Math.round(yTop + 4 * L) + 0.5;
+    g.strokeStyle = INK;
+    g.lineWidth = Math.max(1.4, L * 0.125);
+    const bTop = yTop, bBot = yTop + 4 * L;
     if (bi > 0) { g.beginPath(); g.moveTo(bx, bTop); g.lineTo(bx, bBot); g.stroke(); }
     if (bi === o.per - 1) {
       g.beginPath(); g.moveTo(bx + barW, bTop); g.lineTo(bx + barW, bBot); g.stroke();
-      if (o.finalBar) {                        // 끝 세로줄 ||
-        g.lineWidth = Math.max(1.4, L * 0.10);
-        g.beginPath(); g.moveTo(bx + barW - L * 0.95, bTop); g.lineTo(bx + barW - L * 0.95, bBot); g.stroke();
-        g.lineWidth = Math.max(4.2, L * 0.42);
-        g.beginPath(); g.moveTo(bx + barW - L * 0.30, bTop); g.lineTo(bx + barW - L * 0.30, bBot); g.stroke();
-        g.lineWidth = Math.max(1.4, L * 0.10);
+      if (o.finalBar) {
+        g.beginPath(); g.moveTo(bx + barW - L * 0.90, bTop); g.lineTo(bx + barW - L * 0.90, bBot); g.stroke();
+        g.lineWidth = Math.max(4.5, L * 0.46);
+        g.beginPath(); g.moveTo(bx + barW - L * 0.28, bTop); g.lineTo(bx + barW - L * 0.28, bBot); g.stroke();
+        g.lineWidth = Math.max(1.4, L * 0.125);
       }
     }
   });
@@ -1565,6 +1649,7 @@ function drawDrumSystem(g, o) {
 /* ---------- 4쪽 악보 만들기 ---------- */
 function buildSamplePages() {
   const W = 1240, H = 1754;
+  const NR = '"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
 
   /* 1쪽 — 기본 8비트 16마디 (마지막 한 마디만 가벼운 8분 스네어 필인) */
   const P1 = [];
@@ -1585,45 +1670,39 @@ function buildSamplePages() {
   for (let i = 0; i < 3; i++) P2.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 4, 8, 12] }));
   P2.push(drumBar({ hh: [0, 2, 4, 6], sn: [8, 10], th: [12], tm: [14], tf: [15], bd: [0, 8] }));
 
-  /* 3쪽 — 16분 하이햇 · 고스트 노트 · 크래시 16마디 */
+  /* 3쪽 — 16분 하이햇 · 고스트 노트 · 크래시 12마디 */
   const P3 = [];
   P3.push(drumBar({ cr: [0], hh: H16.filter(p => p !== 0), sn: [4, 12], bd: [0, 8] }));
   for (let i = 0; i < 3; i++) P3.push(drumBar({ hh: H16, sn: [4, 12], bd: [0, 8] }));
   P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [3, 7, 11, 15], bd: [0, 8] }));
   P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [7, 15], bd: [0, 8] }));
   P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [3, 7, 15], bd: [0, 6, 8] }));
-  P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [7, 11, 15], bd: [0, 8, 14] }));
   P3.push(drumBar({ cr: [0], hh: H16.filter(p => p !== 0), sn: [4, 12], gh: [15], bd: [0, 8] }));
-  for (let i = 0; i < 3; i++) P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [15], bd: [0, 6, 8] }));
+  P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [15], bd: [0, 6, 8] }));
   P3.push(drumBar({ cr: [0], hh: H16.filter(p => p !== 0), sn: [4, 12], bd: [0, 8] }));
   P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [3, 15], bd: [0, 6, 8] }));
-  P3.push(drumBar({ hh: H16, sn: [4, 12], gh: [7, 15], bd: [0, 8, 10] }));
   P3.push(drumBar({ hh: H16.filter(p => p < 8), sn: [8, 9, 10, 11], th: [12, 13], tm: [14], tf: [15], bd: [0, 8] }));
 
-  /* 4쪽 — 필인 & 엔딩 16마디 */
+  /* 4쪽 — 필인 & 엔딩 12마디 */
   const P4 = [];
-  P4.push(drumBar({ sn: H16, bd: [0, 8] }));                                                   // 1
+  P4.push(drumBar({ sn: H16, bd: [0, 8] }));                                                    // 1
   P4.push(drumBar({ sn: [0, 1, 2, 3], th: [4, 5, 6, 7], tm: [8, 9, 10, 11], tf: [12, 13, 14, 15], bd: [0, 8] })); // 2
   P4.push(drumBar({ cr: [0], hh: HH8.filter(p => p !== 0), sn: [4, 12], bd: [0, 8] }));         // 3 그루브
   P4.push(drumBar({ sn: [0, 2, 4, 6], th: [8, 9], tm: [10, 11], tf: [12, 13, 14, 15], bd: [0, 8] })); // 4
   P4.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 6, 8] }));                                    // 5 그루브
-  P4.push(drumBar({ sn: H16, bd: [0, 8] }));                                                    // 6
-  P4.push(drumBar({ cr: [0], hh: HH8.filter(p => p !== 0), sn: [4, 12], bd: [0, 8, 10] }));     // 7
-  P4.push(drumBar({ sn: [0, 1, 12, 13, 14, 15], th: [2, 3, 10, 11], tm: [4, 5, 8, 9], tf: [6, 7], bd: [0, 8] })); // 8
-  P4.push(drumBar({ tf: [0, 1], tm: [2, 3], th: [4, 5], sn: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], bd: [0, 8] })); // 9
-  P4.push(drumBar({ tf: [0, 1, 2, 3], tm: [4, 5, 6, 7], th: [8, 9, 10, 11], sn: [12, 13, 14, 15], bd: [0, 8] })); // 10
-  P4.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 8, 10] }));                                   // 11
-  P4.push(drumBar({ sn: [0, 1, 2, 3], th: [4, 5, 6, 7], tm: [8, 9, 10, 11], sn: [12, 13, 14, 15], bd: [0, 8] })); // 12
-  P4.push(drumBar({ cr: [0], hh: HH8.filter(p => p !== 0), sn: [4, 12], bd: [0, 8] }));         // 13
-  P4.push(drumBar({ sn: H16, bd: [0, 8] }));                                                    // 14
-  P4.push(drumBar({ sn: [0, 2, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15], bd: [0, 8] }));             // 15 롤
-  P4.push(drumBar({ cr: [0], bd: [0], rests: [[4, 'q'], [11, 'h']] }));                          // 16 엔딩 크래시+킥
+  P4.push(drumBar({ sn: [0, 1, 12, 13, 14, 15], th: [2, 3, 10, 11], tm: [4, 5, 8, 9], tf: [6, 7], bd: [0, 8] })); // 6
+  P4.push(drumBar({ tf: [0, 1], tm: [2, 3], th: [4, 5], sn: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], bd: [0, 8] })); // 7
+  P4.push(drumBar({ tf: [0, 1, 2, 3], tm: [4, 5, 6, 7], th: [8, 9, 10, 11], sn: [12, 13, 14, 15], bd: [0, 8] })); // 8
+  P4.push(drumBar({ hh: HH8, sn: [4, 12], bd: [0, 8, 10] }));                                   // 9 그루브
+  P4.push(drumBar({ sn: [0, 1, 2, 3], th: [4, 5, 6, 7], tm: [8, 9, 10, 11], sn: [12, 13, 14, 15], bd: [0, 8] })); // 10
+  P4.push(drumBar({ sn: [0, 2, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15], bd: [0, 8] }));             // 11 롤
+  P4.push(drumBar({ cr: [0], bd: [0] }));                                                       // 12 엔딩 크래시+킥
 
   const SPEC = [
-    { title: '기본 8비트', desc: '하이햇 8분 · 스네어 2·4박 · 베이스드럼 1·3박', bars: P1, per: 4, L: 16, top: 402, gap: 348 },
-    { title: '8비트 변형과 오픈 하이햇', desc: '베이스드럼 자리 바꾸기 · 오픈 하이햇 o', bars: P2, per: 4, L: 16, top: 402, gap: 348 },
-    { title: '16분음표 하이햇과 고스트 노트', desc: '16분 하이햇 · 고스트 노트 ( ) · 크래시 심벌', bars: P3, per: 2, L: 13.2, top: 306, gap: 172 },
-    { title: '필인과 엔딩', desc: '16분음표 4연음 RLRL · 스네어→하이탐→미드탐→플로어탐 · 크래시 엔딩', bars: P4, per: 2, L: 13.2, top: 306, gap: 172 }
+    { title: '기본 8비트', desc: '하이햇 8분 · 스네어 2·4박 · 베이스드럼 1·3박', bars: P1, per: 4, L: 16, top: 400, gap: 250 },
+    { title: '8비트 변형과 오픈 하이햇', desc: '베이스드럼 자리 바꾸기 · 오픈 하이햇 o', bars: P2, per: 4, L: 16, top: 400, gap: 250 },
+    { title: '16분음표 하이햇과 고스트 노트', desc: '16분 하이햇 · 고스트 노트 ( ) · 크래시 심벌', bars: P3, per: 2, L: 15, top: 380, gap: 200 },
+    { title: '필인과 엔딩', desc: '16분음표 4연음 RLRL · 스네어→하이탐→미드탐→플로어탐 · 크래시 엔딩', bars: P4, per: 2, L: 15, top: 380, gap: 200 }
   ];
 
   const out = [];
@@ -1633,21 +1712,29 @@ function buildSamplePages() {
     const g = c.getContext('2d', { alpha: false });
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.fillStyle = '#141414';
-    g.font = '700 42px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-    g.fillText('연습용 드럼 악보', 100, 118);
-    g.font = '500 23px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-    g.fillStyle = '#3a3a3a';
-    g.fillText((p + 1) + '. ' + sp.title + ' — ' + sp.desc, 100, 160);
+
+    g.fillStyle = '#111';
+    g.font = '700 44px ' + NR;
+    g.fillText('연습용 드럼 악보', 100, 122);
+    g.fillStyle = '#3b3b3b';
+    g.font = '500 22px ' + NR;
+    g.fillText((p + 1) + '. ' + sp.title + ' — ' + sp.desc, 100, 166);
+
     g.textAlign = 'right';
-    g.fillStyle = '#141414';
-    g.font = '700 27px "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
-    g.fillText('BPM 100', 1140, 110);
-    g.fillText('4 / 4', 1140, 147);
+    g.fillStyle = '#111';
+    g.font = '700 26px ' + NR;
+    g.fillText('BPM 100', 1140, 112);
+    g.font = '600 21px ' + NR;
+    g.fillStyle = '#3b3b3b';
+    g.fillText('4 / 4', 1140, 150);
     g.textAlign = 'left';
-    g.fillStyle = '#8f8f8f';
-    g.font = '400 17px "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
-    g.fillText('타악기 보표 · 위 성부 = 하이햇·스네어·탐(기둥 위) · 아래 성부 = 베이스드럼(기둥 아래)', 100, 208);
+
+    g.fillStyle = '#8b8b8b';
+    g.font = '400 17px ' + NR;
+    g.fillText('타악기 보표 · 위 성부 = 하이햇·스네어·탐(기둥 위) · 아래 성부 = 베이스드럼과 쉼표(기둥 아래)', 100, 212);
+
+    g.strokeStyle = '#e6e6e6'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(100, 244); g.lineTo(1140, 244); g.stroke();
 
     const xL = 100, xR = 1140;
     const systems = Math.ceil(sp.bars.length / sp.per);
@@ -1662,7 +1749,7 @@ function buildSamplePages() {
 
     g.strokeStyle = '#dcdcdc'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(100, 1650); g.lineTo(1140, 1650); g.stroke();
-    g.fillStyle = '#8a8a8a'; g.font = '400 19px "Malgun Gothic",system-ui,sans-serif';
+    g.fillStyle = '#8a8a8a'; g.font = '400 19px ' + NR;
     g.textAlign = 'left'; g.fillText('음악교사 이상미 · 연주 연습용 샘플 악보', 100, 1692);
     g.textAlign = 'right'; g.fillText((p + 1) + ' / 4', 1140, 1692);
     out.push({ canvas: c, w: W, h: H });
@@ -1750,6 +1837,8 @@ function setPages(list, key, label) {
   S.loopTo = hadProfile ? clamp(S.loopTo == null ? pages.length - 1 : S.loopTo, 0, pages.length - 1) : pages.length - 1;
   if (S.loopTo < S.loopFrom) S.loopTo = S.loopFrom;
   computeTimings();
+  if (S.accFit) setTimeout(() => applyAccFit(true), 60);
+  syncAccFitUI();
   buildPageList(); buildLoopSelects(); syncUI();
   cur = 0; play.elapsed = 0; play.state = 'idle';
   shownKey = '';
@@ -1790,7 +1879,7 @@ async function loadFiles(fileList) {
 function updateFileInfo() {
   const n = pages.length;
   $('#fileInfo').innerHTML = sourceKey === 'sample'
-    ? '지금은 <b>샘플 악보</b>(4쪽 · 64마디)입니다. 연주해 보고, 내 PDF로 바꿔 보세요.'
+    ? '지금은 <b>샘플 악보</b>(4쪽 · 56마디)입니다. 연주해 보고, 내 PDF로 바꿔 보세요.'
     : '<b>' + escapeHtml(sourceLabel) + '</b> · ' + n + '쪽';
 }
 function escapeHtml(s) {
@@ -1804,14 +1893,26 @@ function insets() {
   const pb = (idle ? cueEl.offsetHeight : foot.offsetHeight) + 6;
   return { pt, pb };
 }
+/* 가로 맞춤: 화면 가로 폭을 꽉 채우고 세로로 넘겨 봅니다.
+   'auto'는 가로 화면(폰을 눕혔을 때)에서 자동으로 켜집니다. */
+function fitWidthOn() {
+  if (S.fit === 'width') return true;
+  if (S.fit === 'page') return false;
+  return window.innerWidth > window.innerHeight;
+}
 function layout() {
   if (!pages.length) return;
   const { pt, pb } = insets();
-  const availW = Math.max(80, stage.clientWidth - 24);
+  const land = window.innerWidth > window.innerHeight;
+  const sidePadding = land ? 6 : 12;
+  const availW = Math.max(80, stage.clientWidth - sidePadding * 2);
   const availH = Math.max(80, stage.clientHeight - pt - pb);
   const ref = pages[0];
+  const fw = fitWidthOn();
   let s;
-  if (S.mode === 'scroll') s = Math.min(availW / ref.w, availH / ref.h);
+  if (fw && S.mode === 'page' && S.view === 2) s = (availW - 12) / 2 / ref.w;
+  else if (fw) s = availW / ref.w;
+  else if (S.mode === 'scroll') s = Math.min(availW / ref.w, availH / ref.h);
   else if (S.view === 2) s = Math.min((availW - 16) / 2 / ref.w, availH / ref.h);
   else s = Math.min(availW / ref.w, availH / ref.h);
   s *= S.zoom;
@@ -1821,17 +1922,23 @@ function layout() {
     p.canvas.style.height = (p.h * s).toFixed(2) + 'px';
   });
   col.style.top = pt + 'px';
-  if (S.mode === 'page') {
+  if (S.mode === 'page' && !(fw && ref.h * s > availH)) {
     col.style.bottom = pb + 'px';
     col.style.paddingTop = '0px';
   } else {
-    col.style.bottom = 'auto';
+    col.style.bottom = 'auto';           // 위에서부터 보여 주고 손가락으로 내려 봅니다
     col.style.paddingTop = '0px';
   }
   panMax.x = Math.max(0, (ref.w * s - availW) / 2);
-  panMax.y = Math.max(0, (ref.h * s - availH) / 2);
+  if (fw && S.mode === 'page' && ref.h * s > availH) {
+    panMax.y = ref.h * s - availH;       // 0 = 맨 위, -panMax.y = 맨 아래
+    panMin.y = -panMax.y;
+  } else {
+    panMax.y = Math.max(0, (ref.h * s - availH) / 2);
+    panMin.y = -panMax.y;
+  }
   pan.x = clamp(pan.x, -panMax.x, panMax.x);
-  pan.y = clamp(pan.y, -panMax.y, panMax.y);
+  pan.y = clamp(pan.y, panMin.y, panMax.y);
   measureScroll(availH);
   applyScroll();
   placeAcc();
@@ -1845,14 +1952,25 @@ function measureScroll(availH) {
   const T = Math.max(0.001, totalTime());
   baseSpeed = maxOff / T;
 }
+/* 기기 픽셀에 딱 맞춰 옮깁니다. 소수점 위치로 매 프레임 다시 그리면
+   얇은 오선이 아른거리므로(서브픽셀 재표본화) 정수 픽셀 단위로만 움직입니다. */
+let scrollShown = null;
+function pxSnap(v) {
+  const dpr = window.devicePixelRatio || 1;
+  return Math.round(v * dpr) / dpr;
+}
 function applyScroll() {
   if (S.mode !== 'scroll') { applyPan(); return; }
-  col.style.transform = 'translate3d(0,' + (-scrollOff).toFixed(1) + 'px,0)';
+  const y = pxSnap(scrollOff);
+  if (y === scrollShown) return;
+  scrollShown = y;
+  col.style.transform = 'translate3d(0,' + (-y) + 'px,0)';
 }
 function applyPan() {
   if (S.mode !== 'page') return;
-  col.style.transform = (pan.x || pan.y)
-    ? 'translate3d(' + pan.x.toFixed(1) + 'px,' + pan.y.toFixed(1) + 'px,0)' : 'none';
+  const x = pxSnap(pan.x), y = pxSnap(pan.y);
+  col.style.transform = (x || y)
+    ? 'translate3d(' + x + 'px,' + y + 'px,0)' : 'none';
 }
 
 /* ================= 그리기 ================= */
@@ -1875,6 +1993,7 @@ function syncSheets(al) {
   });
   pan.x = 0; pan.y = 0; applyPan();
 }
+let _pgHtml = '', _clkTxt = '', _cuePct = -1;
 function render(el) {
   const n = pages.length;
   if (!n) return;
@@ -1890,7 +2009,8 @@ function render(el) {
   const endT = timings[endIdx];
   const segDur = Math.max(0.01, endT - segStart);
   const prog = clamp((el - segStart) / segDur, 0, 1);
-  cueFill.style.width = (prog * 100).toFixed(2) + '%';
+  const cuePct = Math.round(prog * 1000) / 10;
+  if (cuePct !== _cuePct) { _cuePct = cuePct; cueFill.style.width = cuePct + '%'; }
 
   const remain = endT - el;
   const warn = play.state === 'playing' && S.cue > 0 && remain <= S.cue && remain > 0.05 && endIdx < n;
@@ -1901,16 +2021,16 @@ function render(el) {
   } else cueTxt.classList.remove('on');
 
   const cur1 = idx + 1;
-  pgNow.innerHTML = cur1 + '<small> / ' + n + '쪽</small>';
-  if (play.state === 'playing' || play.state === 'countin') {
-    clockEl.textContent = '다음 넘김 ' + (remain > 0 ? (remain >= 10 ? Math.ceil(remain) : remain.toFixed(1)) : '0') + '초';
-  } else {
-    clockEl.textContent = '전체 ' + mmss(totalTime());
-  }
+  const pgHtml = cur1 + '<small> / ' + n + '쪽</small>';
+  if (pgHtml !== _pgHtml) { _pgHtml = pgHtml; pgNow.innerHTML = pgHtml; }
+  const clkTxt = (play.state === 'playing' || play.state === 'countin')
+    ? '다음 넘김 ' + (remain > 0 ? (remain >= 10 ? Math.ceil(remain) : remain.toFixed(1)) : '0') + '초'
+    : '전체 ' + mmss(totalTime());
+  if (clkTxt !== _clkTxt) { _clkTxt = clkTxt; clockEl.textContent = clkTxt; }
 
   if (S.mode === 'scroll') {
     const off = clamp(el * baseSpeed * S.scrollMul, 0, maxOff);
-    if (Math.abs(off - scrollOff) > 0.4) { scrollOff = off; applyScroll(); }
+    if (Math.abs(off - scrollOff) > 0.01) { scrollOff = off; applyScroll(); }
   }
 }
 function mmss(t) {
@@ -2207,6 +2327,7 @@ function syncUI() {
   document.body.classList.toggle('view2', S.view === 2);
   $$('#segMode button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
   $$('#segView button').forEach(b => b.classList.toggle('on', Number(b.dataset.view) === S.view));
+  $$('#segFit button').forEach(b => b.classList.toggle('on', b.dataset.fit === S.fit));
   $$('#segNight button').forEach(b => b.classList.toggle('on', (b.dataset.night === '1') === !!S.night));
   $('#bpm').value = S.bpm;
   $('#ts').value = S.ts;
@@ -2251,6 +2372,80 @@ function buildLoopSelects() {
   f.value = String(clamp(S.loopFrom, 0, Math.max(0, pages.length - 1)));
   t.value = String(clamp(S.loopTo, 0, Math.max(0, pages.length - 1)));
 }
+/* ================= 반주 길이에 맞추기 ================= */
+/* 지금 재생에 쓰는 반주(YouTube 또는 MR)에서 실제로 악보와 함께 흐르는 길이를 잽니다. */
+/* 반주 전체 길이 · 시작 위치 · 싱크(+)에서 실제 연주 길이를 계산합니다. */
+function accLenFrom(rawDur, startSec, syncSec) {
+  const d = Number(rawDur) || 0;
+  if (!(d > 0)) return 0;
+  const v = d - Math.max(0, Number(startSec) || 0) - Math.max(0, Number(syncSec) || 0);
+  return v > 5 ? Math.round(v * 10) / 10 : 0;
+}
+function accRaw() {
+  const mrD = (mrEl && isFinite(mrEl.duration) && mrEl.duration > 0) ? mrEl.duration : 0;
+  let ytD = 0;
+  try {
+    if (ytReady && ytPlayer && typeof ytPlayer.getDuration === 'function') ytD = ytPlayer.getDuration() || 0;
+  } catch (e) { ytD = 0; }
+  if (mrD) return { raw: mrD, kind: 'MR', start: accStartSec('mr') };
+  if (ytD) return { raw: ytD, kind: 'YouTube', start: accStartSec('yt') };
+  return null;
+}
+function accLength() {
+  const a = accRaw();
+  if (!a) return null;
+  const dur = accLenFrom(a.raw, a.start, syncOff());
+  return dur > 0 ? { dur, kind: a.kind, raw: a.raw, start: a.start } : null;
+}
+function naturalTotal() {
+  const keep = fitMul;
+  fitMul = 1;
+  computeTimings();
+  const t = totalTime();
+  fitMul = keep;
+  computeTimings();
+  return t;
+}
+function applyAccFit(on) {
+  if (on != null) S.accFit = !!on;
+  if (!S.accFit) {
+    fitMul = 1;
+    computeTimings();
+    refreshTiming();
+    return true;
+  }
+  const a = accLength();
+  if (!a) {
+    S.accFit = false; fitMul = 1;
+    computeTimings(); refreshTiming(); syncAccFitUI();
+    toast('반주 길이를 아직 읽지 못했습니다. 유튜브나 MR을 먼저 연결해 주세요.');
+    return false;
+  }
+  const nat = naturalTotal();          // 원래 BPM일 때 악보 전체 길이
+  fitMul = (nat > 0 && a.dur > 0) ? (nat / a.dur) : 1;
+  computeTimings();
+  refreshTiming();
+  syncAccFitUI();
+  return true;
+}
+function effBpm() { return Math.round(S.bpm * fitMul * 10) / 10; }
+function startSecOf(kind) { return accStartSec(kind); }
+function syncAccFitUI() {
+  const btn = $('#accFit'); if (!btn) return;
+  const a = accLength();
+  btn.classList.toggle('on', !!S.accFit);
+  btn.textContent = S.accFit ? '🎵 반주 길이에 맞추는 중' : '🎵 반주 길이에 맞추기';
+  const info = $('#accFitInfo');
+  if (!info) return;
+  if (S.accFit && a) {
+    info.innerHTML = '<b>반주 남은 길이(' + mmss(a.dur) + ')에 맞춰 자동 조절 중</b> · 실효 BPM ' + effBpm() + ' · 악보 전체 ' + mmss(totalTime());
+  } else if (a) {
+    info.innerHTML = '반주 길이 ' + mmss(a.dur) + ' (' + a.kind + ' 시작 ' + mmss(a.kind === 'MR' ? accStartSec('mr') : accStartSec('yt')) + ') · 악보 연주 ' + mmss(totalTime());
+  } else {
+    info.textContent = '유튜브나 MR 반주를 연결하면 남은 길이를 읽어 악보 전체 시간을 맞춥니다.';
+  }
+}
+
 function refreshTiming() {
   computeTimings();
   buildPageList();
@@ -2274,6 +2469,7 @@ function setBpm(v) {
   const oldDur = Math.max(0.01, (old[idx + 1] || old[idx] + 1) - old[idx]);
   const frac = clamp((at - old[idx]) / oldDur, 0, 1);
   S.bpm = v;
+  if (S.accFit) { S.accFit = false; fitMul = 1; }
   computeTimings();
   const newDur = Math.max(0.01, timings[idx + 1] - timings[idx]);
   const ne = timings[idx] + frac * newDur;
@@ -2298,10 +2494,11 @@ function profileSubset() {
   return { bpm: S.bpm, ts: S.ts, compound: S.compound, bars: S.bars,
     pageBars: S.pageBars, pageSecs: S.pageSecs, cue: S.cue, loop: S.loop,
     loopFrom: S.loopFrom, loopTo: S.loopTo, ytUrl: ACC.url,
-    ytStartSec: S.ytStartSec, mrStartSec: S.mrStartSec, syncOffsetSec: S.syncOffsetSec };
+    ytStartSec: S.ytStartSec, mrStartSec: S.mrStartSec, syncOffsetSec: S.syncOffsetSec,
+    accFit: S.accFit };
 }
 function globalSubset() {
-  return { mode: S.mode, view: S.view, zoom: S.zoom, night: S.night,
+  return { mode: S.mode, view: S.view, zoom: S.zoom, night: S.night, fit: S.fit,
     countIn: S.countIn, metro: S.metro, scrollMul: S.scrollMul, keepAwake: S.keepAwake,
     acc: { url: ACC.url, syncYT: ACC.syncYT, syncMR: ACC.syncMR, volYT: ACC.volYT,
       volMR: ACC.volMR, volMetro: ACC.volMetro, out: ACC.out,
@@ -2426,6 +2623,16 @@ function setView(v) {
   render(play.state === 'playing' ? currentElapsed() : play.elapsed);
   saveProfile();
 }
+$('#segFit').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.fit = b.dataset.fit;
+  syncUI();
+  pan.x = 0; pan.y = 0;
+  layout();
+  render(play.state === 'playing' ? currentElapsed() : play.elapsed);
+  saveProfile();
+  if (S.fit === 'width') toast('가로 맞춤 — 악보가 화면 폭에 꽉 차게 보입니다.');
+});
 $('#segNight').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   setNight(b.dataset.night === '1');
@@ -2575,7 +2782,7 @@ stage.addEventListener('pointermove', e => {
       render(play.elapsed);
     } else {
       pan.x = clamp(ptr.pan0.x + dx, -panMax.x, panMax.x);
-      pan.y = clamp(ptr.pan0.y + dy, -panMax.y, panMax.y);
+      pan.y = clamp(ptr.pan0.y + dy, panMin.y, panMax.y);
       applyPan();
     }
   }
@@ -2665,6 +2872,14 @@ function initOffline() {
   setTimeout(() => { askOfflineStatus(); offlineTxt(); }, 2500);
 }
 
+/* 상단 배지 날짜 */
+(function badgeDate() {
+  const el = document.getElementById('buildDate');
+  if (el) el.textContent = STAND_BUILD_DATE;
+  const b = document.getElementById('authorBadge');
+  if (b) b.title = '음악교사 이상미 · ' + STAND_BUILD_DATE + ' 업데이트';
+})();
+
 /* ================= 시작 ================= */
 (function init() {
   document.body.classList.add('mode-page');
@@ -2691,7 +2906,9 @@ function initOffline() {
     nudgeSync, setSyncOffset, updateStartUI,
     get plans() { return { yt: ytPlan, mr: mrPlan }; },
     pauseAcc, fireClick, elClick,
-    offlineTxt, askOfflineStatus, get offlineReport() { return offlineReport; }
+    offlineTxt, askOfflineStatus, get offlineReport() { return offlineReport; },
+    applyAccFit, accLength, accLenFrom, syncAccFitUI, effBpm, get fitMul() { return fitMul; },
+    get scrollInfo() { return { totalH, maxOff, baseSpeed, scrollOff, fitScale }; }
   };
 })();
 </script>
