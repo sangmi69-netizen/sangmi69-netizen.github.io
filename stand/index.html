@@ -51,22 +51,6 @@ body.night .sheet{background:#0f1115;box-shadow:0 3px 12px rgba(0,0,0,.6),0 22px
 body.night .sheet canvas{filter:invert(.9) hue-rotate(180deg) saturate(.9) contrast(1.04)}
 .sheet.turnin{animation:turnin .26s cubic-bezier(.2,.7,.25,1) both}
 @keyframes turnin{from{opacity:.25;transform:translateX(16px)}to{opacity:1;transform:none}}
-/* ---------- 🟨 메트로놈 마디 표시 (연노란 오버레이) ---------- */
-.sheet .bh{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
-  transition:opacity .16s linear}
-.sheet .bh.on{opacity:1}
-.sheet .bh i{position:absolute;left:0;top:0;width:0;height:0;border-radius:5px;
-  background:rgba(254,240,138,.40);border:1.5px solid rgba(224,172,26,.55);
-  box-shadow:0 0 0 1.5px rgba(255,238,130,.30),0 2px 12px rgba(250,204,21,.22);
-  transition:left .14s linear,top .14s linear,width .14s linear,height .14s linear}
-body.night .sheet .bh i{background:rgba(250,214,80,.26);border-color:rgba(250,204,21,.62);
-  box-shadow:0 0 0 1.5px rgba(250,204,21,.24),0 2px 14px rgba(250,204,21,.30)}
-body.bar-cal #stage{cursor:crosshair}
-#calHud{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);
-  z-index:88;display:none;align-items:center;gap:7px;background:rgba(20,22,24,.9);color:#fef08a;
-  padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:800;pointer-events:none;
-  box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw}
-body.bar-cal #calHud{display:flex}
 
 /* ---------- 위 막대 ---------- */
 #bar{position:fixed;left:0;right:0;top:0;z-index:30;display:flex;align-items:center;gap:8px;
@@ -253,14 +237,6 @@ body.panel-open #panel{transform:none}
   text-align:center;font-size:13px;font-variant-numeric:tabular-nums;padding:0 4px}
 .prow .pu{font-size:11px;color:var(--dim)}
 #fileInfo{margin:8px 0 0;font-size:12px;color:var(--dim);line-height:1.5;word-break:break-all}
-/* 메트로놈 마디 표시 — 좁은 화면에서도 숫자 칸이 넘치지 않게 */
-#panel .barrow{display:grid;gap:7px;margin:0 0 7px}
-#panel .barrow.two{grid-template-columns:1fr 1fr}
-#panel .barrow.three{grid-template-columns:1fr 1fr 1fr}
-#panel .barrow label{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;color:var(--dim);font-weight:600}
-#panel .barrow span{flex:0 0 auto;white-space:nowrap}
-#panel .barrow input{flex:1;min-width:0;width:100%;height:34px;border-radius:9px;border:1px solid var(--line);
-  background:rgba(127,127,127,.07);padding:0 6px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:700px){
   #panel{top:auto;left:0;right:0;bottom:0;width:100%;height:min(76vh,640px);
     border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;
@@ -678,9 +654,6 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
 <!-- 🎙️ 툴바가 접혔을 때도 보이는 음성 상태 -->
 <div id="vHud" aria-hidden="true"><i></i><b id="vHudT">듣는 중</b></div>
 
-<!-- 🟨 마디 칸 맞추기 안내 -->
-<div id="calHud" aria-live="polite"><span>🟨</span><b id="calHudT">악보의 첫 마디 왼쪽 위를 탭하세요</b></div>
-
 <!-- 😮 고개 까딱 미리보기 (거울 반전) -->
 <div id="headBox" aria-hidden="true">
   <video id="headVid" playsinline muted autoplay></video>
@@ -765,23 +738,6 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
         <label class="fld sm"><span>까지</span><select id="loopTo"></select></label>
       </div>
       <label class="chk"><input id="keepAwake" type="checkbox" checked><span>화면 꺼짐 방지</span></label>
-    </section>
-
-    <section>
-      <h3>메트로놈 마디 표시</h3>
-      <label class="chk"><input id="barShow" type="checkbox" checked><span>지금 마디를 연노란색으로 표시</span></label>
-      <div class="subh"><span>PDF·사진 악보 칸 맞추기</span><small>한 쪽 = 줄 × 줄당 마디</small></div>
-      <div class="barrow two">
-        <label><span>줄</span><input id="barRows" type="number" min="1" max="30" step="1" value="4"></label>
-        <label><span>마디</span><input id="barPer" type="number" min="1" max="24" step="1" value="4"></label>
-      </div>
-      <div class="barrow three">
-        <label><span>위</span><input id="barMT" type="number" min="0" max="40" step="1" value="10"></label>
-        <label><span>옆</span><input id="barMX" type="number" min="0" max="40" step="1" value="6"></label>
-        <label><span>아래</span><input id="barMB" type="number" min="0" max="40" step="1" value="9"></label>
-      </div>
-      <button class="btn ghost wide" id="barTap" style="margin-top:8px">악보에서 두 번 탭해 칸 맞추기</button>
-      <p class="hint">아래 <b>M</b> 단추로 메트로놈을 켜고 재생하면 지금 마디가 연노란색으로 따라갑니다. 내장 샘플 악보는 그려진 마디에 정확히 맞고, PDF·사진 악보는 위 <b>줄·마디</b>와 여백(%)으로 칸을 나눕니다. 칸이 어긋나면 <b>두 번 탭해 칸 맞추기</b>로 그 쪽 첫 마디 왼쪽 위와 마지막 마디 오른쪽 아래를 차례로 탭하세요.</p>
     </section>
 
     <section>
@@ -979,7 +935,6 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
           <div><b>음성·고개는 따로따로</b><span>둘은 각각 독립된 단추입니다. 음성만, 고개만, 둘 다, 둘 다 끄기(터치·페달만) 중에 골라 쓰세요. 둘 다 음악은 멈추지 않고 악보만 넘기며, 켜는 동안에는 수동 넘김으로 바뀝니다. 자동 넘김을 다시 켜면 둘 다 꺼집니다.</span></div>
           <div><b>카운트인</b><span>1마디·2마디를 세고 시작합니다. 반주가 있어도 카운트인은 들립니다.</span></div>
           <div><b>메트로놈</b><span>아래 <b>M</b> 버튼으로 켜고 끕니다. 아이폰이 무음 모드면 출력을 ‘무음 모드 대비’로 바꾸세요.</span></div>
-          <div><b>🟨 마디 표시</b><span>메트로놈을 켜고 재생하면 지금 치는 마디가 악보 위에 <b>연노란색</b>으로 표시되고, 박자에 맞춰 다음 마디로 넘어갑니다. 내장 샘플 악보는 그려진 마디에 정확히 맞고, PDF·사진 악보는 <b>설정 › 메트로놈 마디 표시</b>에서 줄 수·줄당 마디·여백을 맞춰 주세요. 어긋나면 <b>두 번 탭해 칸 맞추기</b>로 첫 마디와 마지막 마디를 찍으면 됩니다.</span></div>
           <div><b>연속 스크롤</b><span>쪽을 넘기는 대신 악보가 위에서 아래로 흐릅니다. 속도 0.3~2.5배, 손가락으로 밀어 위치를 옮길 수 있습니다.</span></div>
           <div><b>반복 구간(루프)</b><span>부터~까지 쪽을 정하면 그 구간만 계속 돌립니다. 어려운 곳 집중 연습에 좋습니다.</span></div>
           <div><b>2쪽 나란히</b><span>태블릿이나 넓은 화면에서 두 쪽을 한 번에 봅니다.</span></div>
@@ -1081,15 +1036,13 @@ const DEF = {
   bars: 16, pageBars: {}, pageSecs: {}, pageTimestamps: {},
   cue: 3, countIn: 1, metro: false, scrollMul: 1,
   loop: false, loopFrom: 0, loopTo: 0, keepAwake: true, manual: false,
-  barShow: true, barRows: 4, barPer: 4, barMT: 10, barMX: 6, barMB: 9, barCal: null,
   ytStartSec: 0, mrStartSec: 0, syncOffsetSec: 0, accFit: false
 };
 const S = Object.assign({}, DEF);
 S.pageBars = {}; S.pageSecs = {}; S.pageTimestamps = {};
 
-let pages = [];          // {canvas, w, h, barBoxes?}
+let pages = [];          // {canvas, w, h}
 let sheetEls = [];
-let bhEls = [];          // 쪽마다 하나씩: 🟨 마디 표시 오버레이
 let timings = [0];       // 누적 시작 시각(초), 길이 pages.length+1
 let cur = 0;
 let sourceKey = '';
@@ -1987,131 +1940,6 @@ function spreadEnd(al) {
   return Math.min(pages.length, al + 1);
 }
 
-/* ================= 🟨 메트로놈 마디 표시 =================
-   메트로놈이 켜진 채 연주하는 동안, 지금 치는 마디를 연노란 상자로 덮어
-   눈으로 박자를 따라갈 수 있게 합니다.
-   · 내장 샘플 악보: 그릴 때 저장해 둔 실제 마디 좌표(p.barBoxes)로 오선·기둥에 딱 맞춤
-   · PDF·사진 악보: 그 쪽의 ‘줄 수 × 줄당 마디’로 균등한 칸을 계산(설정에서 조절, 두 번 탭으로 보정)
-   악보는 캔버스 그대로 두고 그 위 오버레이(DOM)만 움직이므로 화면이 깜박이지 않습니다. */
-function barsDrawnOn(i) {
-  const p = pages[i];
-  if (p && p.barBoxes && p.barBoxes.length) return p.barBoxes.length;
-  return Math.max(1, Math.round(S.barRows) * Math.round(S.barPer));
-}
-function barGridRect(p) {
-  const cal = S.barCal;
-  if (cal && ['x0', 'y0', 'x1', 'y1'].every(k => isFinite(cal[k]))) {
-    return {
-      x0: clamp(cal.x0, 0, 1) * p.w, y0: clamp(cal.y0, 0, 1) * p.h,
-      x1: clamp(cal.x1, 0, 1) * p.w, y1: clamp(cal.y1, 0, 1) * p.h
-    };
-  }
-  const mx = clamp(Number(S.barMX) || 0, 0, 40) / 100;
-  const mt = clamp(Number(S.barMT) || 0, 0, 40) / 100;
-  const mb = clamp(Number(S.barMB) || 0, 0, 40) / 100;
-  return { x0: p.w * mx, y0: p.h * mt, x1: p.w * (1 - mx), y1: p.h * (1 - mb) };
-}
-function barBoxOnPage(i, k) {
-  const p = pages[i];
-  if (!p) return null;
-  if (p.barBoxes && p.barBoxes.length) return p.barBoxes[clamp(k, 0, p.barBoxes.length - 1)];
-  const R = Math.max(1, Math.round(S.barRows)), P = Math.max(1, Math.round(S.barPer));
-  const g = barGridRect(p);
-  const c = mod(k, P), r = Math.floor(k / P);
-  const cw = (g.x1 - g.x0) / P, rh = (g.y1 - g.y0) / R;
-  // 두 번 탭으로 맞췄을 때는 탭한 자리가 곧 마디 경계라 위아래 여유를 거의 두지 않습니다.
-  const pad = S.barCal ? 0.035 : 0.12;
-  return { x: g.x0 + c * cw, y: g.y0 + r * rh + rh * pad, w: cw, h: rh * (1 - pad * 2) };
-}
-/* 악보 경과 초 → {i: 쪽, k: 그 쪽에서 몇 번째 마디} */
-function barInfoAt(el) {
-  if (!pages.length) return null;
-  el = clamp(el, 0, totalTime());
-  const i = clamp(pageAt(el), 0, pages.length - 1);
-  const t0 = timings[i] || 0;
-  const t1 = Math.max(t0 + 0.001, timings[i + 1] || (t0 + Math.max(0.001, pageDur(i))));
-  const n = barsDrawnOn(i);
-  const frac = clamp((el - t0) / (t1 - t0), 0, 0.99999);
-  return { i, k: clamp(Math.floor(frac * n), 0, n - 1), n, frac };
-}
-function barHLVisible() {
-  return !!(S.barShow !== false && S.metro && pages.length &&
-    (play.state === 'playing' || play.state === 'countin' || play.state === 'paused'));
-}
-function paintBarHL(el) {
-  const info = barHLVisible() ? barInfoAt(el == null ? play.elapsed : el) : null;
-  for (let k = 0; k < bhEls.length; k++) {
-    const o = bhEls[k];
-    if (!o) continue;
-    const box = o.firstElementChild;
-    const on = !!info && info.i === k;
-    const wasOn = o.classList.contains('on');
-    if (on && box) {
-      const p = pages[k], b = barBoxOnPage(k, info.k);
-      if (b && p && p.w && p.h) {
-        const sig = [k, info.k, b.x.toFixed(1), b.y.toFixed(1), b.w.toFixed(1), b.h.toFixed(1)].join(':');
-        if (o.dataset.sig !== sig) {                   // 같은 마디면 다시 쓰지 않음
-          if (!wasOn) box.style.transition = 'none';   // 새 쪽으로 옮겨 올 때는 미끄러지지 않게
-          box.style.left = (b.x / p.w * 100).toFixed(3) + '%';
-          box.style.top = (b.y / p.h * 100).toFixed(3) + '%';
-          box.style.width = (b.w / p.w * 100).toFixed(3) + '%';
-          box.style.height = (b.h / p.h * 100).toFixed(3) + '%';
-          if (!wasOn) { void box.offsetWidth; box.style.transition = ''; }
-          o.dataset.sig = sig;
-        }
-      }
-    } else if (!on) o.dataset.sig = '';
-    if (wasOn !== on) o.classList.toggle('on', on);
-  }
-  return info;
-}
-
-/* ---------- 두 번 탭으로 마디 칸 보정 ---------- */
-const CAL = { on: false, pts: [] };
-function calHudTxt(t) { const el = $('#calHudT'); if (el) el.textContent = t; }
-function startBarCal() {
-  if (!pages.length) { toast('먼저 악보를 불러와 주세요'); return; }
-  if (pages.every(p => p.barBoxes && p.barBoxes.length)) {
-    toast('이 샘플 악보는 마디 위치가 이미 정확합니다 — PDF·사진 악보에서 맞춰 보세요', 3000);
-    return;
-  }
-  if (play.state === 'playing' || play.state === 'countin') pause();
-  CAL.on = true; CAL.pts = [];
-  document.body.classList.add('bar-cal');
-  document.body.classList.remove('panel-open');
-  calHudTxt('악보의 첫 마디 왼쪽 위를 탭하세요');
-  toast('첫 마디 왼쪽 위 → 마지막 마디 오른쪽 아래 순서로 두 번 탭하세요', 3600);
-}
-function barCalCancel() {
-  CAL.on = false; CAL.pts = [];
-  document.body.classList.remove('bar-cal');
-}
-function barCalTap(x, y) {
-  if (!CAL.on) return false;
-  let hit = -1, r = null;
-  sheetEls.forEach((d, k) => {
-    if (!d.classList.contains('on')) return;
-    const b = d.getBoundingClientRect();
-    if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) { hit = k; r = b; }
-  });
-  if (hit < 0 || !r) { calHudTxt('악보 안쪽을 탭해 주세요'); return true; }
-  CAL.pts.push({ x: clamp((x - r.left) / Math.max(1, r.width), 0, 1), y: clamp((y - r.top) / Math.max(1, r.height), 0, 1) });
-  if (CAL.pts.length === 1) { calHudTxt('이번에는 그 쪽 마지막 마디의 오른쪽 아래를 탭하세요'); return true; }
-  const a = CAL.pts[0], b = CAL.pts[1];
-  const rect = { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) };
-  if (rect.x1 - rect.x0 < 0.15 || rect.y1 - rect.y0 < 0.1) {
-    calHudTxt('두 탭이 너무 가깝습니다 — 다시 첫 마디부터 탭해 주세요');
-    CAL.pts = [];
-    return true;
-  }
-  S.barCal = rect;
-  barCalCancel();
-  paintBarHL(play.elapsed);
-  saveProfile();
-  toast('마디 칸을 맞췄습니다 — 메트로놈을 켜고 연노란 표시를 확인하세요', 3000);
-  return true;
-}
-
 /* ---------- 샘플 악보 (내장, 서버 전송 없음) ----------
    정식 타악기 기보법으로 그립니다. 글리프는 Bravura(SIL Open Font License 1.1)의
    실제 활자 윤곽을 그대로 옮겨 그려서, 인쇄 악보와 같은 모양이 나옵니다.
@@ -2259,11 +2087,9 @@ function drawDrumSystem(g, o) {
   }
   const noteL = x0 + (o.clef || o.ts ? L * 0.55 : 0);
   const barW = (xR - noteL) / o.per;
-  const boxes = [];                                // 🟨 마디마다의 정확한 칸 (악보 좌표)
 
   o.bars.forEach((bar, bi) => {
     const bx = noteL + bi * barW;
-    boxes.push({ x: bx + 1, y: yTop - L * 4.95, w: Math.max(2, barW - 2), h: L * 12.3 });
     const padL = L * (bi === 0 ? 1.15 : 0.82), padR = L * 0.95;
     const st = (barW - padL - padR) / 16;
     const xOf = p => bx + padL + (p + 0.5) * st;
@@ -2373,7 +2199,6 @@ function drawDrumSystem(g, o) {
       }
     }
   });
-  return { boxes, noteL, barW, yTop };
 }
 
 /* ---------- 4쪽 악보 만들기 ---------- */
@@ -2468,15 +2293,13 @@ function buildSamplePages() {
 
     const xL = 100, xR = 1140;
     const systems = Math.ceil(sp.bars.length / sp.per);
-    const boxes = [];
     for (let s = 0; s < systems; s++) {
-      const sys = drawDrumSystem(g, {
+      drawDrumSystem(g, {
         xL, xR, L: sp.L, yTop: sp.top + s * sp.gap, per: sp.per,
         bars: sp.bars.slice(s * sp.per, s * sp.per + sp.per),
         startNo: s * sp.per + 1,
         clef: true, ts: true, finalBar: s === systems - 1
       });
-      if (sys && sys.boxes) boxes.push(...sys.boxes);
     }
 
     g.strokeStyle = '#dcdcdc'; g.lineWidth = 1;
@@ -2484,7 +2307,7 @@ function buildSamplePages() {
     g.fillStyle = '#8a8a8a'; g.font = '400 19px ' + NR;
     g.textAlign = 'left'; g.fillText('음악교사 이상미 · 연주 연습용 샘플 악보', 100, 1692);
     g.textAlign = 'right'; g.fillText((p + 1) + ' / 4', 1140, 1692);
-    out.push({ canvas: c, w: W, h: H, barBoxes: boxes });
+    out.push({ canvas: c, w: W, h: H });
   });
   return out;
 }
@@ -2550,26 +2373,16 @@ function setPages(list, key, label) {
   sourceLabel = label;
   col.innerHTML = '';
   sheetEls = [];
-  bhEls = [];
   pages.forEach((p, i) => {
     const d = document.createElement('div');
     d.className = 'sheet';
     d.dataset.i = String(i);
     p.canvas.classList.add('pg');
     d.appendChild(p.canvas);
-    const bh = document.createElement('div');
-    bh.className = 'bh';
-    bh.appendChild(document.createElement('i'));
-    d.appendChild(bh);
     col.appendChild(d);
     sheetEls.push(d);
-    bhEls.push(bh);
   });
   S.pageBars = {}; S.pageSecs = {}; S.pageTimestamps = {};
-  // PDF·사진 마디 칸은 악보마다 다릅니다 — 새 악보를 열면 기본값에서 다시 시작합니다.
-  S.barRows = DEF.barRows; S.barPer = DEF.barPer;
-  S.barMT = DEF.barMT; S.barMX = DEF.barMX; S.barMB = DEF.barMB; S.barCal = null;
-  if (S.barShow == null) S.barShow = true;
   const hadProfile = loadProfile();
   // 악보를 새로 열 때 반주가 아직 없는데 '맞추기'만 켜져 있으면 원래 BPM으로 시작합니다(반주를 연결하면 다시 자동으로 켜집니다).
   if (S.accFit && !accLength()) { S.accFit = false; fitMul = 1; fitRawDur = 0; }
@@ -2591,7 +2404,6 @@ function setPages(list, key, label) {
   shownKey = '';
   layout();
   render(0);
-  paintBarHL(0);
   updateFileInfo();
   document.body.classList.remove('idle');
   toast(label + ' · ' + pages.length + '쪽');
@@ -3363,7 +3175,6 @@ function render(el) {
     const off = tsActive() ? scrollOffForEl(el) : clamp(el * baseSpeed * S.scrollMul, 0, maxOff);
     if (Math.abs(off - scrollOff) > 0.01) { scrollOff = off; applyScroll(); }
   }
-  paintBarHL(el);
   updateTsNow();
 }
 function mmss(t) {
@@ -4273,12 +4084,6 @@ function syncUI() {
   $('#zoomV').textContent = Math.round(S.zoom * 100) + '%';
   $('#rowCompound').style.display = /\/8$/.test(S.ts) ? '' : 'none';
   $('#btnMetro').classList.toggle('on', !!S.metro);
-  $('#barShow').checked = S.barShow !== false;
-  $('#barRows').value = S.barRows;
-  $('#barPer').value = S.barPer;
-  $('#barMT').value = S.barMT;
-  $('#barMX').value = S.barMX;
-  $('#barMB').value = S.barMB;
   buildLamps();
 }
 function buildPageList() {
@@ -4463,13 +4268,12 @@ function profileSubset() {
     pageBars: S.pageBars, pageSecs: S.pageSecs, pageTimestamps: S.pageTimestamps, cue: S.cue, loop: S.loop,
     loopFrom: S.loopFrom, loopTo: S.loopTo, ytUrl: ACC.url,
     ytStartSec: S.ytStartSec, mrStartSec: S.mrStartSec, syncOffsetSec: S.syncOffsetSec,
-    accFit: S.accFit, fitOff: fitOffByUser,
-    barRows: S.barRows, barPer: S.barPer, barMT: S.barMT, barMX: S.barMX, barMB: S.barMB, barCal: S.barCal };
+    accFit: S.accFit, fitOff: fitOffByUser };
 }
 function globalSubset() {
   return { mode: S.mode, view: S.view, zoom: S.zoom, night: S.night, fit: S.fit,
     countIn: S.countIn, metro: S.metro, scrollMul: S.scrollMul, keepAwake: S.keepAwake,
-    manual: !!S.manual, barShow: S.barShow !== false,
+    manual: !!S.manual,
     acc: { url: ACC.url, syncYT: ACC.syncYT, syncMR: ACC.syncMR, volYT: ACC.volYT,
       volMR: ACC.volMR, volMetro: ACC.volMetro, out: ACC.out,
       ytSmall: ACC.ytSmall, ytHidden: ACC.ytHidden, collapsed: ACC.collapsed } };
@@ -4556,7 +4360,6 @@ $('#btnMetro').addEventListener('click', () => {
     if (play.state !== 'playing' && play.state !== 'countin') toast('재생을 누르면 메트로놈이 함께 울립니다');
     else { play.nextBeatM = Math.ceil(currentElapsed() / beatDur() - 1e-6); scheduleTick(); }
   }
-  paintBarHL(play.state === 'playing' || play.state === 'countin' ? currentElapsed() : play.elapsed);
   saveProfile();
 });
 
@@ -4692,26 +4495,8 @@ $('#countIn').addEventListener('change', e => { S.countIn = Number(e.target.valu
 $('#metro').addEventListener('change', e => {
   S.metro = e.target.checked;
   $('#btnMetro').classList.toggle('on', S.metro);
-  paintBarHL(play.state === 'playing' || play.state === 'countin' ? currentElapsed() : play.elapsed);
   saveProfile();
 });
-
-/* 🟨 메트로놈 마디 표시 설정 */
-$('#barShow').addEventListener('change', e => {
-  S.barShow = e.target.checked;
-  paintBarHL(play.state === 'playing' || play.state === 'countin' ? currentElapsed() : play.elapsed);
-  saveProfile();
-});
-[['barRows', 'barRows', 1, 30], ['barPer', 'barPer', 1, 24],
- ['barMT', 'barMT', 0, 40], ['barMX', 'barMX', 0, 40], ['barMB', 'barMB', 0, 40]].forEach(([id, key, lo, hi]) => {
-  $('#' + id).addEventListener('change', e => {
-    const v = clamp(Math.round(Number(e.target.value) || DEF[key]), lo, hi);
-    S[key] = v; e.target.value = v;
-    paintBarHL(play.state === 'playing' || play.state === 'countin' ? currentElapsed() : play.elapsed);
-    saveProfile();
-  });
-});
-$('#barTap').addEventListener('click', startBarCal);
 $('#loop').addEventListener('change', e => {
   S.loop = e.target.checked;
   $('#loopRow').style.display = S.loop ? '' : 'none';
@@ -4757,7 +4542,6 @@ window.addEventListener('keydown', e => {
     if (k === 'Escape') closeLoad();
     return;
   }
-  if (CAL.on && (k === 'Escape' || k === 'Esc')) { e.preventDefault(); barCalCancel(); toast('마디 칸 맞추기를 그만두었습니다'); return; }
   if (k === ' ' || k === 'Spacebar') {
     if (helpEl.classList.contains('on')) { showHelp(false); return; }
     e.preventDefault(); poke(); togglePlay(); return;
@@ -4795,7 +4579,6 @@ stage.addEventListener('pointerdown', e => {
   ptr = { x: e.clientX, y: e.clientY, t: Date.now(), moved: 0, drag: S.mode === 'scroll' || canPan,
     off: scrollOff, pan0: { x: pan.x, y: pan.y },
     wasIdle: document.body.classList.contains('idle') };
-  if (CAL.on) ptr.drag = false;
   if (ptr.drag) { try { stage.setPointerCapture(e.pointerId); } catch (err) {} }
 });
 stage.addEventListener('pointermove', e => {
@@ -4822,7 +4605,6 @@ stage.addEventListener('pointerup', e => {
   const moved = ptr.moved;
   const wasIdle = ptr.wasIdle;
   ptr = null;
-  if (CAL.on) { if (moved <= 10 && dt <= 700) barCalTap(e.clientX, e.clientY); return; }
   if (moved > 10 || dt > 700) { if (!wasIdle) poke(); return; }
   if (wasIdle) {
     document.body.classList.remove('immersive');
@@ -4948,20 +4730,6 @@ function initOffline() {
     applyAccFit, accLength, accLenFrom, syncAccFitUI, effBpm, get fitMul() { return fitMul; },
     get scrollInfo() { return { totalH, maxOff, baseSpeed, scrollOff, fitScale }; },
     voiceSetOn, voiceOnText, voiceMatch, headSetOn, gestureTurn,
-    barInfoAt, barBoxOnPage, barsDrawnOn, paintBarHL, startBarCal, barCalTap, barCalCancel,
-    get cal() { return CAL; },
-    barState: () => {
-      const el = (play.state === 'playing' || play.state === 'countin') ? currentElapsed() : play.elapsed;
-      const info = barHLVisible() ? barInfoAt(el) : null;
-      return {
-        visible: barHLVisible(), metro: !!S.metro, show: S.barShow !== false, state: play.state,
-        info: info, cal: S.barCal, rows: S.barRows, per: S.barPer,
-        sheets: bhEls.map(o => {
-          const b = o.firstElementChild;
-          return { on: o.classList.contains('on'), left: b.style.left, top: b.style.top, width: b.style.width, height: b.style.height };
-        })
-      };
-    },
     voiceState: () => ({ want: VOICE.want, on: VOICE.on, heard: VOICE.heard, last: GTURN.voice }),
     headState: () => ({ on: HEAD.on, face: HEAD.face, x: HEAD.x, dx: HEAD.dx, base: HEAD.base,
       state: HEAD.state, calN: HEAD.calN, area: HEAD.area, last: GTURN.head }),
