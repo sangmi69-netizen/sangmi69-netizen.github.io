@@ -757,13 +757,13 @@ body.immersive #acc{opacity:0;pointer-events:none}
         <button data-view="1" class="on">1쪽 보기</button>
         <button data-view="2">2쪽 나란히</button>
       </div>
-      <div class="subh"><span>악보 크게 보기</span><small>가로 화면이면 자동</small></div>
+      <div class="subh"><span>악보 크게 보기</span><small>기본: 한 쪽 전체</small></div>
       <div class="seg" id="segFit">
-        <button data-fit="auto" class="on">자동</button>
-        <button data-fit="page">전체 쪽</button>
+        <button data-fit="page" class="on">한 쪽 전체</button>
+        <button data-fit="auto">자동</button>
         <button data-fit="width">가로 맞춤</button>
       </div>
-      <p class="hint">가로 맞춤은 악보를 화면 가로 폭에 꽉 채워 크게 봅니다. 폰을 눕히면 자동으로 켜지고, 남는 위아래는 손가락으로 밀어 봅니다.</p>
+      <p class="hint"><b>한 쪽 전체</b>는 한 화면에 한 쪽이 위아래 잘리지 않고 다 들어옵니다(기본). <b>가로 맞춤</b>은 악보를 화면 가로 폭에 꽉 채워 크게 보고 남는 위아래는 손가락으로 밀어 봅니다. <b>자동</b>은 가로 화면(폰을 눕혔을 때)에서 가로 맞춤이 됩니다.</p>
       <div class="fld"><span>확대</span>
         <input id="zoom" type="range" min="0.6" max="2" step="0.02" value="1">
         <output id="zoomV">100%</output>
@@ -1042,7 +1042,7 @@ const STAND_BUILD_DATE = '2026.12.05';
 
 /* ================= 상태 ================= */
 const DEF = {
-  mode: 'page', view: 1, zoom: 1, night: false, fit: 'auto',
+  mode: 'page', view: 1, zoom: 1, night: false, fit: 'page',
   bpm: 100, ts: '4/4', compound: true,
   bars: 16, pageBars: {}, pageSecs: {}, pageTimestamps: {},
   cue: 3, countIn: 1, metro: false, scrollMul: 1,
@@ -3008,38 +3008,52 @@ function fitWidthOn() {
 function layout() {
   if (!pages.length) return;
   const { pt, pb } = insets();
-  const land = window.innerWidth > window.innerHeight;
-  const sidePadding = land ? 6 : 12;
-  const availW = Math.max(80, stage.clientWidth - sidePadding * 2);
+  // 무대에서 실제로 쓸 수 있는 폭은 #col의 폭과 같습니다(좌우 여백이 기기별로 달라도 어긋나지 않게)
+  const availW = Math.max(80, col.clientWidth || stage.clientWidth - 24);
   const availH = Math.max(80, stage.clientHeight - pt - pb);
-  const ref = pages[0];
   const fw = fitWidthOn();
-  let s;
-  if (fw && S.mode === 'page' && S.view === 2) s = (availW - 12) / 2 / ref.w;
-  else if (fw) s = availW / ref.w;
-  else if (S.mode === 'scroll') s = Math.min(availW / ref.w, availH / ref.h);
-  else if (S.view === 2) s = Math.min((availW - 16) / 2 / ref.w, availH / ref.h);
-  else s = Math.min(availW / ref.w, availH / ref.h);
-  s *= S.zoom;
+  const twoUp = S.mode === 'page' && S.view === 2;
+  const gap = 16;
+  // 배율은 '지금 화면에 보이는 쪽'을 기준으로 정합니다.
+  // 쪽마다 종이 비율이 조금씩 달라도 그 쪽이 위아래로 잘리지 않게 하기 위해서입니다.
+  const n = pages.length;
+  const c = clamp(Number(cur) || 0, 0, n - 1);
+  let idxs;
+  if (twoUp) { const a = c - (c % 2); idxs = [a, a + 1].filter(i => i < n); }
+  else idxs = [c];
+  const shown = idxs.map(i => pages[i]);
+  const cons = [];
+  if (S.mode === 'scroll' || (fw && !twoUp)) {
+    cons.push(availW / shown[0].w);            // 연속 스크롤·가로 맞춤: 화면 폭을 꽉 채웁니다
+  } else {
+    const wMax = twoUp ? (availW - gap) / 2 : availW;
+    shown.forEach(p => cons.push(wMax / p.w));
+    if (!fw) shown.forEach(p => cons.push(availH / p.h));   // 전체 쪽 맞춤: 세로도 넘치지 않게
+  }
+  const s = Math.min.apply(null, cons) * S.zoom;
   fitScale = s;
   pages.forEach(p => {
     p.canvas.style.width = (p.w * s).toFixed(2) + 'px';
     p.canvas.style.height = (p.h * s).toFixed(2) + 'px';
   });
+  const blockW = twoUp
+    ? shown.reduce((a, p) => a + p.w * s, 0) + gap * Math.max(0, shown.length - 1)
+    : shown[0].w * s;
+  const blockH = Math.max.apply(null, shown.map(p => p.h * s));
   col.style.top = pt + 'px';
-  if (S.mode === 'page' && !(fw && ref.h * s > availH)) {
+  if (S.mode === 'page' && !(fw && blockH > availH)) {
     col.style.bottom = pb + 'px';
     col.style.paddingTop = '0px';
   } else {
     col.style.bottom = 'auto';           // 위에서부터 보여 주고 손가락으로 내려 봅니다
     col.style.paddingTop = '0px';
   }
-  panMax.x = Math.max(0, (ref.w * s - availW) / 2);
-  if (fw && S.mode === 'page' && ref.h * s > availH) {
-    panMax.y = ref.h * s - availH;       // 0 = 맨 위, -panMax.y = 맨 아래
+  panMax.x = Math.max(0, (blockW - availW) / 2);
+  if (fw && S.mode === 'page' && blockH > availH) {
+    panMax.y = blockH - availH;          // 0 = 맨 위, -panMax.y = 맨 아래
     panMin.y = -panMax.y;
   } else {
-    panMax.y = Math.max(0, (ref.h * s - availH) / 2);
+    panMax.y = Math.max(0, (blockH - availH) / 2);
     panMin.y = -panMax.y;
   }
   pan.x = clamp(pan.x, -panMax.x, panMax.x);
@@ -3205,7 +3219,11 @@ function render(el) {
   cur = idx;
   const al = (S.mode === 'page' && S.view === 2) ? idx - (idx % 2) : idx;
   const key = al + '|' + S.mode + '|' + S.view + '|' + pageGen;
-  if (key !== shownKey) { syncSheets(al); shownKey = key; }
+  if (key !== shownKey) {
+    syncSheets(al); shownKey = key;
+    // 쪽이 바뀌면 그 쪽 종이 비율에 맞춰 다시 배치합니다(한 화면에 한 쪽만, 잘림 없이)
+    if (S.mode === 'page') layout();
+  }
   // 쪽 번호는 방금 켠 그 쪽(al)에서 바로 만듭니다 — 화면과 번호가 한 순간도 어긋나지 않게
   const pgHtml = (S.mode === 'page' && S.view === 2)
     ? (al + 1) + (Math.min(n, al + 2) > al + 1 ? '–' + Math.min(n, al + 2) : '') + '<small> / ' + n + '쪽</small>'
@@ -4332,6 +4350,8 @@ function setBpm(v) {
 
 /* ================= 저장 ================= */
 const PKEY = 'stand.v1.profile.', GKEY = 'stand.v1.global';
+/* 화면 배치 버전 — 이 값이 바뀌면 한 번만 기본 배치(쪽 넘김·1쪽 보기·한 쪽 전체)로 맞춥니다 */
+const LAYOUT_V = 'stand.v4.onepage';
 function profileSubset() {
   return { bpm: S.bpm, ts: S.ts, compound: S.compound, bars: S.bars,
     pageBars: S.pageBars, pageSecs: S.pageSecs, pageTimestamps: S.pageTimestamps, cue: S.cue, loop: S.loop,
@@ -4783,8 +4803,18 @@ function initOffline() {
     const g = localStorage.getItem(GKEY);
     if (g) { const gj = JSON.parse(g); Object.assign(S, gj); if (gj.acc) Object.assign(ACC, gj.acc); hasGlobal = true; }
   } catch (e) {}
-  // 넓은 가로 화면(노트북·태블릿)에서는 두 쪽 나란히로 시작
-  if (!hasGlobal && window.innerWidth >= 1100 && window.innerWidth > window.innerHeight) S.view = 2;
+  // 예전 저장값(연속 스크롤·2쪽 보기·가로 맞춤)이 남아 있어도,
+  // 이번 배포에서는 '한 화면에 오직 한 쪽(쪽 넘김 + 1쪽 보기 + 한 쪽 전체 맞춤)'으로 한 번 맞춰 줍니다.
+  // 이후에 사용자가 설정에서 2쪽 보기·연속 스크롤로 바꾼 값은 그대로 존중합니다.
+  let needMigrate = true;
+  try { needMigrate = localStorage.getItem(LAYOUT_V) !== '1'; } catch (e) {}
+  if (needMigrate) {
+    S.mode = 'page'; S.view = 1; S.fit = 'page'; S.zoom = 1;
+    try {
+      localStorage.setItem(LAYOUT_V, '1');
+      localStorage.setItem(GKEY, JSON.stringify(globalSubset()));
+    } catch (e) {}
+  }
   setPages(buildSamplePages(), 'sample', '샘플 악보');
   buildLamps();
   syncAccUI();
