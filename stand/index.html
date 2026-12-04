@@ -2468,7 +2468,7 @@ function setBpm(v) {
   const oldDur = Math.max(0.01, (old[idx + 1] || old[idx] + 1) - old[idx]);
   const frac = clamp((at - old[idx]) / oldDur, 0, 1);
   S.bpm = v;
-  if (S.accFit) { S.accFit = false; fitMul = 1; }
+  if (S.accFit) { S.accFit = false; fitMul = 1; syncAccFitUI(); }
   computeTimings();
   const newDur = Math.max(0.01, timings[idx + 1] - timings[idx]);
   const ne = timings[idx] + frac * newDur;
