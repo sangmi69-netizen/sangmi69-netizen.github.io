@@ -73,8 +73,46 @@ body.night .sheet canvas{filter:invert(.9) hue-rotate(180deg) saturate(.9) contr
 #bar .btn.atbtn.manual .dot{background:#c7871f;box-shadow:0 0 0 3px rgba(240,190,90,.24)}
 body.night #bar .btn.atbtn.manual{background:rgba(240,190,90,.16);color:#f3cf8e}
 body.night #bar .btn.atbtn.manual b{color:#f3cf8e}
+/* 🎙️ 음성 · 😮 고개 까딱 — 손 없이 '악보만' 넘기기 (각각 따로 켜고 끕니다) */
+#bar .btn.gbtn{display:inline-flex;align-items:center;gap:5px}
+#bar .btn.gbtn .mic{width:8px;height:8px;border-radius:50%;background:rgba(127,127,127,.38);
+  transition:background .15s,box-shadow .15s;flex:0 0 auto}
+#bar .btn.gbtn.on{border-color:rgba(214,74,74,.6);background:rgba(226,92,84,.16);color:#b03a33}
+#bar .btn.gbtn.on .mic{background:#e0453a;box-shadow:0 0 0 3px rgba(224,69,58,.22);animation:micpulse 1.3s ease-in-out infinite}
+#bar .btn.gbtn.head.on{border-color:rgba(56,140,92,.6);background:rgba(72,166,112,.16);color:#2c7a4f}
+#bar .btn.gbtn.head.on .mic{background:#35a86a;box-shadow:0 0 0 3px rgba(53,168,106,.22);animation:none}
+body.night #bar .btn.gbtn.on{color:#ff9e92}
+body.night #bar .btn.gbtn.head.on{color:#8fe4b4}
+@keyframes micpulse{0%,100%{opacity:1}50%{opacity:.28}}
+#btnVoice .short,#btnHead .short{display:none}
+#gEcho{font-size:11.5px;font-weight:800;color:var(--acc);max-width:26vw;overflow:hidden;white-space:nowrap;
+  text-overflow:ellipsis;opacity:0;transition:opacity .18s;flex:0 0 auto}
+#gEcho.on{opacity:1}
+body.night #gEcho{color:#ffcf8a}
+/* 툴바가 접혔을 때도 보이는 작은 상태 알약 */
+#vHud{position:fixed;z-index:31;top:calc(7px + env(safe-area-inset-top));right:10px;display:none;
+  align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(20,21,24,.78);
+  color:#fff;font-size:11.5px;font-weight:700;backdrop-filter:blur(8px);pointer-events:none;max-width:70vw;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.idle.voice #vHud,body.immersive.voice #vHud{display:flex}
+#vHud i{width:7px;height:7px;border-radius:50%;background:#e0453a;animation:micpulse 1.3s infinite;flex:0 0 auto}
+/* 고개 까딱 미리보기 (거울 반전) */
+#headBox{position:fixed;z-index:28;left:10px;bottom:calc(86px + env(safe-area-inset-bottom));display:none;
+  width:104px;border-radius:11px;overflow:hidden;background:#0b0c0e;border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 6px 18px rgba(0,0,0,.4);color:#e7eaee}
+body.head #headBox{display:block}
+#headVid{display:block;width:104px;height:78px;object-fit:cover;transform:scaleX(-1);opacity:.92;background:#111}
+#headBox .htrack{position:relative;height:7px;background:rgba(255,255,255,.16)}
+#headBox .htrack .mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.5)}
+#headBox .htrack .dot{position:absolute;top:1.5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;
+  background:#7fe0a0;transition:left .08s linear,background .12s}
+#headBox .hdir{font-size:9.5px;line-height:1.1;text-align:center;padding:4px 2px 5px;font-weight:800;letter-spacing:-.01em}
+#headBox .hdir.next{color:#8ef0b4}
+#headBox .hdir.prev{color:#ffd079}
+#headBox .hdir.cal,#headBox .hdir.lost{color:#9aa3ad}
+@media(max-width:430px){#headBox{width:92px}#headVid{width:92px;height:69px}}
 .badge{font-size:11px;color:var(--dim);letter-spacing:.02em;padding-left:8px;white-space:nowrap;
-  border-left:1px solid var(--line);margin-left:2px;display:none;max-width:46vw}
+  border-left:1px solid var(--line);margin-left:2px;display:none;max-width:46vw;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .badge i{font-style:normal;color:#9a9a9a;font-size:10.5px;letter-spacing:0}
 .badge b{font-weight:600}
 .badge .short{display:none}
@@ -95,6 +133,8 @@ body.night #bar .btn.atbtn.manual b{color:#f3cf8e}
   #bar{min-height:38px;padding-top:calc(3px + env(safe-area-inset-top));padding-bottom:3px;gap:6px}
   #bar .btn{height:28px;font-size:12px;padding:0 9px}
   .brand{font-size:13px}
+  .badge .full{display:none}
+  .badge .short{display:inline}
   #col{left:4px;right:4px}
   #foot{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
 }
@@ -489,10 +529,13 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
   <div class="brand"><span class="long">악보 자동 넘김 </span><em>보면대</em></div>
   <div class="grow"></div>
   <button class="btn atbtn" id="btnAutoTurn" aria-pressed="true" title="지금 자동 넘김 — 눌러서 수동 넘김 (음악은 그대로, 악보만 손으로)"><span class="dot"></span><span id="atLabel">자동 넘김</span></button>
+  <button class="btn gbtn" id="btnVoice" aria-pressed="false" title="🎙️ 목소리로 넘기기 — &quot;다음!&quot; · &quot;이전!&quot; (음악은 그대로, 악보만)"><span class="mic"></span>🎙️<span class="full"> 음성</span><span class="short"> 음성</span></button>
+  <button class="btn gbtn head" id="btnHead" aria-pressed="false" title="😮 고개 까딱으로 넘기기 — 내 머리를 오른쪽 까딱 다음 쪽 · 왼쪽 까딱 이전 쪽 (음악은 그대로)"><span class="mic"></span>😮<span class="full"> 고개</span><span class="short"> 고개</span></button>
   <button class="btn" id="btnAcc" title="유튜브·MR 반주와 메트로놈을 함께">🎵 <span class="full">반주</span><span class="short">반주</span></button>
   <button class="btn" id="btnFile2"><span class="full">악보 불러오기</span><span class="short">악보</span></button>
   <button class="btn" id="btnPanel">설정</button>
   <button class="btn help-btn" id="btnManual" title="사용설명서 (H)" aria-haspopup="dialog">📖<span class="full"> 사용설명서</span><span class="short"> 설명서</span></button>
+  <span id="gEcho" aria-live="polite"></span>
   <span class="badge" id="authorBadge" title="제작 · 배포 날짜"><span class="bn"><span class="full">음악교사 이상미</span><span class="short">이상미</span></span> <i>(<b id="buildDate">2026.12.04</b>.업데이트)</i></span>
 </header>
 
@@ -607,6 +650,16 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
 
 <div id="big"><span></span><small>준비</small></div>
 <div id="toast"></div>
+
+<!-- 🎙️ 툴바가 접혔을 때도 보이는 음성 상태 -->
+<div id="vHud" aria-hidden="true"><i></i><b id="vHudT">듣는 중</b></div>
+
+<!-- 😮 고개 까딱 미리보기 (거울 반전) -->
+<div id="headBox" aria-hidden="true">
+  <video id="headVid" playsinline muted autoplay></video>
+  <div class="htrack"><span class="mid"></span><span class="dot" id="headDot"></span></div>
+  <div class="hdir" id="headDir">카메라 준비 중…</div>
+</div>
 <input type="file" id="file" accept="application/pdf,image/*,.pdf,.png,.jpg,.jpeg,.webp" multiple hidden>
 
 <aside id="panel" aria-label="설정">
@@ -624,6 +677,12 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
       <h3>자동 넘김</h3>
       <label class="chk"><input id="autoTurn" type="checkbox" checked><span>자동 넘김 (끄면 수동 — 음악은 계속 흐르고 악보만 직접 넘김)</span></label>
       <p class="hint" id="autoTurnHint">지금 자동 넘김: 반주(유튜브·MR) 위치에 맞춰 악보가 저절로 넘어갑니다.</p>
+      <div class="subh"><span>손 없이 넘기기</span><small>각각 따로 켜고 끔</small></div>
+      <div class="row">
+        <button class="btn ghost" id="btnVoice2" style="flex:1" aria-pressed="false">🎙️ 음성</button>
+        <button class="btn ghost" id="btnHead2" style="flex:1" aria-pressed="false">😮 고개 까딱</button>
+      </div>
+      <p class="hint">🎙️ <b>음성</b>은 “다음!”·“넘겨”·“이전!”·“뒤로” 같은 말로, 😮 <b>고개</b>는 오른쪽 까딱(다음 쪽)·왼쪽 까딱(이전 쪽)으로 넘깁니다. 둘 다 음악은 그대로 두고 악보만 넘기며, 켜는 동안에는 수동 넘김으로 바뀝니다.</p>
       <div class="seg" id="segMode">
         <button data-mode="page" class="on">쪽 넘김</button>
         <button data-mode="scroll">자동 스크롤</button>
@@ -871,6 +930,9 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
         <p class="lead">연습실과 무대에서 바로 쓰는 기능들입니다. 대부분 <code>설정</code> 패널 안에 있습니다.</p>
         <div class="feat">
           <div><b>수동 넘김 (자동 넘김 OFF)</b><span>위쪽 <b>자동 넘김 ON</b> 단추를 눌러 <b>OFF</b>로 두면 유튜브·MR 음악은 그대로 흐르고 악보만 직접 넘깁니다. ▶/⏸는 음악만 재생·정지하고, ◀ ▶·화면 탭·페달로 쪽을 넘겨도 음악은 멈추지도 위치가 바뀌지도 않습니다.</span></div>
+          <div><b>🎙️ 음성 넘김 — “다음!” · “이전!”</b><span>위쪽 <b>🎙️ 음성</b> 단추를 누르면 마이크가 켜집니다. “다음”·“넘겨”·“넥스트”라고 말하면 다음 쪽, “이전”·“뒤로”·“백”이라고 말하면 이전 쪽으로 바로 넘어갑니다. 말끝을 기다리지 않고 듣자마자 넘어가며, 한 번 말해 한 쪽만 넘어갑니다. 켜져 있는 동안 툴바에 빨간 점과 방금 들린 말이 작게 보입니다.</span></div>
+          <div><b>😮 고개 까딱 넘김 — 오른쪽 다음 · 왼쪽 이전</b><span>위쪽 <b>😮 고개</b> 단추를 누르면 앞쪽 카메라가 켜지고 화면 왼쪽 아래에 내 얼굴이 작게(거울처럼) 보입니다. 정면을 2초쯤 보면 기준이 잡히고, 그다음 <b>머리를 오른쪽으로 까딱하면 다음 쪽, 왼쪽으로 까딱하면 이전 쪽</b>입니다. 1.5초에 한 번만 넘어가고, 리듬 타며 조금씩 흔드는 움직임에는 넘어가지 않습니다.</span></div>
+          <div><b>음성·고개는 따로따로</b><span>둘은 각각 독립된 단추입니다. 음성만, 고개만, 둘 다, 둘 다 끄기(터치·페달만) 중에 골라 쓰세요. 둘 다 음악은 멈추지 않고 악보만 넘기며, 켜는 동안에는 수동 넘김으로 바뀝니다. 자동 넘김을 다시 켜면 둘 다 꺼집니다.</span></div>
           <div><b>카운트인</b><span>1마디·2마디를 세고 시작합니다. 반주가 있어도 카운트인은 들립니다.</span></div>
           <div><b>메트로놈</b><span>아래 <b>M</b> 버튼으로 켜고 끕니다. 아이폰이 무음 모드면 출력을 ‘무음 모드 대비’로 바꾸세요.</span></div>
           <div><b>연속 스크롤</b><span>쪽을 넘기는 대신 악보가 위에서 아래로 흐릅니다. 속도 0.3~2.5배, 손가락으로 밀어 위치를 옮길 수 있습니다.</span></div>
@@ -882,6 +944,8 @@ body.idle #acc,body.immersive #acc{opacity:0;pointer-events:none}
           <div><b>곡별 자동 저장</b><span>템포·박자·쪽별 마디·반주·싱크가 파일 이름 기준으로 저장됩니다.</span></div>
         </div>
         <div class="tip"><span>💡</span><span><b>넘김 예고</b>는 기본 3초입니다. 미리 넘어가고 싶으면 설정에서 0~15초 사이로 바꾸세요. <b>쪽별 설정</b>에 초를 적으면 마디 대신 시간으로 넘깁니다.</span></div>
+        <div class="tip"><span>🎙️</span><span><b>드럼 소리가 클 때</b>는 마이크를 입 가까이에 두면 더 잘 알아듣습니다. 그래도 잘 안 되면 “다음!”처럼 한 단어로 또박또박 말해 보세요. 음성 인식은 인터넷 연결이 필요하고, 파일로 열었다면 웹 주소(https)로 열어야 마이크·카메라가 동작합니다. 아이폰 사파리는 첫 음성 인식 때 마이크 허용을 한 번 물어봅니다.</span></div>
+        <div class="tip"><span>😮</span><span><b>고개 까딱</b>은 카메라를 악보 뒤·정면에 두고 얼굴이 화면 가운데 위쪽에 오게 하면 가장 잘 됩니다. 너무 가까우면 조금 뒤로 물러나세요. 넘어가지 않으면 크게 한 번 고개를 돌렸다가 정면으로 돌아오세요.</span></div>
       </section>
 
       <section class="mtab" data-tab="pedal">
@@ -3575,6 +3639,391 @@ function poke() {
   if (isActivePlay()) armIdle();
 }
 
+/* ================= 🎙️ 음성 넘김 · 😮 고개 까딱 넘김 =================
+   둘 다 '악보만' 넘깁니다 — 반주(유튜브·MR)는 멈추지도, 위치가 바뀌지도 않습니다.
+   음성과 고개는 서로 독립된 스위치입니다(하나만 · 둘 다 · 둘 다 끄기 모두 가능). */
+const GTURN = { voice: 0, head: 0 };      // 동작별 마지막 넘김 시각(쿨다운)
+const GCOOL = { voice: 1300, head: 1500 }; // 한 번의 동작으로 두 쪽 넘어가지 않게
+
+function toastLong(msg, ms) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toastEl.classList.remove('on'), ms || 4800);
+}
+/* 손 없이 넘기는 동안에는 반주를 건드리지 않도록 수동 넘김으로 (음악은 그대로 흐릅니다) */
+function ensureManualForGesture() {
+  if (!S.manual) setManualMode(true, true);
+}
+function gestureEcho(kind, dir, word) {
+  const el = $('#gEcho');
+  if (!el) return;
+  el.textContent = kind === 'voice'
+    ? '🎙️ «' + (word || (dir > 0 ? '다음' : '이전')) + '»'
+    : '😮 고개 ' + (dir > 0 ? '→ 다음' : '← 이전');
+  el.classList.add('on');
+  clearTimeout(gestureEcho._t);
+  gestureEcho._t = setTimeout(() => el.classList.remove('on'), 2400);
+  if (kind === 'voice') voiceHud((word || (dir > 0 ? '다음' : '이전')));
+}
+function gestureTurn(dir, kind, word) {
+  if (!pages.length) { toast('먼저 악보를 불러와 주세요'); return false; }
+  const now = performance.now();
+  const cool = GCOOL[kind] || 1300;
+  if (now - GTURN[kind] < cool) return false;   // 같은 동작으로 연속 넘김·되돌아감 방지
+  GTURN[kind] = now;
+  ensureManualForGesture();
+  step(dir);
+  poke();
+  gestureEcho(kind, dir, word);
+  return true;
+}
+function gesturesOffForAuto() {
+  const was = voiceWant() || headOn();
+  if (voiceWant()) voiceSetOn(false, true);
+  if (headOn()) headSetOn(false, true);
+  if (was) toastLong('자동 넘김으로 돌아갑니다 — 음성·고개 넘김은 껐습니다', 3200);
+}
+
+/* ---------- 🎙️ 음성 인식 ("다음!" / "이전!") ---------- */
+const VOICE = { want: false, on: false, rec: null, restartT: 0, lastAt: 0, heard: '', hudT: 0 };
+const V_NEXT = /(다음|다음쪽|다음페이지|다음장|넘겨|넘어|넘김|넥스트|next)/;
+const V_PREV = /(이전|이전쪽|이전페이지|이전장|뒤로|앞으로|백|previous|back|프리비어스)/;
+function voiceWant() { return VOICE.want; }
+function voiceSupported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function voiceNorm(s) { return String(s || '').replace(/[\s·.,!?~'"“”‘’()\[\]{}…\-_:;]/g, '').toLowerCase(); }
+function voiceMatch(text) {
+  const t = voiceNorm(text);
+  if (!t) return 0;
+  if (V_PREV.test(t)) return -1;       // '앞으로'도 이전 쪽(사용설명서와 같은 방향)
+  if (V_NEXT.test(t)) return 1;
+  return 0;
+}
+function voiceHud(word) {
+  const h = $('#vHudT');
+  if (h) h.textContent = '듣는 중 · «' + (word.length > 12 ? word.slice(0, 12) + '…' : word) + '»';
+  clearTimeout(VOICE.hudT);
+  VOICE.hudT = setTimeout(() => { if (h) h.textContent = '듣는 중'; }, 4000);
+}
+function voiceOnText(text) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return;
+  VOICE.heard = t.length > 14 ? t.slice(0, 14) + '…' : t;
+  const dir = voiceMatch(t);
+  if (!dir) return;
+  // 말끝(확정)을 기다리지 않고 중간 결과에서 바로 넘어갑니다. 쿨다운은 gestureTurn에서.
+  gestureTurn(dir, 'voice', t);
+}
+function voiceSyncUI() {
+  const on = !!VOICE.want;
+  document.body.classList.toggle('voice', on);
+  ['btnVoice', 'btnVoice2'].forEach(id => {
+    const b = document.getElementById(id); if (!b) return;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const b1 = $('#btnVoice');
+  if (b1) b1.title = on
+    ? '🎙️ 듣는 중 — “다음!”·“이전!”으로 넘깁니다. 눌러서 끄기 (음악은 그대로)'
+    : '🎙️ 목소리로 넘기기 — “다음!” · “이전!” (음악은 그대로, 악보만)';
+}
+function voiceStart() {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return false;
+  if (VOICE.rec && VOICE.on) return true;
+  let rec;
+  try { rec = new R(); } catch (e) { return false; }
+  rec.lang = 'ko-KR';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  rec.onstart = () => { VOICE.on = true; VOICE.want = true; voiceSyncUI(); };
+  rec.onresult = e => {
+    let interim = '', final = '';
+    try {
+      for (let i = e.resultIndex || 0; i < e.results.length; i++) {
+        const r = e.results[i];
+        const txt = (r && r[0] && r[0].transcript) || '';
+        if (r && r.isFinal) final += txt; else interim += txt;
+      }
+    } catch (err) {}
+    if (interim) voiceOnText(interim);
+    if (final) voiceOnText(final);
+  };
+  rec.onerror = e => {
+    const err = (e && e.error) || '';
+    if (err === 'no-speech' || err === 'aborted') return;      // 조용하면 그냥 다시 듣습니다
+    if (err === 'not-allowed' || err === 'service-not-allowed') {
+      VOICE.want = false; voiceSyncUI();
+      toastLong('마이크 권한이 꺼져 있어요. 주소창의 자물쇠(사이트 설정)에서 마이크를 「허용」으로 바꾸고 다시 눌러 주세요.', 6500);
+    } else if (err === 'audio-capture') {
+      VOICE.want = false; voiceSyncUI();
+      toastLong('마이크를 찾지 못했어요. 기기에 마이크가 있는지(이어폰 마이크 포함) 확인해 주세요.', 6000);
+    } else if (err === 'network') {
+      toastLong('음성 인식은 인터넷 연결이 필요해요. 연결을 확인해 주세요.', 5000);
+    }
+  };
+  rec.onend = () => {
+    VOICE.on = false; voiceSyncUI();
+    if (!VOICE.want) return;
+    // 스스로 끊겨도(continuous 무시하는 브라우저) 사용자가 끄기 전까지 다시 듣습니다
+    clearTimeout(VOICE.restartT);
+    VOICE.restartT = setTimeout(() => { if (VOICE.want) voiceStart(); }, 400);
+  };
+  VOICE.rec = rec;
+  try {
+    rec.start();
+  } catch (e) {
+    if (!(e && e.name === 'InvalidStateError')) {
+      VOICE.rec = null; VOICE.want = false; voiceSyncUI();
+      toastLong('음성 인식을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.'
+        + (location.protocol === 'file:' ? ' 파일로 열었다면 웹 주소(https)로 열면 잘 됩니다.' : ''), 5500);
+      return false;
+    }
+  }
+  VOICE.on = true; voiceSyncUI();
+  return true;
+}
+function voiceStop() {
+  VOICE.want = false;
+  clearTimeout(VOICE.restartT);
+  const rec = VOICE.rec; VOICE.rec = null;
+  try { if (rec) { if (rec.abort) rec.abort(); else if (rec.stop) rec.stop(); } } catch (e) {}
+  VOICE.on = false;
+  voiceSyncUI();
+  const h = $('#vHudT'); if (h) h.textContent = '듣는 중';
+}
+function voiceSetOn(on, quiet) {
+  if (on) {
+    if (!voiceSupported()) {
+      toastLong('이 브라우저는 음성 인식을 지원하지 않아요. 크롬·엣지·사파리(iOS 14.5 이상)에서 열어 주세요.'
+        + (location.protocol === 'file:' ? ' 파일로 열었다면 웹 주소(https)로 열어 주세요.' : ''), 6500);
+      return false;
+    }
+    VOICE.want = true;
+    if (VOICE.on) { voiceSyncUI(); return true; }
+    ensureManualForGesture();
+    const ok = voiceStart();
+    if (ok && !quiet) toast('🎙️ 음성 넘김 켜짐 — “다음!”·“이전!”이라고 말해 보세요 (음악은 그대로)', 3200);
+    return ok;
+  }
+  voiceStop();
+  if (!quiet) toast('🎙️ 음성 넘김 껐습니다');
+  return false;
+}
+
+/* ---------- 😮 고개 까딱 (오른쪽 까딱 → 다음 · 왼쪽 까딱 → 이전) ---------- */
+const HEAD = {
+  on: false, stream: null, cv: null, ctx: null,
+  raf: 0, nextT: 0, W: 96, H: 72, GW: 48, GH: 36,
+  calN: 0, calSum: 0, base: 0, x: 0, dx: 0, face: false, area: 0,
+  hist: [], lastAt: 0, cool: GCOOL.head, thr: 0.085, armed: true, state: '', lost: 0
+};
+function headOn() { return !!HEAD.on; }
+function headSyncUI() {
+  const on = !!HEAD.on;
+  document.body.classList.toggle('head', on);
+  ['btnHead', 'btnHead2'].forEach(id => {
+    const b = document.getElementById(id); if (!b) return;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const b1 = $('#btnHead');
+  if (b1) b1.title = on
+    ? '😮 고개 까딱 인식 중 — 오른쪽 까딱 다음 쪽 · 왼쪽 까딱 이전 쪽. 눌러서 끄기'
+    : '😮 고개 까딱으로 넘기기 — 내 머리를 오른쪽 까딱 다음 쪽 · 왼쪽 까딱 이전 쪽 (음악은 그대로)';
+}
+function headSetState(kind) {
+  HEAD.state = kind;
+  const el = $('#headDir');
+  if (!el) return;
+  const txt = { mid: '정면', next: '다음 ▶', prev: '◀ 이전', cal: '보정 중… 정면', lost: '얼굴 찾는 중' }[kind] || '정면';
+  if (el.textContent !== txt) el.textContent = txt;
+  el.className = 'hdir ' + kind;
+}
+function headDraw(dx) {
+  const d = $('#headDot');
+  if (!d) return;
+  const left = clamp(50 + dx * 300, 3, 97);
+  d.style.left = left + '%';
+  d.style.background = (dx > HEAD.thr) ? '#8ef0b4' : (dx < -HEAD.thr ? '#ffd079' : '#7fe0a0');
+}
+/* 얼굴(피부색 덩어리)의 무게중심을 찾습니다 — 카메라는 늘 화면 가운데·위쪽에 얼굴이 온다고 봅니다 */
+function headFind(d) {
+  const GW = HEAD.GW, GH = HEAD.GH, W = HEAD.W;
+  const mask = new Uint8Array(GW * GH);
+  let n = 0;
+  for (let gy = 0; gy < GH; gy++) {
+    const y = gy * 2;
+    if (y > HEAD.H * 0.82) break;                 // 손·드럼·책상이 있는 아래쪽은 보지 않습니다
+    for (let gx = 0; gx < GW; gx++) {
+      const x = gx * 2, i = (y * W + x) * 4;
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      if (r < 45) continue;
+      const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+      const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+      if (cb < 77 || cb > 130 || cr < 132 || cr > 178) continue;
+      mask[gy * GW + gx] = 1; n++;
+    }
+  }
+  if (n < 12) return null;
+  // 이어진 덩어리 중 얼굴다운 것(크고, 가운데·위쪽)을 고름
+  const seen = new Uint8Array(GW * GH);
+  const st = [];
+  let best = null;
+  for (let s = 0; s < mask.length; s++) {
+    if (!mask[s] || seen[s]) continue;
+    st.length = 0; st.push(s); seen[s] = 1;
+    let area = 0, sx = 0, sy = 0, x0 = GW, x1 = -1, y0 = GH, y1 = -1;
+    while (st.length) {
+      const c = st.pop(), cy = (c / GW) | 0, cx = c % GW;
+      area++; sx += cx; sy += cy;
+      if (cx < x0) x0 = cx; if (cx > x1) x1 = cx;
+      if (cy < y0) y0 = cy; if (cy > y1) y1 = cy;
+      if (cx > 0 && mask[c - 1] && !seen[c - 1]) { seen[c - 1] = 1; st.push(c - 1); }
+      if (cx < GW - 1 && mask[c + 1] && !seen[c + 1]) { seen[c + 1] = 1; st.push(c + 1); }
+      if (cy > 0 && mask[c - GW] && !seen[c - GW]) { seen[c - GW] = 1; st.push(c - GW); }
+      if (cy < GH - 1 && mask[c + GW] && !seen[c + GW]) { seen[c + GW] = 1; st.push(c + GW); }
+    }
+    if (area < 12) continue;
+    const bw = (x1 - x0 + 1) / GW, bh = (y1 - y0 + 1) / GH;
+    if (bw > 0.92 || bh > 0.95) continue;          // 벽·큰 살색 물체
+    const ncx = (sx / area) / (GW - 1), ncy = (sy / area) / (GH - 1);
+    const vw = ncy < 0.62 ? 1 : Math.max(0.35, 1 - (ncy - 0.62) * 2.2);
+    const hw = 1 - Math.abs(ncx - 0.5) * 0.55;
+    const score = area * vw * hw;
+    if (!best || score > best.score) best = { score, area, cx: ncx, cy: ncy };
+  }
+  return best;
+}
+function headStep() {
+  const v = $('#headVid');
+  if (!v || !v.videoWidth || v.readyState < 2) { HEAD.face = false; headSetState('lost'); return; }
+  if (!HEAD.cv) {
+    HEAD.cv = document.createElement('canvas');
+    HEAD.cv.width = HEAD.W; HEAD.cv.height = HEAD.H;
+    HEAD.ctx = HEAD.cv.getContext('2d', { willReadFrequently: true });
+  }
+  let d = null;
+  try {
+    HEAD.ctx.drawImage(v, 0, 0, HEAD.W, HEAD.H);
+    d = HEAD.ctx.getImageData(0, 0, HEAD.W, HEAD.H).data;
+  } catch (e) { HEAD.face = false; headSetState('lost'); return; }
+  const f = headFind(d);
+  const now = performance.now();
+  if (!f) { HEAD.face = false; HEAD.lost = now; headSetState(HEAD.calN < 30 ? 'cal' : 'lost'); headDraw(0); return; }
+  HEAD.face = true; HEAD.area = f.area;
+  // 거울(셀카) 화면 기준: 사용자가 보는 화면에서 오른쪽으로 움직이면 + 
+  const mx = 1 - f.cx;
+  HEAD.x = mx;
+  // 처음 2초는 정면 기준선을 잡습니다(보정)
+  if (HEAD.calN < 30) {
+    HEAD.calSum += mx; HEAD.calN++;
+    HEAD.base = HEAD.calSum / HEAD.calN;
+    HEAD.dx = mx - HEAD.base;
+    headSetState('cal'); headDraw(HEAD.dx);
+    return;
+  }
+  const dx = mx - HEAD.base;
+  HEAD.dx = dx;
+  HEAD.hist.push([now, mx]);
+  while (HEAD.hist.length > 14) HEAD.hist.shift();
+  // 0.25초 전 위치와 견줘 '빠른' 움직임인지 봅니다(리듬 타는 작은 흔들림은 빠르지 않음)
+  let ref = HEAD.hist[0];
+  for (let i = 0; i < HEAD.hist.length; i++) { if (now - HEAD.hist[i][0] >= 220) ref = HEAD.hist[i]; else break; }
+  const fast = Math.abs(mx - ref[1]) > 0.04;
+  const big = Math.abs(dx) > HEAD.thr;
+  if (!HEAD.armed && Math.abs(dx) < HEAD.thr * 0.5) HEAD.armed = true;
+  if (HEAD.armed && big && fast && (now - HEAD.lastAt) > HEAD.cool) {
+    HEAD.lastAt = now; HEAD.armed = false;
+    const dir = dx > 0 ? 1 : -1;
+    if (gestureTurn(dir, 'head')) {
+      headSetState(dir > 0 ? 'next' : 'prev');
+      headDraw(dx);
+      setTimeout(() => { if (HEAD.state === 'next' || HEAD.state === 'prev') headSetState('mid'); }, 700);
+    }
+  } else {
+    headSetState(big ? (dx > 0 ? 'next' : 'prev') : 'mid');
+  }
+  // 기준 정면은 아주 천천히 따라갑니다(자세가 조금씩 바뀌어도 넘어가지 않게)
+  if (now - HEAD.lastAt > 500) HEAD.base += (mx - HEAD.base) * 0.05;
+  headDraw(dx);
+}
+function headLoop() {
+  if (!HEAD.on) return;
+  const now = performance.now();
+  if (now >= HEAD.nextT) { HEAD.nextT = now + 66; headStep(); }
+  HEAD.raf = requestAnimationFrame(headLoop);
+}
+async function headSetOn(on, quiet) {
+  if (on) {
+    if (HEAD.on) return true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toastLong('이 브라우저에서는 카메라를 쓸 수 없어요. 크롬·엣지·사파리에서 https 웹 주소로 열어 주세요.', 6000);
+      return false;
+    }
+    ensureManualForGesture();
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } }, audio: false
+      });
+    } catch (e) {
+      const n = (e && e.name) || '';
+      let msg;
+      if (n === 'NotAllowedError' || n === 'SecurityError') msg = '카메라 권한이 꺼져 있어요. 주소창의 자물쇠(사이트 설정)에서 카메라를 「허용」으로 바꾸고 다시 눌러 주세요.';
+      else if (n === 'NotFoundError' || n === 'OverconstrainedError') msg = '앞쪽 카메라를 찾지 못했어요. 카메라가 있는 기기에서 다시 시도해 주세요.';
+      else if (n === 'NotReadableError') msg = '카메라를 다른 앱이 쓰고 있어요. 그 앱을 닫고 다시 눌러 주세요.';
+      else msg = '카메라를 켜지 못했어요.';
+      if (location.protocol === 'file:') msg += ' 파일로 열었다면 웹 주소(https)로 열면 카메라가 동작합니다.';
+      toastLong(msg, location.protocol === 'file:' ? 7500 : 6500);
+      return false;
+    }
+    HEAD.stream = stream;
+    HEAD.calN = 0; HEAD.calSum = 0; HEAD.base = 0; HEAD.dx = 0; HEAD.hist.length = 0;
+    HEAD.lastAt = 0; HEAD.armed = true;
+    const v = $('#headVid');
+    if (v) {
+      v.srcObject = stream; v.muted = true; v.playsInline = true;
+      try { await v.play(); } catch (e) {}
+    }
+    HEAD.on = true;
+    headSyncUI();
+    headSetState('cal'); headDraw(0);
+    HEAD.nextT = 0;
+    cancelAnimationFrame(HEAD.raf);
+    HEAD.raf = requestAnimationFrame(headLoop);
+    if (!quiet) toast('😮 고개 까딱 켜짐 — 정면을 2초쯤 보다가, 머리를 오른쪽으로 까딱해 보세요', 3600);
+    return true;
+  }
+  HEAD.on = false;
+  cancelAnimationFrame(HEAD.raf); HEAD.raf = 0;
+  const v = $('#headVid');
+  if (v) { try { v.pause(); } catch (e) {} v.srcObject = null; }
+  if (HEAD.stream) { try { HEAD.stream.getTracks().forEach(t => t.stop()); } catch (e) {} HEAD.stream = null; }
+  HEAD.calN = 0; HEAD.calSum = 0; HEAD.base = 0; HEAD.dx = 0; HEAD.face = false;
+  headSyncUI();
+  if (!quiet) toast('😮 고개 까딱 껐습니다');
+  return false;
+}
+
+/* 버튼 연결 — 음성·고개는 서로 독립 */
+['btnVoice', 'btnVoice2'].forEach(id => {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener('click', () => { voiceSetOn(!VOICE.want); });
+});
+['btnHead', 'btnHead2'].forEach(id => {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener('click', () => { headSetOn(!headOn()); });
+});
+/* 자동 넘김으로 돌아가면 손 없이 넘기는 기능은 겹치지 않게 꺼 둡니다 */
+['btnAutoTurn', 'autoTurn'].forEach(id => {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener(id === 'btnAutoTurn' ? 'click' : 'change', () => {
+    setTimeout(() => { if (!S.manual) gesturesOffForAuto(); }, 0);
+  });
+});
+
 /* ================= 화면 잠금 · 전체화면 ================= */
 let wakeLock = null;
 async function requestWake() {
@@ -3861,11 +4310,11 @@ function loadProfile() {
 /* ================= 이벤트 ================= */
 function openPanel() { document.body.classList.add('panel-open'); offlineTxt(); }
 function closePanel() { document.body.classList.remove('panel-open'); }
-function toast(msg) {
+function toast(msg, ms) {
   toastEl.textContent = msg;
   toastEl.classList.add('on');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => toastEl.classList.remove('on'), 2200);
+  toast._t = setTimeout(() => toastEl.classList.remove('on'), ms || 2200);
 }
 function showHelp(on) {
   helpEl.classList.toggle('on', on);
@@ -4279,7 +4728,12 @@ function initOffline() {
     setManualMode, musicPlaying, toggleMusicOnly, manualClockText, musicElapsedNow, enterManualMode, leaveManualMode,
     offlineTxt, askOfflineStatus, get offlineReport() { return offlineReport; },
     applyAccFit, accLength, accLenFrom, syncAccFitUI, effBpm, get fitMul() { return fitMul; },
-    get scrollInfo() { return { totalH, maxOff, baseSpeed, scrollOff, fitScale }; }
+    get scrollInfo() { return { totalH, maxOff, baseSpeed, scrollOff, fitScale }; },
+    voiceSetOn, voiceOnText, voiceMatch, headSetOn, gestureTurn,
+    voiceState: () => ({ want: VOICE.want, on: VOICE.on, heard: VOICE.heard, last: GTURN.voice }),
+    headState: () => ({ on: HEAD.on, face: HEAD.face, x: HEAD.x, dx: HEAD.dx, base: HEAD.base,
+      state: HEAD.state, calN: HEAD.calN, area: HEAD.area, last: GTURN.head }),
+    get head() { return HEAD; }, get voice() { return VOICE; }
   };
 })();
 </script>
