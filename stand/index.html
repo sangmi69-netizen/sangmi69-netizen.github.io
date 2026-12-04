@@ -1431,12 +1431,12 @@ function dHead(g, inst, x, y, L) {
       g.beginPath(); g.arc(x, y - L * 1.02, L * 0.29, 0, Math.PI * 2); g.stroke();
     }
   } else if (inst === 'gh') {            // 고스트 노트: 작은 머리 + 괄호
-    glyph(g, 'nhBlack', x, y, L, 0.5, 0.5, 0.66);
-    g.strokeStyle = INK; g.lineWidth = Math.max(1.0, L * 0.068);
-    g.beginPath(); g.moveTo(x - L * 0.54, y - L * 0.58);
-    g.quadraticCurveTo(x - L * 1.00, y, x - L * 0.54, y + L * 0.58); g.stroke();
-    g.beginPath(); g.moveTo(x + L * 0.54, y - L * 0.58);
-    g.quadraticCurveTo(x + L * 1.00, y, x + L * 0.54, y + L * 0.58); g.stroke();
+    glyph(g, 'nhBlack', x, y, L, 0.5, 0.5, 0.68);
+    g.strokeStyle = INK; g.lineWidth = Math.max(0.95, L * 0.060);
+    g.beginPath(); g.moveTo(x - L * 0.58, y - L * 0.66);
+    g.quadraticCurveTo(x - L * 1.10, y, x - L * 0.58, y + L * 0.66); g.stroke();
+    g.beginPath(); g.moveTo(x + L * 0.58, y - L * 0.66);
+    g.quadraticCurveTo(x + L * 1.10, y, x + L * 0.58, y + L * 0.66); g.stroke();
   } else {
     glyph(g, 'nhBlack', x, y, L);
   }
@@ -1568,9 +1568,8 @@ function drawDrumSystem(g, o) {
       grp.forEach(n => n.insts.forEach(inst => {
         const y = yOf(inst);
         dHead(g, inst, xOf(n.pos), y, L);
-        if (inst === 'cr') {                       // 크래시 아래 덧줄
-          g.strokeStyle = INK; g.lineWidth = lw;
-          g.beginPath(); g.moveTo(xOf(n.pos) - L * 0.72, y + L * 0.5); g.lineTo(xOf(n.pos) + L * 0.72, y + L * 0.5); g.stroke();
+        if (inst === 'cr') {                       // 크래시: 하이햇보다 한 칸 위 (덧줄 없이)
+          g.strokeStyle = INK;
         }
       }));
       const stemEnd = beamY1 + beamTh;
