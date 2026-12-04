@@ -1060,7 +1060,7 @@ let sourceKey = '';
 let sourceLabel = '';
 let fitScale = 1;
 let pan = { x: 0, y: 0 }, panMax = { x: 0, y: 0 }, panMin = { x: 0, y: 0 };
-let totalH = 0, maxOff = 0, baseSpeed = 0, scrollOff = 0;
+let totalH = 0, maxOff = 0, baseSpeed = 0, scrollOff = 0, pageGen = 0;
 let fitMul = 1;                 // 「반주 길이에 맞추기」 배율 (1이면 원래 BPM)
 let shownKey = '';
 
@@ -1522,7 +1522,7 @@ function setTs(i, v) {
   else S.pageTimestamps[i] = Math.round(v * 10) / 10;
   // 쪽별 시각을 쓰기 시작하면 '반주 길이에 맞추기'는 끕니다(서로 겹치지 않게)
   if (!before && tsActive() && S.accFit) { S.accFit = false; fitMul = 1; fitRawDur = 0; }
-  tsAnchors = null;
+  scrollAnchors = null;
   computeTimings();
   const live = play.state === 'playing' || play.state === 'countin';
   if (live) {
@@ -1546,7 +1546,7 @@ function setTs(i, v) {
 function clearTs() {
   if (!tsActive()) { toast('쪽별 시작 시각이 이미 비어 있습니다'); return; }
   S.pageTimestamps = {};
-  tsAnchors = null;
+  scrollAnchors = null;
   computeTimings();
   buildTsList(); buildPageList();
   layout();
@@ -1558,7 +1558,7 @@ function clearTs() {
 }
 /* 시작 위치·싱크가 바뀌면 쪽별 시각도 기준이 움직입니다 — 지금 반주 위치에 화면을 다시 맞춥니다 */
 function rebaseTsPlayback() {
-  tsAnchors = null;
+  scrollAnchors = null;
   computeTimings();
   const live = play.state === 'playing' || play.state === 'countin';
   if (live) {
@@ -1600,7 +1600,7 @@ function nudgeSync(delta) {
   const next = clamp(Math.round((old + delta) * 10) / 10, -30, 30);
   if (Math.abs(next - old) < 1e-9) return;
   S.syncOffsetSec = next;
-  if (tsActive()) { tsAnchors = null; computeTimings(); }
+  if (tsActive()) { scrollAnchors = null; computeTimings(); }
   const now = audioNow();
   if (play.state === 'playing') {
     const el = clamp(currentElapsed() - (next - old), 0, Math.max(0, totalTime() - 0.05));
@@ -1886,7 +1886,7 @@ function computeTimings() {
   const n = pages.length;
   timings = new Array(n + 1);
   if (!n) { timings[0] = 0; return; }
-  tsAnchors = null;
+  scrollAnchors = null;
   if (!tsActive()) {
     let t = 0;
     for (let i = 0; i < n; i++) { timings[i] = t; t += pageDur(i); }
@@ -2388,6 +2388,7 @@ function setPages(list, key, label) {
   if (!list.length) return;
   stopAll();
   pages = list;
+  pageGen++;                     // 악보를 새로 열면 쪽 캐시(shakedKey)를 반드시 다시 맞춥니다
   sourceKey = key;
   sourceLabel = label;
   col.innerHTML = '';
@@ -3050,62 +3051,85 @@ function layout() {
 function measureScroll(availH) {
   const gap = 18;
   let h = 0;
-  pages.forEach(p => { h += p.h * fitScale + gap; });
+  const offs = [];
+  pages.forEach(p => { offs.push(h); h += p.h * fitScale + gap; });
   totalH = Math.max(0, h - gap);
-  maxOff = Math.max(0, totalH - (availH || stage.clientHeight));
+  viewH = Math.max(1, availH || stage.clientHeight);
+  maxOff = Math.max(0, totalH - viewH);
+  pageOffs = offs;
+  scrollShown = null;
   const T = Math.max(0.001, totalTime());
   baseSpeed = maxOff / T;
-  tsAnchors = null;
+  buildScrollAnchors();
 }
-/* 쪽별 시각 모드의 연속 스크롤: 쪽마다 그 쪽 높이를 [시작 시각, 다음 쪽 시작 시각]에
-   꼭 맞춰 일정한 속도로 흘립니다. 그래서 다음 쪽 시작 시각에 정확히 그 쪽 맨 위를 지납니다. */
-let tsAnchors = null;      // [{t, off}] — 악보 경과 초와 스크롤 위치
-function buildTsAnchors() {
-  tsAnchors = null;
-  if (!tsActive() || !pages.length) return;
-  const gap = 18;
-  const offs = [];
-  let h = 0;
-  pages.forEach(p => { offs.push(h); h += p.h * fitScale + gap; });
-  offs.push(h - gap);
-  const arr = [];
-  for (let i = 0; i < pages.length; i++) arr.push({ t: timings[i] || 0, off: offs[i] });
-  arr.push({ t: timings[pages.length] || 0, off: offs[pages.length] });
-  const out = arr.filter((a, i) => i === 0 || a.t > arr[i - 1].t);
-  tsAnchors = out.length > 1 ? out : null;
+/* 연속 스크롤: 쪽마다 '그 쪽이 시작하는 시각 ↔ 그 쪽 윗변'을 이어 두고 그 사이만 부드럽게 잇습니다.
+   예전에는 화면 위치를 시간에 정비례로만 맞춰서, 쪽마다 남는 여백(gap·마지막 쪽) 때문에
+   스크롤이 흐를수록 화면에 보이는 쪽이 표시 쪽 번호보다 한 쪽씩 앞서 갔습니다.
+   이제 쪽 경계와 쪽 시작 시각이 정확히 맞고, 쪽 번호도 화면에 보이는 쪽에서 읽습니다. */
+let pageOffs = [];         // 각 쪽 윗변의 스크롤 위치(px)
+let scrollAnchors = null;  // [{t, off}] — 악보 경과 초와 스크롤 위치
+let viewH = 1;             // 연속 스크롤에서 실제로 보이는 높이
+function buildScrollAnchors() {
+  scrollAnchors = null;
+  const n = pages.length;
+  if (!n) return;
+  const A = [{ t: 0, off: 0 }];
+  for (let i = 1; i < n; i++) {
+    const t = timings[i] || 0;
+    const last = A[A.length - 1];
+    if (t <= last.t + 1e-6) continue;                       // 길이가 0인 쪽은 건너뜁니다
+    A.push({ t: t, off: Math.max(clamp(pageOffs[i] || 0, 0, maxOff), last.off) });
+  }
+  const T = totalTime();
+  const last = A[A.length - 1];
+  if (!(T > last.t + 1e-6) && A.length === 1) return;        // 한 쪽짜리
+  A.push({ t: Math.max(T, last.t + 0.001), off: maxOff });
+  scrollAnchors = A.length > 1 ? A : null;
 }
+function speedMulNow() { const m = Number(S.scrollMul) || 1; return m > 0.05 ? m : 1; }
+function anchorsReady() { if (!scrollAnchors) buildScrollAnchors(); return scrollAnchors; }
+/* 악보 경과 초 → 스크롤 위치 */
 function scrollOffForEl(el) {
-  if (!tsAnchors) buildTsAnchors();
-  const A = tsAnchors;
-  if (!A) return clamp(el * baseSpeed * S.scrollMul, 0, maxOff);
-  if (el <= A[0].t) return clamp(A[0].off, 0, maxOff);
+  const A = anchorsReady();
+  if (!A) return clamp(el * baseSpeed * speedMulNow(), 0, maxOff);
+  const t = el / speedMulNow();
+  if (t <= A[0].t) return clamp(A[0].off, 0, maxOff);
   for (let k = 0; k + 1 < A.length; k++) {
     const a = A[k], b = A[k + 1];
-    if (el < b.t) {
-      const r = (el - a.t) / Math.max(0.001, b.t - a.t);
+    if (t < b.t) {
+      const r = (t - a.t) / Math.max(0.001, b.t - a.t);
       return clamp(a.off + r * (b.off - a.off), 0, maxOff);
     }
   }
   return clamp(A[A.length - 1].off, 0, maxOff);
 }
+/* 스크롤 위치 → 악보 경과 초 */
 function elForScrollOff(off) {
-  if (!tsAnchors) buildTsAnchors();
-  const A = tsAnchors;
-  if (!A) return off / Math.max(0.01, baseSpeed * S.scrollMul);
+  const A = anchorsReady();
+  if (!A) return off / Math.max(0.01, baseSpeed * speedMulNow());
   for (let k = 0; k + 1 < A.length; k++) {
     const a = A[k], b = A[k + 1];
     const hi = Math.max(a.off, b.off);
     if (off < hi || k === A.length - 2) {
       const den = b.off - a.off;
       const r = Math.abs(den) > 0.001 ? clamp((off - a.off) / den, 0, 1) : 1;
-      return a.t + r * (b.t - a.t);
+      return clamp((a.t + r * (b.t - a.t)) * speedMulNow(), 0, totalTime());
     }
   }
   return totalTime();
 }
+/* 연속 스크롤에서 지금 화면(한가운데)에 보이는 쪽 — 쪽 번호는 늘 이 값을 씁니다 */
+function pageAtScroll(off) {
+  const n = pages.length;
+  if (!n) return 0;
+  const y = clamp(off, 0, maxOff) + viewH / 2;
+  let i = 0;
+  for (let k = 0; k < n; k++) { if ((pageOffs[k] || 0) <= y + 0.5) i = k; else break; }
+  return i;
+}
 /* 스크롤 위치 → 악보 경과 초 (시간·화면을 함께 움직일 때) */
 function setElFromScrollOff() {
-  play.elapsed = tsActive() ? elForScrollOff(scrollOff) : scrollOff / Math.max(0.01, baseSpeed * S.scrollMul);
+  play.elapsed = elForScrollOff(scrollOff);
   if (play.state === 'playing') { play.elapsedAt = play.elapsed; play.anchor = audioNow(); }
 }
 /* 기기 픽셀에 딱 맞춰 옮깁니다. 소수점 위치로 매 프레임 다시 그리면
@@ -3149,16 +3173,44 @@ function syncSheets(al) {
   });
   pan.x = 0; pan.y = 0; applyPan();
 }
+/* 스스로 점검 — 화면에 켜진 쪽과 쪽 번호가 어긋나 있으면 그 자리에서 다시 맞춥니다.
+   (기기에 오래 열어 둔 화면, 잠깐의 예외, 다시 그리기 요청이 겹친 경우에도 스스로 회복) */
+function verifyShown() {
+  if (!pages.length || S.mode !== 'page') return;
+  const n = pages.length;
+  if (!(cur >= 0 && cur < n)) cur = clamp(pageAt(play.elapsed) || 0, 0, n - 1);
+  const al = (S.view === 2) ? cur - (cur % 2) : cur;
+  const want = (S.view === 2) ? [al, al + 1].filter(i => i < n) : [al];
+  const on = [];
+  sheetEls.forEach((d, i) => { if (d.classList.contains('on')) on.push(i); });
+  const same = on.length === want.length && want.every(i => on.indexOf(i) >= 0);
+  const wantNum = al + 1;
+  if (!same || parseInt(pgNow.textContent, 10) !== wantNum) {
+    shownKey = ''; _pgHtml = '';
+    render(play.state === 'playing' ? currentElapsed() : play.elapsed);
+  }
+}
 let _pgHtml = '', _clkTxt = '', _cuePct = -1;
 function render(el) {
   const n = pages.length;
   if (!n) return;
   el = clamp(el, 0, totalTime());
-  const idx = pageAt(el);
+  // 연속 스크롤은 먼저 화면 위치를 정하고, 그 위치에 보이는 쪽을 기준으로 삼습니다.
+  // (그래야 스크롤이 흐르는 동안 쪽 번호와 화면이 어긋나지 않습니다)
+  if (S.mode === 'scroll') {
+    const off = scrollOffForEl(el);
+    if (Math.abs(off - scrollOff) > 0.01) { scrollOff = off; applyScroll(); }
+  }
+  const idx = (S.mode === 'scroll') ? pageAtScroll(scrollOff) : pageAt(el);
   cur = idx;
   const al = (S.mode === 'page' && S.view === 2) ? idx - (idx % 2) : idx;
-  const key = al + '|' + S.mode + '|' + S.view;
+  const key = al + '|' + S.mode + '|' + S.view + '|' + pageGen;
   if (key !== shownKey) { syncSheets(al); shownKey = key; }
+  // 쪽 번호는 방금 켠 그 쪽(al)에서 바로 만듭니다 — 화면과 번호가 한 순간도 어긋나지 않게
+  const pgHtml = (S.mode === 'page' && S.view === 2)
+    ? (al + 1) + (Math.min(n, al + 2) > al + 1 ? '–' + Math.min(n, al + 2) : '') + '<small> / ' + n + '쪽</small>'
+    : (al + 1) + '<small> / ' + n + '쪽</small>';
+  if (pgHtml !== _pgHtml) { _pgHtml = pgHtml; pgNow.innerHTML = pgHtml; }
 
   const endIdx = (S.mode === 'page' && S.view === 2) ? Math.min(n, (idx - (idx % 2)) + 2) : Math.min(n, idx + 1);
   // 쪽별 시각 모드에서 1쪽 시작 시각보다 앞(전주 구간)은 1쪽에서 기다립니다
@@ -3180,9 +3232,6 @@ function render(el) {
   if (cueMsg) { cueTxt.textContent = cueMsg; cueTxt.classList.add('on'); }
   else cueTxt.classList.remove('on');
 
-  const cur1 = idx + 1;
-  const pgHtml = cur1 + '<small> / ' + n + '쪽</small>';
-  if (pgHtml !== _pgHtml) { _pgHtml = pgHtml; pgNow.innerHTML = pgHtml; }
   const clkTxt = S.manual ? manualClockText() : (play.state === 'playing' || play.state === 'countin')
     ? (preRoll
         ? '연주 시작까지 ' + (remain > 0 ? (remain >= 10 ? Math.ceil(remain) : remain.toFixed(1)) : '0') + '초'
@@ -3190,10 +3239,6 @@ function render(el) {
     : '전체 ' + mmss(totalTime());
   if (clkTxt !== _clkTxt) { _clkTxt = clkTxt; clockEl.textContent = clkTxt; }
 
-  if (S.mode === 'scroll') {
-    const off = tsActive() ? scrollOffForEl(el) : clamp(el * baseSpeed * S.scrollMul, 0, maxOff);
-    if (Math.abs(off - scrollOff) > 0.01) { scrollOff = off; applyScroll(); }
-  }
   updateTsNow();
 }
 function mmss(t) {
@@ -3600,11 +3645,12 @@ function gotoPage(i, keepPos) {
     }
   }
   shownKey = '';
-  render(play.elapsed);
   if (S.mode === 'scroll') {
-    scrollOff = clamp(play.elapsed * baseSpeed * S.scrollMul, 0, maxOff);
+    scrollOff = clamp(scrollOffForEl(play.elapsed), 0, maxOff);
+    scrollShown = null;
     applyScroll();
   }
+  render(play.elapsed);
 }
 function step(d) {
   if (!pages.length) return;
@@ -4676,8 +4722,15 @@ window.addEventListener('drop', e => {
 let rT = null;
 function onResize() {
   clearTimeout(rT);
-  rT = setTimeout(() => { layout(); render(play.state === 'playing' ? currentElapsed() : play.elapsed); }, 90);
+  rT = setTimeout(() => { layout(); render(play.state === 'playing' ? currentElapsed() : play.elapsed); verifyShown(); }, 90);
 }
+/* 화면을 다시 열거나(앱 전환) 기기에서 그리기가 밀린 뒤에도 쪽 번호와 화면을 다시 맞춥니다. */
+setInterval(verifyShown, 700);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  layout();
+  verifyShown();
+});
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', onResize);
 if (window.ResizeObserver) { try { new ResizeObserver(onResize).observe(stage); } catch (e) {} }
@@ -4746,7 +4799,8 @@ function initOffline() {
     armAcc, fireDueAcc, planAcc, accStartSec, syncOff, parseTimeSec, fmtSec, audioNow,
     nudgeSync, setSyncOffset, updateStartUI,
     setTs, grabTs, clearTs, tsActive, tsBase, buildTsList, updateTsInfo, accNowSec, accKind,
-    scrollOffForEl, elForScrollOff, get scrollAnchors() { return tsAnchors; },
+    scrollOffForEl, elForScrollOff, get scrollAnchors() { return scrollAnchors; }, verifyShown,
+    pageAtScroll, get pageOffs() { return pageOffs; }, get pageGen() { return pageGen; },
     get plans() { return { yt: ytPlan, mr: mrPlan }; },
     pauseAcc, fireClick, elClick,
     setManualMode, musicPlaying, toggleMusicOnly, manualClockText, musicElapsedNow, enterManualMode, leaveManualMode,

@@ -1,7 +1,7 @@
 /* 악보 자동 넘김 보면대 — 오프라인 캐시 (Service Worker)
    한 번 열어 둔 기기에서는 인터넷이 없어도 앱이 열립니다.
    유튜브 반주만 인터넷이 필요합니다(외부 요청은 건드리지 않습니다). */
-const CACHE = 'stand-offline-v2';
+const CACHE = 'stand-offline-v3';
 const ASSETS = [
   './',
   './index.html',
