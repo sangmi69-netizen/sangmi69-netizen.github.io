@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>나만의 알람</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%8F%B0%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F6F7F9;
+    --surface: #FFFFFF;
+    --surface-sub: #EEF1F5;
+    --ink: #161B26;
+    --ink-muted: #646D7E;
+    --line: #DDE2EA;
+    --accent: #2558D9;
+    --accent-soft: rgba(37, 88, 217, 0.10);
+    --warn: #D9532F;
+    --warn-soft: rgba(217, 83, 47, 0.12);
+    --ok: #198754;
+    --ok-soft: rgba(25, 135, 84, 0.12);
+    --gold: #9A6B1E;
+    --gold-soft: rgba(154, 107, 30, 0.12);
+    --shadow: 0 2px 10px rgba(22, 27, 38, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11141B;
+      --surface: #1A1F2B;
+      --surface-sub: #232A39;
+      --ink: #EEF2F8;
+      --ink-muted: #9AA4B8;
+      --line: #2C3446;
+      --accent: #5C8BFF;
+      --accent-soft: rgba(92, 139, 255, 0.16);
+      --warn: #FF7854;
+      --warn-soft: rgba(255, 120, 84, 0.18);
+      --ok: #3DD598;
+      --ok-soft: rgba(61, 213, 152, 0.16);
+      --gold: #D9A441;
+      --gold-soft: rgba(217, 164, 65, 0.16);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .top-bar {
+    padding: 16px 18px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .sub-note {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .sound-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-sub);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .sound-btn.on {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+
+  .wrap {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 840px) {
+    .wrap {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+      align-items: start;
+      padding: 18px 18px calc(32px + env(safe-area-inset-bottom));
+      gap: 18px;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .card-h {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .special-badge {
+    display: none;
+    margin-bottom: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--gold-soft);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .special-badge.show { display: block; }
+
+  .clock-box {
+    text-align: center;
+    padding: 16px 12px;
+    border-radius: 14px;
+    background: var(--surface-sub);
+    margin-bottom: 12px;
+  }
+  .clock-box.alerting {
+    background: var(--warn-soft);
+    border: 1px solid var(--warn);
+  }
+  .now-date {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .now-time {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .next-status {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1.4;
+  }
+  .clock-box.alerting .next-status {
+    color: var(--warn);
+  }
+  .countdown {
+    margin-top: 4px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .mode-btn {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 10px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+  }
+  .mode-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .mode-btn.off.active {
+    background: var(--warn);
+    color: #FFFFFF;
+    border-color: var(--warn);
+  }
+
+  .row-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-sm {
+    border: 1px solid var(--line);
+    background: var(--surface-sub);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .tt-scroll {
+    overflow-x: auto;
+    min-width: 0;
+  }
+  table.tt {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 340px;
+  }
+  table.tt th, table.tt td {
+    border: 1px solid var(--line);
+    padding: 5px 3px;
+    text-align: center;
+  }
+  table.tt th {
+    background: var(--surface-sub);
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .period-cell {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    white-space: nowrap;
+    background: var(--surface-sub);
+    padding: 5px 6px !important;
+  }
+  .period-cell strong {
+    display: block;
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .slot-btn {
+    width: 100%;
+    min-height: 40px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 3px 2px;
+  }
+  .slot-btn.has-class {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .slot-btn.off-with-label {
+    background: var(--surface-sub);
+    color: var(--ink-muted);
+    opacity: 0.55;
+    text-decoration: line-through;
+  }
+  .slot-btn.today-col {
+    outline: 1.5px dashed var(--accent);
+    outline-offset: -2px;
+  }
+
+  .period-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .period-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .period-row input[type="time"] {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 4px 6px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+  }
+
+  .holiday-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .holiday-row input[type="date"] {
+    flex: 1;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+  }
+  .holiday-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .h-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .h-tag button {
+    border: none;
+    background: none;
+    color: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+    font-size: 13px;
+  }
+  .special-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .sp-row {
+    font-size: 12px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sp-date {
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.45;
+    margin: 8px 0 0;
+  }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="top-inner">
+    <div>
+      <h1>⏰ 나만의 알람</h1>
+      <div class="sub-note">이상미 선생님 · 수업 마침 1분 전 알람</div>
+    </div>
+    <button type="button" class="sound-btn" id="soundToggle">🔕 알람 소리 켜기</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div style="display:flex; flex-direction:column; gap:14px; min-width:0;">
+    <section class="card">
+      <div class="special-badge" id="specialBadge"></div>
+      <div class="clock-box" id="clockBox">
+        <div class="now-date" id="nowDate">-</div>
+        <div class="now-time" id="nowTime">00:00:00</div>
+        <div class="next-status" id="nextStatus">오늘 시간표를 확인하는 중...</div>
+        <div class="countdown" id="countdown">--:--</div>
+      </div>
+
+      <div class="card-h" style="margin-bottom:8px;">
+        <span>오늘 수업 길이</span>
+      </div>
+      <div class="mode-grid" id="modeGrid">
+        <button type="button" class="mode-btn active" data-mode="auto">자동 (학사일정)</button>
+        <button type="button" class="mode-btn" data-mode="45">정상 45분</button>
+        <button type="button" class="mode-btn" data-mode="40">단축 40분</button>
+        <button type="button" class="mode-btn" data-mode="35">단축 35분</button>
+        <button type="button" class="mode-btn off" style="grid-column: span 2;" data-mode="off">행사 · 오늘 끄기</button>
+      </div>
+
+      <div class="row-actions">
+        <button type="button" class="btn-sm" id="testBellBtn">🔔 알람 미리 듣기</button>
+        <button type="button" class="btn-sm" id="reqHelpBtn">📋 시간표·학사일정 맡기기</button>
+      </div>
+      <p class="hint" id="reqHelp">피클 앱 채팅이나 미니앱에서 "나만의 알람에 내 시간표·학사일정 반영해 줘"라고 보내면 여기 내용이 바뀝니다.</p>
+      <p class="hint">브라우저 보안상 처음 열 때 <b>알람 소리 켜기</b>를 한 번 눌러야 종소리가 울립니다.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-h">
+        <span>📅 행사 · 학사일정 예외</span>
+      </h2>
+      <div class="holiday-row">
+        <input type="date" id="holidayInput">
+        <button type="button" class="btn-sm" id="addHolidayBtn">제외일 추가</button>
+      </div>
+      <div class="holiday-tags" id="holidayTags"></div>
+      <div class="special-list" id="specialList"></div>
+      <p class="hint">종업식·휴일은 제외일에, 1~4교시만 수업하거나 요일이 바뀌는 날은 학사일정에 반영되어 있어요.</p>
+    </section>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:14px; min-width:0;">
+    <section class="card">
+      <h2 class="card-h">
+        <span>🗓️ 내 수업 시간표 (눌러서 켜기/끄기)</span>
+      </h2>
+      <div class="tt-scroll">
+        <table class="tt" id="ttTable"></table>
+      </div>
+      <p class="hint">파란색으로 표시된 수업만 <b>마치기 1분 전</b>에 알람이 울려요.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-h">
+        <span>⏱️ 교시별 시작 · 마침 시각</span>
+      </h2>
+      <div class="period-list" id="periodList"></div>
+      <p class="hint">45분·40분이 섞인 불규칙한 날에는 여기서 각 교시 마침 시각을 직접 바꾸면 바로 적용돼요.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(function() {
+  var DAYS = ["월", "화", "수", "목", "금"];
+  var DEFAULT_STARTS = [
+    "08:50", "09:45", "10:40", "11:35", "13:05", "14:00", "14:55"
+  ];
+  var DEFAULT_ENDS = [
+    "09:35", "10:30", "11:25", "12:20", "13:50", "14:45", "15:40"
+  ];
+
+  function loadJSON(key, fallback) {
+    try {
+      var v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  /* ── 웹(GitHub Pages) 배포용 기본값 ──────────────────────────────
+     빈 브라우저로 처음 열어도 선생님 시간표와 12월 학사일정이 바로 보이도록,
+     저장소에 값이 없을 때만 아래 기본값을 넣습니다. 한 번 들어간 값은
+     화면에서 고친 대로 그 브라우저에 남습니다. */
+  var SEED = {
+    alarm_mode: "auto",
+    alarm_starts: ["08:50", "09:45", "10:40", "11:30", "12:55", "13:45", "14:35"],
+    alarm_ends: ["09:35", "10:30", "11:20", "12:10", "13:35", "14:25", "15:15"],
+    alarm_slots: {"0-0": {"label": "104 음악", "on": true}, "0-2": "106 음악", "0-4": "102 음악", "1-0": "105 음악", "1-3": "103 음악", "1-4": {"label": "107 동아리", "on": true}, "1-5": "107 동아리", "1-6": "107 동아리", "2-3": "104 음악", "2-5": "103 음악", "3-0": "105 음악", "3-2": "101 음악", "3-4": "107 자율", "3-5": "108 자율", "4-0": "101 음악", "4-2": "102 음악", "4-5": "107 음악"},
+    alarm_holidays: ["2026-12-23", "2026-12-24", "2026-12-25"],
+    alarm_specials: {"2026-12-07": {"periods": [["08:50", "09:35"], ["09:45", "10:30"], ["10:40", "11:20"], ["11:30", "12:10"], ["12:55", "13:35"], ["13:45", "14:25"], ["14:35", "15:15"]], "note": "1·2교시 45분 + 3~7교시 40분 단축"}, "2026-12-08": {"periods": [["08:50", "09:35"], ["09:45", "10:30"], ["10:40", "11:25"], ["11:35", "12:20"], ["13:05", "13:50"], ["14:00", "14:45"], ["14:55", "15:40"]], "note": "동아리 활동 · 단축 없이 정상수업 (45분)"}, "2026-12-09": {"periods": [["08:50", "09:35"], ["09:45", "10:30"], ["10:40", "11:20"], ["11:30", "12:10"], ["12:55", "13:35"], ["13:45", "14:25"], ["14:35", "15:15"]], "onlyPeriods": [1, 2, 3, 4], "note": "1~4교시 수업 (3·4교시 40분, 오후 스포츠)"}, "2026-12-10": {"periods": [["08:50", "09:35"], ["09:45", "10:30"], ["10:40", "11:20"], ["11:30", "12:10"], ["12:55", "13:35"], ["13:45", "14:25"], ["14:35", "15:15"]], "onlyPeriods": [1, 2, 3, 4], "note": "1~4교시 수업 (3·4교시 40분, 오후 교육행사)"}, "2026-12-11": {"periods": [["08:50", "09:35"], ["09:45", "10:30"], ["10:40", "11:20"], ["11:30", "12:10"], ["12:55", "13:35"], ["13:45", "14:25"], ["14:35", "15:15"]], "note": "1·2교시 45분 + 3~7교시 40분 단축"}, "2026-12-14": {"periods": [["08:50", "09:25"], ["09:35", "10:10"], ["10:20", "10:55"], ["11:05", "11:40"], ["11:50", "12:25"], ["13:10", "13:45"], ["13:55", "14:30"]], "note": "전 교시 35분 단축 (5교시 후 점심)"}, "2026-12-15": {"periods": [["08:50", "09:25"], ["09:35", "10:10"], ["10:20", "10:55"], ["11:05", "11:40"], ["11:50", "12:25"], ["13:10", "13:45"], ["13:55", "14:30"]], "onlyPeriods": [5, 6, 7], "note": "35분 단축 · 5~7교시 수업 (오전 행사)"}, "2026-12-16": {"periods": [["08:50", "09:25"], ["09:35", "10:10"], ["10:20", "10:55"], ["11:05", "11:40"], ["11:50", "12:25"], ["13:10", "13:45"], ["13:55", "14:30"]], "note": "전 교시 35분 단축 (5교시 후 점심)"}, "2026-12-17": {"periods": [["08:50", "09:25"], ["09:35", "10:10"], ["10:20", "10:55"], ["11:05", "11:40"], ["11:50", "12:25"], ["13:10", "13:45"], ["13:55", "14:30"]], "onlyPeriods": [5, 6, 7], "note": "35분 단축 · 5~7교시 수업 (오전 교육행사)"}, "2026-12-18": {"periods": [["08:50", "09:25"], ["09:35", "10:10"], ["10:20", "10:55"], ["11:05", "11:40"], ["11:50", "12:25"], ["13:10", "13:45"], ["13:55", "14:30"]], "note": "전 교시 35분 단축 (5교시 후 점심)"}, "2026-12-21": {"periods": [["08:50", "09:25"], ["09:35", "10:10"], ["10:20", "10:55"], ["11:05", "11:40"], ["11:50", "12:25"], ["13:10", "13:45"], ["13:55", "14:30"]], "useDay": 4, "note": "35분 단축 + 금요일 시간표로 수업"}, "2026-12-22": {"periods": [["08:50", "09:25"], ["09:35", "10:10"], ["10:20", "10:55"], ["11:05", "11:40"], ["11:50", "12:25"], ["13:10", "13:45"], ["13:55", "14:30"]], "note": "전 교시 35분 단축 (5교시 후 점심)"}}
+  };
+  (function seedDefaults() {
+    try {
+      Object.keys(SEED).forEach(function(k) {
+        if (localStorage.getItem(k) !== null) return;
+        var v = SEED[k];
+        localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
+      });
+    } catch (e) {}
+  })();
+
+  var starts = loadJSON("alarm_starts", DEFAULT_STARTS.slice());
+  var ends = loadJSON("alarm_ends", DEFAULT_ENDS.slice());
+  var slots = loadJSON("alarm_slots", {});
+  var holidays = loadJSON("alarm_holidays", []);
+  var specials = loadJSON("alarm_specials", {});
+  var todayMode = localStorage.getItem("alarm_mode") || "auto";
+  var soundEnabled = false;
+  var audioCtx = null;
+  var lastRangKey = "";
+
+  var clockBox = document.getElementById("clockBox");
+  var specialBadge = document.getElementById("specialBadge");
+  var nowDateEl = document.getElementById("nowDate");
+  var nowTimeEl = document.getElementById("nowTime");
+  var nextStatusEl = document.getElementById("nextStatus");
+  var countdownEl = document.getElementById("countdown");
+  var soundToggle = document.getElementById("soundToggle");
+  var testBellBtn = document.getElementById("testBellBtn");
+  var ttTable = document.getElementById("ttTable");
+  var periodList = document.getElementById("periodList");
+  var holidayInput = document.getElementById("holidayInput");
+  var addHolidayBtn = document.getElementById("addHolidayBtn");
+  var holidayTags = document.getElementById("holidayTags");
+  var specialList = document.getElementById("specialList");
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function toMinutes(hhmm) {
+    var parts = hhmm.split(":");
+    return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+  }
+  function minsToHHMM(m) {
+    return pad(Math.floor(m / 60)) + ":" + pad(m % 60);
+  }
+  function getTodayISO(d) {
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
+  function ringBell() {
+    if (!soundEnabled) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var notes = [659.25, 523.25, 783.99];
+      notes.forEach(function(freq, idx) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        var t0 = audioCtx.currentTime + idx * 0.22;
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.35, t0 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.48);
+      });
+    } catch (e) {}
+  }
+
+  soundToggle.addEventListener("click", function() {
+    soundEnabled = !soundEnabled;
+    if (soundEnabled) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !audioCtx) audioCtx = new AC();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      soundToggle.classList.add("on");
+      soundToggle.textContent = "🔔 알람 소리 켜짐";
+    } else {
+      soundToggle.classList.remove("on");
+      soundToggle.textContent = "🔕 알람 소리 켜기";
+    }
+  });
+
+  var reqHelp = document.getElementById("reqHelp");
+  reqHelp.style.display = "none";
+  document.getElementById("reqHelpBtn").addEventListener("click", function() {
+    reqHelp.style.display = (reqHelp.style.display === "none") ? "block" : "none";
+  });
+
+  testBellBtn.addEventListener("click", function() {
+    var prev = soundEnabled;
+    soundEnabled = true;
+    ringBell();
+    soundEnabled = prev;
+  });
+
+  document.querySelectorAll("#modeGrid .mode-btn").forEach(function(btn) {
+    btn.classList.toggle("active", btn.getAttribute("data-mode") === todayMode);
+    btn.addEventListener("click", function() {
+      todayMode = btn.getAttribute("data-mode");
+      localStorage.setItem("alarm_mode", todayMode);
+      document.querySelectorAll("#modeGrid .mode-btn").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-mode") === todayMode);
+      });
+      renderTimetable();
+      renderPeriodEditor();
+      tick();
+    });
+  });
+
+  function getSlotInfo(val) {
+    if (!val) return { on: false, label: "" };
+    if (typeof val === "object") return { on: !!val.on, label: val.label || "수업" };
+    if (val === true) return { on: true, label: "수업" };
+    return { on: true, label: String(val) };
+  }
+
+  function formatSlotLabel(info) {
+    if (!info.label) return "—";
+    return info.label.replace(" ", "<br>");
+  }
+
+  function getPeriodRange(p, iso) {
+    var sp = specials[iso];
+    if (todayMode === "auto" && sp && Array.isArray(sp.periods) && sp.periods[p]) {
+      return { start: sp.periods[p][0], end: sp.periods[p][1] };
+    }
+    if (todayMode === "auto" || todayMode === "custom" || todayMode === "off") {
+      return { start: starts[p], end: ends[p] || minsToHHMM(toMinutes(starts[p]) + 45) };
+    }
+    var dur = parseInt(todayMode, 10);
+    var sMin = toMinutes(starts[p]);
+    return { start: starts[p], end: minsToHHMM(sMin + dur) };
+  }
+
+  function renderTimetable() {
+    var d = new Date();
+    var iso = getTodayISO(d);
+    var sp = specials[iso];
+    var jsDay = d.getDay();
+    var todayIdx = (sp && typeof sp.useDay === "number") ? sp.useDay : ((jsDay >= 1 && jsDay <= 5) ? (jsDay - 1) : -1);
+
+    var html = "<thead><tr><th>교시</th>";
+    DAYS.forEach(function(day, di) {
+      html += "<th>" + day + (di === todayIdx ? " (오늘)" : "") + "</th>";
+    });
+    html += "</tr></thead><tbody>";
+
+    for (var p = 0; p < 7; p++) {
+      var rng = getPeriodRange(p, iso);
+      html += "<tr>";
+      html += "<td class='period-cell'><strong>" + (p + 1) + "교시</strong>" + rng.start + "~" + rng.end + "</td>";
+      for (var di = 0; di < 5; di++) {
+        var key = di + "-" + p;
+        var info = getSlotInfo(slots[key]);
+        var cls = "slot-btn" + (info.on ? " has-class" : (info.label ? " off-with-label" : "")) + (di === todayIdx ? " today-col" : "");
+        html += "<td><button type='button' class='" + cls + "' data-slot='" + key + "'>" + formatSlotLabel(info) + "</button></td>";
+      }
+      html += "</tr>";
+    }
+    html += "</tbody>";
+    ttTable.innerHTML = html;
+
+    ttTable.querySelectorAll(".slot-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var k = btn.getAttribute("data-slot");
+        var cur = getSlotInfo(slots[k]);
+        if (cur.label) {
+          slots[k] = { label: cur.label, on: !cur.on };
+        } else {
+          slots[k] = { label: "수업", on: true };
+        }
+        localStorage.setItem("alarm_slots", JSON.stringify(slots));
+        renderTimetable();
+        tick();
+      });
+    });
+  }
+
+  function renderPeriodEditor() {
+    var iso = getTodayISO(new Date());
+    periodList.innerHTML = "";
+    for (var p = 0; p < 7; p++) {
+      (function(idx) {
+        var rng = getPeriodRange(idx, iso);
+        var row = document.createElement("div");
+        row.className = "period-row";
+        var lbl = document.createElement("span");
+        lbl.style.fontWeight = "600";
+        lbl.textContent = (idx + 1) + "교시";
+
+        var box = document.createElement("div");
+        box.style.display = "flex";
+        box.style.alignItems = "center";
+        box.style.gap = "5px";
+
+        var inpS = document.createElement("input");
+        inpS.type = "time";
+        inpS.value = rng.start;
+        inpS.addEventListener("change", function() {
+          if (inpS.value) {
+            starts[idx] = inpS.value;
+            todayMode = "custom";
+            localStorage.setItem("alarm_starts", JSON.stringify(starts));
+            localStorage.setItem("alarm_mode", "custom");
+            renderTimetable();
+            tick();
+          }
+        });
+
+        var tilde = document.createElement("span");
+        tilde.textContent = "~";
+        tilde.style.color = "var(--ink-muted)";
+
+        var inpE = document.createElement("input");
+        inpE.type = "time";
+        inpE.value = rng.end;
+        inpE.addEventListener("change", function() {
+          if (inpE.value) {
+            ends[idx] = inpE.value;
+            todayMode = "custom";
+            localStorage.setItem("alarm_ends", JSON.stringify(ends));
+            localStorage.setItem("alarm_mode", "custom");
+            renderTimetable();
+            tick();
+          }
+        });
+
+        box.appendChild(inpS);
+        box.appendChild(tilde);
+        box.appendChild(inpE);
+        row.appendChild(lbl);
+        row.appendChild(box);
+        periodList.appendChild(row);
+      })(p);
+    }
+  }
+
+  function renderHolidays() {
+    holidayTags.innerHTML = "";
+    if (!holidays.length) {
+      var empty = document.createElement("span");
+      empty.className = "hint";
+      empty.textContent = "등록된 제외일이 없어요.";
+      holidayTags.appendChild(empty);
+    } else {
+      holidays.slice().sort().forEach(function(dt) {
+        var tag = document.createElement("span");
+        tag.className = "h-tag";
+        tag.textContent = dt + " ";
+        var del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "×";
+        del.addEventListener("click", function() {
+          holidays = holidays.filter(function(x) { return x !== dt; });
+          localStorage.setItem("alarm_holidays", JSON.stringify(holidays));
+          renderHolidays();
+          tick();
+        });
+        tag.appendChild(del);
+        holidayTags.appendChild(tag);
+      });
+    }
+
+    specialList.innerHTML = "";
+    Object.keys(specials).sort().forEach(function(dt) {
+      var sp = specials[dt];
+      var row = document.createElement("div");
+      row.className = "sp-row";
+      var dEl = document.createElement("span");
+      dEl.className = "sp-date";
+      dEl.textContent = dt;
+      var mEl = document.createElement("span");
+      mEl.textContent = sp.note || "";
+      row.appendChild(dEl);
+      row.appendChild(mEl);
+      specialList.appendChild(row);
+    });
+  }
+
+  addHolidayBtn.addEventListener("click", function() {
+    var val = holidayInput.value;
+    if (!val) return;
+    if (holidays.indexOf(val) < 0) {
+      holidays.push(val);
+      localStorage.setItem("alarm_holidays", JSON.stringify(holidays));
+      renderHolidays();
+      tick();
+    }
+    holidayInput.value = "";
+  });
+
+  function tick() {
+    var now = new Date();
+    var iso = getTodayISO(now);
+    var dayNames = ["일", "월", "화", "수", "목", "금", "토"];
+    nowDateEl.textContent = now.getFullYear() + "." + pad(now.getMonth() + 1) + "." + pad(now.getDate()) + " (" + dayNames[now.getDay()] + ")";
+    nowTimeEl.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+
+    var sp = specials[iso];
+    if (sp && sp.note) {
+      specialBadge.textContent = "📌 오늘 학사일정: " + sp.note;
+      specialBadge.classList.add("show");
+    } else {
+      specialBadge.classList.remove("show");
+    }
+
+    var jsDay = now.getDay();
+    var todayIdx = (sp && typeof sp.useDay === "number") ? sp.useDay : ((jsDay >= 1 && jsDay <= 5) ? (jsDay - 1) : -1);
+
+    clockBox.classList.remove("alerting");
+
+    if (todayIdx < 0) {
+      nextStatusEl.textContent = "주말입니다 · 알람 쉬는 날";
+      countdownEl.textContent = "--:--";
+      return;
+    }
+    if (holidays.indexOf(iso) >= 0) {
+      nextStatusEl.textContent = "학사일정 제외일 · 오늘 알람 꺼짐";
+      countdownEl.textContent = "--:--";
+      return;
+    }
+    if (todayMode === "off") {
+      nextStatusEl.textContent = "오늘 알람 꺼짐 (행사/휴강)";
+      countdownEl.textContent = "--:--";
+      return;
+    }
+
+    var nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    var nextAlarm = null;
+
+    for (var p = 0; p < 7; p++) {
+      if (sp && Array.isArray(sp.onlyPeriods) && sp.onlyPeriods.indexOf(p + 1) < 0) continue;
+      var info = getSlotInfo(slots[todayIdx + "-" + p]);
+      if (!info.on) continue;
+
+      var rng = getPeriodRange(p, iso);
+      var endMin = toMinutes(rng.end);
+      var alarmSec = (endMin - 1) * 60;
+      var endSec = endMin * 60;
+
+      if (nowSec >= alarmSec && nowSec < alarmSec + 3) {
+        var rKey = iso + "-" + p + "-" + rng.end;
+        if (lastRangKey !== rKey) {
+          lastRangKey = rKey;
+          ringBell();
+        }
+      }
+      if (nowSec < endSec) {
+        nextAlarm = {
+          p: p + 1,
+          label: (info.label === "수업" ? "" : (" (" + info.label + ")")),
+          alarmSec: alarmSec,
+          endSec: endSec
+        };
+        break;
+      }
+    }
+
+    if (!nextAlarm) {
+      nextStatusEl.textContent = "오늘 등록된 남은 수업이 없어요";
+      countdownEl.textContent = "완료";
+      return;
+    }
+
+    var diff = nextAlarm.alarmSec - nowSec;
+    if (diff <= 0) {
+      var left = nextAlarm.endSec - nowSec;
+      clockBox.classList.add("alerting");
+      nextStatusEl.textContent = "🔔 " + nextAlarm.p + "교시" + nextAlarm.label + " 마침 1분 전!";
+      countdownEl.textContent = "종료까지 " + pad(Math.floor(left / 60)) + ":" + pad(left % 60);
+    } else {
+      var mm = Math.floor(diff / 60);
+      var ss = diff % 60;
+      nextStatusEl.textContent = nextAlarm.p + "교시" + nextAlarm.label + " 마침 1분 전까지";
+      countdownEl.textContent = (mm >= 60 ? (Math.floor(mm / 60) + "시간 " + pad(mm % 60) + "분 ") : (pad(mm) + ":" + pad(ss)));
+    }
+  }
+
+  renderTimetable();
+  renderPeriodEditor();
+  renderHolidays();
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

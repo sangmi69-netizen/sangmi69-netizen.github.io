@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>영상에서 악보 추출 · 악보 보관함</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8E%BC%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --surface-sub: #F3EDE3;
+    --ink: #1B1A17;
+    --ink-muted: #6E685F;
+    --line: #E4DDD1;
+    --staff: rgba(27, 26, 23, 0.10);
+    --accent: #D6362C;
+    --accent-soft: rgba(214, 54, 44, 0.10);
+    --gold: #9A6B1E;
+    --gold-soft: rgba(154, 107, 30, 0.12);
+    --ok: #256D47;
+    --ok-soft: rgba(37, 109, 71, 0.12);
+    --shadow: 0 2px 10px rgba(27, 26, 23, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151412;
+      --surface: #1F1D1A;
+      --surface-sub: #292622;
+      --ink: #F2EFE9;
+      --ink-muted: #A69F93;
+      --line: #332F2A;
+      --staff: rgba(242, 239, 233, 0.10);
+      --accent: #EB544A;
+      --accent-soft: rgba(235, 84, 74, 0.16);
+      --gold: #D9A441;
+      --gold-soft: rgba(217, 164, 65, 0.16);
+      --ok: #52B788;
+      --ok-soft: rgba(82, 183, 136, 0.16);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .staff-header {
+    position: relative;
+    padding: 20px 18px 18px;
+    border-bottom: 1px solid var(--line);
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 6px,
+        var(--staff) 6px,
+        var(--staff) 7px
+      );
+    background-size: 100% 35px;
+    background-position: 0 18px;
+    background-repeat: no-repeat;
+  }
+  .header-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-eyebrow {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .count-pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 820px) {
+    .wrap {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      align-items: start;
+      padding-top: 22px;
+      gap: 20px;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .card-title {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .status-banner {
+    display: none;
+    margin-bottom: 14px;
+    padding: 12px 13px;
+    border-radius: 12px;
+    background: var(--ok-soft);
+    color: var(--ok);
+    font-size: 13.5px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .status-banner.show { display: block; }
+
+  .cta-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(214, 54, 44, 0.25);
+  }
+  .cta-btn:active { transform: scale(0.99); }
+
+  .steps {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .steps li {
+    display: flex;
+    gap: 9px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .steps .num {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface-sub);
+    color: var(--gold);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .hint {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+  .hint b { color: var(--ink); }
+
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    min-width: 0;
+  }
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: all 0.12s;
+  }
+  .chip.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 600;
+  }
+  .search-input {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 11px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    margin-bottom: 10px;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  .sheet-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 560px;
+    overflow-y: auto;
+  }
+  .sheet-item {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 11px 13px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .sheet-item.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .sheet-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sheet-name {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.38;
+    word-break: keep-all;
+  }
+  .sheet-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-sub);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .sheet-meta {
+    margin-top: 5px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .sheet-action {
+    display: none;
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .sheet-item.selected .sheet-action { display: block; }
+  .sheet-action .file {
+    display: block;
+    margin-top: 4px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    word-break: break-all;
+  }
+  .empty-note {
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<header class="staff-header">
+  <div class="header-inner">
+    <div>
+      <div class="brand-eyebrow">Sheet Studio · 음악교사 이상미</div>
+      <h1>영상에서 악보 추출</h1>
+    </div>
+    <div class="count-pill" id="totalCount">악보 0곡</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h2 class="card-title">🎼 새 악보 추출 요청</h2>
+
+    <div class="status-banner" id="statusBanner"></div>
+
+    <button type="button" class="cta-btn" id="newSheetBtn">🎼 새 악보 추출 요청하기</button>
+
+    <ol class="steps">
+      <li><span class="num">1</span><span>유튜브 영상 링크를 복사합니다.</span></li>
+      <li><span class="num">2</span><span>피클 앱 채팅(또는 미니앱)에 링크를 붙여넣습니다.</span></li>
+      <li><span class="num">3</span><span>"드럼 5선 악보로 만들어 줘"처럼 종류를 함께 말하면 PDF로 받습니다.</span></li>
+    </ol>
+
+    <p class="hint">만들어진 악보는 채팅으로 전달되고, 아래 <b>내 악보 보관함</b> 목록에도 함께 정리됩니다.</p>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">
+      <span>📚 내 악보 보관함</span>
+      <span class="count-pill" id="shownCount">0곡</span>
+    </h2>
+
+    <div class="filter-bar" id="filterBar">
+      <button type="button" class="chip active" data-filter="all">전체</button>
+      <button type="button" class="chip" data-filter="drum">🥁 드럼</button>
+      <button type="button" class="chip" data-filter="piano">🎹 피아노</button>
+      <button type="button" class="chip" data-filter="tongue">🪘 텅드럼</button>
+    </div>
+
+    <input type="text" class="search-input" id="searchInput" placeholder="곡 제목 검색… (예: Viva, 아이유, Carol)">
+
+    <div class="sheet-list" id="sheetList"></div>
+
+    <p class="hint">PDF 파일 자체는 이 페이지에 올리지 않았고, 곡 제목·쪽수·크기만 정리해 두었습니다. 파일이 필요하면 채팅에서 곡 제목과 함께 요청해 주세요.</p>
+  </section>
+</main>
+
+<script>
+(function() {
+  /* 정적 악보 목록 — 서버·fetch 없이 이 파일 안에 들어 있습니다. */
+  var SHEETS = [
+  {
+    "title": "드럼 배울수록 왜 더 어려워질까요 - 소리로 스튜디오 연습악보",
+    "kind": "drum",
+    "file": "드럼 배울수록 왜 더 어려워질까요 - 소리로 스튜디오 연습악보.pdf",
+    "size_mb": 0.91,
+    "bytes": 955859,
+    "date": "2026-12-05",
+    "pages": 2
+  },
+  {
+    "title": "Viva La Vida - 드럼악보",
+    "kind": "drum",
+    "file": "Viva La Vida - 드럼악보.pdf",
+    "size_mb": 1.0,
+    "bytes": 1044642,
+    "date": "2026-12-05",
+    "pages": 4
+  },
+  {
+    "title": "The Way You Make Me Feel - Michael Jackson 드럼악보",
+    "kind": "drum",
+    "file": "The Way You Make Me Feel - Michael Jackson 드럼악보.pdf",
+    "size_mb": 1.54,
+    "bytes": 1611169,
+    "date": "2026-12-04",
+    "pages": 3
+  },
+  {
+    "title": "필인 연습 3단계 - 소리로 스튜디오 드럼악보",
+    "kind": "drum",
+    "file": "필인 연습 3단계 - 소리로 스튜디오 드럼악보.pdf",
+    "size_mb": 1.88,
+    "bytes": 1968098,
+    "date": "2026-12-03",
+    "pages": 5
+  },
+  {
+    "title": "Underneath the Tree - Kelly Clarkson 드럼악보",
+    "kind": "drum",
+    "file": "Underneath the Tree - Kelly Clarkson 드럼악보.pdf",
+    "size_mb": 0.59,
+    "bytes": 622708,
+    "date": "2026-12-03",
+    "pages": 4
+  },
+  {
+    "title": "Isn't She Lovely - Stevie Wonder 드럼악보",
+    "kind": "drum",
+    "file": "Isn't She Lovely - Stevie Wonder 드럼악보.pdf",
+    "size_mb": 3.36,
+    "bytes": 3526662,
+    "date": "2026-12-03",
+    "pages": 4
+  },
+  {
+    "title": "긴 필인 공포증 - 드럼악보",
+    "kind": "drum",
+    "file": "긴 필인 공포증 - 드럼악보.pdf",
+    "size_mb": 1.63,
+    "bytes": 1712732,
+    "date": "2026-12-02",
+    "pages": 5
+  },
+  {
+    "title": "스틱킹 모션 - 하이햇 패턴 드럼악보",
+    "kind": "drum",
+    "file": "스틱킹 모션 - 하이햇 패턴 드럼악보.pdf",
+    "size_mb": 0.44,
+    "bytes": 465589,
+    "date": "2026-12-01",
+    "pages": 1
+  },
+  {
+    "title": "잔나비 - 꿈나라 별나라 드럼악보",
+    "kind": "drum",
+    "file": "잔나비 - 꿈나라 별나라 드럼악보.pdf",
+    "size_mb": 1.28,
+    "bytes": 1339337,
+    "date": "2026-11-29",
+    "pages": 3
+  },
+  {
+    "title": "아이유 - 있잖아 드럼악보",
+    "kind": "drum",
+    "file": "아이유 - 있잖아 드럼악보.pdf",
+    "size_mb": 2.74,
+    "bytes": 2871475,
+    "date": "2026-11-29",
+    "pages": 3
+  },
+  {
+    "title": "데이브레이크 - 푸르게 드럼악보",
+    "kind": "drum",
+    "file": "데이브레이크 - 푸르게 드럼악보.pdf",
+    "size_mb": 1.98,
+    "bytes": 2080401,
+    "date": "2026-11-29",
+    "pages": 4
+  },
+  {
+    "title": "A Whole New World (Aladdin OST) - 텅드럼 숫자악보",
+    "kind": "tongue",
+    "file": "A Whole New World (Aladdin OST) - 텅드럼 숫자악보.pdf",
+    "size_mb": 0.5,
+    "bytes": 529351,
+    "date": "2026-11-28",
+    "pages": 2
+  },
+  {
+    "title": "A Whole New World (Aladdin OST) - 텅드럼 숫자악보 (11음)",
+    "kind": "tongue",
+    "file": "A Whole New World (Aladdin OST) - 텅드럼 숫자악보 (11음).pdf",
+    "size_mb": 0.57,
+    "bytes": 597159,
+    "date": "2026-11-28",
+    "pages": 3
+  },
+  {
+    "title": "왜 그래 (김현철·유희열의 스케치북 Ver.) 드럼악보",
+    "kind": "drum",
+    "file": "왜 그래 (김현철·유희열의 스케치북 Ver.) 드럼악보.pdf",
+    "size_mb": 1.42,
+    "bytes": 1491383,
+    "date": "2026-11-24",
+    "pages": 3
+  },
+  {
+    "title": "왜 그래 (김현철) - 고아성X이솜X박혜수 드럼악보",
+    "kind": "drum",
+    "file": "왜 그래 (김현철) - 고아성X이솜X박혜수 드럼악보.pdf",
+    "size_mb": 0.26,
+    "bytes": 275030,
+    "date": "2026-11-24",
+    "pages": 2
+  },
+  {
+    "title": "How_Far_Ill_Go_Moana_Drum_Sheet_마디수정",
+    "kind": "drum",
+    "file": "How_Far_Ill_Go_Moana_Drum_Sheet_마디수정.pdf",
+    "size_mb": 1.13,
+    "bytes": 1179813,
+    "date": "2026-11-24",
+    "pages": 2
+  },
+  {
+    "title": "How_Far_Ill_Go_Moana_Drum_Sheet",
+    "kind": "drum",
+    "file": "How_Far_Ill_Go_Moana_Drum_Sheet.pdf",
+    "size_mb": 1.1,
+    "bytes": 1156156,
+    "date": "2026-11-24",
+    "pages": 2
+  },
+  {
+    "title": "I Knew It, I Knew You 피아노 악보",
+    "kind": "piano",
+    "file": "I Knew It, I Knew You 피아노 악보.pdf",
+    "size_mb": 1.76,
+    "bytes": 1848123,
+    "date": "2026-11-20",
+    "pages": 3
+  },
+  {
+    "title": "I Knew It, I Knew You (Live) 피아노 악보",
+    "kind": "piano",
+    "file": "I Knew It, I Knew You (Live) 피아노 악보.pdf",
+    "size_mb": 1.74,
+    "bytes": 1824414,
+    "date": "2026-11-20",
+    "pages": 4
+  },
+  {
+    "title": "짐노페디 제1번 (Gymnopédie No. 1) 피아노 악보",
+    "kind": "piano",
+    "file": "짐노페디 제1번 (Gymnopédie No. 1) 피아노 악보.pdf",
+    "size_mb": 1.03,
+    "bytes": 1078810,
+    "date": "2026-11-19",
+    "pages": 3
+  },
+  {
+    "title": "The Christmas Song (kno Piano Music) 피아노 악보",
+    "kind": "piano",
+    "file": "The Christmas Song (kno Piano Music) 피아노 악보.pdf",
+    "size_mb": 2.36,
+    "bytes": 2477762,
+    "date": "2026-11-19",
+    "pages": 4
+  },
+  {
+    "title": "하나님의 부르심 (The Calling of God) 피아노 반주악보",
+    "kind": "piano",
+    "file": "하나님의 부르심 (The Calling of God) 피아노 반주악보.pdf",
+    "size_mb": 1.12,
+    "bytes": 1171001,
+    "date": "2026-11-17",
+    "pages": 2
+  },
+  {
+    "title": "지금 이 순간 드럼악보",
+    "kind": "drum",
+    "file": "지금 이 순간 드럼악보.pdf",
+    "size_mb": 0.52,
+    "bytes": 546140,
+    "date": "2026-11-17",
+    "pages": 1
+  },
+  {
+    "title": "주님 마음 내게 주소서 (Se Te Olhares, Senhor) 피아노 반주악보",
+    "kind": "piano",
+    "file": "주님 마음 내게 주소서 (Se Te Olhares, Senhor) 피아노 반주악보.pdf",
+    "size_mb": 1.83,
+    "bytes": 1918162,
+    "date": "2026-11-17",
+    "pages": 3
+  },
+  {
+    "title": "누가 죄인인가 드럼악보",
+    "kind": "drum",
+    "file": "누가 죄인인가 드럼악보.pdf",
+    "size_mb": 2.81,
+    "bytes": 2945255,
+    "date": "2026-11-17",
+    "pages": 5
+  },
+  {
+    "title": "감사함으로 (With Thanks) 피아노 반주악보",
+    "kind": "piano",
+    "file": "감사함으로 (With Thanks) 피아노 반주악보.pdf",
+    "size_mb": 2.0,
+    "bytes": 2099231,
+    "date": "2026-11-17",
+    "pages": 4
+  },
+  {
+    "title": "Michael Jackson - You Are Not Alone 드럼악보",
+    "kind": "drum",
+    "file": "Michael Jackson - You Are Not Alone 드럼악보.pdf",
+    "size_mb": 0.89,
+    "bytes": 928300,
+    "date": "2026-11-17",
+    "pages": 2
+  },
+  {
+    "title": "Man In The Mirror 드럼악보",
+    "kind": "drum",
+    "file": "Man In The Mirror 드럼악보.pdf",
+    "size_mb": 1.47,
+    "bytes": 1545218,
+    "date": "2026-11-17",
+    "pages": 4
+  },
+  {
+    "title": "Earth Song - Michael Jackson 드럼악보",
+    "kind": "drum",
+    "file": "Earth Song - Michael Jackson 드럼악보.pdf",
+    "size_mb": 0.9,
+    "bytes": 945600,
+    "date": "2026-11-17",
+    "pages": 4
+  },
+  {
+    "title": "머무르(MEOMURU) - 꿈꾸던 어른이 되었나요 드럼악보",
+    "kind": "drum",
+    "file": "머무르(MEOMURU) - 꿈꾸던 어른이 되었나요 드럼악보.pdf",
+    "size_mb": 0.88,
+    "bytes": 917591,
+    "date": "2026-11-16",
+    "pages": 2
+  },
+  {
+    "title": "다비치 - 이 사랑 드럼악보",
+    "kind": "drum",
+    "file": "다비치 - 이 사랑 드럼악보.pdf",
+    "size_mb": 0.4,
+    "bytes": 417096,
+    "date": "2026-11-16",
+    "pages": 2
+  },
+  {
+    "title": "왜 그래 - 안신애 (원곡 김현철) 드럼악보",
+    "kind": "drum",
+    "file": "왜 그래 - 안신애 (원곡 김현철) 드럼악보.pdf",
+    "size_mb": 1.07,
+    "bytes": 1118836,
+    "date": "2026-11-15",
+    "pages": 3
+  }
+];
+
+  var kindLabel = {
+    drum: "🥁 드럼",
+    piano: "🎹 피아노",
+    tongue: "🪘 텅드럼",
+    etc: "🎵 악보"
+  };
+
+  var newSheetBtn = document.getElementById("newSheetBtn");
+  var statusBanner = document.getElementById("statusBanner");
+  var filterBar = document.getElementById("filterBar");
+  var searchInput = document.getElementById("searchInput");
+  var sheetListEl = document.getElementById("sheetList");
+  var totalCountEl = document.getElementById("totalCount");
+  var shownCountEl = document.getElementById("shownCount");
+
+  var currentFilter = "all";
+  var selectedFile = "";
+
+  newSheetBtn.addEventListener("click", function() {
+    statusBanner.textContent = "새 악보 추출은 피클 앱 채팅이나 미니앱에서 유튜브 링크를 보내 요청하세요.";
+    statusBanner.classList.add("show");
+  });
+
+  function metaText(s) {
+    var parts = [s.date.replace(/-/g, "."), s.size_mb.toFixed(2) + " MB"];
+    if (s.pages) parts.push(s.pages + "쪽");
+    return parts.join(" · ");
+  }
+
+  function render() {
+    var q = (searchInput.value || "").trim().toLowerCase();
+    var filtered = SHEETS.filter(function(s) {
+      if (currentFilter !== "all" && s.kind !== currentFilter) return false;
+      if (q && s.title.toLowerCase().indexOf(q) < 0 && s.file.toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+
+    totalCountEl.textContent = "악보 " + SHEETS.length + "곡";
+    shownCountEl.textContent = filtered.length + "곡";
+    sheetListEl.innerHTML = "";
+
+    if (!filtered.length) {
+      var empty = document.createElement("div");
+      empty.className = "empty-note";
+      empty.textContent = "조건에 맞는 악보가 없어요.";
+      sheetListEl.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(function(s) {
+      var item = document.createElement("div");
+      item.className = "sheet-item" + (selectedFile === s.file ? " selected" : "");
+
+      var top = document.createElement("div");
+      top.className = "sheet-top";
+
+      var name = document.createElement("div");
+      name.className = "sheet-name";
+      name.textContent = s.title;
+
+      var badge = document.createElement("span");
+      badge.className = "sheet-badge";
+      badge.textContent = kindLabel[s.kind] || kindLabel.etc;
+
+      top.appendChild(name);
+      top.appendChild(badge);
+
+      var meta = document.createElement("div");
+      meta.className = "sheet-meta";
+      meta.textContent = metaText(s);
+
+      var act = document.createElement("div");
+      act.className = "sheet-action";
+      act.appendChild(document.createTextNode("이 악보를 받으려면 채팅에서 \u201C" + s.title + " 보내줘\u201D라고 보내 주세요."));
+      var file = document.createElement("span");
+      file.className = "file";
+      file.textContent = s.file;
+      act.appendChild(file);
+
+      item.appendChild(top);
+      item.appendChild(meta);
+      item.appendChild(act);
+
+      item.addEventListener("click", function() {
+        selectedFile = (selectedFile === s.file) ? "" : s.file;
+        render();
+      });
+
+      sheetListEl.appendChild(item);
+    });
+  }
+
+  Array.prototype.forEach.call(filterBar.querySelectorAll(".chip"), function(btn) {
+    btn.addEventListener("click", function() {
+      Array.prototype.forEach.call(filterBar.querySelectorAll(".chip"), function(b) {
+        b.classList.remove("active");
+      });
+      btn.classList.add("active");
+      currentFilter = btn.getAttribute("data-filter");
+      render();
+    });
+  });
+
+  searchInput.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>
