@@ -80,29 +80,41 @@
   }
 
   .topbar {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    pointer-events: none;
-  }
-
-  .brand-pill, .top-actions {
-    pointer-events: auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
+    width: auto;
     max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    pointer-events: auto;
     background: var(--surface);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 6px 10px;
+    padding: 5px 10px;
     box-shadow: var(--shadow);
+  }
+
+  .brand-pill, .top-actions, .top-color-pill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .top-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 2px;
   }
 
   .brand-title {
@@ -272,18 +284,18 @@
 
   .swatch {
     position: relative;
-    height: 32px;
-    padding: 0 9px 0 7px;
+    height: 28px;
+    padding: 0 7px 0 5px;
     border-radius: 999px;
     border: 2px solid transparent;
     background: var(--bg);
     color: var(--text);
     font-family: inherit;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     cursor: pointer;
     white-space: nowrap;
     transition: transform 0.12s, border-color 0.15s;
@@ -492,36 +504,37 @@
       <span class="brand-title">🛷 라인 라이더</span>
       <span class="hud-stats" id="hudStats">0 km/h · 선 0개</span>
     </div>
+    <span class="top-sep"></span>
+    <div class="top-color-pill" aria-label="색상 선택">
+      <div class="color-group" id="colorPalette">
+        <button class="swatch active" data-type="classic" title="기본 레일">
+          <span class="swatch-dot" style="background:#1e293b"></span>기본
+        </button>
+        <button class="swatch" data-type="boost" title="지나가면 가속 + 불꽃">
+          <span class="swatch-dot" style="background:#ef4444"></span>가속
+        </button>
+        <button class="swatch" data-type="slow" title="지나가면 감속 브레이크">
+          <span class="swatch-dot" style="background:#3b82f6"></span>감속
+        </button>
+        <button class="swatch" data-type="bounce" title="닿으면 통통 점프">
+          <span class="swatch-dot" style="background:#10b981"></span>점프
+        </button>
+        <button class="swatch" data-type="note" title="음표가 팡팡 + 멜로디">
+          <span class="swatch-dot" style="background:#f59e0b"></span>음표
+        </button>
+        <button class="swatch" data-type="deco" title="충돌 없는 배경 꾸미기 선">
+          <span class="swatch-dot" style="background:#a855f7"></span>꾸미기
+        </button>
+      </div>
+    </div>
+    <span class="top-sep"></span>
     <div class="top-actions">
-      <button class="pill-btn" id="btnHelp">📖 사용법</button>
       <button class="pill-btn" id="btnMusic">🎵 음악</button>
       <button class="pill-btn" id="btnRider">🏎️ 스포츠카</button>
       <button class="pill-btn" id="btnSamples">✨ 샘플</button>
       <button class="pill-btn" id="btnSaved">💾 보관함</button>
       <button class="pill-btn primary" id="btnSubmit">📤 과제 제출</button>
-    </div>
-  </div>
-
-  <div class="dock-row" aria-label="색상 선택">
-    <div class="color-group" id="colorPalette">
-      <button class="swatch active" data-type="classic" title="기본 레일">
-        <span class="swatch-dot" style="background:#1e293b"></span>기본
-      </button>
-      <button class="swatch" data-type="boost" title="지나가면 가속 + 불꽃">
-        <span class="swatch-dot" style="background:#ef4444"></span>⚡가속
-      </button>
-      <button class="swatch" data-type="slow" title="지나가면 감속 브레이크">
-        <span class="swatch-dot" style="background:#3b82f6"></span>❄️감속
-      </button>
-      <button class="swatch" data-type="bounce" title="닿으면 통통 점프">
-        <span class="swatch-dot" style="background:#10b981"></span>🦘점프
-      </button>
-      <button class="swatch" data-type="note" title="음표가 팡팡 + 멜로디">
-        <span class="swatch-dot" style="background:#f59e0b"></span>🎵음표
-      </button>
-      <button class="swatch" data-type="deco" title="충돌 없는 배경 꾸미기 선">
-        <span class="swatch-dot" style="background:#a855f7"></span>🎨꾸미기
-      </button>
+      <button class="pill-btn" id="btnHelp" title="사용설명서">📖 사용법</button>
     </div>
   </div>
 
@@ -550,8 +563,8 @@
       <button class="tool-btn" data-tool="spawn">🚩 출발점</button>
     </div>
     <div class="tool-group">
-      <button class="tool-btn" id="btnUndo" title="실행 취소">↩️</button>
-      <button class="tool-btn" id="btnRedo" title="다시 실행">↪️</button>
+      <button class="tool-btn" id="btnUndo" title="실행 취소 (이전)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="tool-btn" id="btnRedo" title="다시 실행 (다음)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
       <button class="tool-btn" id="btnZoomFit" title="화면 맞추기">🎯</button>
       <button class="tool-btn" id="btnOnion" title="어니언 스킨 (앞뒤 잔상·예측 궤적)">👻 어니언</button>
       <button class="tool-btn danger" id="btnClear" title="모두 지우기">🗑️</button>
