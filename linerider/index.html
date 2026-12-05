@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>라인 라이더 스튜디오</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --grid-minor: rgba(148, 163, 184, 0.16);
+    --grid-major: rgba(100, 116, 139, 0.24);
+    --surface: rgba(255, 255, 255, 0.92);
+    --surface-solid: #ffffff;
+    --border: rgba(15, 23, 42, 0.1);
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --danger: #ef4444;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    --classic-line: #1e293b;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --grid-minor: rgba(148, 163, 184, 0.1);
+      --grid-major: rgba(148, 163, 184, 0.2);
+      --surface: rgba(30, 41, 59, 0.92);
+      --surface-solid: #1e293b;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.18);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+      --classic-line: #e2e8f0;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    touch-action: none;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+
+  /* Top Bar */
+  .topbar {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .brand-pill, .top-actions {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 6px 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .brand-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 15px;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+
+  .hud-stats {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    padding-left: 6px;
+    border-left: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .pill-btn {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .pill-btn:hover { background: var(--accent-soft); }
+  .pill-btn:active { transform: scale(0.96); }
+
+  .pill-btn.primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .pill-btn.primary:hover { filter: brightness(1.06); }
+
+  /* Submission banner when viewing a student's link */
+  .student-banner {
+    position: fixed;
+    top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid var(--accent);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    z-index: 19;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100vw - 24px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .student-banner.show { display: inline-flex; }
+
+  /* Effect toast */
+  .effect-badge {
+    position: fixed;
+    top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+    right: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    z-index: 18;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .effect-badge.show { opacity: 1; }
+
+  /* Bottom Dock */
+  .dock-wrap {
+    position: fixed;
+    left: 50%;
+    bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
+    transform: translateX(-50%);
+    width: min(680px, calc(100vw - 16px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .dock-row {
+    pointer-events: auto;
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 6px 8px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dock-row::-webkit-scrollbar { display: none; }
+
+  .tool-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .tool-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 9px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .tool-btn:hover { background: var(--accent-soft); }
+  .tool-btn:active { transform: scale(0.95); }
+  .tool-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .tool-btn.play-btn {
+    background: #10b981;
+    color: #fff;
+    padding: 7px 14px;
+  }
+  .tool-btn.play-btn.playing {
+    background: #f59e0b;
+  }
+  .tool-btn.danger { color: var(--danger); }
+
+  /* Color Swatches */
+  .color-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .swatch {
+    position: relative;
+    height: 32px;
+    padding: 0 9px 0 7px;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.12s, border-color 0.15s;
+  }
+  .swatch:active { transform: scale(0.94); }
+  .swatch.active {
+    border-color: var(--accent);
+    background: var(--surface-solid);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+  }
+  .swatch-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(0,0,0,0.18);
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(4px);
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    width: min(460px, 100%);
+    max-height: 85vh;
+    overflow-y: auto;
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .modal-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 18px;
+    margin: 0;
+  }
+  .close-x {
+    border: none;
+    background: var(--bg);
+    color: var(--text);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    user-select: text;
+  }
+  .field textarea {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    resize: vertical;
+    min-height: 76px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-full {
+    flex: 1;
+    min-width: 120px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-full.secondary {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .list-item-info {
+    min-width: 0;
+  }
+  .list-item-title {
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .list-item-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--surface-solid);
+    color: var(--text);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: calc(max(10px, env(safe-area-inset-top)) + 96px);
+    transform: translateX(-50%) translateY(-8px);
+    background: #0f172a;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 60;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 520px) {
+    .hud-stats { display: none; }
+    .brand-title { font-size: 14px; }
+    .pill-btn { padding: 5px 8px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stage"></canvas>
+
+<div class="topbar">
+  <div class="brand-pill">
+    <span class="brand-title">🛷 라인 라이더</span>
+    <span class="hud-stats" id="hudStats">0 km/h · 선 0개</span>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" id="btnRider">🏎️ 스포츠카</button>
+    <button class="pill-btn" id="btnSamples">✨ 샘플</button>
+    <button class="pill-btn" id="btnSaved">💾 보관함</button>
+    <button class="pill-btn primary" id="btnSubmit">📤 과제 제출</button>
+  </div>
+</div>
+
+<div class="student-banner" id="studentBanner">
+  <span id="studentBannerText"></span>
+  <button class="pill-btn" id="btnClearBanner" style="padding:2px 6px;font-size:11px;">내 작품으로</button>
+</div>
+
+<div class="effect-badge" id="effectBadge"></div>
+<div class="toast" id="toast"></div>
+
+<div class="dock-wrap">
+  <div class="dock-row" aria-label="색상 선택">
+    <div class="color-group" id="colorPalette">
+      <button class="swatch active" data-type="classic" title="기본 레일">
+        <span class="swatch-dot" style="background:#1e293b"></span>기본
+      </button>
+      <button class="swatch" data-type="boost" title="지나가면 가속 + 불꽃">
+        <span class="swatch-dot" style="background:#ef4444"></span>⚡가속
+      </button>
+      <button class="swatch" data-type="slow" title="지나가면 감속 브레이크">
+        <span class="swatch-dot" style="background:#3b82f6"></span>❄️감속
+      </button>
+      <button class="swatch" data-type="bounce" title="닿으면 통통 점프">
+        <span class="swatch-dot" style="background:#10b981"></span>🦘점프
+      </button>
+      <button class="swatch" data-type="note" title="음표가 팡팡 + 멜로디">
+        <span class="swatch-dot" style="background:#f59e0b"></span>🎵음표
+      </button>
+      <button class="swatch" data-type="deco" title="충돌 없는 배경 꾸미기 선">
+        <span class="swatch-dot" style="background:#a855f7"></span>🎨꾸미기
+      </button>
+    </div>
+  </div>
+
+  <div class="dock-row" aria-label="도구 및 재생">
+    <div class="tool-group">
+      <button class="tool-btn play-btn" id="btnPlay">▶ 달리기</button>
+      <button class="tool-btn" id="btnReset">⏹ 처음</button>
+    </div>
+    <div class="tool-group">
+      <button class="tool-btn active" data-tool="pen">✏️ 자유선</button>
+      <button class="tool-btn" data-tool="line">📏 직선</button>
+      <button class="tool-btn" data-tool="pan">🖐️ 이동</button>
+      <button class="tool-btn" data-tool="erase">🧽 지우개</button>
+      <button class="tool-btn" data-tool="spawn">🚩 출발점</button>
+    </div>
+    <div class="tool-group">
+      <button class="tool-btn" id="btnUndo" title="실행 취소">↩️</button>
+      <button class="tool-btn" id="btnRedo" title="다시 실행">↪️</button>
+      <button class="tool-btn" id="btnZoomFit" title="화면 맞추기">🎯</button>
+      <button class="tool-btn danger" id="btnClear" title="모두 지우기">🗑️</button>
+    </div>
+  </div>
+</div>
+
+<!-- 과제 제출 / 링크 열기 모달 -->
+<div class="modal-backdrop" id="submitModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title">📤 링크로 과제 제출 & 열기</h2>
+      <button class="close-x" data-close="submitModal">✕</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="make">내 과제 링크 만들기</button>
+      <button class="tab-btn" data-tab="open">제출된 링크 열기</button>
+    </div>
+
+    <div id="tabMake">
+      <div class="field">
+        <label>학번 · 이름</label>
+        <input id="inpAuthor" type="text" placeholder="예: 10701 김민수" maxlength="30" />
+      </div>
+      <div class="field">
+        <label>작품 제목</label>
+        <input id="inpTitle" type="text" placeholder="예: 신나는 롤러코스터 멜로디" maxlength="40" />
+      </div>
+      <div class="field">
+        <label>과제 제출 링크 (이 링크를 복사해 제출하세요)</label>
+        <textarea id="outLink" readonly placeholder="아래 '링크 만들기'를 누르면 생성됩니다."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-full" id="btnGenCopy">🔗 링크 만들고 복사하기</button>
+        <button class="btn-full secondary" id="btnSaveLocal">💾 내 보관함 저장</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5;">
+        선생님이나 친구에게 이 링크만 보내면 별도 로그인 없이도 내가 그린 트랙과 색상이 그대로 열립니다.
+      </p>
+    </div>
+
+    <div id="tabOpen" style="display:none;">
+      <div class="field">
+        <label>학생이 제출한 링크 또는 코드 붙여넣기</label>
+        <textarea id="inpOpenLink" placeholder="https://.../#t=... 형태나 코드를 붙여넣으세요."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-full" id="btnLoadLink">▶ 트랙 불러오기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 라이더 선택 모달 -->
+<div class="modal-backdrop" id="riderModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title">🎭 라이더 캐릭터 선택</h2>
+      <button class="close-x" data-close="riderModal">✕</button>
+    </div>
+    <div id="riderList"></div>
+  </div>
+</div>
+
+<!-- 샘플 모달 -->
+<div class="modal-backdrop" id="samplesModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title">✨ 추천 샘플 트랙</h2>
+      <button class="close-x" data-close="samplesModal">✕</button>
+    </div>
+    <div id="samplesList"></div>
+  </div>
+</div>
+
+<!-- 보관함 모달 -->
+<div class="modal-backdrop" id="savedModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title">💾 내 작품 보관함</h2>
+      <button class="close-x" data-close="savedModal">✕</button>
+    </div>
+    <div id="savedList"></div>
+  </div>
+</div>
+
+<!-- 전체 삭제 확인 모달 -->
+<div class="modal-backdrop" id="clearModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title">🗑️ 트랙을 모두 지울까요?</h2>
+      <button class="close-x" data-close="clearModal">✕</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin:0 0 14px;">화면에 그린 모든 선이 지워집니다. 실행 취소(↩️)로 되돌릴 수 있습니다.</p>
+    <div class="btn-row">
+      <button class="btn-full secondary" data-close="clearModal">취소</button>
+      <button class="btn-full" id="btnConfirmClear" style="background:var(--danger);">모두 지우기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SHARE_BASE = 'https://sangmi69-netizen.github.io/linerider/';
+
+  const LINE_TYPES = {
+    classic: { id: 0, name: '기본', colorLight: '#1e293b', colorDark: '#e2e8f0', width: 4.5, desc: '기본 레일' },
+    boost:   { id: 1, name: '가속', colorLight: '#ef4444', colorDark: '#f87171', width: 5.5, desc: '⚡ 앞으로 쭉 가속!' },
+    slow:    { id: 2, name: '감속', colorLight: '#3b82f6', colorDark: '#60a5fa', width: 5.5, desc: '❄️ 부드러운 브레이크' },
+    bounce:  { id: 3, name: '점프', colorLight: '#10b981', colorDark: '#34d399', width: 5.5, desc: '🦘 통통 튀어오름!' },
+    note:    { id: 4, name: '음표', colorLight: '#f59e0b', colorDark: '#fbbf24', width: 5.5, desc: '🎵 멜로디 음표 레일' },
+    deco:    { id: 5, name: '꾸미기', colorLight: '#a855f7', colorDark: '#c084fc', width: 4, desc: '🎨 충돌 없는 배경 선' }
+  };
+  const TYPE_BY_ID = ['classic', 'boost', 'slow', 'bounce', 'note', 'deco'];
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  let dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+
+  // State
+  let segments = []; // { x1, y1, x2, y2, type }
+  let undoStack = [];
+  let redoStack = [];
+  let spawn = { x: 80, y: 120 };
+  let currentTool = 'pen';
+  let currentType = 'classic';
+  let currentRider = localStorage.getItem('lr_rider') || 'car';
+  let wheelAngle = 0;
+  let playing = false;
+
+  const RIDER_STYLES = [
+    { id: 'car',    icon: '🏎️', name: '멋진 스포츠카', desc: '날렵한 차체와 회전하는 레이싱 휠' },
+    { id: 'bike',   icon: '🚵', name: '산악 자전거',   desc: '험한 트랙도 거뜬한 MTB와 라이더' },
+    { id: 'poodle', icon: '🐩', name: '귀여운 푸들',   desc: '복슬복슬 귀와 꼬리가 펄럭이는 푸들 강아지' },
+    { id: 'sled',   icon: '🛷', name: '클래식 썰매',   desc: '빨간 스카프가 휘날리는 기본 썰매' }
+  ];
+  let crashed = false;
+  let noteStep = 0;
+  let lastNoteTime = 0;
+
+  // Camera
+  let cam = { x: 260, y: 200, zoom: 1 };
+
+  // Physics Rider (2-point sled + upper body)
+  let rider = null;
+  let particles = [];
+  let trail = [];
+  let maxSpeed = 0;
+  let notesHit = 0;
+
+  // Audio (safe check for iOS mini-app WebView)
+  let audioCtx = null;
+  const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+  function playTone(freq, dur = 0.18, type = 'triangle', vol = 0.14) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function initRider() {
+    rider = {
+      // Back ski (A), Front ski (B), Head (H)
+      ax: spawn.x - 16, ay: spawn.y, pax: spawn.x - 16, pay: spawn.y,
+      bx: spawn.x + 16, by: spawn.y, pbx: spawn.x + 16, pby: spawn.y,
+      hx: spawn.x - 2,  hy: spawn.y - 24, phx: spawn.x - 2, phy: spawn.y - 24,
+      scarf: Array.from({ length: 6 }, (_, i) => ({ x: spawn.x - 8 - i * 6, y: spawn.y - 16 }))
+    };
+    crashed = false;
+    particles = [];
+    trail = [];
+    maxSpeed = 0;
+    notesHit = 0;
+  }
+
+  function resize() {
+    dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function isDark() {
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function getLineColor(type) {
+    const info = LINE_TYPES[type] || LINE_TYPES.classic;
+    return isDark() ? info.colorDark : info.colorLight;
+  }
+
+  function snapshot() {
+    undoStack.push(JSON.stringify({ segments, spawn }));
+    if (undoStack.length > 50) undoStack.shift();
+    redoStack = [];
+  }
+
+  function undo() {
+    if (!undoStack.length) return toast('되돌릴 기록이 없어요');
+    redoStack.push(JSON.stringify({ segments, spawn }));
+    const data = JSON.parse(undoStack.pop());
+    segments = data.segments;
+    spawn = data.spawn;
+    if (!playing) initRider();
+    updateHud();
+  }
+
+  function redo() {
+    if (!redoStack.length) return toast('다시 실행할 기록이 없어요');
+    undoStack.push(JSON.stringify({ segments, spawn }));
+    const data = JSON.parse(redoStack.pop());
+    segments = data.segments;
+    spawn = data.spawn;
+    if (!playing) initRider();
+    updateHud();
+  }
+
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx - window.innerWidth / 2) / cam.zoom + cam.x,
+      y: (sy - window.innerHeight / 2) / cam.zoom + cam.y
+    };
+  }
+
+  function worldToScreen(wx, wy) {
+    return {
+      x: (wx - cam.x) * cam.zoom + window.innerWidth / 2,
+      y: (wy - cam.y) * cam.zoom + window.innerHeight / 2
+    };
+  }
+
+  function fitCamera() {
+    if (!segments.length) {
+      cam = { x: spawn.x + 120, y: spawn.y + 40, zoom: 1 };
+      return;
+    }
+    let minX = spawn.x, maxX = spawn.x, minY = spawn.y, maxY = spawn.y;
+    for (const s of segments) {
+      minX = Math.min(minX, s.x1, s.x2);
+      maxX = Math.max(maxX, s.x1, s.x2);
+      minY = Math.min(minY, s.y1, s.y2);
+      maxY = Math.max(maxY, s.y1, s.y2);
+    }
+    const w = Math.max(300, maxX - minX + 160);
+    const h = Math.max(240, maxY - minY + 180);
+    cam.x = (minX + maxX) / 2;
+    cam.y = (minY + maxY) / 2;
+    cam.zoom = Math.max(0.25, Math.min(1.4, Math.min(window.innerWidth / w, window.innerHeight / h) * 0.85));
+  }
+
+  // Particles
+  function spawnParticles(wx, wy, color, count, kind = 'spark') {
+    const notes = ['♪', '♫', '♬'];
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 1 + Math.random() * 3.5;
+      particles.push({
+        x: wx, y: wy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (kind === 'note' ? 2.2 : 1),
+        life: 1,
+        decay: kind === 'note' ? 0.022 : 0.038,
+        color,
+        kind,
+        char: notes[Math.floor(Math.random() * notes.length)],
+        size: kind === 'note' ? 14 + Math.random() * 6 : 2.5 + Math.random() * 3
+      });
+    }
+  }
+
+  // Physics Step
+  function stepPhysics() {
+    const substeps = 8;
+    const gravity = 0.28 / (substeps * substeps);
+    const damping = 0.9992;
+
+    for (let step = 0; step < substeps; step++) {
+      // Verlet integrate
+      const pts = [
+        ['ax', 'ay', 'pax', 'pay'],
+        ['bx', 'by', 'pbx', 'pby'],
+        ['hx', 'hy', 'phx', 'phy']
+      ];
+      for (const [x, y, px, py] of pts) {
+        const vx = (rider[x] - rider[px]) * damping;
+        const vy = (rider[y] - rider[py]) * damping;
+        rider[px] = rider[x];
+        rider[py] = rider[y];
+        rider[x] += vx;
+        rider[y] += vy + gravity;
+      }
+
+      // Distance constraints (sled + rider)
+      if (!crashed) {
+        constrain('ax', 'ay', 'bx', 'by', 32, 0.9);
+        constrain('ax', 'ay', 'hx', 'hy', 28, 0.5);
+        constrain('bx', 'by', 'hx', 'hy', 30, 0.5);
+
+        // Check flip crash: head below ski line in upside-down orientation
+        const dx = rider.bx - rider.ax;
+        const dy = rider.by - rider.ay;
+        const hxRel = rider.hx - rider.ax;
+        const hyRel = rider.hy - rider.ay;
+        const cross = dx * hyRel - dy * hxRel; // normally negative (y down, head above)
+        if (cross > 160) {
+          crashed = true;
+          spawnParticles(rider.hx, rider.hy, '#ef4444', 14, 'spark');
+          playTone(190, 0.2, 'sawtooth', 0.12);
+          showEffect('💥 넘어졌어요! ⏹ 눌러 다시 출발');
+        }
+      }
+
+      // Line collisions
+      for (const seg of segments) {
+        if (seg.type === 'deco') continue;
+        collidePoint('ax', 'ay', 'pax', 'pay', seg, step === 0);
+        collidePoint('bx', 'by', 'pbx', 'pby', seg, step === 0);
+        if (crashed) collidePoint('hx', 'hy', 'phx', 'phy', seg, false);
+      }
+    }
+
+    // Scarf follow
+    let tx = (rider.ax + rider.bx) * 0.45 + rider.hx * 0.55 - 4;
+    let ty = (rider.ay + rider.by) * 0.4 + rider.hy * 0.6 + 4;
+    for (const node of rider.scarf) {
+      const dx = node.x - tx;
+      const dy = node.y - ty;
+      const d = Math.hypot(dx, dy) || 1;
+      const maxD = 6.5;
+      if (d > maxD) {
+        node.x = tx + (dx / d) * maxD;
+        node.y = ty + (dy / d) * maxD;
+      }
+      node.y += 0.35;
+      tx = node.x;
+      ty = node.y;
+    }
+
+    // Speed & Trail
+    const vx = rider.bx - rider.pbx;
+    const vy = rider.by - rider.pby;
+    const spd = Math.hypot(vx, vy);
+    wheelAngle += spd * 0.12;
+    if (spd > maxSpeed) maxSpeed = spd;
+    trail.push({ x: (rider.ax + rider.bx) / 2, y: (rider.ay + rider.by) / 2 });
+    if (trail.length > 36) trail.shift();
+
+    // Smooth camera follow
+    const cx = (rider.ax + rider.bx) / 2 + vx * 8;
+    const cy = (rider.ay + rider.by) / 2 + vy * 6;
+    cam.x += (cx - cam.x) * 0.12;
+    cam.y += (cy - cam.y) * 0.12;
+    const targetZoom = Math.max(0.55, Math.min(1.05, 1.02 - spd * 0.018));
+    cam.zoom += (targetZoom - cam.zoom) * 0.04;
+  }
+
+  function constrain(x1, y1, x2, y2, rest, stiffness) {
+    const dx = rider[x2] - rider[x1];
+    const dy = rider[y2] - rider[y1];
+    const d = Math.hypot(dx, dy) || 0.0001;
+    const diff = ((d - rest) / d) * 0.5 * stiffness;
+    rider[x1] += dx * diff;
+    rider[y1] += dy * diff;
+    rider[x2] -= dx * diff;
+    rider[y2] -= dy * diff;
+  }
+
+  function collidePoint(px, py, ppx, ppy, seg, allowFx) {
+    const sx = seg.x2 - seg.x1;
+    const sy = seg.y2 - seg.y1;
+    const lenSq = sx * sx + sy * sy;
+    if (lenSq < 1) return;
+    let t = ((rider[px] - seg.x1) * sx + (rider[py] - seg.y1) * sy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+    const cx = seg.x1 + sx * t;
+    const cy = seg.y1 + sy * t;
+    const dx = rider[px] - cx;
+    const dy = rider[py] - cy;
+    const dist = Math.hypot(dx, dy);
+    const radius = 5.5;
+
+    if (dist < radius && dist > 0.0001) {
+      const nx = dx / dist;
+      const ny = dy / dist;
+      const vx = rider[px] - rider[ppx];
+      const vy = rider[py] - rider[ppy];
+      const vn = vx * nx + vy * ny;
+
+      // Push out
+      rider[px] = cx + nx * radius;
+      rider[py] = cy + ny * radius;
+
+      if (vn < 0) {
+        // Tangent along line
+        const len = Math.sqrt(lenSq);
+        let tx = sx / len;
+        let ty = sy / len;
+        if (tx * vx + ty * vy < 0) { tx = -tx; ty = -ty; }
+
+        if (seg.type === 'boost') {
+          rider[ppx] = rider[px] - (vx + tx * 0.24);
+          rider[ppy] = rider[py] - (vy + ty * 0.24);
+          if (allowFx && Math.random() < 0.45) {
+            spawnParticles(cx, cy, '#ef4444', 2, 'spark');
+          }
+        } else if (seg.type === 'slow') {
+          rider[ppx] = rider[px] - vx * 0.92;
+          rider[ppy] = rider[py] - vy * 0.92;
+          if (allowFx && Math.random() < 0.35) {
+            spawnParticles(cx, cy, '#60a5fa', 1, 'spark');
+          }
+        } else if (seg.type === 'bounce') {
+          rider[ppx] = rider[px] - (vx - 2.1 * vn * nx);
+          rider[ppy] = rider[py] - (vy - 2.1 * vn * ny) + 0.55;
+          if (allowFx) {
+            spawnParticles(cx, cy, '#10b981', 6, 'spark');
+            playTone(440, 0.12, 'sine', 0.1);
+          }
+        } else if (seg.type === 'note') {
+          rider[ppx] = rider[px] - (vx - vn * nx) * 0.999;
+          rider[ppy] = rider[py] - (vy - vn * ny) * 0.999;
+          const now = performance.now();
+          if (allowFx && now - lastNoteTime > 120) {
+            lastNoteTime = now;
+            notesHit++;
+            const freq = SCALE[noteStep % SCALE.length];
+            noteStep++;
+            playTone(freq, 0.28, 'triangle', 0.16);
+            spawnParticles(cx, cy - 8, '#f59e0b', 3, 'note');
+          }
+        } else {
+          // classic smooth rail
+          rider[ppx] = rider[px] - (vx - vn * nx) * 0.9992;
+          rider[ppy] = rider[py] - (vy - vn * ny) * 0.9992;
+        }
+      }
+    }
+  }
+
+  // Drawing
+  function drawGrid() {
+    const step = 40;
+    const left = cam.x - (window.innerWidth / 2) / cam.zoom;
+    const right = cam.x + (window.innerWidth / 2) / cam.zoom;
+    const top = cam.y - (window.innerHeight / 2) / cam.zoom;
+    const bottom = cam.y + (window.innerHeight / 2) / cam.zoom;
+
+    const startX = Math.floor(left / step) * step;
+    const startY = Math.floor(top / step) * step;
+
+    ctx.lineWidth = 1 / cam.zoom;
+    for (let x = startX; x <= right; x += step) {
+      ctx.strokeStyle = (Math.round(x / step) % 5 === 0) ? getCss('--grid-major') : getCss('--grid-minor');
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, bottom);
+      ctx.stroke();
+    }
+    for (let y = startY; y <= bottom; y += step) {
+      ctx.strokeStyle = (Math.round(y / step) % 5 === 0) ? getCss('--grid-major') : getCss('--grid-minor');
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(right, y);
+      ctx.stroke();
+    }
+  }
+
+  function getCss(varName) {
+    return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  }
+
+  function render() {
+    if (playing) stepPhysics();
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    ctx.save();
+    ctx.translate(window.innerWidth / 2, window.innerHeight / 2);
+    ctx.scale(cam.zoom, cam.zoom);
+    ctx.translate(-cam.x, -cam.y);
+
+    drawGrid();
+
+    // Spawn flag
+    ctx.save();
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(spawn.x - 16, spawn.y + 6);
+    ctx.lineTo(spawn.x - 16, spawn.y - 36);
+    ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.moveTo(spawn.x - 16, spawn.y - 36);
+    ctx.lineTo(spawn.x + 4, spawn.y - 28);
+    ctx.lineTo(spawn.x - 16, spawn.y - 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Segments
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const s of segments) {
+      const info = LINE_TYPES[s.type] || LINE_TYPES.classic;
+      ctx.save();
+      if (s.type === 'deco') ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = getLineColor(s.type);
+      ctx.lineWidth = info.width;
+      ctx.beginPath();
+      ctx.moveTo(s.x1, s.y1);
+      ctx.lineTo(s.x2, s.y2);
+      ctx.stroke();
+
+      // Subtle direction/effect accent
+      if (s.type === 'boost') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 8]);
+        ctx.beginPath();
+        ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x2, s.y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Preview line while drawing straight line
+    if (previewLine) {
+      ctx.save();
+      ctx.strokeStyle = getLineColor(currentType);
+      ctx.lineWidth = (LINE_TYPES[currentType] || LINE_TYPES.classic).width;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(previewLine.x1, previewLine.y1);
+      ctx.lineTo(previewLine.x2, previewLine.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Rider trail
+    if (trail.length > 1) {
+      ctx.save();
+      for (let i = 1; i < trail.length; i++) {
+        ctx.strokeStyle = `rgba(37, 99, 235, ${(i / trail.length) * 0.25})`;
+        ctx.lineWidth = (i / trail.length) * 4;
+        ctx.beginPath();
+        ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
+        ctx.lineTo(trail[i].x, trail[i].y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Rider
+    if (rider) drawRider();
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.kind === 'note' ? -0.02 : 0.08;
+      p.life -= p.decay;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.kind === 'note') {
+        ctx.fillStyle = p.color;
+        ctx.font = `bold ${p.size}px Pretendard, sans-serif`;
+        ctx.fillText(p.char, p.x, p.y);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    if (playing) updateHud();
+    requestAnimationFrame(render);
+  }
+
+  function drawRider() {
+    const ax = rider.ax, ay = rider.ay, bx = rider.bx, by = rider.by, hx = rider.hx, hy = rider.hy;
+    const dx = bx - ax, dy = by - ay;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const angle = Math.atan2(dy, dx);
+    const midX = (ax + bx) / 2, midY = (ay + by) / 2;
+
+    if (currentRider === 'car') {
+      // Sports Car
+      ctx.save();
+      ctx.translate(midX, midY);
+      ctx.rotate(angle);
+
+      // Spoiler & sleek red chassis
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(-22, -4);
+      ctx.lineTo(-24, -14);
+      ctx.lineTo(-17, -14);
+      ctx.lineTo(-15, -8);
+      ctx.lineTo(-6, -15);
+      ctx.lineTo(7, -15);
+      ctx.lineTo(18, -8);
+      ctx.lineTo(23, -5);
+      ctx.lineTo(23, 0);
+      ctx.lineTo(-22, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Racing stripe & windshield
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(-5, -13);
+      ctx.lineTo(6, -13);
+      ctx.lineTo(14, -8);
+      ctx.lineTo(-8, -8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Headlight glow
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(21, -3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wheels
+      for (const wx of [-14, 14]) {
+        ctx.save();
+        ctx.translate(wx, 0);
+        ctx.rotate(wheelAngle);
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-3, 0); ctx.lineTo(3, 0);
+        ctx.moveTo(0, -3); ctx.lineTo(0, 3);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (currentRider === 'bike') {
+      // Mountain Bike
+      ctx.save();
+      ctx.translate(midX, midY);
+      ctx.rotate(angle);
+
+      // Wheels
+      for (const wx of [-15, 15]) {
+        ctx.save();
+        ctx.translate(wx, 0);
+        ctx.rotate(wheelAngle);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-6, 0); ctx.lineTo(6, 0);
+        ctx.moveTo(0, -6); ctx.lineTo(0, 6);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // MTB Frame
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.8;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-15, 0);
+      ctx.lineTo(-3, -10);
+      ctx.lineTo(10, -11);
+      ctx.lineTo(15, 0);
+      ctx.moveTo(-3, -10);
+      ctx.lineTo(-1, 0);
+      ctx.lineTo(10, -11);
+      ctx.stroke();
+
+      // Handlebar & Seat
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(10, -11); ctx.lineTo(9, -15); ctx.lineTo(13, -15);
+      ctx.moveTo(-4, -10); ctx.lineTo(-5, -13);
+      ctx.stroke();
+
+      // Rider
+      ctx.strokeStyle = getCss('--text');
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-4, -13);
+      ctx.lineTo(2, -23);
+      ctx.lineTo(11, -15);
+      ctx.stroke();
+
+      // Helmet
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.arc(3, -27, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    if (currentRider === 'poodle') {
+      // Cute Poodle on mini skateboard
+      ctx.save();
+      ctx.translate(midX, midY);
+      ctx.rotate(angle);
+
+      // Mini board
+      ctx.strokeStyle = '#ec4899';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-16, -2); ctx.lineTo(16, -2);
+      ctx.stroke();
+      for (const wx of [-11, 11]) {
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(wx, 1.5, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Poodle fluffy body (cream-apricot)
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.4;
+      // Legs
+      for (const lx of [-8, 8]) {
+        ctx.beginPath();
+        ctx.roundRect(lx - 2.5, -10, 5, 7, 2.5);
+        ctx.fill();
+        ctx.stroke();
+      }
+      // Fluffy torso
+      ctx.beginPath();
+      ctx.arc(-5, -12, 6.5, 0, Math.PI * 2);
+      ctx.arc(2, -13, 7, 0, Math.PI * 2);
+      ctx.arc(8, -12, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Fluffy pom-pom tail
+      const wag = Math.sin(performance.now() * 0.02) * 2;
+      ctx.beginPath();
+      ctx.arc(-13, -15 + wag, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Head + top puff
+      ctx.beginPath();
+      ctx.arc(10, -21, 6.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(10, -27, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Floppy ear
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.ellipse(5, -19, 3.2, 5.5, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Eye & nose
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(12.5, -21.5, 1.3, 0, Math.PI * 2);
+      ctx.arc(16.2, -19.5, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      return;
+    }
+
+    // Classic sled
+    const nx = -uy, ny = ux;
+    ctx.save();
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo((ax + bx) * 0.4 + hx * 0.6, (ay + by) * 0.4 + hy * 0.6);
+    for (const n of rider.scarf) ctx.lineTo(n.x, n.y);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = '#0ea5e9';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ax - ux * 6, ay - uy * 6);
+    ctx.lineTo(bx + ux * 6, by + uy * 6);
+    ctx.lineTo(bx + ux * 12 + nx * 6, by + uy * 12 + ny * 6);
+    ctx.stroke();
+
+    const seatX = ax * 0.45 + bx * 0.55;
+    const seatY = ay * 0.45 + by * 0.55;
+    ctx.strokeStyle = getCss('--text');
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(seatX, seatY);
+    ctx.lineTo(hx, hy);
+    ctx.stroke();
+
+    ctx.fillStyle = '#facc15';
+    ctx.strokeStyle = getCss('--text');
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(hx, hy, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Pointer drawing
+  let isDown = false;
+  let lastPt = null;
+  let panStart = null;
+  let previewLine = null;
+  let activePointers = new Map();
+  let lastPinchDist = null;
+
+  function distPtToSeg(px, py, s) {
+    const sx = s.x2 - s.x1, sy = s.y2 - s.y1;
+    const l2 = sx * sx + sy * sy;
+    if (l2 === 0) return Math.hypot(px - s.x1, py - s.y1);
+    const t = Math.max(0, Math.min(1, ((px - s.x1) * sx + (py - s.y1) * sy) / l2));
+    return Math.hypot(px - (s.x1 + t * sx), py - (s.y1 + t * sy));
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      isDown = false;
+      previewLine = null;
+      return;
+    }
+
+    const w = screenToWorld(e.clientX, e.clientY);
+    isDown = true;
+
+    if (currentTool === 'pan' || e.button === 1 || e.button === 2) {
+      panStart = { x: e.clientX, y: e.clientY, camX: cam.x, camY: cam.y };
+      return;
+    }
+
+    if (currentTool === 'spawn') {
+      snapshot();
+      spawn = { x: Math.round(w.x), y: Math.round(w.y) };
+      if (!playing) initRider();
+      isDown = false;
+      toast('출발 위치를 옮겼어요');
+      return;
+    }
+
+    if (currentTool === 'erase') {
+      snapshot();
+      eraseAt(w.x, w.y);
+      return;
+    }
+
+    if (currentTool === 'line') {
+      previewLine = { x1: w.x, y1: w.y, x2: w.x, y2: w.y };
+      return;
+    }
+
+    // pen
+    snapshot();
+    lastPt = w;
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist) {
+        cam.zoom = Math.max(0.25, Math.min(2.5, cam.zoom * (d / lastPinchDist)));
+      }
+      lastPinchDist = d;
+      return;
+    }
+
+    if (!isDown) return;
+    const w = screenToWorld(e.clientX, e.clientY);
+
+    if (panStart) {
+      cam.x = panStart.camX - (e.clientX - panStart.x) / cam.zoom;
+      cam.y = panStart.camY - (e.clientY - panStart.y) / cam.zoom;
+      return;
+    }
+
+    if (currentTool === 'erase') {
+      eraseAt(w.x, w.y);
+      return;
+    }
+
+    if (currentTool === 'line' && previewLine) {
+      previewLine.x2 = w.x;
+      previewLine.y2 = w.y;
+      return;
+    }
+
+    if (currentTool === 'pen' && lastPt) {
+      const d = Math.hypot(w.x - lastPt.x, w.y - lastPt.y);
+      if (d >= 8) {
+        segments.push({
+          x1: Math.round(lastPt.x), y1: Math.round(lastPt.y),
+          x2: Math.round(w.x), y2: Math.round(w.y),
+          type: currentType
+        });
+        lastPt = w;
+        updateHud();
+      }
+    }
+  });
+
+  function endPointer(e) {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) lastPinchDist = null;
+
+    if (!isDown) return;
+    isDown = false;
+    panStart = null;
+
+    if (currentTool === 'line' && previewLine) {
+      if (Math.hypot(previewLine.x2 - previewLine.x1, previewLine.y2 - previewLine.y1) >= 8) {
+        snapshot();
+        segments.push({
+          x1: Math.round(previewLine.x1), y1: Math.round(previewLine.y1),
+          x2: Math.round(previewLine.x2), y2: Math.round(previewLine.y2),
+          type: currentType
+        });
+        updateHud();
+      }
+      previewLine = null;
+    }
+    lastPt = null;
+  }
+
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 0.91;
+    cam.zoom = Math.max(0.22, Math.min(2.6, cam.zoom * factor));
+  }, { passive: false });
+
+  function eraseAt(wx, wy) {
+    const r = 18 / cam.zoom;
+    const before = segments.length;
+    segments = segments.filter(s => distPtToSeg(wx, wy, s) > r);
+    if (segments.length !== before) updateHud();
+  }
+
+  // UI wiring
+  document.querySelectorAll('.swatch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.swatch').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentType = btn.dataset.type;
+      if (currentTool === 'pan' || currentTool === 'erase' || currentTool === 'spawn') {
+        selectTool('pen');
+      }
+      showEffect(LINE_TYPES[currentType].desc);
+    });
+  });
+
+  function selectTool(tool) {
+    currentTool = tool;
+    document.querySelectorAll('[data-tool]').forEach(b => {
+      b.classList.toggle('active', b.dataset.tool === tool);
+    });
+    canvas.style.cursor = tool === 'pan' ? 'grab' : (tool === 'erase' ? 'cell' : 'crosshair');
+  }
+
+  document.querySelectorAll('[data-tool]').forEach(btn => {
+    btn.addEventListener('click', () => selectTool(btn.dataset.tool));
+  });
+
+  const btnPlay = document.getElementById('btnPlay');
+  btnPlay.addEventListener('click', () => {
+    playing = !playing;
+    btnPlay.textContent = playing ? '⏸ 일시정지' : '▶ 달리기';
+    btnPlay.classList.toggle('playing', playing);
+    if (playing && !rider) initRider();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    playing = false;
+    btnPlay.textContent = '▶ 달리기';
+    btnPlay.classList.remove('playing');
+    initRider();
+    cam.x = spawn.x + 100;
+    cam.y = spawn.y;
+    cam.zoom = 1;
+    updateHud();
+  });
+
+  document.getElementById('btnUndo').addEventListener('click', undo);
+  document.getElementById('btnRedo').addEventListener('click', redo);
+  document.getElementById('btnZoomFit').addEventListener('click', fitCamera);
+
+  document.getElementById('btnClear').addEventListener('click', () => openModal('clearModal'));
+  document.getElementById('btnConfirmClear').addEventListener('click', () => {
+    snapshot();
+    segments = [];
+    playing = false;
+    btnPlay.textContent = '▶ 달리기';
+    btnPlay.classList.remove('playing');
+    initRider();
+    updateHud();
+    closeModal('clearModal');
+    toast('트랙을 비웠어요');
+  });
+
+  // Modals & Helpers
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('[data-close]').forEach(b => {
+    b.addEventListener('click', () => closeModal(b.dataset.close));
+  });
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  let fxTimer = null;
+  function showEffect(msg) {
+    const el = document.getElementById('effectBadge');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(fxTimer);
+    fxTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function updateHud() {
+    const spd = rider ? Math.round(Math.hypot(rider.bx - rider.pbx, rider.by - rider.pby) * 6) : 0;
+    document.getElementById('hudStats').textContent = `${spd} km/h · 선 ${segments.length}개`;
+  }
+
+  // Encoding / Decoding for Assignment Link (#t=...)
+  function encodeTrack(author, title) {
+    const payload = {
+      v: 1,
+      a: author || '익명 학생',
+      t: title || '나의 라인 라이더',
+      r: currentRider,
+      s: [spawn.x, spawn.y],
+      l: segments.map(seg => [
+        Math.round(seg.x1), Math.round(seg.y1),
+        Math.round(seg.x2), Math.round(seg.y2),
+        (LINE_TYPES[seg.type] || LINE_TYPES.classic).id
+      ])
+    };
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeTrack(raw) {
+    let token = (raw || '').trim();
+    const idx = token.indexOf('#t=');
+    if (idx !== -1) token = token.slice(idx + 3);
+    else if (token.startsWith('t=')) token = token.slice(2);
+    token = token.replace(/-/g, '+').replace(/_/g, '/');
+    while (token.length % 4) token += '=';
+    const bin = atob(token);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const json = new TextDecoder().decode(bytes);
+    return JSON.parse(json);
+  }
+
+  function loadPayload(data, showBanner = true) {
+    if (!data || !Array.isArray(data.l)) throw new Error('invalid');
+    snapshot();
+    if (data.r && RIDER_STYLES.some(x => x.id === data.r)) {
+      currentRider = data.r;
+      updateRiderBtn();
+    }
+    spawn = { x: data.s?.[0] ?? 80, y: data.s?.[1] ?? 120 };
+    segments = data.l.map(arr => ({
+      x1: arr[0], y1: arr[1], x2: arr[2], y2: arr[3],
+      type: TYPE_BY_ID[arr[4]] || 'classic'
+    }));
+    playing = false;
+    btnPlay.textContent = '▶ 달리기';
+    btnPlay.classList.remove('playing');
+    initRider();
+    fitCamera();
+    updateHud();
+    if (showBanner && (data.a || data.t)) {
+      document.getElementById('studentBannerText').textContent = `🎓 ${data.a || '학생'} · ${data.t || '과제 작품'}`;
+      document.getElementById('studentBanner').classList.add('show');
+    } else {
+      document.getElementById('studentBanner').classList.remove('show');
+    }
+  }
+
+  // Submit Modal
+  document.getElementById('btnSubmit').addEventListener('click', () => {
+    document.getElementById('inpAuthor').value = localStorage.getItem('lr_author') || '';
+    openModal('submitModal');
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const isMake = btn.dataset.tab === 'make';
+      document.getElementById('tabMake').style.display = isMake ? 'block' : 'none';
+      document.getElementById('tabOpen').style.display = isMake ? 'none' : 'block';
+    });
+  });
+
+  document.getElementById('btnGenCopy').addEventListener('click', () => {
+    if (!segments.length) return toast('먼저 트랙을 그려 주세요!');
+    const author = document.getElementById('inpAuthor').value.trim();
+    const title = document.getElementById('inpTitle').value.trim();
+    if (author) localStorage.setItem('lr_author', author);
+    const code = encodeTrack(author, title);
+    const url = `${SHARE_BASE}#t=${code}`;
+    const out = document.getElementById('outLink');
+    out.value = url;
+    out.focus();
+    out.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (_) {}
+    toast(copied ? '과제 링크를 복사했어요!' : '위 링크를 길게 눌러 복사하세요!');
+  });
+
+  document.getElementById('btnSaveLocal').addEventListener('click', () => {
+    if (!segments.length) return toast('저장할 트랙이 없어요');
+    const author = document.getElementById('inpAuthor').value.trim() || '내 작품';
+    const title = document.getElementById('inpTitle').value.trim() || `트랙 ${new Date().toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'})}`;
+    const list = JSON.parse(localStorage.getItem('lr_saved') || '[]');
+    list.unshift({ id: Date.now(), a: author, t: title, s: [spawn.x, spawn.y], l: segments.map(g => [g.x1, g.y1, g.x2, g.y2, (LINE_TYPES[g.type]||LINE_TYPES.classic).id]) });
+    localStorage.setItem('lr_saved', JSON.stringify(list.slice(0, 20)));
+    toast('내 보관함에 저장했어요!');
+  });
+
+  document.getElementById('btnLoadLink').addEventListener('click', () => {
+    const raw = document.getElementById('inpOpenLink').value;
+    try {
+      const data = decodeTrack(raw);
+      loadPayload(data, true);
+      closeModal('submitModal');
+      toast('제출된 작품을 불러왔어요! ▶ 눌러 재생해 보세요');
+    } catch (_) {
+      toast('올바른 과제 링크가 아니에요');
+    }
+  });
+
+  document.getElementById('btnClearBanner').addEventListener('click', () => {
+    document.getElementById('studentBanner').classList.remove('show');
+    if (location.hash.startsWith('#t=')) history.replaceState(null, '', location.pathname);
+  });
+
+  // Saved Modal
+  document.getElementById('btnSaved').addEventListener('click', () => {
+    const list = JSON.parse(localStorage.getItem('lr_saved') || '[]');
+    const el = document.getElementById('savedList');
+    if (!list.length) {
+      el.innerHTML = '<p style="font-size:13.5px;color:var(--muted);text-align:center;padding:20px 0;">아직 저장된 작품이 없어요.<br>📤 과제 제출 → 💾 내 보관함 저장으로 담아 보세요!</p>';
+    } else {
+      el.innerHTML = list.map((item, idx) => `
+        <div class="list-item">
+          <div class="list-item-info">
+            <div class="list-item-title">${escapeHtml(item.t)}</div>
+            <div class="list-item-sub">${escapeHtml(item.a)} · 선 ${item.l.length}개</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="pill-btn primary" data-load-saved="${idx}">열기</button>
+            <button class="pill-btn" data-del-saved="${idx}" style="color:var(--danger);">삭제</button>
+          </div>
+        </div>
+      `).join('');
+      el.querySelectorAll('[data-load-saved]').forEach(b => {
+        b.addEventListener('click', () => {
+          loadPayload(list[Number(b.dataset.loadSaved)], false);
+          closeModal('savedModal');
+        });
+      });
+      el.querySelectorAll('[data-del-saved]').forEach(b => {
+        b.addEventListener('click', () => {
+          list.splice(Number(b.dataset.delSaved), 1);
+          localStorage.setItem('lr_saved', JSON.stringify(list));
+          document.getElementById('btnSaved').click();
+        });
+      });
+    }
+    openModal('savedModal');
+  });
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  // Samples
+  const SAMPLES = [
+    {
+      name: '🎵 멜로디 점프 코스',
+      desc: '가속 → 점프 → 도레미솔라 음표 계단까지 한 번에!',
+      s: [60, 80],
+      l: [
+        [20, 110, 180, 140, 0],
+        [180, 140, 320, 190, 1],
+        [320, 190, 440, 195, 1],
+        [440, 195, 530, 170, 3],
+        [630, 160, 740, 200, 4],
+        [740, 200, 850, 230, 4],
+        [850, 230, 960, 250, 4],
+        [960, 250, 1080, 260, 4],
+        [1080, 260, 1220, 255, 4],
+        [1220, 255, 1380, 230, 2],
+        [1380, 230, 1520, 225, 0]
+      ]
+    },
+    {
+      name: '⚡ 슈퍼 부스터 점프',
+      desc: '초고속 레드 레일을 타고 멀리 날아오르는 코스',
+      s: [50, 60],
+      l: [
+        [20, 90, 160, 150, 1],
+        [160, 150, 340, 240, 1],
+        [340, 240, 520, 260, 1],
+        [520, 260, 660, 210, 3],
+        [820, 230, 980, 270, 0],
+        [980, 270, 1160, 275, 2],
+        [1160, 275, 1320, 275, 0]
+      ]
+    },
+    {
+      name: '✏️ 빈 캔버스 (새로 그리기)',
+      desc: '깔끔하게 처음부터 내 마음대로 그리기',
+      s: [80, 120],
+      l: []
+    }
+  ];
+
+  const samplesEl = document.getElementById('samplesList');
+  samplesEl.innerHTML = SAMPLES.map((sp, i) => `
+    <div class="list-item">
+      <div class="list-item-info">
+        <div class="list-item-title">${sp.name}</div>
+        <div class="list-item-sub">${sp.desc}</div>
+      </div>
+      <button class="pill-btn primary" data-sample="${i}">불러오기</button>
+    </div>
+  `).join('');
+  samplesEl.querySelectorAll('[data-sample]').forEach(b => {
+    b.addEventListener('click', () => {
+      const sp = SAMPLES[Number(b.dataset.sample)];
+      loadPayload({ s: sp.s, l: sp.l }, false);
+      closeModal('samplesModal');
+      if (sp.l.length) toast('▶ 달리기를 눌러 감상해 보세요!');
+    });
+  });
+  document.getElementById('btnSamples').addEventListener('click', () => openModal('samplesModal'));
+
+  function updateRiderBtn() {
+    const info = RIDER_STYLES.find(x => x.id === currentRider) || RIDER_STYLES[0];
+    document.getElementById('btnRider').textContent = `${info.icon} ${info.name.replace('멋진 ', '').replace('귀여운 ', '')}`;
+  }
+  updateRiderBtn();
+
+  const riderListEl = document.getElementById('riderList');
+  function renderRiderList() {
+    riderListEl.innerHTML = RIDER_STYLES.map(r => `
+      <div class="list-item" style="${r.id === currentRider ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
+        <div class="list-item-info">
+          <div class="list-item-title">${r.icon} ${r.name}</div>
+          <div class="list-item-sub">${r.desc}</div>
+        </div>
+        <button class="pill-btn ${r.id === currentRider ? 'primary' : ''}" data-pick-rider="${r.id}">
+          ${r.id === currentRider ? '선택됨' : '선택'}
+        </button>
+      </div>
+    `).join('');
+    riderListEl.querySelectorAll('[data-pick-rider]').forEach(b => {
+      b.addEventListener('click', () => {
+        currentRider = b.dataset.pickRider;
+        localStorage.setItem('lr_rider', currentRider);
+        updateRiderBtn();
+        closeModal('riderModal');
+        const info = RIDER_STYLES.find(x => x.id === currentRider);
+        toast(`${info.icon} ${info.name}로 바꿨어요!`);
+      });
+    });
+  }
+  document.getElementById('btnRider').addEventListener('click', () => {
+    renderRiderList();
+    openModal('riderModal');
+  });
+
+  // Boot: load #t= from URL hash if present, else load sample 0
+  let booted = false;
+  if (location.hash && location.hash.includes('t=')) {
+    try {
+      const data = decodeTrack(location.hash);
+      loadPayload(data, true);
+      booted = true;
+    } catch (_) {}
+  }
+  if (!booted) {
+    loadPayload({ s: SAMPLES[0].s, l: SAMPLES[0].l }, false);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
