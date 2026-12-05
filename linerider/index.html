@@ -72,6 +72,7 @@
     left: 10px;
     right: 10px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -84,6 +85,9 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
     background: var(--surface);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -92,6 +96,7 @@
     padding: 6px 10px;
     box-shadow: var(--shadow);
   }
+  .top-actions::-webkit-scrollbar { display: none; }
 
   .brand-title {
     font-family: 'Jua', 'Pretendard', sans-serif;
@@ -481,6 +486,7 @@
     <span class="hud-stats" id="hudStats">0 km/h · 선 0개</span>
   </div>
   <div class="top-actions">
+    <button class="pill-btn" id="btnHelp">📖 사용법</button>
     <button class="pill-btn" id="btnMusic">🎵 음악</button>
     <button class="pill-btn" id="btnRider">🏎️ 스포츠카</button>
     <button class="pill-btn" id="btnSamples">✨ 샘플</button>
@@ -586,6 +592,37 @@
       <div class="btn-row">
         <button class="btn-full" id="btnLoadLink">▶ 트랙 불러오기</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 사용설명서 모달 -->
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title">📖 라인 라이더 스튜디오 사용법</h2>
+      <button class="close-x" data-close="helpModal">✕</button>
+    </div>
+    <div style="font-size:13.5px;line-height:1.65;display:flex;flex-direction:column;gap:12px;">
+      <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
+        <div style="font-weight:700;margin-bottom:4px;">1. 길 그리기 & 달리기</div>
+        <div>• 아래 도구에서 <b>✏️ 자유선</b>이나 <b>📏 직선</b>을 골라 트랙을 그린 뒤 <b>▶ 달리기</b>를 누르세요.<br>• <b>🖐️ 이동</b>으로 화면을 옮기고, 두 손가락(또는 마우스 휠)으로 확대·축소할 수 있어요.<br>• <b>🚩 출발점</b>으로 시작 위치를 옮기고, <b>🧽 지우개</b>와 <b>↩️/↪️</b>로 언제든 수정할 수 있어요.</div>
+      </div>
+      <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
+        <div style="font-weight:700;margin-bottom:4px;">2. 6가지 색상별 레일 효과</div>
+        <div>• ⚫ <b>기본</b>: 단단한 일반 길<br>• 🔴 <b>⚡가속</b>: 불꽃과 함께 앞으로 쭉 가속<br>• 🔵 <b>❄️감속</b>: 속도를 부드럽게 줄이는 브레이크<br>• 🟢 <b>🦘점프</b>: 닿으면 통통 튀어오르는 트램펄린<br>• 🟡 <b>🎵음표</b>: 지날 때마다 음표와 멜로디가 울리는 길<br>• 🟣 <b>🎨꾸미기</b>: 부딪히지 않고 그림·글씨를 쓰는 배경선</div>
+      </div>
+      <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
+        <div style="font-weight:700;margin-bottom:4px;">3. 캐릭터 & 음악 & 녹화</div>
+        <div>• 위쪽 <b>🏎️ 스포츠카</b> 버튼에서 <b>산악 자전거·푸들 강아지·썰매</b>로 바꿀 수 있어요.<br>• <b>🎵 음악</b>에서 유튜브 링크(웹에서 재생 + 과제 링크에 저장)나 내 기기 음악(MP3/M4A)을 연결하세요.<br>• <b>🔴 녹화</b> → <b>⏹ 저장</b>으로 주행 영상을 저장할 수 있어요. (음악까지 함께 녹화하려면 MP3 파일이나 노트북 Chrome <b>🎙️ 탭 소리 녹음</b>을 연결하세요!)</div>
+      </div>
+      <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
+        <div style="font-weight:700;margin-bottom:4px;">4. 링크로 과제 제출하기</div>
+        <div>• <b>📤 과제 제출</b>에서 학번·이름과 제목을 쓰고 <b>링크 만들고 복사하기</b>를 누르세요.<br>• 생성된 링크를 선생님께 제출하면, 선생님이 그 링크만 열어도 트랙·캐릭터·유튜브 음악까지 그대로 감상할 수 있습니다.</div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn-full" data-close="helpModal">확인</button>
     </div>
   </div>
 </div>
@@ -2019,6 +2056,8 @@
     renderRiderList();
     openModal('riderModal');
   });
+
+  document.getElementById('btnHelp').addEventListener('click', () => openModal('helpModal'));
 
   // Music modal events
   document.getElementById('btnMusic').addEventListener('click', () => {
