@@ -317,6 +317,14 @@
     color: var(--ink-muted);
     font-size: 13px;
   }
+
+  /* 휴대폰: 목록은 페이지와 함께 흐르게 (안쪽 스크롤 없애기) */
+  @media (max-width: 560px) {
+    .staff-header { padding: 16px 16px 14px; }
+    .header-inner { gap: 8px; }
+    h1 { font-size: 20px; }
+    .sheet-list { max-height: none; overflow: visible; }
+  }
 </style>
 </head>
 <body>
