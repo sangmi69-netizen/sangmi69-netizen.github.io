@@ -525,6 +525,7 @@
     <div class="tool-group">
       <button class="tool-btn play-btn" id="btnPlay">▶ 달리기</button>
       <button class="tool-btn" id="btnReset">⏹ 처음</button>
+      <button class="tool-btn" id="btnRec" title="주행 영상 녹화">🔴 녹화</button>
     </div>
     <div class="tool-group">
       <button class="tool-btn active" data-tool="pen">✏️ 자유선</button>
@@ -789,23 +790,34 @@
 
   // Audio (safe check for iOS mini-app WebView)
   let audioCtx = null;
+  let audioDest = null;
+  let localAudioSource = null;
   const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+  function ensureAudioGraph() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!audioDest && audioCtx.createMediaStreamDestination) {
+      audioDest = audioCtx.createMediaStreamDestination();
+    }
+    return audioCtx;
+  }
   function playTone(freq, dur = 0.18, type = 'triangle', vol = 0.14) {
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const ac = ensureAudioGraph();
+      if (!ac) return;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.frequency.setValueAtTime(freq, ac.currentTime);
+      gain.gain.setValueAtTime(vol, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(ac.destination);
+      if (audioDest) gain.connect(audioDest);
       osc.start();
-      osc.stop(audioCtx.currentTime + dur);
+      osc.stop(ac.currentTime + dur);
     } catch (_) {}
   }
 
@@ -2011,6 +2023,15 @@
     if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
     localAudioUrl = URL.createObjectURL(file);
     localAudio = new Audio(localAudioUrl);
+    localAudioSource = null;
+    try {
+      const ac = ensureAudioGraph();
+      if (ac) {
+        localAudioSource = ac.createMediaElementSource(localAudio);
+        localAudioSource.connect(ac.destination);
+        if (audioDest) localAudioSource.connect(audioDest);
+      }
+    } catch (_) {}
     updateMusicBtn();
     toast(`음악 파일 "${file.name}" 연결됨`);
   });
@@ -2045,6 +2066,78 @@
     updateMusicBtn();
     closeModal('musicModal');
     toast('배경 음악을 뺐어요');
+  });
+
+  // Video Recording (Canvas + AudioContext mix)
+  let mediaRecorder = null;
+  let recChunks = [];
+  let isRecording = false;
+  const btnRec = document.getElementById('btnRec');
+
+  function stopRecording() {
+    if (!isRecording || !mediaRecorder) return;
+    isRecording = false;
+    btnRec.textContent = '🔴 녹화';
+    btnRec.classList.remove('active');
+    try { mediaRecorder.stop(); } catch (_) {}
+  }
+
+  btnRec.addEventListener('click', () => {
+    if (isRecording) {
+      stopRecording();
+      return;
+    }
+    if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+      toast('이 화면에서는 녹화가 제한돼요. 웹 주소에서 열어 보세요!');
+      return;
+    }
+    try {
+      ensureAudioGraph();
+      const vStream = canvas.captureStream(30);
+      const tracks = [...vStream.getVideoTracks()];
+      if (audioDest && audioDest.stream) {
+        tracks.push(...audioDest.stream.getAudioTracks());
+      }
+      const combined = new MediaStream(tracks);
+      const mime = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+        .find(m => MediaRecorder.isTypeSupported(m)) || '';
+      recChunks = [];
+      mediaRecorder = mime ? new MediaRecorder(combined, { mimeType: mime }) : new MediaRecorder(combined);
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+      };
+      mediaRecorder.onstop = () => {
+        const type = mediaRecorder.mimeType || 'video/webm';
+        const ext = type.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(recChunks, { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `라인라이더_${new Date().toISOString().slice(0,10)}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        toast('영상 녹화 파일을 저장했어요!');
+      };
+      mediaRecorder.start(250);
+      isRecording = true;
+      btnRec.textContent = '⏹ 저장';
+      btnRec.classList.add('active');
+
+      // Reset and auto-start ride if not playing
+      if (!playing) {
+        initRider();
+        resetMusicToStart();
+        playing = true;
+        btnPlay.textContent = '⏸ 일시정지';
+        btnPlay.classList.add('playing');
+        syncMusicPlay(true);
+      }
+      toast('녹화를 시작했어요! 멈추려면 ⏹ 저장을 누르세요');
+    } catch (_) {
+      toast('녹화 시작에 실패했어요. 웹 브라우저에서 시도해 주세요');
+    }
   });
 
   // Boot: load #t= from URL hash if present, else load sample 0
