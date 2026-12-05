@@ -1060,8 +1060,9 @@
     trail.push({ x: (rider.ax + rider.bx) / 2, y: (rider.ay + rider.by) / 2 });
     if (trail.length > 36) trail.shift();
     onionPast.push({
-      ax: rider.ax, ay: rider.ay, bx: rider.bx, by: rider.by,
-      hx: rider.hx, hy: rider.hy,
+      ax: rider.ax, ay: rider.ay, pax: rider.pax, pay: rider.pay,
+      bx: rider.bx, by: rider.by, pbx: rider.pbx, pby: rider.pby,
+      hx: rider.hx, hy: rider.hy, phx: rider.phx, phy: rider.phy,
       scarf: rider.scarf.map(n => ({ x: n.x, y: n.y }))
     });
     if (onionPast.length > 40) onionPast.shift();
@@ -1394,6 +1395,7 @@
     }
 
     // 2) Future predicted trajectory (amber/orange dashed path + ghosts)
+    rider = savedRider; // past ghost loop left rider on an old frame; predict from the live frame
     const future = predictOnionFuture(45);
     if (future.length) {
       ctx.save();
