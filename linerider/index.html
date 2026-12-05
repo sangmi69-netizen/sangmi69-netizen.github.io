@@ -481,6 +481,7 @@
     <span class="hud-stats" id="hudStats">0 km/h · 선 0개</span>
   </div>
   <div class="top-actions">
+    <button class="pill-btn" id="btnMusic">🎵 음악</button>
     <button class="pill-btn" id="btnRider">🏎️ 스포츠카</button>
     <button class="pill-btn" id="btnSamples">✨ 샘플</button>
     <button class="pill-btn" id="btnSaved">💾 보관함</button>
@@ -588,6 +589,38 @@
   </div>
 </div>
 
+<!-- 음악 연결 모달 -->
+<div class="modal-backdrop" id="musicModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title">🎵 배경 음악 연결</h2>
+      <button class="close-x" data-close="musicModal">✕</button>
+    </div>
+    <div class="field">
+      <label>유튜브 링크 (과제 제출 링크에도 함께 저장됩니다)</label>
+      <input id="inpYtUrl" type="url" placeholder="https://youtu.be/... 또는 https://www.youtube.com/watch?v=..." />
+    </div>
+    <div class="field">
+      <label>시작 위치 (초, 선택)</label>
+      <input id="inpYtStart" type="number" min="0" value="0" placeholder="0" />
+    </div>
+    <div id="ytPlayerWrap" style="display:none;margin-bottom:12px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;">
+      <div id="ytPlayer"></div>
+    </div>
+    <p id="ytEnvHint" style="font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.5;">
+      웹 브라우저 주소(<code>sangmi69-netizen.github.io/linerider</code>)에서는 ▶ 달리기를 누르면 유튜브 음악이 함께 재생됩니다. 미니앱 안에서는 아래 <b>내 기기 음악 파일</b>로도 바로 들을 수 있어요.
+    </p>
+    <div class="field">
+      <label>내 기기 음악 파일 (MP3/M4A · 미니앱에서도 재생 가능)</label>
+      <input id="inpLocalAudio" type="file" accept="audio/*" />
+    </div>
+    <div class="btn-row">
+      <button class="btn-full" id="btnApplyMusic">적용하기</button>
+      <button class="btn-full secondary" id="btnClearMusic">음악 빼기</button>
+    </div>
+  </div>
+</div>
+
 <!-- 라이더 선택 모달 -->
 <div class="modal-backdrop" id="riderModal">
   <div class="modal">
@@ -664,6 +697,75 @@
   let currentRider = localStorage.getItem('lr_rider') || 'car';
   let wheelAngle = 0;
   let playing = false;
+
+  // Background Music (YouTube + Local Audio)
+  let ytVideoId = '';
+  let ytStartSec = 0;
+  let ytPlayer = null;
+  let ytApiLoaded = false;
+  let ytReady = false;
+  let localAudio = null;
+  let localAudioUrl = '';
+
+  function parseYtId(url) {
+    if (!url) return '';
+    const m = url.trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+
+  function ensureYtPlayer() {
+    if (!ytVideoId) return;
+    document.getElementById('ytPlayerWrap').style.display = 'block';
+    if (ytPlayer && ytReady && typeof ytPlayer.loadVideoById === 'function') {
+      ytPlayer.cueVideoById({ videoId: ytVideoId, startSeconds: ytStartSec });
+      return;
+    }
+    if (!ytApiLoaded && location.protocol.startsWith('http')) {
+      ytApiLoaded = true;
+      window.onYouTubeIframeAPIReady = () => {
+        ytPlayer = new YT.Player('ytPlayer', {
+          videoId: ytVideoId,
+          playerVars: { playsinline: 1, start: ytStartSec, rel: 0 },
+          events: {
+            onReady: () => { ytReady = true; }
+          }
+        });
+      };
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+  }
+
+  function updateMusicBtn() {
+    const btn = document.getElementById('btnMusic');
+    btn.textContent = (ytVideoId || localAudio) ? '🎵 음악 ON' : '🎵 음악';
+    btn.classList.toggle('primary', Boolean(ytVideoId || localAudio));
+  }
+
+  function syncMusicPlay(shouldPlay) {
+    if (localAudio) {
+      try {
+        if (shouldPlay) localAudio.play();
+        else localAudio.pause();
+      } catch (_) {}
+    }
+    if (ytPlayer && ytReady) {
+      try {
+        if (shouldPlay) ytPlayer.playVideo();
+        else ytPlayer.pauseVideo();
+      } catch (_) {}
+    }
+  }
+
+  function resetMusicToStart() {
+    if (localAudio) {
+      try { localAudio.pause(); localAudio.currentTime = 0; } catch (_) {}
+    }
+    if (ytPlayer && ytReady) {
+      try { ytPlayer.pauseVideo(); ytPlayer.seekTo(ytStartSec, true); } catch (_) {}
+    }
+  }
 
   const RIDER_STYLES = [
     { id: 'car',    icon: '🏎️', name: '멋진 스포츠카', desc: '날렵한 차체와 회전하는 레이싱 휠' },
@@ -1567,6 +1669,7 @@
     btnPlay.textContent = playing ? '⏸ 일시정지' : '▶ 달리기';
     btnPlay.classList.toggle('playing', playing);
     if (playing && !rider) initRider();
+    syncMusicPlay(playing);
   });
 
   document.getElementById('btnReset').addEventListener('click', () => {
@@ -1574,6 +1677,7 @@
     btnPlay.textContent = '▶ 달리기';
     btnPlay.classList.remove('playing');
     initRider();
+    resetMusicToStart();
     cam.x = spawn.x + 100;
     cam.y = spawn.y;
     cam.zoom = 1;
@@ -1634,6 +1738,8 @@
       a: author || '익명 학생',
       t: title || '나의 라인 라이더',
       r: currentRider,
+      y: ytVideoId || '',
+      ys: ytStartSec || 0,
       s: [spawn.x, spawn.y],
       l: segments.map(seg => [
         Math.round(seg.x1), Math.round(seg.y1),
@@ -1668,6 +1774,14 @@
     if (data.r && RIDER_STYLES.some(x => x.id === data.r)) {
       currentRider = data.r;
       updateRiderBtn();
+    }
+    if (data.y !== undefined) {
+      ytVideoId = data.y || '';
+      ytStartSec = Number(data.ys) || 0;
+      document.getElementById('inpYtUrl').value = ytVideoId ? `https://youtu.be/${ytVideoId}` : '';
+      document.getElementById('inpYtStart').value = ytStartSec;
+      if (ytVideoId) ensureYtPlayer();
+      updateMusicBtn();
     }
     spawn = { x: data.s?.[0] ?? 80, y: data.s?.[1] ?? 120 };
     segments = data.l.map(arr => ({
@@ -1882,6 +1996,55 @@
   document.getElementById('btnRider').addEventListener('click', () => {
     renderRiderList();
     openModal('riderModal');
+  });
+
+  // Music modal events
+  document.getElementById('btnMusic').addEventListener('click', () => {
+    document.getElementById('inpYtUrl').value = ytVideoId ? `https://youtu.be/${ytVideoId}` : '';
+    document.getElementById('inpYtStart').value = ytStartSec || 0;
+    openModal('musicModal');
+  });
+
+  document.getElementById('inpLocalAudio').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
+    localAudioUrl = URL.createObjectURL(file);
+    localAudio = new Audio(localAudioUrl);
+    updateMusicBtn();
+    toast(`음악 파일 "${file.name}" 연결됨`);
+  });
+
+  document.getElementById('btnApplyMusic').addEventListener('click', () => {
+    const raw = document.getElementById('inpYtUrl').value.trim();
+    const startVal = Math.max(0, Number(document.getElementById('inpYtStart').value) || 0);
+    if (raw) {
+      const vid = parseYtId(raw);
+      if (!vid) return toast('올바른 유튜브 링크가 아니에요');
+      ytVideoId = vid;
+      ytStartSec = startVal;
+      ensureYtPlayer();
+      toast('유튜브 음악이 연결됐어요!');
+    } else {
+      ytVideoId = '';
+      ytStartSec = 0;
+      document.getElementById('ytPlayerWrap').style.display = 'none';
+    }
+    updateMusicBtn();
+    closeModal('musicModal');
+  });
+
+  document.getElementById('btnClearMusic').addEventListener('click', () => {
+    ytVideoId = '';
+    ytStartSec = 0;
+    if (localAudio) { try { localAudio.pause(); } catch (_) {} localAudio = null; }
+    document.getElementById('inpYtUrl').value = '';
+    document.getElementById('inpYtStart').value = 0;
+    document.getElementById('inpLocalAudio').value = '';
+    document.getElementById('ytPlayerWrap').style.display = 'none';
+    updateMusicBtn();
+    closeModal('musicModal');
+    toast('배경 음악을 뺐어요');
   });
 
   // Boot: load #t= from URL hash if present, else load sample 0
