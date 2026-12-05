@@ -66,18 +66,27 @@
   }
 
   /* Top Bar */
-  .topbar {
+  .top-wrap {
     position: fixed;
     top: max(10px, env(safe-area-inset-top));
     left: 10px;
     right: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .topbar {
+    width: 100%;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     pointer-events: none;
-    z-index: 20;
   }
 
   .brand-pill, .top-actions {
@@ -140,10 +149,7 @@
 
   /* Submission banner when viewing a student's link */
   .student-banner {
-    position: fixed;
-    top: calc(max(10px, env(safe-area-inset-top)) + 52px);
-    left: 50%;
-    transform: translateX(-50%);
+    pointer-events: auto;
     background: var(--surface);
     backdrop-filter: blur(12px);
     border: 1.5px solid var(--accent);
@@ -152,7 +158,6 @@
     font-size: 12.5px;
     font-weight: 600;
     box-shadow: var(--shadow);
-    z-index: 19;
     display: none;
     align-items: center;
     gap: 8px;
@@ -481,30 +486,22 @@
 
 <canvas id="stage"></canvas>
 
-<div class="topbar">
-  <div class="brand-pill">
-    <span class="brand-title">🛷 라인 라이더</span>
-    <span class="hud-stats" id="hudStats">0 km/h · 선 0개</span>
+<div class="top-wrap">
+  <div class="topbar">
+    <div class="brand-pill">
+      <span class="brand-title">🛷 라인 라이더</span>
+      <span class="hud-stats" id="hudStats">0 km/h · 선 0개</span>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="btnHelp">📖 사용법</button>
+      <button class="pill-btn" id="btnMusic">🎵 음악</button>
+      <button class="pill-btn" id="btnRider">🏎️ 스포츠카</button>
+      <button class="pill-btn" id="btnSamples">✨ 샘플</button>
+      <button class="pill-btn" id="btnSaved">💾 보관함</button>
+      <button class="pill-btn primary" id="btnSubmit">📤 과제 제출</button>
+    </div>
   </div>
-  <div class="top-actions">
-    <button class="pill-btn" id="btnHelp">📖 사용법</button>
-    <button class="pill-btn" id="btnMusic">🎵 음악</button>
-    <button class="pill-btn" id="btnRider">🏎️ 스포츠카</button>
-    <button class="pill-btn" id="btnSamples">✨ 샘플</button>
-    <button class="pill-btn" id="btnSaved">💾 보관함</button>
-    <button class="pill-btn primary" id="btnSubmit">📤 과제 제출</button>
-  </div>
-</div>
 
-<div class="student-banner" id="studentBanner">
-  <span id="studentBannerText"></span>
-  <button class="pill-btn" id="btnClearBanner" style="padding:2px 6px;font-size:11px;">내 작품으로</button>
-</div>
-
-<div class="effect-badge" id="effectBadge"></div>
-<div class="toast" id="toast"></div>
-
-<div class="dock-wrap">
   <div class="dock-row" aria-label="색상 선택">
     <div class="color-group" id="colorPalette">
       <button class="swatch active" data-type="classic" title="기본 레일">
@@ -527,6 +524,17 @@
       </button>
     </div>
   </div>
+
+  <div class="student-banner" id="studentBanner">
+    <span id="studentBannerText"></span>
+    <button class="pill-btn" id="btnClearBanner" style="padding:2px 6px;font-size:11px;">내 작품으로</button>
+  </div>
+</div>
+
+<div class="effect-badge" id="effectBadge"></div>
+<div class="toast" id="toast"></div>
+
+<div class="dock-wrap">
 
   <div class="dock-row" aria-label="도구 및 재생">
     <div class="tool-group">
