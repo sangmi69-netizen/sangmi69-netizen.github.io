@@ -544,6 +544,7 @@
       <button class="tool-btn" id="btnUndo" title="실행 취소">↩️</button>
       <button class="tool-btn" id="btnRedo" title="다시 실행">↪️</button>
       <button class="tool-btn" id="btnZoomFit" title="화면 맞추기">🎯</button>
+      <button class="tool-btn" id="btnOnion" title="어니언 스킨 (앞뒤 잔상·예측 궤적)">👻 어니언</button>
       <button class="tool-btn danger" id="btnClear" title="모두 지우기">🗑️</button>
     </div>
   </div>
@@ -606,7 +607,7 @@
     <div style="font-size:13.5px;line-height:1.65;display:flex;flex-direction:column;gap:12px;">
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">1. 길 그리기 & 달리기</div>
-        <div>• 아래 도구에서 <b>✏️ 자유선</b>이나 <b>📏 직선</b>을 골라 트랙을 그린 뒤 <b>▶ 달리기</b>를 누르세요.<br>• <b>🖐️ 이동</b>으로 화면을 옮기고, 두 손가락(또는 마우스 휠)으로 확대·축소할 수 있어요.<br>• <b>🚩 출발점</b>으로 시작 위치를 옮기고, <b>🧽 지우개</b>와 <b>↩️/↪️</b>로 언제든 수정할 수 있어요.</div>
+        <div>• 아래 도구에서 <b>✏️ 자유선</b>이나 <b>📏 직선</b>을 골라 트랙을 그린 뒤 <b>▶ 달리기</b>를 누르세요.<br>• <b>🖐️ 이동</b>으로 화면을 옮기고, 두 손가락(또는 마우스 휠)으로 확대·축소할 수 있어요.<br>• <b>🚩 출발점</b>으로 시작 위치를 옮기고, <b>🧽 지우개</b>와 <b>↩️/↪️</b>로 언제든 수정할 수 있어요.<br>• <b>👻 어니언</b>을 켜면 지나온 잔상과 앞으로 날아갈 궤적이 반투명하게 보여서 착지 지점을 맞추기 쉬워져요!</div>
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">2. 6가지 색상별 레일 효과</div>
@@ -832,6 +833,8 @@
   let rider = null;
   let particles = [];
   let trail = [];
+  let onionSkin = false;
+  let onionPast = [];
   let maxSpeed = 0;
   let notesHit = 0;
 
@@ -879,6 +882,7 @@
     crashed = false;
     particles = [];
     trail = [];
+    onionPast = [];
     maxSpeed = 0;
     notesHit = 0;
   }
@@ -1055,6 +1059,12 @@
     if (spd > maxSpeed) maxSpeed = spd;
     trail.push({ x: (rider.ax + rider.bx) / 2, y: (rider.ay + rider.by) / 2 });
     if (trail.length > 36) trail.shift();
+    onionPast.push({
+      ax: rider.ax, ay: rider.ay, bx: rider.bx, by: rider.by,
+      hx: rider.hx, hy: rider.hy,
+      scarf: rider.scarf.map(n => ({ x: n.x, y: n.y }))
+    });
+    if (onionPast.length > 40) onionPast.shift();
 
     // Smooth camera follow
     const cx = (rider.ax + rider.bx) / 2 + vx * 8;
@@ -1264,6 +1274,9 @@
       ctx.restore();
     }
 
+    // Onion Skin (past ghosts + future predicted trajectory)
+    if (onionSkin && rider) drawOnionSkin();
+
     // Rider
     if (rider) drawRider();
 
@@ -1295,6 +1308,126 @@
 
     if (playing) updateHud();
     requestAnimationFrame(render);
+  }
+
+  function predictOnionFuture(frames = 45) {
+    if (!rider) return [];
+    const savedRider = rider;
+    const savedCrashed = crashed;
+    const out = [];
+    const substeps = 8;
+    const gravity = 0.28 / (substeps * substeps);
+    const damping = 0.9992;
+    try {
+      rider = {
+        ax: savedRider.ax, ay: savedRider.ay, pax: savedRider.pax, pay: savedRider.pay,
+        bx: savedRider.bx, by: savedRider.by, pbx: savedRider.pbx, pby: savedRider.pby,
+        hx: savedRider.hx, hy: savedRider.hy, phx: savedRider.phx, phy: savedRider.phy,
+        scarf: savedRider.scarf.map(n => ({ x: n.x, y: n.y }))
+      };
+      crashed = savedCrashed;
+      for (let f = 0; f < frames; f++) {
+        for (let step = 0; step < substeps; step++) {
+          const pts = [['ax','ay','pax','pay'], ['bx','by','pbx','pby'], ['hx','hy','phx','phy']];
+          for (const [x, y, px, py] of pts) {
+            const vx = (rider[x] - rider[px]) * damping;
+            const vy = (rider[y] - rider[py]) * damping;
+            rider[px] = rider[x];
+            rider[py] = rider[y];
+            rider[x] += vx;
+            rider[y] += vy + gravity;
+          }
+          if (!crashed) {
+            constrain('ax', 'ay', 'bx', 'by', 32, 0.9);
+            constrain('ax', 'ay', 'hx', 'hy', 28, 0.5);
+            constrain('bx', 'by', 'hx', 'hy', 30, 0.5);
+            const cross = (rider.bx - rider.ax) * (rider.hy - rider.ay) - (rider.by - rider.ay) * (rider.hx - rider.ax);
+            if (cross > 160) crashed = true;
+          }
+          for (const seg of segments) {
+            if (seg.type === 'deco') continue;
+            collidePoint('ax', 'ay', 'pax', 'pay', seg, false);
+            collidePoint('bx', 'by', 'pbx', 'pby', seg, false);
+            if (crashed) collidePoint('hx', 'hy', 'phx', 'phy', seg, false);
+          }
+        }
+        out.push({
+          ax: rider.ax, ay: rider.ay, bx: rider.bx, by: rider.by,
+          hx: rider.hx, hy: rider.hy, crashed,
+          scarf: rider.scarf.map(n => ({ x: n.x, y: n.y }))
+        });
+      }
+    } finally {
+      rider = savedRider;
+      crashed = savedCrashed;
+    }
+    return out;
+  }
+
+  function drawOnionSkin() {
+    const savedRider = rider;
+    // 1) Past ghosts (cyan/blue tint)
+    if (onionPast.length > 2) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.32)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      onionPast.forEach((p, idx) => {
+        const mx = (p.ax + p.bx) / 2, my = (p.ay + p.by) / 2;
+        if (idx === 0) ctx.moveTo(mx, my); else ctx.lineTo(mx, my);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      const steps = [8, 16, 24, 32];
+      for (let i = 0; i < steps.length; i++) {
+        const idx = onionPast.length - 1 - steps[i];
+        if (idx < 0) break;
+        const p = onionPast[idx];
+        ctx.save();
+        ctx.globalAlpha = 0.34 - i * 0.06;
+        rider = p;
+        drawRider();
+        ctx.restore();
+      }
+    }
+
+    // 2) Future predicted trajectory (amber/orange dashed path + ghosts)
+    const future = predictOnionFuture(45);
+    if (future.length) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.55)';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo((savedRider.ax + savedRider.bx) / 2, (savedRider.ay + savedRider.by) / 2);
+      for (const f of future) {
+        ctx.lineTo((f.ax + f.bx) / 2, (f.ay + f.by) / 2);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      const fSteps = [8, 17, 26, 35, 44];
+      for (let i = 0; i < fSteps.length; i++) {
+        const f = future[fSteps[i]];
+        if (!f) continue;
+        ctx.save();
+        ctx.globalAlpha = 0.38 - i * 0.06;
+        rider = f;
+        drawRider();
+        ctx.restore();
+      }
+
+      const crashPt = future.find(f => f.crashed);
+      if (crashPt && !savedRider.crashed) {
+        ctx.save();
+        ctx.font = 'bold 16px Pretendard, sans-serif';
+        ctx.fillText('💥', crashPt.hx - 8, crashPt.hy - 8);
+        ctx.restore();
+      }
+    }
+    rider = savedRider;
   }
 
   function drawRider() {
@@ -1746,6 +1879,12 @@
   document.getElementById('btnUndo').addEventListener('click', undo);
   document.getElementById('btnRedo').addEventListener('click', redo);
   document.getElementById('btnZoomFit').addEventListener('click', fitCamera);
+  const btnOnion = document.getElementById('btnOnion');
+  btnOnion.addEventListener('click', () => {
+    onionSkin = !onionSkin;
+    btnOnion.classList.toggle('active', onionSkin);
+    toast(onionSkin ? '👻 어니언 스킨 켜짐 (지나온 잔상 + 앞으로의 궤적)' : '어니언 스킨 꺼짐');
+  });
 
   document.getElementById('btnClear').addEventListener('click', () => openModal('clearModal'));
   document.getElementById('btnConfirmClear').addEventListener('click', () => {
