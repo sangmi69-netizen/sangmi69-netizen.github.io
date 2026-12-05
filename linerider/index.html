@@ -83,11 +83,10 @@
   .brand-pill, .top-actions {
     pointer-events: auto;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
     background: var(--surface);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -96,7 +95,6 @@
     padding: 6px 10px;
     box-shadow: var(--shadow);
   }
-  .top-actions::-webkit-scrollbar { display: none; }
 
   .brand-title {
     font-family: 'Jua', 'Pretendard', sans-serif;
@@ -190,9 +188,11 @@
     left: 50%;
     bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
     transform: translateX(-50%);
-    width: min(680px, calc(100vw - 16px));
+    width: max-content;
+    max-width: calc(100vw - 20px);
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 8px;
     z-index: 20;
     pointer-events: none;
@@ -208,19 +208,19 @@
     padding: 6px 8px;
     box-shadow: var(--shadow);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    max-width: 100%;
     gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
-  .dock-row::-webkit-scrollbar { display: none; }
 
   .tool-group {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 4px;
-    flex-shrink: 0;
   }
 
   .tool-btn {
@@ -259,9 +259,10 @@
   /* Color Swatches */
   .color-group {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    flex-shrink: 0;
   }
 
   .swatch {
