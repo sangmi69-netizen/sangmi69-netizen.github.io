@@ -612,8 +612,18 @@
       웹 브라우저 주소(<code>sangmi69-netizen.github.io/linerider</code>)에서는 ▶ 달리기를 누르면 유튜브 음악이 함께 재생됩니다. 미니앱 안에서는 아래 <b>내 기기 음악 파일</b>로도 바로 들을 수 있어요.
     </p>
     <div class="field">
-      <label>내 기기 음악 파일 (MP3/M4A · 미니앱에서도 재생 가능)</label>
+      <label>내 기기 음악 파일 (MP3/M4A · 영상 녹화 시 소리 포함)</label>
       <input id="inpLocalAudio" type="file" accept="audio/*" />
+    </div>
+    <div class="field" style="padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--border);">
+      <label style="margin-bottom:6px;">🎙️ 유튜브 탭 소리 직접 녹음 (노트북 Chrome/Edge)</label>
+      <div class="btn-row">
+        <button class="btn-full secondary" id="btnRecTabAudio" style="font-size:13px;padding:9px 10px;">🎙️ 탭 소리 녹음 시작</button>
+        <button class="btn-full secondary" id="btnDownloadRecAudio" style="display:none;font-size:13px;padding:9px 10px;">💾 녹음 음원 저장</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0;line-height:1.4;">
+        공유 창이 뜨면 유튜브가 열린 탭을 고르고 <b>"탭 오디오 공유"</b>를 체크하세요. 녹음을 멈추면 이 게임의 배경음악으로 자동 연결됩니다!
+      </p>
     </div>
     <div class="btn-row">
       <button class="btn-full" id="btnApplyMusic">적용하기</button>
@@ -2017,11 +2027,18 @@
     openModal('musicModal');
   });
 
-  document.getElementById('inpLocalAudio').addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
-    localAudioUrl = URL.createObjectURL(file);
+  // Tab / System Audio Recorder (for PC Chrome/Edge)
+  let tabRec = null;
+  let tabStream = null;
+  let tabChunks = [];
+  let isTabRec = false;
+  let recAudioBlobUrl = '';
+  const btnRecTabAudio = document.getElementById('btnRecTabAudio');
+  const btnDownloadRecAudio = document.getElementById('btnDownloadRecAudio');
+
+  function attachLocalAudioUrl(url, label) {
+    if (localAudioUrl && localAudioUrl !== url) URL.revokeObjectURL(localAudioUrl);
+    localAudioUrl = url;
     localAudio = new Audio(localAudioUrl);
     localAudioSource = null;
     try {
@@ -2033,7 +2050,65 @@
       }
     } catch (_) {}
     updateMusicBtn();
-    toast(`음악 파일 "${file.name}" 연결됨`);
+    toast(label);
+  }
+
+  btnRecTabAudio.addEventListener('click', async () => {
+    if (isTabRec && tabRec) {
+      isTabRec = false;
+      btnRecTabAudio.textContent = '🎙️ 탭 소리 녹음 시작';
+      try { tabRec.stop(); } catch (_) {}
+      if (tabStream) tabStream.getTracks().forEach(t => t.stop());
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      toast('이 기기에서는 탭 소리 녹음이 지원되지 않아요 (노트북 Chrome에서 가능)');
+      return;
+    }
+    try {
+      tabStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      const audioTracks = tabStream.getAudioTracks();
+      if (!audioTracks.length) {
+        tabStream.getTracks().forEach(t => t.stop());
+        toast('"탭 오디오 공유" 체크박스를 켜고 다시 선택해 주세요!');
+        return;
+      }
+      const audioOnly = new MediaStream(audioTracks);
+      tabChunks = [];
+      tabRec = new MediaRecorder(audioOnly);
+      tabRec.ondataavailable = (e) => { if (e.data && e.data.size > 0) tabChunks.push(e.data); };
+      tabRec.onstop = () => {
+        const type = tabRec.mimeType || 'audio/webm';
+        const blob = new Blob(tabChunks, { type });
+        if (recAudioBlobUrl) URL.revokeObjectURL(recAudioBlobUrl);
+        recAudioBlobUrl = URL.createObjectURL(blob);
+        attachLocalAudioUrl(recAudioBlobUrl, '녹음한 음원을 배경음악으로 연결했어요!');
+        btnDownloadRecAudio.style.display = 'inline-block';
+      };
+      tabRec.start(250);
+      isTabRec = true;
+      btnRecTabAudio.textContent = '⏹ 녹음 끝내기 (자동 연결)';
+      toast('유튜브를 재생한 뒤 끝낼 때 ⏹ 버튼을 누르세요!');
+    } catch (_) {
+      toast('탭 소리 녹음이 취소되었거나 지원되지 않아요');
+    }
+  });
+
+  btnDownloadRecAudio.addEventListener('click', () => {
+    if (!recAudioBlobUrl) return;
+    const a = document.createElement('a');
+    a.href = recAudioBlobUrl;
+    a.download = `라인라이더_녹음음원_${new Date().toISOString().slice(0,10)}.webm`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast('녹음한 음원 파일을 저장했어요!');
+  });
+
+  document.getElementById('inpLocalAudio').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    attachLocalAudioUrl(URL.createObjectURL(file), `음악 파일 "${file.name}" 연결됨`);
   });
 
   document.getElementById('btnApplyMusic').addEventListener('click', () => {
