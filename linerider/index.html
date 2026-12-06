@@ -566,6 +566,7 @@
       <button class="tool-btn" id="btnUndo" title="실행 취소 (이전)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
       <button class="tool-btn" id="btnRedo" title="다시 실행 (다음)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
       <button class="tool-btn" id="btnZoomFit" title="화면 맞추기">🎯 전체보기</button>
+      <button class="tool-btn" id="btnSlowMo" title="저속 재생 (어니언과 함께 천천히 보기)">🐢 저속</button>
       <button class="tool-btn" id="btnOnion" title="어니언 스킨 (앞뒤 잔상·예측 궤적)">👻 어니언</button>
       <button class="tool-btn danger" id="btnClear" title="모두 지우기">🗑️</button>
     </div>
@@ -874,6 +875,8 @@
   let particles = [];
   let trail = [];
   let onionSkin = false;
+  let slowMo = false;
+  let slowTick = 0;
   let onionPast = [];
   let maxSpeed = 0;
   let notesHit = 0;
@@ -1239,7 +1242,11 @@
   }
 
   function render() {
-    if (playing) stepPhysics();
+    if (playing) {
+      if (!slowMo || (++slowTick % 3 === 0)) {
+        stepPhysics();
+      }
+    }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -1935,6 +1942,13 @@
   document.getElementById('btnUndo').addEventListener('click', undo);
   document.getElementById('btnRedo').addEventListener('click', redo);
   document.getElementById('btnZoomFit').addEventListener('click', fitCamera);
+  const btnSlowMo = document.getElementById('btnSlowMo');
+  btnSlowMo.addEventListener('click', () => {
+    slowMo = !slowMo;
+    slowTick = 0;
+    btnSlowMo.classList.toggle('active', slowMo);
+    toast(slowMo ? '🐢 저속 재생 켜짐 (천천히 보며 선 그리기)' : '보통 속도 재생');
+  });
   const btnOnion = document.getElementById('btnOnion');
   btnOnion.addEventListener('click', () => {
     onionSkin = !onionSkin;
