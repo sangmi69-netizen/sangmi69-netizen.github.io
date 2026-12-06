@@ -2873,7 +2873,7 @@
       } catch (_) {}
     }
     if (!booted) {
-      loadPayload({ s: SAMPLES[0].s, l: SAMPLES[0].l }, false);
+      loadPayload({ s: [80, 120], l: [] }, false);
     }
     requestAnimationFrame(render);
   })();
