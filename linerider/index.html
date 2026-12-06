@@ -1109,19 +1109,30 @@
         constrain('ax', 'ay', 'hx', 'hy', 28, 0.5);
         constrain('bx', 'by', 'hx', 'hy', 30, 0.5);
 
-        // Check flip crash: head below ski line in upside-down orientation
+        // Check crash: upside-down / steep tilt, head impact, or falling far below track
         const dx = rider.bx - rider.ax;
         const dy = rider.by - rider.ay;
         const hxRel = rider.hx - rider.ax;
         const hyRel = rider.hy - rider.ay;
-        const cross = dx * hyRel - dy * hxRel; // normally negative (y down, head above)
-        if (cross > 0) {
+        const cross = dx * hyRel - dy * hxRel; // normally ~ -768
+        let lowestY = spawn.y + 420;
+        for (const s of segments) {
+          if (s.y1 + 380 > lowestY) lowestY = s.y1 + 380;
+          if (s.y2 + 380 > lowestY) lowestY = s.y2 + 380;
+        }
+        const fellOff = rider.ay > lowestY;
+        if (cross > -120 || fellOff) {
           crashed = true;
+          if (fellOff) {
+            rider.pay = rider.ay;
+            rider.pby = rider.by;
+            rider.phy = rider.hy;
+          }
           if (allowFx) {
             rescue = {
               active: true,
-              x: rider.hx + 280,
-              y: rider.hy - 160,
+              x: rider.hx + 150,
+              y: rider.hy - 100,
               t: 0,
               rescued: false
             };
@@ -1434,9 +1445,9 @@
     if (rescue && rescue.active && rider) {
       rescue.t++;
       const tx = rider.hx;
-      const ty = rider.hy - 32;
-      rescue.x += (tx - rescue.x) * 0.06;
-      rescue.y += (ty - rescue.y) * 0.06;
+      const ty = rider.hy - 36;
+      rescue.x += (tx - rescue.x) * 0.10;
+      rescue.y += (ty - rescue.y) * 0.10;
       const dist = Math.hypot(tx - rescue.x, ty - rescue.y);
       if (dist < 18 && !rescue.rescued) {
         rescue.rescued = true;
@@ -1444,12 +1455,11 @@
       }
       ctx.save();
       ctx.translate(rescue.x, rescue.y);
-      // Helicopter / 119 rescue body
       const blink = Math.floor(rescue.t / 8) % 2 === 0;
       // Rotor blades
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 2.5;
-      const rSpan = 26 * Math.cos(rescue.t * 0.6);
+      const rSpan = 28 * Math.cos(rescue.t * 0.6);
       ctx.beginPath();
       ctx.moveTo(-rSpan, -18);
       ctx.lineTo(rSpan, -18);
@@ -1458,12 +1468,21 @@
       ctx.moveTo(0, -18);
       ctx.lineTo(0, -11);
       ctx.stroke();
-      // Cabin
+      // Cabin (compatible without ctx.roundRect)
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = '#dc2626';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-20, -11, 40, 20, 8);
+      ctx.moveTo(-14, -11);
+      ctx.lineTo(14, -11);
+      ctx.quadraticCurveTo(20, -11, 20, -5);
+      ctx.lineTo(20, 3);
+      ctx.quadraticCurveTo(20, 9, 14, 9);
+      ctx.lineTo(-14, 9);
+      ctx.quadraticCurveTo(-20, 9, -20, 3);
+      ctx.lineTo(-20, -5);
+      ctx.quadraticCurveTo(-20, -11, -14, -11);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
       // Red stripe & 119 text
