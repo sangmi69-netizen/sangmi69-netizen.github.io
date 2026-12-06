@@ -1026,8 +1026,9 @@
   // Physics Step
   function stepPhysics() {
     const substeps = 8;
-    const gravity = 0.28 / (substeps * substeps);
-    const damping = 0.9992;
+    const gravity = 0.20 / (substeps * substeps);
+    const damping = 0.9985;
+    const maxSubSpd = 2.6;
 
     for (let step = 0; step < substeps; step++) {
       // Verlet integrate
@@ -1037,8 +1038,14 @@
         ['hx', 'hy', 'phx', 'phy']
       ];
       for (const [x, y, px, py] of pts) {
-        const vx = (rider[x] - rider[px]) * damping;
-        const vy = (rider[y] - rider[py]) * damping;
+        let vx = (rider[x] - rider[px]) * damping;
+        let vy = (rider[y] - rider[py]) * damping;
+        const spd = Math.hypot(vx, vy);
+        if (spd > maxSubSpd) {
+          const s = maxSubSpd / spd;
+          vx *= s;
+          vy *= s;
+        }
         rider[px] = rider[x];
         rider[py] = rider[y];
         rider[x] += vx;
@@ -1160,8 +1167,8 @@
         if (tx * vx + ty * vy < 0) { tx = -tx; ty = -ty; }
 
         if (seg.type === 'boost') {
-          rider[ppx] = rider[px] - (vx + tx * 0.24);
-          rider[ppy] = rider[py] - (vy + ty * 0.24);
+          rider[ppx] = rider[px] - (vx + tx * 0.08);
+          rider[ppy] = rider[py] - (vy + ty * 0.08);
           if (allowFx && Math.random() < 0.45) {
             spawnParticles(cx, cy, '#ef4444', 2, 'spark');
           }
@@ -1172,8 +1179,8 @@
             spawnParticles(cx, cy, '#60a5fa', 1, 'spark');
           }
         } else if (seg.type === 'bounce') {
-          rider[ppx] = rider[px] - (vx - 2.1 * vn * nx);
-          rider[ppy] = rider[py] - (vy - 2.1 * vn * ny) + 0.55;
+          rider[ppx] = rider[px] - (vx - 1.65 * vn * nx);
+          rider[ppy] = rider[py] - (vy - 1.65 * vn * ny) + 0.35;
           if (allowFx) {
             spawnParticles(cx, cy, '#10b981', 6, 'spark');
             playTone(440, 0.12, 'sine', 0.1);
@@ -1357,8 +1364,9 @@
     const savedCrashed = crashed;
     const out = [];
     const substeps = 8;
-    const gravity = 0.28 / (substeps * substeps);
-    const damping = 0.9992;
+    const gravity = 0.20 / (substeps * substeps);
+    const damping = 0.9985;
+    const maxSubSpd = 2.6;
     try {
       rider = {
         ax: savedRider.ax, ay: savedRider.ay, pax: savedRider.pax, pay: savedRider.pay,
@@ -1371,8 +1379,14 @@
         for (let step = 0; step < substeps; step++) {
           const pts = [['ax','ay','pax','pay'], ['bx','by','pbx','pby'], ['hx','hy','phx','phy']];
           for (const [x, y, px, py] of pts) {
-            const vx = (rider[x] - rider[px]) * damping;
-            const vy = (rider[y] - rider[py]) * damping;
+            let vx = (rider[x] - rider[px]) * damping;
+            let vy = (rider[y] - rider[py]) * damping;
+            const spd = Math.hypot(vx, vy);
+            if (spd > maxSubSpd) {
+              const s = maxSubSpd / spd;
+              vx *= s;
+              vy *= s;
+            }
             rider[px] = rider[x];
             rider[py] = rider[y];
             rider[x] += vx;
