@@ -1820,6 +1820,39 @@
         ctx.restore();
       }
 
+      // Back leg (pedaling)
+      const crankX = -1, crankY = 0, crankR = 4.2;
+      const crankAng = wheelAngle * 1.15;
+      const hipX = -4, hipY = -12;
+      const drawLeg = (px, py, legColor, shoeColor) => {
+        const dx = px - hipX, dy = py - hipY;
+        const l1 = 7.8, l2 = 7.8;
+        const d = Math.max(2, Math.min(l1 + l2 - 0.2, Math.hypot(dx, dy)));
+        const base = Math.atan2(dy, dx);
+        const cosA = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
+        const kneeAng = base - Math.acos(cosA);
+        const kx = hipX + Math.cos(kneeAng) * l1;
+        const ky = hipY + Math.sin(kneeAng) * l1;
+        ctx.strokeStyle = legColor;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(hipX, hipY);
+        ctx.lineTo(kx, ky);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+        ctx.fillStyle = shoeColor;
+        ctx.beginPath();
+        ctx.ellipse(px + 1.5, py, 2.8, 1.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      const pBackX = crankX - Math.cos(crankAng) * crankR;
+      const pBackY = crankY - Math.sin(crankAng) * crankR;
+      const pFrontX = crankX + Math.cos(crankAng) * crankR;
+      const pFrontY = crankY + Math.sin(crankAng) * crankR;
+      drawLeg(pBackX, pBackY, '#64748b', '#334155');
+
       // MTB Frame
       ctx.strokeStyle = '#10b981';
       ctx.lineWidth = 2.8;
@@ -1842,19 +1875,21 @@
       ctx.moveTo(-4, -10); ctx.lineTo(-5, -13);
       ctx.stroke();
 
-      // Rotating crank & pedal
+      // Rotating crank & pedals
       ctx.save();
-      ctx.translate(-1, 0);
-      ctx.rotate(wheelAngle * 1.15);
       ctx.strokeStyle = '#475569';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(-4, 0); ctx.lineTo(4, 0);
+      ctx.moveTo(pBackX, pBackY);
+      ctx.lineTo(pFrontX, pFrontY);
       ctx.stroke();
       ctx.fillStyle = '#0f172a';
-      ctx.fillRect(3, -1.3, 3, 2.6);
-      ctx.fillRect(-6, -1.3, 3, 2.6);
+      ctx.fillRect(pFrontX - 1.5, pFrontY - 1.2, 3, 2.4);
+      ctx.fillRect(pBackX - 1.5, pBackY - 1.2, 3, 2.4);
       ctx.restore();
+
+      // Front leg (pedaling)
+      drawLeg(pFrontX, pFrontY, getCss('--text'), '#0f172a');
 
       // Rider
       ctx.strokeStyle = getCss('--text');
