@@ -2318,20 +2318,53 @@
     });
   });
 
-  document.getElementById('btnGenCopy').addEventListener('click', () => {
+  document.getElementById('btnGenCopy').addEventListener('click', async () => {
     if (!segments.length) return toast('먼저 트랙을 그려 주세요!');
+    const btn = document.getElementById('btnGenCopy');
     const author = document.getElementById('inpAuthor').value.trim();
     const title = document.getElementById('inpTitle').value.trim();
     if (author) localStorage.setItem('lr_author', author);
     const code = encodeTrack(author, title);
-    const url = `${SHARE_BASE}#t=${code}`;
+    const fullUrl = `${SHARE_BASE}#t=${code}`;
     const out = document.getElementById('outLink');
-    out.value = url;
+
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = '짧은 링크 만드는 중...';
+    let finalUrl = fullUrl;
+    let shortened = false;
+
+    try {
+      const res = await fetch('https://is.gd/create.php?format=json&url=' + encodeURIComponent(fullUrl));
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.shorturl) {
+          finalUrl = data.shorturl;
+          shortened = true;
+        }
+      }
+    } catch (_) {}
+
+    btn.disabled = false;
+    btn.textContent = origText;
+    out.value = finalUrl;
     out.focus();
     out.select();
     let copied = false;
-    try { copied = document.execCommand('copy'); } catch (_) {}
-    toast(copied ? '과제 링크를 복사했어요!' : '위 링크를 길게 눌러 복사하세요!');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(finalUrl);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied) {
+      try { copied = document.execCommand('copy'); } catch (_) {}
+    }
+    if (shortened) {
+      toast(copied ? '짧은 과제 링크를 복사했어요!' : '짧은 링크가 만들어졌어요! 길게 눌러 복사하세요');
+    } else {
+      toast(copied ? '과제 링크를 복사했어요!' : '위 링크를 길게 눌러 복사하세요!');
+    }
   });
 
   document.getElementById('btnSaveLocal').addEventListener('click', () => {
