@@ -1115,7 +1115,7 @@
         const hxRel = rider.hx - rider.ax;
         const hyRel = rider.hy - rider.ay;
         const cross = dx * hyRel - dy * hxRel; // normally negative (y down, head above)
-        if (cross > 160) {
+        if (cross > 0) {
           crashed = true;
           if (allowFx) {
             rescue = {
@@ -1265,20 +1265,8 @@
             spawnParticles(cx, cy, '#10b981', 6, 'spark');
             playTone(440, 0.12, 'sine', 0.1);
           }
-        } else if (seg.type === 'note') {
-          rider[ppx] = rider[px] - (vx - vn * nx) * 0.999;
-          rider[ppy] = rider[py] - (vy - vn * ny) * 0.999;
-          const now = performance.now();
-          if (allowFx && !crashed && now - lastNoteTime > 120) {
-            lastNoteTime = now;
-            notesHit++;
-            const freq = SCALE[noteStep % SCALE.length];
-            noteStep++;
-            playTone(freq, 0.28, 'triangle', 0.16);
-            spawnParticles(cx, cy - 8, '#f59e0b', 3, 'note');
-          }
         } else {
-          // classic smooth rail
+          // classic smooth rail (also handles legacy 'note' segments cleanly)
           rider[ppx] = rider[px] - (vx - vn * nx) * 0.9992;
           rider[ppy] = rider[py] - (vy - vn * ny) * 0.9992;
         }
@@ -1576,7 +1564,7 @@
             constrain('ax', 'ay', 'hx', 'hy', 28, 0.5);
             constrain('bx', 'by', 'hx', 'hy', 30, 0.5);
             const cross = (rider.bx - rider.ax) * (rider.hy - rider.ay) - (rider.by - rider.ay) * (rider.hx - rider.ax);
-            if (cross > 160) crashed = true;
+            if (cross > 0) crashed = true;
           }
           for (const seg of segments) {
             if (seg.type === 'deco') continue;
