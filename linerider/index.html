@@ -953,7 +953,7 @@
       ax: p.x - 16, ay: p.y, pax: p.x - 16, pay: p.y,
       bx: p.x + 16, by: p.y, pbx: p.x + 16, pby: p.y,
       hx: p.x - 2,  hy: p.y - 24, phx: p.x - 2, phy: p.y - 24,
-      scarf: Array.from({ length: 6 }, (_, i) => ({ x: p.x - 8 - i * 6, y: p.y - 16 }))
+      scarf: Array.from({ length: 6 }, (_, i) => ({ x: p.x - 9 - i * 4.2, y: p.y - 18.5 }))
     };
   }
 
@@ -1158,19 +1158,23 @@
       }
     }
 
-    // Scarf follow
-    let tx = (rider.ax + rider.bx) * 0.45 + rider.hx * 0.55 - 4;
-    let ty = (rider.ay + rider.by) * 0.4 + rider.hy * 0.6 + 4;
+    // Scarf follow (anchored right behind rider's neck)
+    const sdx = rider.bx - rider.ax, sdy = rider.by - rider.ay;
+    const slen = Math.hypot(sdx, sdy) || 1;
+    const sux = sdx / slen, suy = sdy / slen;
+    const snx = suy, sny = -sux; // upward normal
+    let tx = (rider.ax + rider.bx) * 0.5 - sux * 7.5 + snx * 18.5;
+    let ty = (rider.ay + rider.by) * 0.5 - suy * 7.5 + sny * 18.5;
     for (const node of rider.scarf) {
       const dx = node.x - tx;
       const dy = node.y - ty;
       const d = Math.hypot(dx, dy) || 1;
-      const maxD = 6.5;
+      const maxD = 4.2;
       if (d > maxD) {
         node.x = tx + (dx / d) * maxD;
         node.y = ty + (dy / d) * maxD;
       }
-      node.y += 0.35;
+      node.y += 0.22;
       tx = node.x;
       ty = node.y;
     }
