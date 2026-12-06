@@ -893,6 +893,7 @@
     { id: 'sled',   icon: '🛷', name: '클래식 썰매',   desc: '빨간 스카프가 휘날리는 기본 썰매' }
   ];
   let crashed = false;
+  let lastSurface = null; // last track tangent the rider stood on (used while airborne)
   let noteStep = 0;
   let lastNoteTime = 0;
 
@@ -970,6 +971,7 @@
     }
     crashed = false;
     rescue = null;
+    lastSurface = null;
     particles = [];
     trail = [];
     onionPast = [];
@@ -1083,6 +1085,7 @@
     const gravity = 0.175 / (substeps * substeps);
     const damping = 0.9998;
     const maxSubSpd = 2.2;
+    const surf = surfaceTangentUnderRider();
 
     for (let step = 0; step < substeps; step++) {
       // Verlet integrate
@@ -1157,6 +1160,11 @@
         collidePoint('bx', 'by', 'pbx', 'pby', seg, allowFx && step === 0);
         if (crashed) collidePoint('hx', 'hy', 'phx', 'phy', seg, false);
       }
+
+      if (!crashed) {
+        if (surf) { lastSurface = surf; alignRiderToSurface(surf); }
+        else if (lastSurface) alignRiderToSurface(lastSurface, 0.05);
+      }
     }
 
     // Scarf follow (anchored right behind rider's neck)
@@ -1208,7 +1216,7 @@
     const rlen = Math.hypot(rdx, rdy) || 1;
     const forwardSpd = (vx * rdx + vy * rdy) / rlen;
     wheelAngle += forwardSpd / 7.5;
-    if (currentRider === 'bike' && spd > 2.2 && !crashed && Math.random() < 0.45) {
+    if (currentRider === 'bike' && spd > 1.75 && !crashed && Math.random() < 0.45) {
       particles.push({
         x: rider.ax + (Math.random() - 0.5) * 4,
         y: rider.ay + 4 + (Math.random() - 0.5) * 3,
@@ -1311,6 +1319,60 @@
       }
     }
   }
+
+  // Keep the rider's body (two wheels + head) standing on the surface it rides on.
+  // The collision push-out on the two wheels applies unequal torques at speed, and with
+  // nothing pulling the rigid body back the whole rider slowly spun around its middle
+  // (the drawn car/bike/sled/poodle ended up head-down at ~13 km/h). This rotates the
+  // body back onto the track tangent each step. Airborne frames keep their attitude.
+  function surfaceTangentUnderRider() {
+    const mx = (rider.ax + rider.bx) / 2, my = (rider.ay + rider.by) / 2;
+    let best = null, bestD = Infinity;
+    for (const seg of segments) {
+      if (seg.type === 'deco') continue;
+      const sx = seg.x2 - seg.x1, sy = seg.y2 - seg.y1;
+      const lenSq = sx * sx + sy * sy;
+      if (lenSq < 1) continue;
+      let t = ((mx - seg.x1) * sx + (my - seg.y1) * sy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      const d = Math.hypot(mx - (seg.x1 + sx * t), my - (seg.y1 + sy * t));
+      if (d < bestD) { bestD = d; best = { sx, sy, len: Math.sqrt(lenSq) }; }
+    }
+    if (!best || bestD > 14) return null;
+    return { tx: best.sx / best.len, ty: best.sy / best.len };
+  }
+
+  function alignRiderToSurface(surf, k = 0.14) {
+    if (!surf) return;
+    let tx = surf.tx, ty = surf.ty;
+    const rdx = rider.bx - rider.ax, rdy = rider.by - rider.ay;
+    if (tx * rdx + ty * rdy < 0) { tx = -tx; ty = -ty; }
+    let diff = Math.atan2(ty, tx) - Math.atan2(rdy, rdx);
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    rotateBody(diff * k);
+  }
+
+  function rotateBody(rot) {
+    if (Math.abs(rot) < 1e-4) return;
+    const mx = (rider.ax + rider.bx) / 2, my = (rider.ay + rider.by) / 2;
+    const c = Math.cos(rot), s = Math.sin(rot);
+    for (const [xk, yk, pxk, pyk] of [['ax', 'ay', 'pax', 'pay'], ['bx', 'by', 'pbx', 'pby'], ['hx', 'hy', 'phx', 'phy']]) {
+      const px2 = rider[xk] - mx, py2 = rider[yk] - my;
+      rider[xk] = mx + px2 * c - py2 * s;
+      rider[yk] = my + px2 * s + py2 * c;
+      // turn the previous positions too, so this changes the attitude and not the speed
+      if (rider[pxk] !== undefined) {
+        const qx = rider[pxk] - mx, qy = rider[pyk] - my;
+        rider[pxk] = mx + qx * c - qy * s;
+        rider[pyk] = my + qx * s + qy * c;
+      }
+    }
+  }
+
+  // In the air nothing pulls the body back, so a kick at a ramp edge used to keep
+  // spinning it until the rider landed on its head. Hold the attitude it took off
+  // with instead: the rider flies steadily and straightens on landing.
 
   // Drawing
   function drawGrid() {
@@ -1602,6 +1664,7 @@
       };
       crashed = savedCrashed;
       for (let f = 0; f < frames; f++) {
+        const surf = surfaceTangentUnderRider();
         for (let step = 0; step < substeps; step++) {
           const pts = [['ax','ay','pax','pay'], ['bx','by','pbx','pby'], ['hx','hy','phx','phy']];
           for (const [x, y, px, py] of pts) {
@@ -1630,6 +1693,10 @@
             collidePoint('ax', 'ay', 'pax', 'pay', seg, false);
             collidePoint('bx', 'by', 'pbx', 'pby', seg, false);
             if (crashed) collidePoint('hx', 'hy', 'phx', 'phy', seg, false);
+          }
+          if (!crashed) {
+            if (surf) { lastSurface = surf; alignRiderToSurface(surf); }
+            else if (lastSurface) alignRiderToSurface(lastSurface, 0.05);
           }
         }
         out.push({
@@ -1717,7 +1784,11 @@
     const dx = bx - ax, dy = by - ay;
     const len = Math.hypot(dx, dy) || 1;
     const ux = dx / len, uy = dy / len;
-    const angle = Math.atan2(dy, dx);
+    // Body angle from the wheels + a small forward crouch with speed (max 4°).
+    // The lean is drawn only, so it can never tip the physics body over.
+    const spdNow = Math.hypot(bx - (rider.pbx ?? bx), by - (rider.pby ?? by));
+    const speedLean = Math.min(1, Math.max(0, (spdNow - 0.8) / 1.4)) * (4 * Math.PI / 180);
+    const angle = Math.atan2(dy, dx) + speedLean;
     const midX = (ax + bx) / 2, midY = (ay + by) / 2;
 
     if (currentRider === 'car') {
@@ -2826,6 +2897,8 @@
     const info = RIDER_STYLES.find(x => x.id === currentRider) || RIDER_STYLES[0];
     const countSuffix = riderCount > 1 ? ` ×${riderCount}` : '';
     document.getElementById('btnRider').textContent = `${info.icon} ${info.name.replace('멋진 ', '').replace('귀여운 ', '')}${countSuffix}`;
+    const brandEl = document.querySelector('.brand-title');
+    if (brandEl) brandEl.textContent = `${info.icon} 라인 라이더`;
   }
   updateRiderBtn();
 
