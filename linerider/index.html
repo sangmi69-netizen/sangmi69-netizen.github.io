@@ -531,6 +531,7 @@
     <div class="top-actions">
       <button class="pill-btn" id="btnMusic">🎵 음악</button>
       <button class="pill-btn" id="btnRider">🏎️ 스포츠카</button>
+      <button class="pill-btn" id="btnBgColor" title="배경 색깔 선택">🎨 배경</button>
       <button class="pill-btn" id="btnSamples">✨ 샘플</button>
       <button class="pill-btn" id="btnSaved">💾 보관함</button>
       <button class="pill-btn primary" id="btnSubmit">📤 과제 제출</button>
@@ -637,11 +638,11 @@
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">2. 6가지 색상별 레일 효과</div>
-        <div>• ⚫ <b>기본</b>: 단단한 일반 길<br>• 🔴 <b>⚡가속</b>: 불꽃과 함께 앞으로 쭉 가속<br>• 🔵 <b>❄️감속</b>: 속도를 부드럽게 줄이는 브레이크<br>• 🟢 <b>🦘점프</b>: 닿으면 통통 튀어오르는 트램펄린<br>• 🟡 <b>🎵음표</b>: 지날 때마다 음표와 멜로디가 울리는 길<br>• 🟣 <b>🎨꾸미기</b>: 부딪히지 않고 그림·글씨를 쓰는 배경선</div>
+        <div>• ⚫ <b>기본</b> · 🔴 <b>⚡가속</b> · 🔵 <b>❄️감속</b> · 🟢 <b>🦘점프</b> · 🟡 <b>🎵음표</b> · 🟣 <b>🎨꾸미기</b> (달리기 재생 중에는 모두 깔끔한 검정색 선으로 보여요!)</div>
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">3. 캐릭터 · 라이더 개수 &amp; 음악 · 녹화</div>
-        <div>• 위쪽 <b>🏎️ 스포츠카</b> 버튼에서 캐릭터(스포츠카·산악 자전거·푸들 강아지·썰매)와 <b>동시 출발 라이더 수(1명~5명)</b>를 고를 수 있어요.<br>• <b>🎵 음악</b>에서 유튜브 링크(웹에서 재생 + 과제 링크에 저장)나 내 기기 음악(MP3/M4A)을 연결하세요.<br>• <b>🔴 녹화</b> → <b>⏹ 저장</b>으로 주행 영상을 저장할 수 있어요. (음악까지 함께 녹화하려면 MP3 파일이나 노트북 Chrome <b>🎙️ 탭 소리 녹음</b>을 연결하세요!)</div>
+        <div>• 위쪽 <b>🏎️ 스포츠카</b> 버튼에서 캐릭터(스포츠카·산악 자전거·푸들 강아지·썰매)와 <b>동시 출발 라이더 수(1명~5명)</b>를 고르고, <b>🎨 배경</b>에서 캔버스 배경 색깔을 고를 수 있어요.<br>• <b>🎵 음악</b>에서 유튜브 링크(웹에서 재생 + 과제 링크에 저장)나 내 기기 음악(MP3/M4A)을 연결하세요.<br>• <b>🔴 녹화</b> → <b>⏹ 저장</b>으로 주행 영상을 저장할 수 있어요. (음악까지 함께 녹화하려면 MP3 파일이나 노트북 Chrome <b>🎙️ 탭 소리 녹음</b>을 연결하세요!)</div>
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">4. 링크로 과제 제출하기</div>
@@ -692,6 +693,22 @@
     <div class="btn-row">
       <button class="btn-full" id="btnApplyMusic">적용하기</button>
       <button class="btn-full secondary" id="btnClearMusic">음악 빼기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 배경 색깔 모달 -->
+<div class="modal-backdrop" id="bgModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title">🎨 배경 색깔 선택</h2>
+      <button class="close-x" data-close="bgModal">✕</button>
+    </div>
+    <div id="bgPalette" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;"></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-sub);">
+      <span style="font-size:13px;font-weight:700;">직접 고르기</span>
+      <input type="color" id="inpBgCustom" value="#faf8f5" style="width:44px;height:32px;border:none;background:none;cursor:pointer;">
+      <button class="pill-btn" id="btnBgReset" style="margin-left:auto;">기본값</button>
     </div>
   </div>
 </div>
@@ -894,6 +911,7 @@
   let slowMo = false;
   let slowTick = 0;
   let rescue = null;
+  let canvasBg = localStorage.getItem('lr_bg') || '';
   let onionPast = [];
   let maxSpeed = 0;
   let notesHit = 0;
@@ -1311,7 +1329,12 @@
     }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    if (canvasBg) {
+      ctx.fillStyle = canvasBg;
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    } else {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
 
     ctx.save();
     ctx.translate(window.innerWidth / 2, window.innerHeight / 2);
@@ -1349,19 +1372,20 @@
     // Segments
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    const playDarkLine = '#111827';
     for (const s of segments) {
       const info = LINE_TYPES[s.type] || LINE_TYPES.classic;
       ctx.save();
       if (s.type === 'deco') ctx.globalAlpha = 0.55;
-      ctx.strokeStyle = getLineColor(s.type);
+      ctx.strokeStyle = playing ? playDarkLine : getLineColor(s.type);
       ctx.lineWidth = info.width;
       ctx.beginPath();
       ctx.moveTo(s.x1, s.y1);
       ctx.lineTo(s.x2, s.y2);
       ctx.stroke();
 
-      // Subtle direction/effect accent
-      if (s.type === 'boost') {
+      // Subtle direction/effect accent (shown only while editing)
+      if (!playing && s.type === 'boost') {
         ctx.strokeStyle = 'rgba(255,255,255,0.55)';
         ctx.lineWidth = 1.6;
         ctx.setLineDash([6, 8]);
@@ -2484,6 +2508,57 @@
   document.getElementById('btnRider').addEventListener('click', () => {
     renderRiderList();
     openModal('riderModal');
+  });
+
+  // Background color picker
+  const BG_PRESETS = [
+    { name: '기본 종이', color: '' },
+    { name: '순백색', color: '#ffffff' },
+    { name: '하늘빛', color: '#e0f2fe' },
+    { name: '민트빛', color: '#dcfce7' },
+    { name: '레몬빛', color: '#fef9c3' },
+    { name: '라벤더', color: '#f3e8ff' },
+    { name: '피치빛', color: '#ffedd5' },
+    { name: '연회색', color: '#e2e8f0' }
+  ];
+  const bgPalette = document.getElementById('bgPalette');
+  const inpBgCustom = document.getElementById('inpBgCustom');
+  function applyBgColor(col) {
+    canvasBg = col || '';
+    if (canvasBg) localStorage.setItem('lr_bg', canvasBg);
+    else localStorage.removeItem('lr_bg');
+    document.body.style.background = canvasBg || '';
+    if (canvasBg) inpBgCustom.value = canvasBg;
+    renderBgPalette();
+  }
+  function renderBgPalette() {
+    bgPalette.innerHTML = BG_PRESETS.map(p => {
+      const active = canvasBg === p.color;
+      const swatch = p.color || '#faf8f5';
+      return `<button class="pill-btn ${active ? 'primary' : ''}" data-bg="${p.color}" style="flex-direction:column;gap:4px;padding:8px 4px;justify-content:center;">
+        <span style="width:24px;height:24px;border-radius:50%;background:${swatch};border:1px solid rgba(0,0,0,0.18);display:inline-block;"></span>
+        <span style="font-size:11px;">${p.name}</span>
+      </button>`;
+    }).join('');
+    bgPalette.querySelectorAll('[data-bg]').forEach(b => {
+      b.addEventListener('click', () => {
+        applyBgColor(b.dataset.bg);
+        closeModal('bgModal');
+      });
+    });
+  }
+  if (canvasBg) {
+    document.body.style.background = canvasBg;
+    inpBgCustom.value = canvasBg;
+  }
+  inpBgCustom.addEventListener('input', () => applyBgColor(inpBgCustom.value));
+  document.getElementById('btnBgReset').addEventListener('click', () => {
+    applyBgColor('');
+    closeModal('bgModal');
+  });
+  document.getElementById('btnBgColor').addEventListener('click', () => {
+    renderBgPalette();
+    openModal('bgModal');
   });
 
   document.getElementById('btnHelp').addEventListener('click', () => openModal('helpModal'));
