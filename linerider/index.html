@@ -1076,6 +1076,7 @@
 
   // Physics Step for active `rider` & `crashed`
   function stepBody(allowFx) {
+    if (crashed && (rider.fellOff || (allowFx && rescue && rescue.rescued))) return;
     const substeps = 8;
     const gravity = 0.20 / (substeps * substeps);
     const damping = 0.9985;
@@ -1124,8 +1125,12 @@
         if (cross > -120 || fellOff) {
           crashed = true;
           if (fellOff) {
+            rider.fellOff = true;
+            rider.pax = rider.ax;
             rider.pay = rider.ay;
+            rider.pbx = rider.bx;
             rider.pby = rider.by;
+            rider.phx = rider.hx;
             rider.phy = rider.hy;
           }
           if (allowFx) {
