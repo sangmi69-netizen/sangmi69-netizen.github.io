@@ -1078,9 +1078,9 @@
   function stepBody(allowFx) {
     if (crashed && (rider.fellOff || (allowFx && rescue && rescue.rescued))) return;
     const substeps = 8;
-    const gravity = 0.20 / (substeps * substeps);
-    const damping = 0.9985;
-    const maxSubSpd = 2.6;
+    const gravity = 0.175 / (substeps * substeps);
+    const damping = 0.9998;
+    const maxSubSpd = 2.2;
 
     for (let step = 0; step < substeps; step++) {
       // Verlet integrate
@@ -1263,8 +1263,8 @@
         if (tx * vx + ty * vy < 0) { tx = -tx; ty = -ty; }
 
         if (seg.type === 'boost') {
-          rider[ppx] = rider[px] - (vx + tx * 0.08);
-          rider[ppy] = rider[py] - (vy + ty * 0.08);
+          rider[ppx] = rider[px] - (vx + tx * 0.05);
+          rider[ppy] = rider[py] - (vy + ty * 0.05);
           if (allowFx && Math.random() < 0.45) {
             spawnParticles(cx, cy, '#ef4444', 2, 'spark');
           }
@@ -1322,11 +1322,23 @@
     return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
   }
 
-  function render() {
+  let lastRenderTime = 0;
+  let physAcc = 0;
+  function render(now = performance.now()) {
+    const dt = lastRenderTime ? Math.min(50, Math.max(0, now - lastRenderTime)) : 16.67;
+    lastRenderTime = now;
+    const stepMs = slowMo ? 75 : 25;
     if (playing) {
-      if (!slowMo || (++slowTick % 3 === 0)) {
+      physAcc += dt;
+      let steps = 0;
+      while (physAcc >= stepMs && steps < 3) {
         stepPhysics();
+        physAcc -= stepMs;
+        steps++;
       }
+      if (steps >= 3) physAcc = 0;
+    } else {
+      physAcc = 0;
     }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1555,8 +1567,8 @@
     const savedCrashed = crashed;
     const out = [];
     const substeps = 8;
-    const gravity = 0.20 / (substeps * substeps);
-    const damping = 0.9985;
+    const gravity = 0.175 / (substeps * substeps);
+    const damping = 0.9998;
     const maxSubSpd = 2.6;
     try {
       rider = {
@@ -2042,13 +2054,25 @@
 
     if (currentTool === 'pen' && lastPt) {
       const d = Math.hypot(w.x - lastPt.x, w.y - lastPt.y);
-      if (d >= 8) {
-        segments.push({
-          x1: Math.round(lastPt.x), y1: Math.round(lastPt.y),
-          x2: Math.round(w.x), y2: Math.round(w.y),
-          type: currentType
-        });
-        lastPt = w;
+      if (d >= 16) {
+        const nx1 = Math.round(lastPt.x), ny1 = Math.round(lastPt.y);
+        const nx2 = Math.round(w.x), ny2 = Math.round(w.y);
+        const prev = segments[segments.length - 1];
+        let merged = false;
+        if (prev && prev.type === currentType && prev.x2 === nx1 && prev.y2 === ny1) {
+          const v1x = prev.x2 - prev.x1, v1y = prev.y2 - prev.y1;
+          const v2x = nx2 - nx1, v2y = ny2 - ny1;
+          const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+          if (l1 > 0 && l2 > 0 && (v1x * v2x + v1y * v2y) / (l1 * l2) > 0.996 && l1 + l2 < 180) {
+            prev.x2 = nx2;
+            prev.y2 = ny2;
+            merged = true;
+          }
+        }
+        if (!merged) {
+          segments.push({ x1: nx1, y1: ny1, x2: nx2, y2: ny2, type: currentType });
+        }
+        lastPt = { x: nx2, y: ny2 };
         updateHud();
       }
     }
@@ -2222,8 +2246,8 @@
     document.getElementById('hudStats').textContent = `${spd} km/h · 선 ${segments.length}개`;
   }
 
-  // Encoding / Decoding for Assignment Link (#t=...)
-  function encodeTrack(author, title) {
+  // Encoding / Decoding for Assignment Link (#z=... compressed, #t=... legacy)
+  async function encodeTrack(author, title) {
     const payload = {
       v: 1,
       a: author || '익명 학생',
@@ -2242,21 +2266,46 @@
     };
     const json = JSON.stringify(payload);
     const bytes = new TextEncoder().encode(json);
+    if (typeof CompressionStream !== 'undefined') {
+      try {
+        const cs = new CompressionStream('deflate-raw');
+        const writer = cs.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const buf = await new Response(cs.readable).arrayBuffer();
+        const zBytes = new Uint8Array(buf);
+        let zBin = '';
+        for (let i = 0; i < zBytes.length; i++) zBin += String.fromCharCode(zBytes[i]);
+        return { key: 'z', code: btoa(zBin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') };
+      } catch (_) {}
+    }
     let bin = '';
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return { key: 't', code: btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') };
   }
 
-  function decodeTrack(raw) {
+  async function decodeTrack(raw) {
     let token = (raw || '').trim();
-    const idx = token.indexOf('#t=');
-    if (idx !== -1) token = token.slice(idx + 3);
+    let compressed = false;
+    const zIdx = token.indexOf('#z=');
+    const tIdx = token.indexOf('#t=');
+    if (zIdx !== -1) { token = token.slice(zIdx + 3); compressed = true; }
+    else if (token.startsWith('z=')) { token = token.slice(2); compressed = true; }
+    else if (tIdx !== -1) token = token.slice(tIdx + 3);
     else if (token.startsWith('t=')) token = token.slice(2);
+
     token = token.replace(/-/g, '+').replace(/_/g, '/');
     while (token.length % 4) token += '=';
     const bin = atob(token);
-    const bytes = new Uint8Array(bin.length);
+    let bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    if (compressed && typeof DecompressionStream !== 'undefined') {
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(bytes);
+      writer.close();
+      bytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+    }
     const json = new TextDecoder().decode(bytes);
     return JSON.parse(json);
   }
@@ -2324,8 +2373,8 @@
     const author = document.getElementById('inpAuthor').value.trim();
     const title = document.getElementById('inpTitle').value.trim();
     if (author) localStorage.setItem('lr_author', author);
-    const code = encodeTrack(author, title);
-    const fullUrl = `${SHARE_BASE}#t=${code}`;
+    const { key, code } = await encodeTrack(author, title);
+    const fullUrl = `${SHARE_BASE}#${key}=${code}`;
     const out = document.getElementById('outLink');
 
     btn.disabled = true;
@@ -2377,10 +2426,10 @@
     toast('내 보관함에 저장했어요!');
   });
 
-  document.getElementById('btnLoadLink').addEventListener('click', () => {
+  document.getElementById('btnLoadLink').addEventListener('click', async () => {
     const raw = document.getElementById('inpOpenLink').value;
     try {
-      const data = decodeTrack(raw);
+      const data = await decodeTrack(raw);
       loadPayload(data, true);
       closeModal('submitModal');
       toast('제출된 작품을 불러왔어요! ▶ 눌러 재생해 보세요');
@@ -2813,19 +2862,21 @@
     }
   });
 
-  // Boot: load #t= from URL hash if present, else load sample 0
-  let booted = false;
-  if (location.hash && location.hash.includes('t=')) {
-    try {
-      const data = decodeTrack(location.hash);
-      loadPayload(data, true);
-      booted = true;
-    } catch (_) {}
-  }
-  if (!booted) {
-    loadPayload({ s: SAMPLES[0].s, l: SAMPLES[0].l }, false);
-  }
-  requestAnimationFrame(render);
+  // Boot: load #z= or #t= from URL hash if present, else load sample 0
+  (async () => {
+    let booted = false;
+    if (location.hash && (location.hash.includes('z=') || location.hash.includes('t='))) {
+      try {
+        const data = await decodeTrack(location.hash);
+        loadPayload(data, true);
+        booted = true;
+      } catch (_) {}
+    }
+    if (!booted) {
+      loadPayload({ s: SAMPLES[0].s, l: SAMPLES[0].l }, false);
+    }
+    requestAnimationFrame(render);
+  })();
 })();
 </script>
 </body>
