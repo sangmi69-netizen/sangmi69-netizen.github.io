@@ -697,8 +697,12 @@
 <div class="modal-backdrop" id="riderModal">
   <div class="modal">
     <div class="modal-head">
-      <h2 class="modal-title">🎭 라이더 캐릭터 선택</h2>
+      <h2 class="modal-title">🎭 라이더 캐릭터 & 개수</h2>
       <button class="close-x" data-close="riderModal">✕</button>
+    </div>
+    <div style="margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-sub);">
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">👥 동시 출발 라이더 수</div>
+      <div id="riderCountBar" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
     </div>
     <div id="riderList"></div>
   </div>
@@ -872,6 +876,8 @@
 
   // Physics Rider (2-point sled + upper body)
   let rider = null;
+  let extraRiders = [];
+  let riderCount = Math.max(1, Math.min(5, Number(localStorage.getItem('lr_rider_count')) || 1));
   let particles = [];
   let trail = [];
   let onionSkin = false;
@@ -914,14 +920,26 @@
     } catch (_) {}
   }
 
-  function initRider() {
-    rider = {
+  function makeRiderBody() {
+    return {
       // Back ski (A), Front ski (B), Head (H)
       ax: spawn.x - 16, ay: spawn.y, pax: spawn.x - 16, pay: spawn.y,
       bx: spawn.x + 16, by: spawn.y, pbx: spawn.x + 16, pby: spawn.y,
       hx: spawn.x - 2,  hy: spawn.y - 24, phx: spawn.x - 2, phy: spawn.y - 24,
       scarf: Array.from({ length: 6 }, (_, i) => ({ x: spawn.x - 8 - i * 6, y: spawn.y - 16 }))
     };
+  }
+
+  function initRider() {
+    rider = makeRiderBody();
+    extraRiders = [];
+    for (let i = 1; i < riderCount; i++) {
+      extraRiders.push({
+        body: makeRiderBody(),
+        crashed: false,
+        delay: i * 16
+      });
+    }
     crashed = false;
     particles = [];
     trail = [];
@@ -1026,8 +1044,8 @@
     }
   }
 
-  // Physics Step
-  function stepPhysics() {
+  // Physics Step for active `rider` & `crashed`
+  function stepBody(allowFx) {
     const substeps = 8;
     const gravity = 0.20 / (substeps * substeps);
     const damping = 0.9985;
@@ -1069,17 +1087,19 @@
         const cross = dx * hyRel - dy * hxRel; // normally negative (y down, head above)
         if (cross > 160) {
           crashed = true;
-          spawnParticles(rider.hx, rider.hy, '#ef4444', 14, 'spark');
-          playTone(190, 0.2, 'sawtooth', 0.12);
-          showEffect('💥 넘어졌어요! ⏹ 눌러 다시 출발');
+          if (allowFx) {
+            spawnParticles(rider.hx, rider.hy, '#ef4444', 14, 'spark');
+            playTone(190, 0.2, 'sawtooth', 0.12);
+            showEffect('💥 넘어졌어요! ⏹ 눌러 다시 출발');
+          }
         }
       }
 
       // Line collisions
       for (const seg of segments) {
         if (seg.type === 'deco') continue;
-        collidePoint('ax', 'ay', 'pax', 'pay', seg, step === 0);
-        collidePoint('bx', 'by', 'pbx', 'pby', seg, step === 0);
+        collidePoint('ax', 'ay', 'pax', 'pay', seg, allowFx && step === 0);
+        collidePoint('bx', 'by', 'pbx', 'pby', seg, allowFx && step === 0);
         if (crashed) collidePoint('hx', 'hy', 'phx', 'phy', seg, false);
       }
     }
@@ -1099,6 +1119,26 @@
       node.y += 0.35;
       tx = node.x;
       ty = node.y;
+    }
+  }
+
+  function stepPhysics() {
+    stepBody(true);
+    if (extraRiders.length) {
+      const savedRider = rider;
+      const savedCrashed = crashed;
+      for (const ex of extraRiders) {
+        if (ex.delay > 0) {
+          ex.delay--;
+          continue;
+        }
+        rider = ex.body;
+        crashed = ex.crashed;
+        stepBody(false);
+        ex.crashed = crashed;
+      }
+      rider = savedRider;
+      crashed = savedCrashed;
     }
 
     // Speed & Trail
@@ -1333,6 +1373,21 @@
     if (onionSkin && rider) drawOnionSkin();
 
     // Rider
+    if (extraRiders.length) {
+      const savedRider = rider;
+      const savedCrashed = crashed;
+      for (const ex of extraRiders) {
+        if (ex.delay > 0 && playing) continue;
+        ctx.save();
+        ctx.globalAlpha = 0.85;
+        rider = ex.body;
+        crashed = ex.crashed;
+        drawRider();
+        ctx.restore();
+      }
+      rider = savedRider;
+      crashed = savedCrashed;
+    }
     if (rider) drawRider();
 
     // Particles
@@ -2233,12 +2288,32 @@
 
   function updateRiderBtn() {
     const info = RIDER_STYLES.find(x => x.id === currentRider) || RIDER_STYLES[0];
-    document.getElementById('btnRider').textContent = `${info.icon} ${info.name.replace('멋진 ', '').replace('귀여운 ', '')}`;
+    const countSuffix = riderCount > 1 ? ` ×${riderCount}` : '';
+    document.getElementById('btnRider').textContent = `${info.icon} ${info.name.replace('멋진 ', '').replace('귀여운 ', '')}${countSuffix}`;
   }
   updateRiderBtn();
 
+  const riderCountBar = document.getElementById('riderCountBar');
   const riderListEl = document.getElementById('riderList');
+  function renderRiderCountBar() {
+    riderCountBar.innerHTML = [1, 2, 3, 4, 5].map(n => `
+      <button class="pill-btn ${riderCount === n ? 'primary' : ''}" data-rider-count="${n}" style="min-width:54px;">
+        ${n}명
+      </button>
+    `).join('');
+    riderCountBar.querySelectorAll('[data-rider-count]').forEach(b => {
+      b.addEventListener('click', () => {
+        riderCount = Number(b.dataset.riderCount);
+        localStorage.setItem('lr_rider_count', String(riderCount));
+        if (!playing) initRider();
+        updateRiderBtn();
+        renderRiderCountBar();
+        toast(`👥 라이더 ${riderCount}명으로 설정했어요!`);
+      });
+    });
+  }
   function renderRiderList() {
+    renderRiderCountBar();
     riderListEl.innerHTML = RIDER_STYLES.map(r => `
       <div class="list-item" style="${r.id === currentRider ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
         <div class="list-item-info">
