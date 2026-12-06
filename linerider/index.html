@@ -2445,6 +2445,7 @@
       t: title || '나의 라인 라이더',
       r: currentRider,
       rc: riderCount,
+      bg: canvasBg || '',
       y: ytVideoId || '',
       ys: ytStartSec || 0,
       s: [spawn.x, spawn.y],
@@ -2507,6 +2508,9 @@
     if (data.r && RIDER_STYLES.some(x => x.id === data.r)) {
       currentRider = data.r;
       updateRiderBtn();
+    }
+    if (data.bg !== undefined) {
+      applyBgColor(data.bg || '');
     }
     if (data.y !== undefined) {
       ytVideoId = data.y || '';
@@ -2612,7 +2616,7 @@
     const author = document.getElementById('inpAuthor').value.trim() || '내 작품';
     const title = document.getElementById('inpTitle').value.trim() || `트랙 ${new Date().toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'})}`;
     const list = JSON.parse(localStorage.getItem('lr_saved') || '[]');
-    list.unshift({ id: Date.now(), a: author, t: title, s: [spawn.x, spawn.y], l: segments.map(g => [g.x1, g.y1, g.x2, g.y2, (LINE_TYPES[g.type]||LINE_TYPES.classic).id]) });
+    list.unshift({ id: Date.now(), a: author, t: title, bg: canvasBg || '', s: [spawn.x, spawn.y], l: segments.map(g => [g.x1, g.y1, g.x2, g.y2, (LINE_TYPES[g.type]||LINE_TYPES.classic).id]) });
     localStorage.setItem('lr_saved', JSON.stringify(list.slice(0, 20)));
     toast('내 보관함에 저장했어요!');
   });
