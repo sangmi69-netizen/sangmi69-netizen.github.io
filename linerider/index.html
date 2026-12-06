@@ -1981,44 +1981,150 @@
       return;
     }
 
-    // Classic sled
-    const nx = -uy, ny = ux;
+    // Classic sled (Original Line Rider Bosh style)
+    const scarfColors = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#ef4444', '#3b82f6'];
     ctx.save();
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo((ax + bx) * 0.4 + hx * 0.6, (ay + by) * 0.4 + hy * 0.6);
-    for (const n of rider.scarf) ctx.lineTo(n.x, n.y);
-    ctx.stroke();
+    for (let i = 0; i < rider.scarf.length; i++) {
+      const n = rider.scarf[i];
+      ctx.fillStyle = scarfColors[i % scarfColors.length];
+      ctx.fillRect(n.x - 2.2, n.y - 2.2, 4.4, 4.4);
+    }
     ctx.restore();
 
     ctx.save();
-    ctx.strokeStyle = '#0ea5e9';
-    ctx.lineWidth = 4;
+    ctx.translate(midX, midY);
+    ctx.rotate(angle);
+
+    // Sled runner (bottom rail + curled front loop)
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.2;
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(ax - ux * 6, ay - uy * 6);
-    ctx.lineTo(bx + ux * 6, by + uy * 6);
-    ctx.lineTo(bx + ux * 12 + nx * 6, by + uy * 12 + ny * 6);
+    ctx.moveTo(-17, 0);
+    ctx.lineTo(13, 0);
+    ctx.arc(13, -6, 6, Math.PI * 0.5, -Math.PI * 0.85, true);
     ctx.stroke();
 
-    const seatX = ax * 0.45 + bx * 0.55;
-    const seatY = ay * 0.45 + by * 0.55;
-    ctx.strokeStyle = getCss('--text');
-    ctx.lineWidth = 3.5;
+    // Inner curled highlight for classic sled loop
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(seatX, seatY);
-    ctx.lineTo(hx, hy);
+    ctx.arc(13, -6, 4.5, Math.PI * 0.4, -Math.PI * 0.7, true);
     ctx.stroke();
 
-    ctx.fillStyle = '#facc15';
-    ctx.strokeStyle = getCss('--text');
+    // Sled vertical struts
+    ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(hx, hy, 7.5, 0, Math.PI * 2);
+    ctx.moveTo(-11, 0); ctx.lineTo(-11, -5.5);
+    ctx.moveTo(7, 0); ctx.lineTo(7, -5.5);
+    ctx.stroke();
+
+    // Sled deck (white board with dark outline)
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.rect(-15, -7.5, 27, 3);
     ctx.fill();
     ctx.stroke();
+
+    // Rider body (white jacket with black outline, seated)
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-9, -7.5);
+    ctx.lineTo(-9, -18.5);
+    ctx.lineTo(-2, -18.5);
+    ctx.lineTo(-2, -7.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Rider leg & shoe (bent knee resting on sled)
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-4, -9);
+    ctx.lineTo(2, -11);
+    ctx.lineTo(5, -4);
+    ctx.lineTo(1, -3);
+    ctx.lineTo(-1, -7.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Shoe
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(5.5, -2.5, 3.2, 1.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rider arm reaching forward to grip front loop
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-4, -15);
+    ctx.lineTo(2, -12.5);
+    ctx.lineTo(9, -10.5);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(9.2, -10.5, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Red scarf collar at neck
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-7.5, -19.5, 5.5, 2.5);
+
+    // Rider head (white face profile facing right with small nose & dot eye)
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(-5, -23.5, 4.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Small nose & eye
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(-0.5, -24.2);
+    ctx.lineTo(1.3, -23.2);
+    ctx.lineTo(-0.5, -22.2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(-2.6, -24.2, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Classic black beanie with white brim & pom-pom
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(-5.2, -24.5, 5, Math.PI * 1.02, Math.PI * 1.98);
+    ctx.closePath();
+    ctx.fill();
+    // Beanie white trim
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-10, -24.8);
+    ctx.lineTo(-0.4, -24.8);
+    ctx.stroke();
+    // Pom-pom
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(-5.4, -30.6, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
     ctx.restore();
   }
 
