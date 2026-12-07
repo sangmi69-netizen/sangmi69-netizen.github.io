@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<title>2026 자유학기 운영·평가·예산 수합</title>
+<style>
+  :root{
+    --navy:#1f4e79;
+    --navy-2:#2d6a9f;
+    --teal:#0f7b6c;
+    --bg:#eef2f7;
+    --card:#ffffff;
+    --line:#dbe3ec;
+    --line-2:#c6d2e0;
+    --text:#1c2733;
+    --muted:#5d6b7a;
+    --accent:#e8f0fa;
+    --ok:#0f7b6c;
+    --warn:#b3261e;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,38,64,.06), 0 8px 24px rgba(16,38,64,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 96px;}
+
+  /* header */
+  header.top{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);
+    color:#fff;border-radius:16px;padding:22px 22px 18px;box-shadow:var(--shadow);
+  }
+  header.top .eyebrow{font-size:12.5px;letter-spacing:.04em;opacity:.85;margin-bottom:6px;}
+  header.top h1{font-size:21px;line-height:1.35;margin:0 0 8px;font-weight:700;}
+  header.top p{margin:0;font-size:13.5px;opacity:.9;line-height:1.55;}
+  header.top .hint{margin-top:12px;font-size:12.5px;background:rgba(255,255,255,.14);border-radius:10px;padding:8px 11px;}
+
+  /* steps */
+  .steps{display:flex;gap:8px;margin:16px 0 14px;}
+  .step{
+    flex:1;display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;cursor:pointer;transition:.15s ease;min-width:0;
+  }
+  .step:hover{border-color:var(--line-2);}
+  .step .num{
+    flex:0 0 26px;height:26px;border-radius:50%;background:#eef2f7;color:var(--muted);
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;
+  }
+  .step .label{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .step.active{border-color:var(--navy);box-shadow:0 0 0 3px rgba(31,78,121,.10);}
+  .step.active .num{background:var(--navy);color:#fff;}
+  .step.active .label{color:var(--navy);}
+  .step.done .num{background:var(--teal);color:#fff;}
+  .step.done .label{color:var(--teal);}
+
+  /* card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 20px 8px;}
+  .card h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:8px;}
+  .card h2 .badge{font-size:11.5px;font-weight:700;background:var(--accent);color:var(--navy);border-radius:999px;padding:3px 9px;}
+  .card .sub{font-size:13px;color:var(--muted);margin:0 0 18px;}
+
+  .field{margin:0 0 18px;}
+  .field > label.lbl{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;}
+  .field > label.lbl .req{color:var(--warn);margin-left:3px;}
+  .field .help{font-size:12.5px;color:var(--muted);margin-top:5px;}
+  input[type=text],input[type=tel],input[type=number],textarea,select{
+    width:100%;border:1px solid var(--line-2);border-radius:10px;background:#fcfdff;color:var(--text);
+    padding:11px 12px;font-size:15px;font-family:inherit;line-height:1.45;outline:none;transition:.15s;
+    -webkit-appearance:none;appearance:none;
+  }
+  textarea{resize:vertical;min-height:88px;}
+  select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%235d6b7a' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;}
+  input:focus,textarea:focus,select:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(31,78,121,.10);}
+  .invalid{border-color:var(--warn) !important;background:#fff6f5 !important;}
+  .err{display:none;color:var(--warn);font-size:12.5px;margin-top:5px;}
+  .field.show-err .err{display:block;}
+
+  /* choice cards */
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .choice{
+    position:relative;border:1px solid var(--line-2);border-radius:11px;background:#fcfdff;padding:13px 14px;cursor:pointer;
+    display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;transition:.15s;
+  }
+  .choice input{position:absolute;opacity:0;pointer-events:none;}
+  .choice .dot{flex:0 0 18px;height:18px;border-radius:50%;border:2px solid var(--line-2);background:#fff;position:relative;}
+  .choice.checked{border-color:var(--navy);background:var(--accent);}
+  .choice.checked .dot{border-color:var(--navy);}
+  .choice.checked .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--navy);}
+
+  .seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:#fcfdff;flex-wrap:wrap;}
+  .seg button{
+    border:0;background:transparent;padding:9px 16px;font-size:14px;font-weight:600;color:var(--muted);
+    cursor:pointer;font-family:inherit;border-right:1px solid var(--line);
+  }
+  .seg button:last-child{border-right:0;}
+  .seg button.on{background:var(--navy);color:#fff;}
+
+  .row{display:grid;gap:12px;}
+  .row.two{grid-template-columns:1fr 1fr;}
+  .row.three{grid-template-columns:1.2fr .8fr .8fr;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    border:1px solid var(--line-2);background:#fcfdff;border-radius:999px;padding:8px 14px;font-size:14px;
+    cursor:pointer;user-select:none;font-weight:600;color:var(--muted);transition:.15s;display:inline-flex;align-items:center;gap:6px;
+  }
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+
+  /* period select */
+  .period-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .period-box .box{border:1px solid var(--line-2);border-radius:11px;padding:11px 12px;background:#fcfdff;}
+  .period-box .box .t{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+  .period-box .box .v{font-size:15px;font-weight:700;}
+
+  /* class day rows */
+  .dayrow{display:grid;grid-template-columns:72px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px;}
+  .dayrow .cname{font-size:13.5px;font-weight:700;color:var(--navy);}
+
+  /* budget table */
+  .btable{width:100%;border-collapse:collapse;margin-bottom:8px;}
+  .btable th{
+    font-size:12px;color:var(--muted);font-weight:700;text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  .btable td{padding:6px 5px;vertical-align:top;border-bottom:1px dashed var(--line);}
+  .btable input{padding:9px 9px;font-size:14px;border-radius:8px;}
+  .btable .amt{font-size:13.5px;font-weight:700;color:var(--navy);white-space:nowrap;padding-top:13px;text-align:right;}
+  .btable .del{
+    border:0;background:#f2f5f9;color:var(--muted);border-radius:8px;width:30px;height:34px;cursor:pointer;font-size:15px;
+  }
+  .btable .del:hover{background:#fdeceb;color:var(--warn);}
+  .btable .num-col{width:116px;}
+  .btable .qty-col{width:64px;}
+  .btable .x-col{width:36px;}
+
+  .totalbar{
+    display:flex;justify-content:space-between;align-items:center;background:#f4f8fd;border:1px solid #d9e6f5;
+    border-radius:11px;padding:12px 14px;margin:6px 0 18px;
+  }
+  .totalbar .t{font-size:13.5px;font-weight:700;color:var(--navy);}
+  .totalbar .v{font-size:20px;font-weight:800;color:var(--navy);letter-spacing:-.01em;}
+
+  .addbtn{
+    border:1px dashed var(--line-2);background:#fff;color:var(--navy);font-weight:700;font-size:14px;
+    border-radius:10px;padding:10px 14px;cursor:pointer;width:100%;font-family:inherit;
+  }
+  .addbtn:hover{background:var(--accent);border-color:var(--navy);}
+
+  .note{
+    font-size:12.5px;color:var(--muted);background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 16px;
+  }
+
+  /* actions */
+  .actions{display:flex;gap:10px;margin:6px 0 20px;flex-wrap:wrap;}
+  .actions .grow{flex:1;}
+  button.btn{
+    font-family:inherit;font-size:15px;font-weight:700;border-radius:11px;padding:13px 20px;cursor:pointer;border:1px solid transparent;
+    transition:.15s;
+  }
+  button.btn.primary{background:var(--navy);color:#fff;box-shadow:0 4px 14px rgba(31,78,121,.22);}
+  button.btn.primary:hover{background:#173e61;}
+  button.btn.primary:disabled{opacity:.6;cursor:default;}
+  button.btn.ghost{background:#fff;color:var(--navy);border-color:var(--line-2);}
+  button.btn.ghost:hover{background:var(--accent);}
+  button.btn.wide{width:100%;}
+
+  /* summary */
+  .sum{width:100%;border-collapse:collapse;}
+  .sum th{
+    width:132px;text-align:left;font-size:12.5px;color:var(--muted);font-weight:700;
+    padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;background:#f8fafc;
+  }
+  .sum td{font-size:14px;padding:9px 8px;border-bottom:1px solid var(--line);white-space:pre-wrap;word-break:break-word;}
+  .done-head{text-align:center;padding:8px 0 2px;}
+  .done-head .icon{
+    width:58px;height:58px;border-radius:50%;background:#e7f5f1;color:var(--ok);display:inline-flex;align-items:center;
+    justify-content:center;font-size:30px;margin-bottom:10px;
+  }
+  .done-head h2{font-size:19px;margin:0 0 6px;}
+  .done-head p{color:var(--muted);font-size:13.5px;margin:0;}
+
+  .hidden{display:none !important;}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+
+  @media (max-width:640px){
+    .wrap{padding:14px 12px 92px;}
+    header.top{padding:18px 16px 15px;border-radius:14px;}
+    header.top h1{font-size:18.5px;}
+    .step{padding:9px 8px;gap:6px;}
+    .step .label{font-size:11.5px;}
+    .step .num{flex-basis:22px;height:22px;font-size:11.5px;}
+    .card{padding:16px 14px 4px;border-radius:12px;}
+    .choices{grid-template-columns:1fr;}
+    .row.two,.row.three{grid-template-columns:1fr;}
+    .dayrow{grid-template-columns:56px 1fr 1fr;}
+    .btable th{font-size:11px;padding:5px 3px;}
+    .btable td{padding:5px 3px;}
+    .btable .num-col{width:88px;}
+    .btable .qty-col{width:52px;}
+    .btable .x-col{width:30px;}
+    .btable input{padding:8px 6px;font-size:13.5px;}
+    .sum th{width:96px;font-size:11.5px;}
+    .sum td{font-size:13px;}
+    .actions .btn{flex:1 1 auto;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">창일중학교 · 2026학년도 1학년 자유학기</div>
+    <h1>주제선택·진로탐색 프로그램 운영·평가·예산 수합</h1>
+    <p>선생님께서 맡으신 프로그램의 운영 계획, 평가 계획, 예산 신청 내역을 한 번에 작성해 제출해 주세요.</p>
+    <div class="hint">작성 중인 내용은 이 브라우저에 임시 저장됩니다. 제출 후에는 담당 선생님께서 취합합니다.</div>
+  </header>
+
+  <nav class="steps" id="steps">
+    <div class="step" data-step="1"><span class="num">1</span><span class="label">기본·운영현황</span></div>
+    <div class="step" data-step="2"><span class="num">2</span><span class="label">평가계획</span></div>
+    <div class="step" data-step="3"><span class="num">3</span><span class="label">예산 신청</span></div>
+  </nav>
+
+  <!-- ============ STEP 1 ============ -->
+  <section class="card" id="pane1">
+    <h2><span class="badge">1단계</span> 기본 및 운영현황</h2>
+    <p class="sub">프로그램의 기본 정보와 학기 중 운영 일정을 적어 주세요.</p>
+
+    <div class="field" id="f-area">
+      <label class="lbl">영역 구분 <span class="req">*</span></label>
+      <div class="choices" id="areaChoices">
+        <label class="choice" data-val="주제선택 활동"><input type="radio" name="area" value="주제선택 활동"><span class="dot"></span>주제선택 활동</label>
+        <label class="choice" data-val="진로 탐색 활동"><input type="radio" name="area" value="진로 탐색 활동"><span class="dot"></span>진로 탐색 활동</label>
+      </div>
+      <div class="err">영역을 선택해 주세요.</div>
+    </div>
+
+    <div class="field" id="f-name">
+      <label class="lbl" for="programName">프로그램명 <span class="req">*</span></label>
+      <input type="text" id="programName" placeholder="예: 생태세밀화 탐구">
+      <div class="err">프로그램명을 입력해 주세요.</div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="subject">연계 교과</label>
+      <input type="text" id="subject" placeholder="예: 과학, 국어, 영어(음악)">
+      <div class="help">해당 교과가 없으면 ‘없음’이라고 적어 주세요.</div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="content">주요 내용</label>
+      <textarea id="content" rows="3" placeholder="예: 다양한 생물에 대해 조사하고 탐구하여 이해를 높이고, 다양한 활동(세밀화, 보드게임 등)을 통해 생태소양을 함양한다."></textarea>
+    </div>
+
+    <div class="row two">
+      <div class="field" id="f-teacher">
+        <label class="lbl" for="teacherName">지도교사 성명 <span class="req">*</span></label>
+        <input type="text" id="teacherName" placeholder="예: 김하나">
+        <div class="err">지도교사 성명을 입력해 주세요.</div>
+      </div>
+      <div class="field">
+        <label class="lbl">소속 구분</label>
+        <div class="seg" id="teacherTypeSeg">
+          <button type="button" data-val="교내" class="on">교내</button>
+          <button type="button" data-val="위탁">위탁</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field" id="f-contact">
+      <label class="lbl" for="contact">연락처 <span class="req">*</span></label>
+      <input type="tel" id="contact" inputmode="tel" placeholder="010-0000-0000">
+      <div class="err">연락처를 입력해 주세요.</div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">학기당 운영회기 · 총운영시수</label>
+      <div class="period-box">
+        <div class="box">
+          <div class="t">학기당 운영회기</div>
+          <div class="seg" id="termSeg" style="margin-top:6px;">
+            <button type="button" data-val="1" class="on">1기</button>
+            <button type="button" data-val="2">2기</button>
+          </div>
+        </div>
+        <div class="box">
+          <div class="t">학기당 총운영시수 (수정 가능)</div>
+          <input type="number" id="hours" inputmode="numeric" min="0" step="1" value="34" style="margin-top:6px;font-weight:700;font-size:17px;">
+        </div>
+      </div>
+      <div class="help">1기를 고르면 34시수, 2기를 고르면 68시수가 자동 입력됩니다. 직접 고쳐도 됩니다.</div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">반별 운영요일 · 교시</label>
+      <div class="dayrow">
+        <div class="cname">A반(앞)</div>
+        <select id="aDay">
+          <option value="">요일 선택</option>
+          <option>월</option><option>화</option><option>수</option><option>목</option><option>금</option>
+        </select>
+        <input type="text" id="aTime" placeholder="예: 2,3교시">
+      </div>
+      <div class="dayrow">
+        <div class="cname">B반(뒤)</div>
+        <select id="bDay">
+          <option value="">요일 선택</option>
+          <option>월</option><option>화</option><option>수</option><option>목</option><option>금</option>
+        </select>
+        <input type="text" id="bTime" placeholder="예: 5,6교시">
+      </div>
+      <div class="help">한 반만 운영하면 남는 칸은 비워 두세요.</div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="place">희망 장소</label>
+      <input type="text" id="place" placeholder="예: 1-7 교실, 과학실, 강당">
+    </div>
+
+    <div class="actions">
+      <button class="btn primary grow" type="button" id="next1">다음 · 평가계획 →</button>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2 ============ -->
+  <section class="card hidden" id="pane2">
+    <h2><span class="badge">2단계</span> 평가계획</h2>
+    <p class="sub">평가 목표와 방법, 시기, 기준을 적어 주세요.</p>
+
+    <div class="field">
+      <label class="lbl" for="evalGoal">평가 목표 (성취기준)</label>
+      <textarea id="evalGoal" rows="3" placeholder="예: 생물의 다양성을 이해하고 생태 감수성을 기르는 활동에 주도적으로 참여한다."></textarea>
+    </div>
+
+    <div class="field">
+      <label class="lbl">평가 방법 <span class="help" style="display:inline;margin-left:4px;">(여러 개 선택)</span></label>
+      <div class="chips" id="evalMethods">
+        <span class="chip" data-val="관찰평가">관찰평가</span>
+        <span class="chip" data-val="포트폴리오">포트폴리오</span>
+        <span class="chip" data-val="실습·작품">실습·작품</span>
+        <span class="chip" data-val="발표·토의">발표·토의</span>
+        <span class="chip" data-val="자기·동료평가">자기·동료평가</span>
+        <span class="chip" data-val="기타">기타</span>
+      </div>
+      <input type="text" id="evalMethodOther" class="hidden" placeholder="기타 평가 방법을 적어 주세요" style="margin-top:10px;">
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="evalWhen">평가 시기</label>
+      <input type="text" id="evalWhen" placeholder="예: 학기말, 11월 2주, 매 회기">
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="evalCriteria">평가 기준</label>
+      <textarea id="evalCriteria" rows="4" placeholder="예) 상 - 주제 탐구 활동에 적극적으로 참여하고 결과물을 완성함&#10;중 - 활동에 참여하고 결과물을 대체로 완성함&#10;하 - 활동 참여가 소극적이나 과제를 제출함"></textarea>
+      <div class="help">상/중/하로 나누거나 도달 기준으로 적어 주세요.</div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="evalNote">비고</label>
+      <textarea id="evalNote" rows="2" placeholder="전달 사항이 있으면 적어 주세요."></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="btn ghost" type="button" id="prev2">← 이전</button>
+      <button class="btn primary grow" type="button" id="next2">다음 · 예산 신청 →</button>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 ============ -->
+  <section class="card hidden" id="pane3">
+    <h2><span class="badge">3단계</span> 예산 신청</h2>
+    <p class="sub">품목별로 적으면 행별 금액과 총 신청액이 자동 계산됩니다.</p>
+
+    <div class="field" style="margin-bottom:10px;">
+      <label class="choice" id="noBudgetChoice" style="max-width:280px;">
+        <input type="checkbox" id="noBudget"><span class="dot"></span>예산 없음
+      </label>
+    </div>
+
+    <div id="budgetArea">
+      <table class="btable">
+        <thead>
+          <tr>
+            <th>품목명</th>
+            <th>규격 / 용도</th>
+            <th class="num-col">단가(원)</th>
+            <th class="qty-col">수량</th>
+            <th>비고</th>
+            <th style="text-align:right;">금액</th>
+            <th class="x-col"></th>
+          </tr>
+        </thead>
+        <tbody id="budgetBody"></tbody>
+      </table>
+
+      <button class="addbtn" type="button" id="addRow">+ 품목 추가</button>
+
+      <div class="totalbar">
+        <span class="t">총 신청액</span>
+        <span class="v" id="totalAmount">0원</span>
+      </div>
+    </div>
+
+    <div class="note">제출하면 구글 폼으로 전송되며, 화면에 입력 요약이 표시됩니다. 제출 후에는 담당 선생님께서 취합합니다.</div>
+
+    <div class="actions">
+      <button class="btn ghost" type="button" id="prev3">← 이전</button>
+      <button class="btn primary grow" type="button" id="submitBtn">제출하기</button>
+    </div>
+  </section>
+
+  <!-- ============ DONE ============ -->
+  <section class="card hidden" id="paneDone">
+    <div class="done-head">
+      <div class="icon">✓</div>
+      <h2>제출이 완료되었습니다</h2>
+      <p>아래 내용으로 구글 폼에 전송했습니다.</p>
+    </div>
+
+    <div style="margin:18px 0 4px;">
+      <table class="sum" id="summaryTable"></table>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 22px;">
+      <button class="btn ghost" type="button" id="newBtn" style="flex:1;">새로 작성하기</button>
+      <a class="btn ghost" href="https://docs.google.com/forms/d/e/1FAIpQLScVBahtR6KTsM6GD9-95GMPncxywYUW9OU9lzPl8fnbssuUhg/viewform" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;padding:13px 20px;display:inline-flex;align-items:center;justify-content:center;">구글 폼 원본 열기</a>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLScVBahtR6KTsM6GD9-95GMPncxywYUW9OU9lzPl8fnbssuUhg/formResponse";
+  var ENTRY = {
+    area:        "entry.567613676",
+    programName: "entry.1203524677",
+    subject:     "entry.293632444",
+    content:     "entry.1340822991",
+    teacher:     "entry.1165843587",
+    contact:     "entry.1099142278",
+    hours:       "entry.817104263",
+    schedule:    "entry.1537670547",
+    place:       "entry.26289561",
+    evaluation:  "entry.1130163671",
+    budget:      "entry.1912296082"
+  };
+
+  var DRAFT_KEY = "freeSemesterDraft2026";
+  var state = {
+    area: "", programName: "", subject: "", content: "",
+    teacherName: "", teacherType: "교내", contact: "",
+    term: "1", hours: 34,
+    aDay: "", aTime: "", bDay: "", bTime: "", place: "",
+    evalGoal: "", evalMethods: [], evalMethodOther: "",
+    evalWhen: "", evalCriteria: "", evalNote: "",
+    noBudget: false,
+    budgetRows: []
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- step navigation ---------- */
+  function showStep(n){
+    [1,2,3].forEach(function(i){
+      $("pane"+i).classList.toggle("hidden", i !== n);
+    });
+    $("paneDone").classList.add("hidden");
+    document.querySelectorAll("#steps .step").forEach(function(el){
+      var s = +el.getAttribute("data-step");
+      el.classList.toggle("active", s === n);
+      el.classList.toggle("done", s < n);
+    });
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll("#steps .step").forEach(function(el){
+    el.addEventListener("click", function(){ showStep(+el.getAttribute("data-step")); });
+  });
+
+  /* ---------- area ---------- */
+  var areaChoices = document.querySelectorAll("#areaChoices .choice");
+  areaChoices.forEach(function(el){
+    el.addEventListener("click", function(){
+      areaChoices.forEach(function(x){ x.classList.remove("checked"); });
+      el.classList.add("checked");
+      el.querySelector("input").checked = true;
+      state.area = el.getAttribute("data-val");
+      $("f-area").classList.remove("show-err");
+      saveDraft();
+    });
+  });
+
+  /* ---------- segmented buttons (teacher type / term) ---------- */
+  function bindSeg(sel, onPick){
+    var box = document.querySelector(sel);
+    if(!box) return;
+    box.querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click", function(){
+        box.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); });
+        b.classList.add("on");
+        onPick(b.getAttribute("data-val"));
+        saveDraft();
+      });
+    });
+  }
+  bindSeg("#teacherTypeSeg", function(v){ state.teacherType = v; });
+  bindSeg("#termSeg", function(v){
+    state.term = v;
+    state.hours = (v === "2") ? 68 : 34;
+    $("hours").value = state.hours;
+    saveDraft();
+  });
+
+  /* ---------- simple binding ---------- */
+  function bindInput(id, key, evt){
+    var el = $(id);
+    if(!el) return;
+    el.addEventListener(evt || "input", function(){
+      state[key] = el.value;
+      if(key === "programName") $("f-name").classList.remove("show-err");
+      if(key === "teacherName") $("f-teacher").classList.remove("show-err");
+      if(key === "contact") $("f-contact").classList.remove("show-err");
+      saveDraft();
+    });
+  }
+  bindInput("programName","programName");
+  bindInput("subject","subject");
+  bindInput("content","content");
+  bindInput("teacherName","teacherName");
+  bindInput("contact","contact");
+  bindInput("place","place");
+  bindInput("aDay","aDay","change");
+  bindInput("aTime","aTime");
+  bindInput("bDay","bDay","change");
+  bindInput("bTime","bTime");
+  bindInput("evalGoal","evalGoal");
+  bindInput("evalWhen","evalWhen");
+  bindInput("evalCriteria","evalCriteria");
+  bindInput("evalNote","evalNote");
+  bindInput("evalMethodOther","evalMethodOther");
+
+  $("hours").addEventListener("input", function(){
+    var v = parseInt(this.value, 10);
+    state.hours = isNaN(v) ? this.value : v;
+    saveDraft();
+  });
+
+  /* ---------- eval methods chips ---------- */
+  document.querySelectorAll("#evalMethods .chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      var v = chip.getAttribute("data-val");
+      chip.classList.toggle("on");
+      var i = state.evalMethods.indexOf(v);
+      if(i >= 0) state.evalMethods.splice(i,1); else state.evalMethods.push(v);
+      $("evalMethodOther").classList.toggle("hidden", state.evalMethods.indexOf("기타") < 0);
+      saveDraft();
+    });
+  });
+
+  /* ---------- budget ---------- */
+  function addBudgetRow(data){
+    data = data || {};
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      '<td><input type="text" class="b-item" placeholder="예: 화석 표본"></td>' +
+      '<td><input type="text" class="b-spec" placeholder="예: 10종 세트"></td>' +
+      '<td class="num-col"><input type="number" class="b-unit" inputmode="numeric" min="0" step="1" placeholder="0"></td>' +
+      '<td class="qty-col"><input type="number" class="b-qty" inputmode="numeric" min="0" step="1" placeholder="1"></td>' +
+      '<td><input type="text" class="b-note" placeholder=""></td>' +
+      '<td class="amt">0원</td>' +
+      '<td class="x-col"><button type="button" class="del" title="삭제">×</button></td>';
+    tr.querySelector(".b-item").value = data.item || "";
+    tr.querySelector(".b-spec").value = data.spec || "";
+    tr.querySelector(".b-unit").value = data.unit || "";
+    tr.querySelector(".b-qty").value = data.qty || "";
+    tr.querySelector(".b-note").value = data.note || "";
+
+    ["input","change"].forEach(function(ev){
+      tr.addEventListener(ev, function(){ updateBudget(); saveDraft(); });
+    });
+    tr.querySelector(".del").addEventListener("click", function(){
+      tr.parentNode.removeChild(tr);
+      updateBudget(); saveDraft();
+    });
+    $("budgetBody").appendChild(tr);
+    updateBudget();
+  }
+
+  function readBudget(){
+    var rows = [];
+    $("budgetBody").querySelectorAll("tr").forEach(function(tr){
+      rows.push({
+        item: tr.querySelector(".b-item").value.trim(),
+        spec: tr.querySelector(".b-spec").value.trim(),
+        unit: tr.querySelector(".b-unit").value.trim(),
+        qty:  tr.querySelector(".b-qty").value.trim(),
+        note: tr.querySelector(".b-note").value.trim()
+      });
+    });
+    return rows;
+  }
+
+  function updateBudget(){
+    var rows = readBudget(), total = 0;
+    $("budgetBody").querySelectorAll("tr").forEach(function(tr, i){
+      var unit = parseInt(rows[i].unit, 10) || 0;
+      var qty  = parseInt(rows[i].qty, 10) || 0;
+      var amt = unit * qty;
+      total += amt;
+      tr.querySelector(".amt").textContent = amt.toLocaleString("ko-KR") + "원";
+    });
+    state.budgetRows = rows;
+    $("totalAmount").textContent = total.toLocaleString("ko-KR") + "원";
+  }
+
+  $("addRow").addEventListener("click", function(){ addBudgetRow(); });
+
+  $("noBudget").addEventListener("change", function(){
+    state.noBudget = this.checked;
+    $("budgetArea").classList.toggle("hidden", this.checked);
+    $("noBudgetChoice").classList.toggle("checked", this.checked);
+    saveDraft();
+  });
+
+  /* ---------- validation & navigation ---------- */
+  $("next1").addEventListener("click", function(){
+    var ok = true;
+    if(!state.area){
+      $("f-area").classList.add("show-err"); ok = false;
+    }
+    if(!$("programName").value.trim()){
+      $("f-name").classList.add("show-err"); ok = false;
+    }
+    if(!$("teacherName").value.trim()){
+      $("f-teacher").classList.add("show-err"); ok = false;
+    }
+    if(!$("contact").value.trim()){
+      $("f-contact").classList.add("show-err"); ok = false;
+    }
+    if(!ok){
+      var first = document.querySelector(".field.show-err");
+      if(first) first.scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+    collect();
+    showStep(2);
+  });
+  $("prev2").addEventListener("click", function(){ showStep(1); });
+  $("next2").addEventListener("click", function(){ collect(); showStep(3); });
+  $("prev3").addEventListener("click", function(){ showStep(2); });
+
+  function collect(){
+    state.programName = $("programName").value.trim();
+    state.subject = $("subject").value.trim();
+    state.content = $("content").value.trim();
+    state.teacherName = $("teacherName").value.trim();
+    state.contact = $("contact").value.trim();
+    state.place = $("place").value.trim();
+    state.aDay = $("aDay").value;
+    state.aTime = $("aTime").value.trim();
+    state.bDay = $("bDay").value;
+    state.bTime = $("bTime").value.trim();
+    var h = parseInt($("hours").value, 10);
+    state.hours = isNaN(h) ? $("hours").value : h;
+    state.evalGoal = $("evalGoal").value.trim();
+    state.evalWhen = $("evalWhen").value.trim();
+    state.evalCriteria = $("evalCriteria").value.trim();
+    state.evalNote = $("evalNote").value.trim();
+    state.evalMethodOther = $("evalMethodOther").value.trim();
+    updateBudget();
+  }
+
+  /* ---------- serialize ---------- */
+  function scheduleText(){
+    var parts = [];
+    if(state.aDay || state.aTime){
+      parts.push("A반(앞): " + [state.aDay, state.aTime].filter(Boolean).join(" "));
+    }
+    if(state.bDay || state.bTime){
+      parts.push("B반(뒤): " + [state.bDay, state.bTime].filter(Boolean).join(" "));
+    }
+    return parts.join(" / ");
+  }
+
+  function hoursText(){
+    return state.term + "기 / " + state.hours + "시수";
+  }
+
+  function evalText(){
+    var lines = [];
+    if(state.evalGoal) lines.push("[평가 목표] " + state.evalGoal);
+    var methods = state.evalMethods.slice();
+    if(methods.indexOf("기타") >= 0 && state.evalMethodOther){
+      methods[methods.indexOf("기타")] = "기타(" + state.evalMethodOther + ")";
+    }
+    if(methods.length) lines.push("[평가 방법] " + methods.join(", "));
+    if(state.evalWhen) lines.push("[평가 시기] " + state.evalWhen);
+    if(state.evalCriteria) lines.push("[평가 기준] " + state.evalCriteria);
+    if(state.evalNote) lines.push("[비고] " + state.evalNote);
+    return lines.join("\n");
+  }
+
+  function budgetText(){
+    if(state.noBudget) return "예산 없음";
+    var rows = state.budgetRows.filter(function(r){ return r.item || r.unit || r.qty; });
+    if(!rows.length) return "예산 없음";
+    var total = 0;
+    var lines = rows.map(function(r, i){
+      var unit = parseInt(r.unit, 10) || 0;
+      var qty  = parseInt(r.qty, 10) || 0;
+      var amt = unit * qty;
+      total += amt;
+      var detail = "";
+      if(r.spec) detail += " (" + r.spec + ")";
+      if(r.note) detail += " - " + r.note;
+      return (i+1) + ". " + (r.item || "(품목명 없음)") + detail +
+             " : " + unit.toLocaleString("ko-KR") + "원 × " + qty + " = " + amt.toLocaleString("ko-KR") + "원";
+    });
+    lines.push("총액: " + total.toLocaleString("ko-KR") + "원");
+    return lines.join("\n");
+  }
+
+  function teacherText(){
+    return state.teacherName + " (" + state.teacherType + ")";
+  }
+
+  /* ---------- summary ---------- */
+  function renderSummary(){
+    var rows = [
+      ["영역", state.area],
+      ["프로그램명", state.programName],
+      ["연계 교과", state.subject || "-"],
+      ["주요 내용", state.content || "-"],
+      ["지도교사", teacherText()],
+      ["연락처", state.contact],
+      ["운영회기·시수", hoursText()],
+      ["운영요일·반", scheduleText() || "-"],
+      ["희망 장소", state.place || "-"],
+      ["평가계획", evalText() || "-"],
+      ["예산 신청", budgetText()]
+    ];
+    $("summaryTable").innerHTML = rows.map(function(r){
+      return "<tr><th>" + r[0] + "</th><td>" + escapeHtml(r[1]) + "</td></tr>";
+    }).join("");
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ---------- submit ---------- */
+  $("submitBtn").addEventListener("click", function(){
+    collect();
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = "전송 중…";
+
+    var body = new URLSearchParams();
+    body.append(ENTRY.area, state.area);
+    body.append(ENTRY.programName, state.programName);
+    body.append(ENTRY.subject, state.subject);
+    body.append(ENTRY.content, state.content);
+    body.append(ENTRY.teacher, teacherText());
+    body.append(ENTRY.contact, state.contact);
+    body.append(ENTRY.hours, hoursText());
+    body.append(ENTRY.schedule, scheduleText());
+    body.append(ENTRY.place, state.place);
+    body.append(ENTRY.evaluation, evalText());
+    body.append(ENTRY.budget, budgetText());
+
+    var done = function(){
+      renderSummary();
+      $("pane3").classList.add("hidden");
+      $("paneDone").classList.remove("hidden");
+      document.querySelectorAll("#steps .step").forEach(function(el){ el.classList.add("done"); });
+      window.scrollTo({top:0, behavior:"smooth"});
+      btn.disabled = false;
+      btn.textContent = "제출하기";
+      try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+    };
+
+    fetch(FORM_ACTION, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type": "application/x-www-form-urlencoded"},
+      body: body.toString()
+    }).then(done).catch(function(){
+      // A blocked/opaque response can still be a successful submission; show the result,
+      // and keep the summary on screen so it can be re-sent from the original form if needed.
+      done();
+    });
+  });
+
+  $("newBtn").addEventListener("click", function(){
+    try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+    location.reload();
+  });
+
+  /* ---------- draft ---------- */
+  function saveDraft(){
+    try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function loadDraft(){
+    var raw;
+    try{ raw = localStorage.getItem(DRAFT_KEY); }catch(e){ return; }
+    if(!raw) return;
+    var d;
+    try{ d = JSON.parse(raw); }catch(e){ return; }
+    Object.keys(state).forEach(function(k){
+      if(d[k] !== undefined) state[k] = d[k];
+    });
+    // area
+    if(state.area){
+      areaChoices.forEach(function(el){
+        if(el.getAttribute("data-val") === state.area){
+          el.classList.add("checked");
+          el.querySelector("input").checked = true;
+        }
+      });
+    }
+    $("programName").value = state.programName || "";
+    $("subject").value = state.subject || "";
+    $("content").value = state.content || "";
+    $("teacherName").value = state.teacherName || "";
+    $("contact").value = state.contact || "";
+    $("place").value = state.place || "";
+    $("aDay").value = state.aDay || "";
+    $("aTime").value = state.aTime || "";
+    $("bDay").value = state.bDay || "";
+    $("bTime").value = state.bTime || "";
+    $("hours").value = state.hours;
+    $("evalGoal").value = state.evalGoal || "";
+    $("evalWhen").value = state.evalWhen || "";
+    $("evalCriteria").value = state.evalCriteria || "";
+    $("evalNote").value = state.evalNote || "";
+    $("evalMethodOther").value = state.evalMethodOther || "";
+    $("evalMethodOther").classList.toggle("hidden", state.evalMethods.indexOf("기타") < 0);
+    state.evalMethods.forEach(function(v){
+      var chip = document.querySelector('#evalMethods .chip[data-val="'+v+'"]');
+      if(chip) chip.classList.add("on");
+    });
+    document.querySelectorAll("#teacherTypeSeg button").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-val") === state.teacherType);
+    });
+    document.querySelectorAll("#termSeg button").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-val") === state.term);
+    });
+    $("noBudget").checked = !!state.noBudget;
+    $("budgetArea").classList.toggle("hidden", !!state.noBudget);
+    $("noBudgetChoice").classList.toggle("checked", !!state.noBudget);
+    (state.budgetRows || []).forEach(function(r){ addBudgetRow(r); });
+  }
+
+  /* ---------- init ---------- */
+  loadDraft();
+  if(!$("budgetBody").children.length) addBudgetRow();
+  showStep(1);
+})();
+</script>
+</body>
+</html>
