@@ -1082,16 +1082,16 @@
   // Physics Step for active `rider` & `crashed`
   function stepBody(allowFx) {
     if (crashed && (rider.fellOff || (allowFx && rescue && rescue.rescued))) return;
-    const substeps = 8;
-    const gravity = 0.175 / (substeps * substeps);
+    const substeps = 12;
+    const gravity = 0.7 / (substeps * substeps);
     const damping = 0.9998;
-    const maxSubSpd = 2.2;
+    const maxSubSpd = 3.4;
     const surf = surfaceTangentUnderRider();
     // 트랙을 벗어나면 자세를 붙잡아 두지 않고 그대로 떨어져요.
     // 공중에서는 중력이 더 세게 작용하고 공기 저항으로 옆으로 흐르는 힘이 줄어듭니다.
     const wasAir = !!rider.air;
     rider.air = !surf;
-    const gStep = rider.air ? gravity * 2.6 : gravity;
+    const gStep = rider.air ? gravity * 1.4 : gravity;
     const dampStep = rider.air ? 0.9988 : damping;
     // 공중에서만 자세 회전을 제어합니다(지면에서는 적용하지 않음):
     //  - 매 프레임 각속도의 5%를 줄이고
@@ -1735,10 +1735,10 @@
     const savedRider = rider;
     const savedCrashed = crashed;
     const out = [];
-    const substeps = 8;
-    const gravity = 0.175 / (substeps * substeps);
+    const substeps = 12;
+    const gravity = 0.7 / (substeps * substeps);
     const damping = 0.9998;
-    const maxSubSpd = 2.6;
+    const maxSubSpd = 3.4;
     try {
       rider = {
         ax: savedRider.ax, ay: savedRider.ay, pax: savedRider.pax, pay: savedRider.pay,
@@ -1749,6 +1749,7 @@
       crashed = savedCrashed;
       for (let f = 0; f < frames; f++) {
         const surf = surfaceTangentUnderRider();
+        const gStep = surf ? gravity : gravity * 1.4;
         for (let step = 0; step < substeps; step++) {
           const pts = [['ax','ay','pax','pay'], ['bx','by','pbx','pby'], ['hx','hy','phx','phy']];
           for (const [x, y, px, py] of pts) {
