@@ -56,6 +56,7 @@
     display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;
   }
   .step .label{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .step .label .short{display:none;}
   .step.active{border-color:var(--navy);box-shadow:0 0 0 3px rgba(31,78,121,.10);}
   .step.active .num{background:var(--navy);color:#fff;}
   .step.active .label{color:var(--navy);}
@@ -196,18 +197,35 @@
     header.top{padding:18px 16px 15px;border-radius:14px;}
     header.top h1{font-size:18.5px;}
     .step{padding:9px 8px;gap:6px;}
-    .step .label{font-size:11.5px;}
+    .step .label{font-size:12.5px;}
+    .step .label .long{display:none;}
+    .step .label .short{display:inline;}
     .step .num{flex-basis:22px;height:22px;font-size:11.5px;}
     .card{padding:16px 14px 4px;border-radius:12px;}
     .choices{grid-template-columns:1fr;}
     .row.two,.row.three{grid-template-columns:1fr;}
     .dayrow{grid-template-columns:56px 1fr 1fr;}
-    .btable th{font-size:11px;padding:5px 3px;}
-    .btable td{padding:5px 3px;}
-    .btable .num-col{width:88px;}
-    .btable .qty-col{width:52px;}
-    .btable .x-col{width:30px;}
-    .btable input{padding:8px 6px;font-size:13.5px;}
+    /* 예산 표를 휴대폰에서는 카드 한 장씩으로 */
+    .btable{display:block;}
+    .btable thead{display:none;}
+    .btable tbody{display:block;}
+    .btable tr{
+      display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:end;
+      border:1px solid var(--line);border-radius:11px;background:#fbfcfe;padding:9px 9px 8px;margin-bottom:9px;
+    }
+    .btable td{display:block;padding:0;border:0;width:auto !important;}
+    .btable td:nth-child(1),.btable td:nth-child(2),.btable td:nth-child(5){grid-column:1 / -1;}
+    .btable td:nth-child(1)::before{content:"품목명";}
+    .btable td:nth-child(2)::before{content:"규격 / 용도";}
+    .btable td:nth-child(3)::before{content:"단가(원)";}
+    .btable td:nth-child(4)::before{content:"수량";}
+    .btable td:nth-child(5)::before{content:"비고";}
+    .btable td::before{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px;}
+    .btable td.amt{grid-column:1 / 2;grid-row:5;text-align:left;padding-top:8px;font-size:14px;}
+    .btable td.amt::before{content:"금액";}
+    .btable td.x-col{grid-column:2 / 3;grid-row:5;display:flex;justify-content:flex-end;align-items:flex-end;padding-bottom:2px;}
+    .btable .del{width:34px;height:34px;}
+    .btable input{padding:9px 9px;font-size:14px;}
     .sum th{width:96px;font-size:11.5px;}
     .sum td{font-size:13px;}
     .actions .btn{flex:1 1 auto;}
@@ -225,9 +243,9 @@
   </header>
 
   <nav class="steps" id="steps">
-    <div class="step" data-step="1"><span class="num">1</span><span class="label">기본·운영현황</span></div>
-    <div class="step" data-step="2"><span class="num">2</span><span class="label">평가계획</span></div>
-    <div class="step" data-step="3"><span class="num">3</span><span class="label">예산 신청</span></div>
+    <div class="step" data-step="1"><span class="num">1</span><span class="label"><span class="long">기본·운영현황</span><span class="short">기본</span></span></div>
+    <div class="step" data-step="2"><span class="num">2</span><span class="label"><span class="long">평가계획</span><span class="short">평가</span></span></div>
+    <div class="step" data-step="3"><span class="num">3</span><span class="label"><span class="long">예산 신청</span><span class="short">예산</span></span></div>
   </nav>
 
   <!-- ============ STEP 1 ============ -->
