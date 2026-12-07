@@ -445,11 +445,16 @@
       <p>아래 내용으로 구글 폼에 전송했습니다.</p>
     </div>
 
+    <div class="note hidden" id="failBox" style="background:#fdeceb;border-color:#f3c0bc;color:#8c1d18;font-weight:600;line-height:1.5;">
+      전송이 끝까지 이루어지지 않았을 수 있습니다(네트워크 오류). 입력 내용은 아래에 그대로 남아 있으니, 연결을 확인한 뒤 <b>‘다시 제출’</b>을 누르거나 <b>‘구글 폼 원본 열기’</b>로 직접 제출해 주세요.
+    </div>
+
     <div style="margin:18px 0 4px;">
       <table class="sum" id="summaryTable"></table>
     </div>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 22px;">
+      <button class="btn primary hidden" type="button" id="retryBtn" style="flex:1;">다시 제출</button>
       <button class="btn ghost" type="button" id="newBtn" style="flex:1;">새로 작성하기</button>
       <a class="btn ghost" href="https://docs.google.com/forms/d/e/1FAIpQLScVBahtR6KTsM6GD9-95GMPncxywYUW9OU9lzPl8fnbssuUhg/viewform" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;padding:13px 20px;display:inline-flex;align-items:center;justify-content:center;">구글 폼 원본 열기</a>
     </div>
@@ -781,12 +786,7 @@
   }
 
   /* ---------- submit ---------- */
-  $("submitBtn").addEventListener("click", function(){
-    collect();
-    var btn = this;
-    btn.disabled = true;
-    btn.textContent = "전송 중…";
-
+  function submitForm(onResult){
     var body = new URLSearchParams();
     body.append(ENTRY.area, state.area);
     body.append(ENTRY.programName, state.programName);
@@ -800,27 +800,45 @@
     body.append(ENTRY.evaluation, evalText());
     body.append(ENTRY.budget, budgetText());
 
-    var done = function(){
-      renderSummary();
-      $("pane3").classList.add("hidden");
-      $("paneDone").classList.remove("hidden");
-      document.querySelectorAll("#steps .step").forEach(function(el){ el.classList.add("done"); });
-      window.scrollTo({top:0, behavior:"smooth"});
-      btn.disabled = false;
-      btn.textContent = "제출하기";
-      try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
-    };
-
     fetch(FORM_ACTION, {
       method: "POST",
       mode: "no-cors",
       headers: {"Content-Type": "application/x-www-form-urlencoded"},
       body: body.toString()
-    }).then(done).catch(function(){
-      // A blocked/opaque response can still be a successful submission; show the result,
-      // and keep the summary on screen so it can be re-sent from the original form if needed.
-      done();
-    });
+    }).then(function(){ onResult(true); })
+      .catch(function(){ onResult(false); });
+  }
+
+  function showDone(ok){
+    renderSummary();
+    $("pane1").classList.add("hidden");
+    $("pane2").classList.add("hidden");
+    $("pane3").classList.add("hidden");
+    $("paneDone").classList.remove("hidden");
+    $("failBox").classList.toggle("hidden", ok);
+    $("retryBtn").classList.toggle("hidden", ok);
+    document.querySelector("#paneDone .done-head h2").textContent = ok ? "제출이 완료되었습니다" : "전송을 확인하지 못했습니다";
+    document.querySelectorAll("#steps .step").forEach(function(el){ el.classList.add("done"); });
+    window.scrollTo({top:0, behavior:"smooth"});
+    if(ok){ try{ localStorage.removeItem(DRAFT_KEY); }catch(e){} }
+    var btn = $("submitBtn");
+    btn.disabled = false;
+    btn.textContent = "제출하기";
+  }
+
+  $("submitBtn").addEventListener("click", function(){
+    collect();
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = "전송 중…";
+    submitForm(showDone);
+  });
+
+  $("retryBtn").addEventListener("click", function(){
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = "전송 중…";
+    submitForm(function(ok){ btn.disabled = false; btn.textContent = "다시 제출"; showDone(ok); });
   });
 
   $("newBtn").addEventListener("click", function(){
