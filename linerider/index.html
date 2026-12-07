@@ -955,6 +955,7 @@
       ax: p.x - 16, ay: p.y, pax: p.x - 16, pay: p.y,
       bx: p.x + 16, by: p.y, pbx: p.x + 16, pby: p.y,
       hx: p.x - 2,  hy: p.y - 24, phx: p.x - 2, phy: p.y - 24,
+      airRot: 0,
       scarf: Array.from({ length: 6 }, (_, i) => ({ x: p.x - 9 - i * 4.2, y: p.y - 18.5 }))
     };
   }
@@ -1086,6 +1087,19 @@
     const damping = 0.9998;
     const maxSubSpd = 2.2;
     const surf = surfaceTangentUnderRider();
+    // 트랙을 벗어나면 자세를 붙잡아 두지 않고 그대로 떨어져요.
+    // 공중에서는 중력이 더 세게 작용하고 공기 저항으로 옆으로 흐르는 힘이 줄어듭니다.
+    const wasAir = !!rider.air;
+    rider.air = !surf;
+    const gStep = rider.air ? gravity * 2.6 : gravity;
+    const dampStep = rider.air ? 0.9988 : damping;
+    // 공중에서만 자세 회전을 제어합니다(지면에서는 적용하지 않음):
+    //  - 매 프레임 각속도의 5%를 줄이고
+    //  - 체공 중 누적 회전이 60°를 넘으면 그 자리에서 멈춥니다.
+    // 짧은 점프는 지금처럼 20~60° 자연스럽게 돌고, 긴 체공에서도 60°를 넘지 않습니다.
+    const airAngDamp = 0.05;
+    const airRotCap = 60 * Math.PI / 180;
+    const angBefore = Math.atan2(rider.by - rider.ay, rider.bx - rider.ax);
 
     for (let step = 0; step < substeps; step++) {
       // Verlet integrate
@@ -1095,8 +1109,8 @@
         ['hx', 'hy', 'phx', 'phy']
       ];
       for (const [x, y, px, py] of pts) {
-        let vx = (rider[x] - rider[px]) * damping;
-        let vy = (rider[y] - rider[py]) * damping;
+        let vx = (rider[x] - rider[px]) * dampStep;
+        let vy = (rider[y] - rider[py]) * dampStep;
         const spd = Math.hypot(vx, vy);
         if (spd > maxSubSpd) {
           const s = maxSubSpd / spd;
@@ -1106,7 +1120,7 @@
         rider[px] = rider[x];
         rider[py] = rider[y];
         rider[x] += vx;
-        rider[y] += vy + gravity;
+        rider[y] += vy + gStep;
       }
 
       // Distance constraints (sled + rider)
@@ -1127,29 +1141,17 @@
           if (s.y2 + 380 > lowestY) lowestY = s.y2 + 380;
         }
         const fellOff = rider.ay > lowestY;
-        if (cross > -120 || fellOff) {
-          crashed = true;
-          if (fellOff) {
-            rider.fellOff = true;
-            rider.pax = rider.ax;
-            rider.pay = rider.ay;
-            rider.pbx = rider.bx;
-            rider.pby = rider.by;
-            rider.phx = rider.hx;
-            rider.phy = rider.hy;
-          }
-          if (allowFx) {
-            rescue = {
-              active: true,
-              x: rider.hx + 150,
-              y: rider.hy - 100,
-              t: 0,
-              rescued: false
-            };
-            playTone(780, 0.14, 'sine', 0.08);
-            setTimeout(() => playTone(620, 0.16, 'sine', 0.08), 160);
-            showEffect('🚑 119 구조대가 출동했어요!');
-          }
+        if (cross > -120 || fellOff) crashRider(allowFx, fellOff);
+
+        // 거꾸로 착지 방지: 지면에 닿은 상태에서 머리가 트랙 위쪽(법선 방향)에서
+        // 120° 넘게 벗어나 있으면(거꾸로 뒤집힘) 즉시 크래시.
+        if (!crashed && surf) {
+          const hdx = rider.hx - rider.ax, hdy = rider.hy - rider.ay;
+          let ux = -surf.ty, uy = surf.tx;          // 트랙 법선
+          if (uy > 0) { ux = -ux; uy = -uy; }       // 화면 y는 아래로 커지므로 uy<0 이 위쪽
+          const hlen = Math.hypot(hdx, hdy) || 1;
+          const headUp = (hdx * ux + hdy * uy) / hlen;
+          if (headUp < Math.cos(120 * Math.PI / 180)) crashRider(allowFx, false);
         }
       }
 
@@ -1162,9 +1164,30 @@
       }
 
       if (!crashed) {
-        if (surf) { lastSurface = surf; alignRiderToSurface(surf); }
-        else if (lastSurface) alignRiderToSurface(lastSurface, 0.05);
+        if (surf) {
+          lastSurface = surf;
+          // 공중에서 막 착지한 순간에는 자세를 빠르게 바로잡습니다.
+          alignRiderToSurface(surf, wasAir ? 0.45 : 0.14);
+        }
       }
+    }
+
+    // 공중 각속도 제어: 회전 성분만 줄이므로 선속도(낙하·전진)는 그대로입니다.
+    if (!crashed && rider.air) {
+      let spun = Math.atan2(rider.by - rider.ay, rider.bx - rider.ax) - angBefore;
+      while (spun > Math.PI) spun -= Math.PI * 2;
+      while (spun < -Math.PI) spun += Math.PI * 2;
+      rider.airRot = (rider.airRot || 0) + spun;
+      if (Math.abs(rider.airRot) > airRotCap) {
+        const over = rider.airRot - Math.sign(rider.airRot) * airRotCap;
+        rotateBody(-over);
+        rider.airRot -= over;
+        dampRiderSpin(1);        // 상한을 넘었으니 회전을 완전히 멈춥니다.
+      } else {
+        dampRiderSpin(airAngDamp);
+      }
+    } else if (rider.airRot) {
+      rider.airRot = 0;
     }
 
     // Scarf follow (anchored right behind rider's neck)
@@ -1186,6 +1209,57 @@
       node.y += 0.22;
       tx = node.x;
       ty = node.y;
+    }
+  }
+
+  // 몸의 회전 성분(각속도)만 factor 만큼 줄입니다. 중심 이동 속도는 건드리지 않습니다.
+  function dampRiderSpin(factor) {
+    const pts = [
+      ['ax', 'ay', 'pax', 'pay'],
+      ['bx', 'by', 'pbx', 'pby'],
+      ['hx', 'hy', 'phx', 'phy']
+    ];
+    const gx = (rider.ax + rider.bx + rider.hx) / 3;
+    const gy = (rider.ay + rider.by + rider.hy) / 3;
+    let num = 0, den = 0;
+    for (const [x, y, px, py] of pts) {
+      const rx = rider[x] - gx, ry = rider[y] - gy;
+      const vx = rider[x] - rider[px], vy = rider[y] - rider[py];
+      num += rx * vy - ry * vx;
+      den += rx * rx + ry * ry;
+    }
+    if (den < 1e-6) return;
+    const omega = num / den; // 라디안/프레임
+    for (const [x, y, px, py] of pts) {
+      const rx = rider[x] - gx, ry = rider[y] - gy;
+      const vx = rider[x] - rider[px], vy = rider[y] - rider[py];
+      rider[px] = rider[x] - (vx - (-omega * ry) * factor);
+      rider[py] = rider[y] - (vy - (omega * rx) * factor);
+    }
+  }
+
+  function crashRider(allowFx, isFall) {
+    crashed = true;
+    if (isFall) {
+      rider.fellOff = true;
+      rider.pax = rider.ax;
+      rider.pay = rider.ay;
+      rider.pbx = rider.bx;
+      rider.pby = rider.by;
+      rider.phx = rider.hx;
+      rider.phy = rider.hy;
+    }
+    if (allowFx) {
+      rescue = {
+        active: true,
+        x: rider.hx + 150,
+        y: rider.hy - 100,
+        t: 0,
+        rescued: false
+      };
+      playTone(780, 0.14, 'sine', 0.08);
+      setTimeout(() => playTone(620, 0.16, 'sine', 0.08), 160);
+      showEffect('🚑 119 구조대가 출동했어요!');
     }
   }
 
@@ -1338,7 +1412,17 @@
       const d = Math.hypot(mx - (seg.x1 + sx * t), my - (seg.y1 + sy * t));
       if (d < bestD) { bestD = d; best = { sx, sy, len: Math.sqrt(lenSq) }; }
     }
-    if (!best || bestD > 14) return null;
+    if (!best) return null;
+    if (bestD > 14) {
+      // 몸통 중점이 트랙에서 멀어도 바퀴가 닿아 있으면 접지로 봅니다.
+      // (기울어진 채 한 바퀴로만 달려 "공중에 떠 있는" 것처럼 보이는 상태를 막습니다.)
+      let wheelD = Infinity;
+      for (const seg of segments) {
+        if (seg.type === 'deco') continue;
+        wheelD = Math.min(wheelD, distPtToSeg(rider.ax, rider.ay, seg), distPtToSeg(rider.bx, rider.by, seg));
+      }
+      if (wheelD > 6) return null;
+    }
     return { tx: best.sx / best.len, ty: best.sy / best.len };
   }
 
@@ -1370,9 +1454,9 @@
     }
   }
 
-  // In the air nothing pulls the body back, so a kick at a ramp edge used to keep
-  // spinning it until the rider landed on its head. Hold the attitude it took off
-  // with instead: the rider flies steadily and straightens on landing.
+  // 공중에서는 자세를 붙잡아 두지 않고 중력·제약에 맡깁니다. 대신 stepBody()가
+  // 매 프레임 각속도를 5%씩 줄이고, 체공 중 누적 회전이 60°를 넘으면 멈춥니다.
+  // 그래서 짧은 점프는 자연스럽게 돌고, 긴 체공에서도 뒤집히지 않습니다.
 
   // Drawing
   function drawGrid() {
