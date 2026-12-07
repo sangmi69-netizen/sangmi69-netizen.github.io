@@ -489,8 +489,16 @@
 
   @media (max-width: 520px) {
     .hud-stats { display: none; }
-    .brand-title { font-size: 14px; }
-    .pill-btn { padding: 5px 8px; font-size: 12px; }
+    .top-wrap { top: max(6px, env(safe-area-inset-top)); left: 6px; right: 6px; gap: 5px; }
+    .topbar { gap: 3px; padding: 3px 6px; border-radius: 12px; }
+    .brand-title { font-size: 11.5px; }
+    .brand-badge { font-size: 9.5px !important; padding: 1px 6px !important; }
+    .pill-btn { padding: 3px 4px; font-size: 10.5px; gap: 1px; border-radius: 7px; }
+    .top-actions { gap: 1px; }
+    .swatch { height: 21px; padding: 0 5px 0 3px; font-size: 9.5px; gap: 2px; }
+    .top-color-pill { gap: 3px; }
+    .top-actions { gap: 2px; }
+    .top-sep { height: 12px; margin: 0 1px; }
   }
 </style>
 </head>
@@ -502,8 +510,9 @@
   <div class="topbar">
     <div class="brand-pill">
       <span class="brand-title">🛷 라인 라이더</span>
-      <span style="font-size:11.5px;font-weight:700;color:#475569;background:rgba(15,23,42,0.06);padding:2px 7px;border-radius:999px;white-space:nowrap;">음악교사 이상미</span>
+      <span class="brand-badge" style="font-size:11.5px;font-weight:700;color:#475569;background:rgba(15,23,42,0.06);padding:2px 7px;border-radius:999px;white-space:nowrap;">음악교사 이상미</span>
       <span class="hud-stats" id="hudStats">0 km/h · 선 0개</span>
+      <button class="pill-btn" id="btnHelp" title="사용설명서">📖 사용법</button>
     </div>
     <span class="top-sep"></span>
     <div class="top-color-pill" aria-label="색상 선택">
@@ -533,7 +542,6 @@
       <button class="pill-btn" id="btnSamples">✨ 샘플</button>
       <button class="pill-btn" id="btnSaved">💾 보관함</button>
       <button class="pill-btn primary" id="btnSubmit">📤 과제 제출</button>
-      <button class="pill-btn" id="btnHelp" title="사용설명서">📖 사용법</button>
     </div>
   </div>
 
@@ -1367,14 +1375,14 @@
         if (tx * vx + ty * vy < 0) { tx = -tx; ty = -ty; }
 
         if (seg.type === 'boost') {
-          rider[ppx] = rider[px] - (vx + tx * 0.05);
-          rider[ppy] = rider[py] - (vy + ty * 0.05);
+          rider[ppx] = rider[px] - (vx + tx * 0.0333);
+          rider[ppy] = rider[py] - (vy + ty * 0.0333);
           if (allowFx && Math.random() < 0.45) {
             spawnParticles(cx, cy, '#ef4444', 2, 'spark');
           }
         } else if (seg.type === 'slow') {
-          rider[ppx] = rider[px] - vx * 0.92;
-          rider[ppy] = rider[py] - vy * 0.92;
+          rider[ppx] = rider[px] - vx * 0.9459;
+          rider[ppy] = rider[py] - vy * 0.9459;
           if (allowFx && Math.random() < 0.35) {
             spawnParticles(cx, cy, '#60a5fa', 1, 'spark');
           }
@@ -1764,7 +1772,7 @@
             rider[px] = rider[x];
             rider[py] = rider[y];
             rider[x] += vx;
-            rider[y] += vy + gravity;
+            rider[y] += vy + gStep;
           }
           if (!crashed) {
             constrain('ax', 'ay', 'bx', 'by', 32, 0.9);
@@ -2671,7 +2679,7 @@
   }
 
   function updateHud() {
-    const spd = rider ? Math.round(Math.hypot(rider.bx - rider.pbx, rider.by - rider.pby) * 6) : 0;
+    const spd = rider ? Math.round(Math.hypot(rider.bx - rider.pbx, rider.by - rider.pby) * 9) : 0;
     document.getElementById('hudStats').textContent = `${spd} km/h · 선 ${segments.length}개`;
   }
 
