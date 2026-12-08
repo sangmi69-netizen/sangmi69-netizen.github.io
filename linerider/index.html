@@ -647,7 +647,7 @@
     <div style="font-size:13.5px;line-height:1.65;display:flex;flex-direction:column;gap:12px;">
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">1. 길 그리기 &amp; 달리기</div>
-        <div>• 아래 도구에서 <b>✏️ 자유선</b>이나 <b>📏 직선</b>을 골라 트랙을 그린 뒤 <b>▶ 달리기</b>를 누르세요. 그리다가 <b>화면 가장자리(오른쪽 등)</b>로 가져가면 화면이 자동으로 따라 이동해 선을 길게 이어 그릴 수 있어요.<br>• 아래 <b>⏱️ 재생바</b>를 끌어 원하는 시간으로 바로 이동해 중간부터 재생하거나 수정할 수 있어요.<br>• <b>🖐️ 이동</b>으로 화면을 옮기고, 두 손가락(또는 마우스 휠)으로 확대·축소하며 <b>🎯 전체보기</b>로 한눈에 맞출 수 있어요.<br>• <b>🐢 저속</b>을 켜면 1/2 속도(0.5배속)로 천천히 재생(음악 속도도 함께 느려짐)되고, <b>👻 어니언</b>을 함께 켜면 지나온 잔상과 앞으로의 궤적이 반투명하게 보여 정밀하게 선을 그릴 수 있어요.<br>• <b>🚩 출발점</b>으로 시작 위치를 옮기며, 라이더가 2명 이상일 때는 아래에 뜨는 <b>🚩1 · 🚩2 ...</b> 번호로 각자 다른 출발점을 지정할 수 있어요.</div>
+        <div>• 아래 도구에서 <b>✏️ 자유선</b>이나 <b>📏 직선</b>을 골라 트랙을 그린 뒤 <b>▶ 달리기</b>를 누르세요. (선은 <b>왼쪽→오른쪽</b>으로 그리면 위쪽이 바닥이 되고, <b>반시계 방향</b>으로 원을 그리면 바깥 벽을 통과해 한 바퀴 루프를 돌 수 있어요!)<br>• 그리다가 <b>화면 가장자리(오른쪽 등)</b>로 가져가면 화면이 자동으로 따라 이동해 선을 길게 이어 그릴 수 있어요.<br>• 아래 <b>⏱️ 재생바</b>를 끌어 원하는 시간으로 바로 이동해 중간부터 재생하거나 수정할 수 있어요.<br>• <b>🖐️ 이동</b>으로 화면을 옮기고, 두 손가락(또는 마우스 휠)으로 확대·축소하며 <b>🎯 전체보기</b>로 한눈에 맞출 수 있어요.<br>• <b>🐢 저속</b>을 켜면 1/2 속도(0.5배속)로 천천히 재생(음악 속도도 함께 느려짐)되고, <b>👻 어니언</b>을 함께 켜면 지나온 잔상과 앞으로의 궤적이 반투명하게 보여 정밀하게 선을 그릴 수 있어요.<br>• <b>🚩 출발점</b>으로 시작 위치를 옮기며, 라이더가 2명 이상일 때는 아래에 뜨는 <b>🚩1 · 🚩2 ...</b> 번호로 각자 다른 출발점을 지정할 수 있어요.</div>
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">2. 5가지 색상별 레일 효과</div>
@@ -1430,19 +1430,25 @@
     const radius = 5.5;
 
     if (dist < radius && dist > 0.0001) {
-      const nx = dx / dist;
-      const ny = dy / dist;
+      const len = Math.sqrt(lenSq);
+      // 단방향 충돌(원본 라인라이더 방식): 그리는 방향(x1->x2)의 위쪽(왼쪽) 법선만 충돌
+      // 반시계 방향 루프 진입 시 바깥쪽 벽을 통과해 안쪽으로 회전할 수 있음
+      const nx = sy / len;
+      const ny = -sx / len;
+      const side = dx * nx + dy * ny;
+      if (side < -radius * 0.65) return;
+
       const vx = rider[px] - rider[ppx];
       const vy = rider[py] - rider[ppy];
       const vn = vx * nx + vy * ny;
+      if (vn >= 0) return;
 
       // Push out
       rider[px] = cx + nx * radius;
       rider[py] = cy + ny * radius;
 
-      if (vn < 0) {
+      {
         // Tangent along line
-        const len = Math.sqrt(lenSq);
         let tx = sx / len;
         let ty = sy / len;
         if (tx * vx + ty * vy < 0) { tx = -tx; ty = -ty; }
@@ -1483,12 +1489,15 @@
   // body back onto the track tangent each step. Airborne frames keep their attitude.
   function surfaceTangentUnderRider() {
     const mx = (rider.ax + rider.bx) / 2, my = (rider.ay + rider.by) / 2;
+    const rdx = rider.bx - rider.ax, rdy = rider.by - rider.ay;
     let best = null, bestD = Infinity;
     for (const seg of segments) {
       if (seg.type === 'deco') continue;
       const sx = seg.x2 - seg.x1, sy = seg.y2 - seg.y1;
       const lenSq = sx * sx + sy * sy;
       if (lenSq < 1) continue;
+      // 라이더가 바라보는 쪽(앞면)을 향한 선만 접지로 인식 (루프 교차 벽 무시)
+      if (sx * rdx + sy * rdy < 0) continue;
       let t = ((mx - seg.x1) * sx + (my - seg.y1) * sy) / lenSq;
       t = Math.max(0, Math.min(1, t));
       const d = Math.hypot(mx - (seg.x1 + sx * t), my - (seg.y1 + sy * t));
