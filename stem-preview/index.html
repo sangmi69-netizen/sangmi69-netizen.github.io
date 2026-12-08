@@ -9,6 +9,7 @@
 :root{
   --bg:#f3efe6; --panel:#fffdf8; --panel2:#faf6ec; --ink:#1d2027; --mute:#6d6a63; --line:#e2dbcb;
   --amber:#d98a12; --red:#d2452f; --green:#2c8a5a;
+  --send-a:#e0503a; --send-b:#c9402b; --send-ink:#fff;
   --vocals:#d2452f; --drums:#d98a12; --bass:#2f8f83; --other:#6b5bd6;
   --shadow:0 10px 30px rgba(60,45,20,.10);
   --meter-off:#e6dfd0;
@@ -17,6 +18,7 @@
   :root{
     --bg:#0e1015; --panel:#171a22; --panel2:#1d212b; --ink:#eceae4; --mute:#9a968e; --line:#2a2f3a;
     --amber:#e8a33a; --red:#ff6a52; --green:#5cc08a;
+    --send-a:#d94a33; --send-b:#bd3a24; --send-ink:#fff;
     --vocals:#ff6a52; --drums:#e8a33a; --bass:#4fc3b3; --other:#9b8cff;
     --shadow:0 12px 34px rgba(0,0,0,.45);
     --meter-off:#242935;
@@ -30,12 +32,13 @@ body{
     var(--bg);
   color:var(--ink);
   font:16px/1.55 Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif;
+  word-break:keep-all;
   padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
 }
 .wrap{max-width:560px;margin:0 auto}
 h1{
-  font-family:"Black Han Sans", Pretendard, sans-serif;
-  font-size:clamp(26px,7.4vw,34px);line-height:1.1;margin:2px 0 6px;letter-spacing:-.5px;
+  font-size:clamp(27px,7.6vw,35px);line-height:1.1;margin:2px 0 6px;
+  font-weight:900;letter-spacing:-1.4px;
 }
 h1 .dot{color:var(--red)}
 .sub{color:var(--mute);font-size:14px;margin:0 0 16px}
@@ -57,12 +60,14 @@ input::placeholder{color:color-mix(in srgb,var(--mute) 75%, transparent)}
 }
 .chip[hidden]{display:none}
 .chip.bad{background:color-mix(in srgb,var(--red) 14%, transparent);color:var(--red)}
-.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+@media (min-width:520px){.presets{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .preset{
   font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:var(--panel2);
   border:1.5px solid var(--line);border-radius:999px;padding:9px 13px;min-height:42px;cursor:pointer;
 }
 .preset:active{transform:scale(.97)}
+.preset{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .preset.on{background:color-mix(in srgb,var(--amber) 18%, transparent);border-color:var(--amber)}
 .stems{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 6px}
 .ch{
@@ -77,13 +82,13 @@ input::placeholder{color:color-mix(in srgb,var(--mute) 75%, transparent)}
 .ch .ring i{width:10px;height:10px;border-radius:50%;background:transparent;transition:background .15s}
 .ch .nm{font-size:13px;font-weight:700;letter-spacing:-.2px}
 .ch .eq{display:flex;gap:2px;align-items:flex-end;height:12px}
-.ch .eq i{width:3px;height:4px;border-radius:2px;background:var(--meter-off)}
+.ch .eq i{width:4px;height:5px;border-radius:2px;background:var(--meter-off)}
 .ch[aria-checked=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 13%, var(--panel2))}
 .ch[aria-checked=true] .ring i{background:var(--c)}
 .ch[aria-checked=true] .eq i{background:var(--c);animation:eq .9s ease-in-out infinite}
 .ch[aria-checked=true] .eq i:nth-child(2){animation-delay:.18s}
 .ch[aria-checked=true] .eq i:nth-child(3){animation-delay:.36s}
-@keyframes eq{0%,100%{height:4px}50%{height:12px}}
+@keyframes eq{0%,100%{height:5px}50%{height:13px}}
 .c-vocals{--c:var(--vocals)} .c-drums{--c:var(--drums)} .c-bass{--c:var(--bass)} .c-other{--c:var(--other)}
 .hint{color:var(--mute);font-size:13px;margin:8px 0 0}
 .err{color:var(--red);font-size:14px;margin:10px 0 0;font-weight:700}
@@ -91,9 +96,9 @@ input::placeholder{color:color-mix(in srgb,var(--mute) 75%, transparent)}
 .send{
   display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
   margin:14px 0 0;padding:16px;border-radius:14px;border:0;cursor:pointer;
-  font:inherit;font-size:17px;font-weight:800;color:#fff;
-  background:linear-gradient(180deg, color-mix(in srgb,var(--red) 88%, #fff), var(--red));
-  box-shadow:0 8px 20px color-mix(in srgb,var(--red) 34%, transparent);
+  font:inherit;font-size:17px;font-weight:800;color:var(--send-ink);
+  background:linear-gradient(180deg, var(--send-a), var(--send-b));
+  box-shadow:0 8px 20px color-mix(in srgb,var(--send-b) 34%, transparent);
   text-decoration:none;
 }
 .send:active{transform:translateY(1px)}
@@ -119,11 +124,12 @@ input::placeholder{color:color-mix(in srgb,var(--mute) 75%, transparent)}
 .hist .st.done{background:color-mix(in srgb,var(--green) 16%, transparent);color:var(--green)}
 .hist .st.hold{background:var(--panel2);color:var(--mute)}
 .empty{color:var(--mute);font-size:14px;margin:4px 0 0}
-.foot{color:var(--mute);font-size:12px;text-align:center;margin-top:6px}
+.foot{grid-column:1 / -1;color:var(--mute);font-size:12px;text-align:center;margin-top:6px}
 @media (min-width:860px){
   .wrap{max-width:980px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
   .wrap > .col{min-width:0}
   .head{grid-column:1 / -1}
+  .hist{min-height:210px}
 }
 </style>
 </head>
@@ -181,21 +187,22 @@ input::placeholder{color:color-mix(in srgb,var(--mute) 75%, transparent)}
       <p class="err" id="err2" hidden>유튜브 링크를 먼저 넣어 주세요.</p>
     </section>
 
+  </div>
+
+  <div class="col">
     <section class="card">
       <p class="label">이렇게 동작해요</p>
       <ol class="steps">
         <li><b>1</b><span>링크를 붙여넣고 파트를 고른 뒤 요청을 보내요.</span></li>
         <li><b>2</b><span>제가 원곡을 받아 AI로 분리해요 — 보통 10~30분 걸려요.</span></li>
-        <li><b>3</b><span>완성된 MP3가 채팅으로 도착하고, 아래 목록이 「완료」로 바뀌어요.</span></li>
+        <li><b>3</b><span>완성된 MP3가 채팅으로 도착하고, 목록이 「완료」로 바뀌어요.</span></li>
       </ol>
     </section>
-  </div>
 
-  <div class="col">
     <section class="card">
       <p class="label">지난 요청</p>
       <ul class="hist" id="hist"></ul>
-      <p class="empty" id="empty">아직 요청한 곡이 없어요.</p>
+      <p class="empty" id="empty">아직 요청한 곡이 없어요. 위에서 첫 곡을 요청해 보세요.</p>
     </section>
   </div>
 
@@ -247,6 +254,7 @@ input::placeholder{color:color-mix(in srgb,var(--mute) 75%, transparent)}
       const want = PRESETS[b.dataset.preset] || [];
       const on = want.length === chosen.length && want.every(s=>chosen.includes(s));
       b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
 
@@ -313,19 +321,24 @@ input::placeholder{color:color-mix(in srgb,var(--mute) 75%, transparent)}
     const id = ytId(linkEl.value);
     if(!id){
       e.preventDefault();
-      err2.hidden = false;
-      err.hidden = !linkEl.value.trim();
-      if(linkEl.value.trim()) err.textContent = '주소에서 영상 번호를 찾지 못했어요. youtu.be/… 형태로 다시 넣어 주세요.';
+      err2.hidden = true;
+      err.hidden = false;
+      err.textContent = linkEl.value.trim()
+        ? '주소에서 영상 번호를 찾지 못했어요. youtu.be/… 형태로 다시 넣어 주세요.'
+        : '유튜브 링크를 먼저 넣어 주세요.';
       linkEl.focus();
+      window.scrollTo({top:0, behavior:'smooth'});
       return;
     }
     if(!chosen.length){
       e.preventDefault();
       err2.hidden = false;
       err2.textContent = '분리할 파트를 하나 이상 골라 주세요.';
+      document.querySelector('.stems').scrollIntoView({behavior:'smooth', block:'center'});
       return;
     }
     err2.hidden = true;
+    err.hidden = true;
     const at = Date.now();
     const req = {
       id: id,
