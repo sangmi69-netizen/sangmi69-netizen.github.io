@@ -751,6 +751,16 @@
       <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">👥 동시 출발 라이더 수</div>
       <div id="riderCountBar" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
     </div>
+    <div style="margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-sub);">
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">🎬 스토리 중간 변신 (시간별 캐릭터 예약)</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <input id="inpCueSec" type="number" step="0.5" min="0.5" value="3.0" style="width:68px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:var(--surface);">
+        <span style="font-size:12px;color:var(--muted);">초에</span>
+        <select id="selCueRider" style="flex:1;min-width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:var(--surface);"></select>
+        <button class="pill-btn primary" id="btnAddRiderCue">+ 추가</button>
+      </div>
+      <div id="riderCueList" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
     <div id="riderList"></div>
   </div>
 </div>
@@ -1021,6 +1031,25 @@
     if (clearBtn) clearBtn.style.display = bgImageDataUrl ? 'inline-flex' : 'none';
   }
   if (bgImageDataUrl) setBgImageDataUrl(bgImageDataUrl);
+  let riderCues = [];
+  try {
+    const savedCues = JSON.parse(localStorage.getItem('lr_rider_cues') || '[]');
+    if (Array.isArray(savedCues)) riderCues = savedCues.filter(c => c && Number(c.t) > 0 && c.r);
+  } catch (_) {}
+  function saveRiderCues() {
+    riderCues.sort((a, b) => a.t - b.t);
+    localStorage.setItem('lr_rider_cues', JSON.stringify(riderCues));
+  }
+  function getActiveRiderAtFrame(frameIdx) {
+    if (!riderCues.length) return currentRider;
+    const sec = (frameIdx || 0) * 0.025;
+    let active = currentRider;
+    for (const c of riderCues) {
+      if (sec + 1e-6 >= c.t) active = c.r;
+      else break;
+    }
+    return active;
+  }
   let onionPast = [];
   let maxSpeed = 0;
   let notesHit = 0;
@@ -2048,8 +2077,9 @@
     const speedLean = Math.min(1, Math.max(0, (spdNow - 0.8) / 1.4)) * (4 * Math.PI / 180);
     const angle = Math.atan2(dy, dx) + speedLean;
     const midX = (ax + bx) / 2, midY = (ay + by) / 2;
+    const activeRider = getActiveRiderAtFrame(currentFrameIdx);
 
-    if (currentRider === 'custom' && customRiderImg && customRiderImg.complete && customRiderImg.naturalWidth > 0) {
+    if (activeRider === 'custom' && customRiderImg && customRiderImg.complete && customRiderImg.naturalWidth > 0) {
       ctx.save();
       ctx.translate(midX, midY);
       ctx.rotate(angle);
@@ -2058,7 +2088,7 @@
       return;
     }
 
-    if (currentRider === 'soccer') {
+    if (activeRider === 'soccer') {
       const r = 14;
       const cx = midX - uy * (r - 4);
       const cy = midY + ux * (r - 4);
@@ -2109,7 +2139,7 @@
       return;
     }
 
-    if (currentRider === 'car') {
+    if (activeRider === 'car') {
       // Sports Car
       ctx.save();
       ctx.translate(midX, midY);
@@ -2187,7 +2217,7 @@
       return;
     }
 
-    if (currentRider === 'bike') {
+    if (activeRider === 'bike') {
       // Line BMX (Red jersey & helmet, black pants, white shoes, knobby tires & silver fork)
       const curSpd = Math.hypot(rider.bx - rider.pbx, rider.by - rider.pby);
       const lean = Math.min(1, curSpd / 8);
@@ -2384,7 +2414,7 @@
       return;
     }
 
-    if (currentRider === 'poodle') {
+    if (activeRider === 'poodle') {
       // Cute Poodle on mini skateboard
       ctx.save();
       ctx.translate(midX, midY);
@@ -2996,7 +3026,8 @@
       t: title || '나의 라인 라이더',
       r: currentRider,
       rc: riderCount,
-      cr: (currentRider === 'custom' && customRiderDataUrl) ? customRiderDataUrl : '',
+      rcues: riderCues.map(c => [c.t, c.r]),
+      cr: (currentRider === 'custom' || riderCues.some(c => c.r === 'custom')) && customRiderDataUrl ? customRiderDataUrl : '',
       bg: canvasBg || '',
       bgi: bgImageDataUrl || '',
       bga: bgImageDataUrl ? bgImageAlpha : 0.5,
@@ -3060,6 +3091,10 @@
     snapshot();
     if (data.cr) {
       setCustomRiderDataUrl(data.cr);
+    }
+    if (Array.isArray(data.rcues)) {
+      riderCues = data.rcues.map(x => ({ t: Number(x[0]), r: String(x[1]) })).filter(c => c.t > 0 && c.r);
+      saveRiderCues();
     }
     if (data.r && RIDER_STYLES.some(x => x.id === data.r)) {
       currentRider = data.r;
@@ -3341,8 +3376,48 @@
       });
     });
   }
+  function renderRiderCues() {
+    const sel = document.getElementById('selCueRider');
+    const listEl = document.getElementById('riderCueList');
+    if (sel && !sel.options.length) {
+      sel.innerHTML = RIDER_STYLES.map(r => `<option value="${r.id}">${r.icon} ${r.name}</option>`).join('');
+    }
+    if (!listEl) return;
+    if (!riderCues.length) {
+      listEl.innerHTML = `<div style="font-size:11.5px;color:var(--muted);">예약된 변신이 없어요. 위에서 시간과 캐릭터를 추가해 보세요!</div>`;
+      return;
+    }
+    listEl.innerHTML = riderCues.map((c, idx) => {
+      const info = RIDER_STYLES.find(x => x.id === c.r) || RIDER_STYLES[0];
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:12px;">
+        <span><b>${c.t.toFixed(1)}초</b> → ${info.icon} ${info.name}</span>
+        <button class="pill-btn" data-del-cue="${idx}" style="padding:2px 7px;font-size:11px;">삭제</button>
+      </div>`;
+    }).join('');
+    listEl.querySelectorAll('[data-del-cue]').forEach(b => {
+      b.addEventListener('click', () => {
+        riderCues.splice(Number(b.dataset.delCue), 1);
+        saveRiderCues();
+        renderRiderCues();
+      });
+    });
+  }
+  document.getElementById('btnAddRiderCue')?.addEventListener('click', () => {
+    const t = Math.max(0.5, Number(document.getElementById('inpCueSec').value) || 0);
+    const r = document.getElementById('selCueRider').value;
+    if (!r) return;
+    const existing = riderCues.findIndex(c => Math.abs(c.t - t) < 0.05);
+    if (existing !== -1) riderCues[existing].r = r;
+    else riderCues.push({ t, r });
+    saveRiderCues();
+    renderRiderCues();
+    const info = RIDER_STYLES.find(x => x.id === r) || RIDER_STYLES[0];
+    toast(`🎬 ${t.toFixed(1)}초에 ${info.icon} ${info.name}로 변신 예약!`);
+  });
+
   function renderRiderList() {
     renderRiderCountBar();
+    renderRiderCues();
     riderListEl.innerHTML = RIDER_STYLES.map(r => `
       <div class="list-item" style="${r.id === currentRider ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
         <div class="list-item-info">
