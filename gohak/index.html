@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고입 성적 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 정확한 행정 도구, 숫자가 주인공
+   IDEA: 학교생활기록부 성적 일람표 한 장
+   PICTURE: 큰 총점 + 교과 80 / 출결 20 막대, 입력 옆에 실시간
+   COLOUR and TYPE: 흰 종이, 먹색, 교육청 파랑 보조, 직인 빨강 강조 / Gothic A1 + Noto Sans KR
+   LAYOUT: 왼쪽 입력표, 오른쪽 고정 결과지, 모바일은 결과→입력 + 하단 총점 바 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101216);--ink:light-dark(#142233,#f1f4f8);--mute:light-dark(#3f4c5c,#b8c1cc);
+--line:light-dark(#cfdbe6,#33404d);--soft:light-dark(#f2f8fb,#1b2530);
+--blue:light-dark(#1a6fd6,#7cb6ff);--teal:light-dark(#1597a8,#5fd0dc);--pink:light-dark(#e0507e,#ff8fb0);
+--red:light-dark(#d1362a,#ff6a5c);--card:light-dark(#ffffff,#15181d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("bg.jpg") center/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:light-dark(rgba(255,255,255,.12),rgba(8,12,18,.62))}
+body{background:#7fb0c2}
+section.box,.sheet,.hd,.rules-in{background:light-dark(rgba(255,255,255,.93),rgba(21,24,29,.92))!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(20,50,70,.18)}
+.hd{border-radius:16px;padding:20px 22px;border:1px solid var(--line)}
+.rules-in{border-radius:16px;padding:6px 22px 14px;border:1px solid var(--line)}
+h1,h2,.big{font-family:"Gothic A1","Noto Sans KR",sans-serif}
+header{padding:28px max(5vw,16px) 8px;max-width:1240px;margin:auto}
+h1{display:inline-block;max-width:100%;font-size:clamp(19px,5.6vw,40px);line-height:1.2;margin:0 0 12px;font-weight:800;white-space:nowrap;word-break:keep-all;color:var(--blue);border:3px solid var(--blue);background:light-dark(#eef4fd,#14203a);border-radius:10px;padding:.35em .7em}
+h1 .by{display:block;text-align:right;font:500 13px/1.4 "Noto Sans KR",sans-serif;color:var(--mute);margin-top:4px}
+.who{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:1px 10px;margin-right:6px;font-size:14px}
+.sub{color:var(--mute);margin:0;max-width:none;word-break:keep-all}
+.tabs{display:flex;gap:6px;margin:20px 0 0;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;padding:10px 18px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:18px max(5vw,16px) 90px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{display:none}.panel.on{display:contents}
+.inputs{display:grid;gap:22px}
+section.box{border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;background:var(--card)}
+h2{font-size:20px;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+h2 small{font:500 14px "Noto Sans KR";color:var(--mute)}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:center;padding:6px 4px;border-bottom:1px solid var(--line);line-height:1.3}
+td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+th .sm{font-size:12px;color:var(--blue);font-weight:700;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;font-weight:700;white-space:nowrap}
+td.out{font-weight:700;text-align:right;white-space:nowrap}
+input[type=number],input[type=text]{width:100%;max-width:92px;font:16px "Noto Sans KR";padding:9px 8px;min-height:44px;border:1.5px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);text-align:right}
+input[type=text]{text-align:left;max-width:none}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input.bad{border-color:var(--red);background:light-dark(#fff1ef,#2a1613)}
+tfoot td{border-bottom:0;font-weight:700}
+.opt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:12px;border-radius:10px;background:var(--soft)}
+.opt label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue)}
+select{font:16px "Noto Sans KR";min-height:44px;padding:6px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.err{color:var(--red);font-size:14px;margin:8px 0 0;min-height:0}
+.sheet{position:sticky;top:16px;border:2px solid var(--ink);border-radius:16px;padding:22px;background:var(--card)}
+.sheet .lab{font-size:14px;color:var(--mute);font-weight:500}
+.big{font-size:clamp(56px,8vw,88px);font-weight:800;line-height:1;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.big span{font-size:.32em;color:var(--mute);font-weight:700;letter-spacing:0}
+.seal{display:inline-block;border:2px solid var(--red);color:var(--red);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700;transform:rotate(-3deg);margin-top:6px}
+.meter{margin-top:18px}
+.mrow{display:flex;justify-content:space-between;font-weight:700;font-variant-numeric:tabular-nums}
+.mrow b{font-family:"Gothic A1";font-size:22px}
+.bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .35s}
+.bar.att i{background:var(--red)}
+.work{margin-top:20px;border-top:1px dashed var(--line);padding-top:14px;font-size:14px;color:var(--mute)}
+.work p{margin:0 0 8px}.work code{font:500 14px "Noto Sans KR";color:var(--ink);background:var(--soft);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rules{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 60px;color:var(--mute);font-size:15px}
+.rules h2{color:var(--ink);font-size:18px;margin-top:8px}
+.rules ul{padding-left:1.2em;margin:6px 0 16px}.rules li{margin:3px 0}
+.dock{display:none}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.sheet{position:static;order:-1}
+.dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);font-weight:700}
+.dock b{font-family:"Gothic A1";font-size:22px}}
+@media(max-width:600px){table{font-size:13px}th{font-size:12px}input[type=number]{padding:9px 5px}section.box{padding:14px 10px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+/* 밝고 산뜻한 색 + 가독성 보강 */
+body::after{background:light-dark(rgba(255,255,255,.22),rgba(8,12,18,.62))}
+section.box,.sheet,.hd,.rules-in{background:light-dark(rgba(255,255,255,.97),rgba(21,26,32,.95))!important}
+section.box{border-top:5px solid var(--teal)}
+h2{color:var(--ink);font-size:21px}
+th{color:var(--ink);font-weight:700;font-size:13.5px;background:light-dark(#eaf5f8,#1d2a35)}
+thead th:first-child{border-top-left-radius:8px}thead th:last-child{border-top-right-radius:8px}
+td:first-child{color:var(--ink)}
+input[type=number],input[type=text]{background:#fff;color:#142233;border-color:light-dark(#b9cbd9,#4a5a6a);font-weight:700;font-size:17px}
+input[type=number]:focus,input[type=text]:focus{border-color:var(--blue);box-shadow:0 0 0 3px light-dark(#cfe3ff,#20406a);outline:none}
+.tab{background:light-dark(#fff,#1b2530);border-color:light-dark(#b9cbd9,#4a5a6a)}
+.tab[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sheet{border:3px solid var(--blue);background-image:linear-gradient(180deg,light-dark(#e8f3ff,#162638) 0,transparent 160px)!important}
+.big{color:var(--blue)}
+.seal{border-color:var(--pink);color:var(--pink);background:light-dark(#fff0f5,#331a26)}
+.bar{height:16px;border-radius:8px;border:0;background:light-dark(#e6eef4,#25313d)}
+.bar i{border-radius:8px;background:linear-gradient(90deg,var(--teal),var(--blue))}
+.bar.att i{background:linear-gradient(90deg,#ffb36b,var(--pink))}
+#gOut{color:var(--blue)}#aOut{color:var(--pink)}
+.work{color:var(--mute);font-size:15px}
+.work code{background:light-dark(#eaf3ff,#1d2c40);color:var(--ink);font-weight:700}
+.btn{background:#fff;color:#142233;border-color:light-dark(#b9cbd9,#4a5a6a)}
+.btn.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+.opt{background:light-dark(#f0f8fa,#1b2530)}
+.rules{color:var(--mute)}
+.dock{background:var(--blue)!important;color:#fff!important}
+.subs{background:light-dark(#f0f8fa,#1b2530);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px;line-height:1.5}
+.subs p{margin:2px 0}.subs b{display:inline-block;background:var(--teal);color:#fff;border-radius:6px;padding:0 7px;margin-right:6px;font-size:13px}
+.subs u{text-decoration:none;color:var(--pink);font-weight:700}.subs em{font-style:normal;color:var(--mute)}.subs .note{font-size:12.5px;color:var(--mute)}
+[hidden]{display:none!important}
+.rules summary{cursor:pointer;list-style:none;padding:8px 0}.rules summary::-webkit-details-marker{display:none}
+.rules summary h2{margin:0}.rules details[open] summary small{display:none}
+/* 세로 간격 압축 (모바일) */
+@media(max-width:860px){
+ header{padding:10px 10px 0}.hd{padding:12px 12px}
+ h1{margin:0 0 6px;padding:.25em .55em}.sub{font-size:14px;line-height:1.45}
+ .tabs{margin-top:10px}.tab{padding:6px 14px;min-height:40px;font-size:14px}
+ main{padding:10px 10px 12px;gap:12px}.inputs{gap:12px}
+ .sheet{padding:14px 16px}.big{font-size:52px;margin:2px 0 0}.seal{margin-top:2px}
+ .meter{margin-top:10px}.mrow b{font-size:19px}.bar{height:12px;margin-top:4px}
+ .work{margin-top:10px;padding-top:8px;font-size:13.5px}.work p{margin:0 0 4px}
+ .btns{margin-top:10px}.btn{min-height:40px;padding:6px 12px;font-size:14px}
+ section.box{padding:12px 10px 8px}h2{font-size:18px}.hint{font-size:13px;margin:0 0 8px;line-height:1.45}
+ td,th{padding:3px 3px}input[type=number],input[type=text]{min-height:38px;padding:6px 6px;font-size:16px}
+ .opt{margin-top:8px;padding:6px 10px}.opt label{min-height:38px}
+ .rules{padding:0 10px 70px;font-size:14px}.rules-in{padding:4px 14px 8px}.rules ul{margin:4px 0 8px}
+ .dock{padding:8px 16px calc(8px + env(safe-area-inset-bottom))}.dock b{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header><div class="hd">
+  <h1>고입전형 중학교 성적 계산기<span class="by">음악교사 이상미</span></h1>
+  <p class="sub"><b class="who">2026학년도 입학생용</b> 교육과정(학기별 10과목) 기준. 계산 방식은 2027학년도 서울특별시 「고입전형을 위한 중학교 성적 산출 지침」 기준. 교과 80점 + 출결 20점 = 100점. 입력하는 대로 바로 계산됩니다.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-school" aria-selected="true">중학교 재학·졸업생</button>
+    <button class="tab" role="tab" id="t-ged" aria-selected="false">중졸 검정고시 합격자</button>
+  </div>
+</div></header>
+
+<main>
+<div class="panel on" id="p-school">
+ <div class="inputs">
+  <section class="box">
+   <h2>교과 점수 <small>최고 80점 · 2, 3학년</small></h2>
+   <p class="hint"><b style="color:var(--blue)">이수 과목수는 교육과정에 맞춰 학기별 10과목씩 미리 넣어 두었습니다.</b> 학기별로 성적이 나온 과목 수를 넣으세요. 이수 여부 ‘P’ 과목은 빼고 셉니다. 최하위 성취도는 5단계 과목의 E, 3단계 과목(체육·음악·미술)의 C입니다.</p>
+   <div class="subs">
+    <p><b>2학년</b> 국어 · 역사 · 도덕 · 수학 · 과학 · 기·가 · <u>체육</u> · <u>미술</u> · 영어 · 한문 <em>(10과목)</em></p>
+    <p><b>3학년</b> 국어 · 사회 · 역사 · 수학 · 과학 · 기·가 · <u>체육</u> · <u>음악</u> · 영어 · 생활중국어 <em>(10과목)</em></p>
+    <p class="note">밑줄 과목은 3단계(A·B·C) 평가 과목입니다.</p>
+   </div>
+   <table>
+    <thead><tr><th>학기</th><th>이수 과목수<br>(P 제외)</th><th>5단계 중<br>E 과목수</th><th>3단계 중<br>C 과목수<br><span class="sm">(체육·음악·미술)</span></th></tr></thead>
+    <tbody id="gradeRows"></tbody>
+    <tfoot><tr><td>합계</td><td id="sumT">0</td><td colspan="2" id="sumL">0</td></tr></tfoot>
+   </table>
+   <p class="err" id="gErr"></p>
+  </section>
+
+  <section class="box">
+   <h2>출결 점수 <small>최고 20점 · 전 학년</small></h2>
+   <p class="hint">‘미인정’만 넣으세요. 질병·기타·출석인정 사유는 계산에 넣지 않습니다. 학년별 지각·조퇴·결과를 합쳐 3회마다 결석 1일 (2회 이하는 버림).</p>
+   <table>
+    <thead><tr><th>학년</th><th>미인정<br>결석(일)</th><th>미인정<br>지각</th><th>미인정<br>조퇴</th><th>미인정<br>결과</th><th>환산<br>결석일</th></tr></thead>
+    <tbody id="attRows"></tbody>
+    <tfoot><tr><td>합계</td><td colspan="4"></td><td class="out" id="sumA">0일</td></tr></tfoot>
+   </table>
+   <div class="opt">
+    <label><input type="checkbox" id="early"> 조기진급·조기졸업(예정)자</label>
+    <label id="yWrap" hidden>실제 이수 학년수
+     <select id="yrs"><option value="2">2개 학년</option><option value="1">1개 학년</option></select></label>
+   </div>
+   <p class="hint" style="margin-top:10px">졸업예정자의 3학년 결석일수는 그해 성적 산출 기준일까지 셉니다.</p>
+  </section>
+ </div>
+
+ <aside class="sheet" aria-live="polite">
+  <div class="lab">고입전형 총점</div>
+  <div class="big" id="total">0<span> / 100</span></div>
+  <div class="seal" id="seal">입력 대기</div>
+  <div class="meter"><div class="mrow"><span>교과 점수</span><b id="gOut">0.000</b></div><div class="bar"><i id="gBar"></i></div></div>
+  <div class="meter"><div class="mrow"><span>출결 점수</span><b id="aOut">20.000</b></div><div class="bar att"><i id="aBar"></i></div></div>
+  <div class="work" id="work"></div>
+  <div class="btns">
+   <button class="btn pri" id="copy">결과 복사</button>
+   <button class="btn" id="sample">예시 값 넣기</button>
+   <button class="btn" id="reset">모두 지우기</button>
+  </div>
+ </aside>
+</div>
+
+<div class="panel" id="p-ged">
+ <div class="inputs">
+  <section class="box">
+   <h2>검정고시 과목별 점수 <small>성적증명서 기준</small></h2>
+   <p class="hint">응시한 과목의 점수를 넣으세요. 비워 둔 줄은 응시 과목에서 빠집니다. 과목명은 바꿀 수 있습니다.</p>
+   <table>
+    <thead><tr><th>과목</th><th>점수</th><th>60점 미만</th></tr></thead>
+    <tbody id="gedRows"></tbody>
+    <tfoot><tr><td>합계</td><td id="gedT">응시 0</td><td id="gedL">0</td></tr></tfoot>
+   </table>
+   <div class="btns"><button class="btn" id="addSub">과목 추가</button></div>
+  </section>
+ </div>
+ <aside class="sheet" aria-live="polite">
+  <div class="lab">중학교 성적 환산 점수</div>
+  <div class="big" id="gedOut">0<span> / 100</span></div>
+  <div class="seal" id="gedSeal">입력 대기</div>
+  <div class="meter"><div class="bar"><i id="gedBar"></i></div></div>
+  <div class="work" id="gedWork"></div>
+  <div class="btns"><button class="btn pri" id="gedCopy">결과 복사</button><button class="btn" id="gedReset">모두 지우기</button></div>
+ </aside>
+</div>
+</main>
+
+<div class="dock" id="dock"><span>총점</span><b id="dockVal">0 / 100</b></div>
+
+<div class="rules"><details class="rules-in">
+ <summary><h2>계산에 쓰인 규칙 <small>눌러서 보기</small></h2></summary>
+ <ul>
+  <li>교과 점수 = (1 − 최하위 성취도 과목수 ÷ 총 이수 과목수) × 80, 소수점 넷째 자리에서 반올림해 셋째 자리까지. 이수 과목이 없으면 0점.</li>
+  <li>출결 점수 = 20 − (결석일수 × 0.2). 결석일수는 전 학년 미인정 결석의 합이고, 100일 이상이면 100일로 봅니다.</li>
+  <li>조기진급·조기졸업(예정)자: 조정 결석일수 = 실제 결석일수 × 3 ÷ 실제 이수 학년수, 소수점 첫째 자리에서 반올림해 정수로.</li>
+  <li>검정고시: 환산 점수 = (1 − 60점 미만 과목수 ÷ 총 응시 과목수) × 100, 소수점 셋째 자리까지.</li>
+  <li>동점자 우선순위: ① 교과 점수가 높은 자 ② 시행령 제43조 교과 순서(국어, 도덕, 사회, 수학, 과학, 기술·가정, 체육, 음악, 미술, 외국어(영어) 등)대로 성취등급이 높은 자 ③ 그래도 같으면 모두 합격.</li>
+  <li>이 지침은 특성화고 일반전형과 교육감 선발 후기고 신입생 선발용입니다. 그 밖의 학교장 선발 학교는 자체 요강을 따릅니다. 최종 점수는 학교에서 일괄 산출한 성적 일람표가 기준입니다.</li>
+ </ul>
+</details></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SEM=['2학년 1학기','2학년 2학기','3학년 1학기','3학년 2학기'];
+const YR=['1학년','2학년','3학년'];
+const DEF_SUB=['국어','수학','영어','사회','과학','선택 과목'];
+const KEY='goip-calc-2027-v2';
+const CUR=['10','10','10','10']; // 교육과정 기준 학기별 이수 과목수
+const num=v=>{const n=Number(v);return v===''||v==null||!Number.isFinite(n)?0:n};
+const okInt=v=>v===''||(/^\d+$/.test(String(v)));
+const f3=x=>(x/1000).toFixed(3);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let st={g:SEM.map((_,i)=>[CUR[i],'','']),a:YR.map(()=>['','','','']),early:false,y:'2',ged:DEF_SUB.map(n=>[n,'']),tab:'school'};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.g&&s.a&&s.ged)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+function build(){
+ $('gradeRows').innerHTML=SEM.map((s,i)=>`<tr><td>${s}</td>${[0,1,2].map(j=>`<td><input type="number" inputmode="numeric" min="0" step="1" id="g${i}${j}" data-g="${i},${j}" value="${esc(st.g[i][j])}" aria-label="${s} ${['이수 과목수','E 과목수','C 과목수'][j]}"></td>`).join('')}</tr>`).join('');
+ $('attRows').innerHTML=YR.map((y,i)=>`<tr><td>${y}</td>${[0,1,2,3].map(j=>`<td><input type="number" inputmode="numeric" min="0" step="1" id="a${i}${j}" data-a="${i},${j}" value="${esc(st.a[i][j])}" aria-label="${y} ${['결석','지각','조퇴','결과'][j]}"></td>`).join('')}<td class="out" id="ar${i}">0일</td></tr>`).join('');
+ buildGed();
+ $('early').checked=st.early;$('yrs').value=st.y;$('yWrap').hidden=!st.early;
+}
+function buildGed(){
+ $('gedRows').innerHTML=st.ged.map((r,i)=>`<tr><td><input type="text" data-n="${i}" value="${esc(r[0])}" aria-label="과목명"></td><td><input type="number" inputmode="numeric" min="0" max="100" data-s="${i}" value="${esc(r[1])}" aria-label="점수"></td><td id="gl${i}">–</td></tr>`).join('');
+}
+
+function calc(){
+ // 교과
+ let T=0,L=0,bad=false,msg='';
+ st.g.forEach((r,i)=>{
+  const t=num(r[0]),e=num(r[1]),c=num(r[2]);
+  const rowBad=!r.every(okInt)||e+c>t;
+  [0,1,2].forEach(j=>$('g'+i+j).classList.toggle('bad',rowBad));
+  if(rowBad){bad=true;msg=`${SEM[i]}: 최하위 성취도 과목수가 이수 과목수보다 많거나, 0 이상의 정수가 아닙니다.`}
+  T+=t;L+=e+c;
+ });
+ $('gErr').textContent=msg;$('sumT').textContent=T+'과목';$('sumL').textContent='최하위 '+L+'과목';
+ const gK=T>0&&!bad?Math.round(80000*(T-L)/T):0; // 천분의 1점 단위
+ // 출결
+ let D=0,abad=false;
+ st.a.forEach((r,i)=>{
+  const rb=!r.every(okInt);abad=abad||rb;
+  [0,1,2,3].forEach(j=>$('a'+i+j).classList.toggle('bad',rb));
+  const d=num(r[0])+Math.floor((num(r[1])+num(r[2])+num(r[3]))/3);
+  $('ar'+i).textContent=d+'일';D+=d;
+ });
+ $('sumA').textContent=D+'일';
+ let Dadj=D,adjTxt='';
+ if(st.early){const Y=Number(st.y);Dadj=Math.round(D*3/Y);adjTxt=`조정 결석일수 = ${D} × 3 ÷ ${Y} = ${(D*3/Y).toFixed(2).replace(/\.?0+$/,'')} → <code>${Dadj}일</code>`}
+ const Dc=Math.min(Dadj,100);
+ const aK=(100-Dc)*200;
+ const tot=gK+aK;
+ // 출력
+ $('gOut').textContent=f3(gK);$('aOut').textContent=f3(aK);
+ $('total').innerHTML=esc(f3(tot).replace(/\.?0+$/,'')||'0')+'<span> / 100</span>';
+ $('dockVal').textContent=f3(tot)+' / 100';
+ $('gBar').style.width=(gK/800)+'%';$('aBar').style.width=(aK/200)+'%';
+ const any=T>0;
+ $('seal').textContent=bad||abad?'입력 확인 필요':(any?'산출 완료':'교과 입력 대기');
+ $('work').innerHTML=
+  `<p>교과: ${T>0?`(1 − ${L} ÷ ${T}) × 80 = <code>${f3(gK)}점</code>`:'이수 과목이 없으면 <code>0점</code>'}</p>`+
+  (adjTxt?`<p>${adjTxt}</p>`:'')+
+  `<p>출결: 20 − (${Dc}${Dadj>100?' (100일 상한 적용)':''} × 0.2) = <code>${f3(aK)}점</code></p>`+
+  `<p>총점: ${f3(gK)} + ${f3(aK)} = <code>${f3(tot)}점</code></p>`;
+ summary=`[고입전형 총점] ${f3(tot)}점 / 100\n- 교과: ${f3(gK)}점 (총 이수 ${T}과목, 최하위 성취도 ${L}과목)\n- 출결: ${f3(aK)}점 (결석일수 ${Dc}일${st.early?', 조기진급·졸업 조정':''})\n2027학년도 서울시 고입 성적 산출 지침 기준`;
+ // 검정고시
+ let GT=0,GL=0;
+ st.ged.forEach((r,i)=>{
+  const v=r[1];const cell=$('gl'+i);
+  if(v===''){cell.textContent='–';return}
+  const n=Number(v);GT++;const low=n<60;if(low)GL++;cell.textContent=low?'예':'아니오';cell.style.color=low?'var(--red)':'';
+ });
+ const gedK=GT>0?Math.round(100000*(GT-GL)/GT):0;
+ $('gedT').textContent='응시 '+GT;$('gedL').textContent=GL+'과목';
+ $('gedOut').innerHTML=esc(f3(gedK).replace(/\.?0+$/,'')||'0')+'<span> / 100</span>';
+ $('gedBar').style.width=(gedK/1000)+'%';
+ $('gedSeal').textContent=GT?'산출 완료':'입력 대기';
+ $('gedWork').innerHTML=GT?`<p>(1 − ${GL} ÷ ${GT}) × 100 = <code>${f3(gedK)}점</code></p>`:'<p>응시 과목 점수를 입력하세요.</p>';
+ gedSummary=`[중졸 검정고시 환산 점수] ${f3(gedK)}점 / 100\n- 응시 ${GT}과목 중 60점 미만 ${GL}과목`;
+ if(st.tab==='school')$('dockVal').textContent=f3(tot)+' / 100';else $('dockVal').textContent=f3(gedK)+' / 100';
+ save();
+}
+let summary='',gedSummary='';
+
+function setTab(t){
+ st.tab=t;
+ $('t-school').setAttribute('aria-selected',t==='school');$('t-ged').setAttribute('aria-selected',t==='ged');
+ $('p-school').classList.toggle('on',t==='school');$('p-ged').classList.toggle('on',t==='ged');
+ $('dock').firstElementChild.textContent=t==='school'?'총점':'환산 점수';
+ calc();
+}
+
+document.addEventListener('input',e=>{
+ const d=e.target.dataset;
+ if(d.g){const[i,j]=d.g.split(',');st.g[i][j]=e.target.value}
+ else if(d.a){const[i,j]=d.a.split(',');st.a[i][j]=e.target.value}
+ else if(d.s!==undefined){st.ged[d.s][1]=e.target.value}
+ else if(d.n!==undefined){st.ged[d.n][0]=e.target.value}
+ else return;
+ calc();
+});
+$('early').addEventListener('change',e=>{st.early=e.target.checked;$('yWrap').hidden=!st.early;calc()});
+$('yrs').addEventListener('change',e=>{st.y=e.target.value;calc()});
+$('t-school').addEventListener('click',()=>setTab('school'));
+$('t-ged').addEventListener('click',()=>setTab('ged'));
+function flash(btn,txt){const o=btn.textContent;btn.textContent=txt;setTimeout(()=>btn.textContent=o,1500)}
+function copy(btn,t){try{navigator.clipboard.writeText(t).then(()=>flash(btn,'복사됨'),()=>flash(btn,'복사 실패'))}catch(e){flash(btn,'복사 실패')}}
+$('copy').addEventListener('click',e=>copy(e.target,summary));
+$('gedCopy').addEventListener('click',e=>copy(e.target,gedSummary));
+$('sample').addEventListener('click',()=>{
+ st.g=[['10','1','0'],['10','0','0'],['10','1','1'],['10','0','0']];
+ st.a=[['1','2','0','1'],['0','1','0','0'],['0','2','1','0']];st.early=false;
+ build();calc();
+});
+$('reset').addEventListener('click',()=>{st.g=SEM.map((_,i)=>[CUR[i],'','']);st.a=YR.map(()=>['','','','']);st.early=false;st.y='2';build();calc()});
+$('gedReset').addEventListener('click',()=>{st.ged=DEF_SUB.map(n=>[n,'']);buildGed();calc()});
+$('addSub').addEventListener('click',()=>{st.ged.push(['과목 '+(st.ged.length+1),'']);buildGed();calc()});
+
+build();setTab(st.tab==='ged'?'ged':'school');
+}
+</script>
+</body>
+</html>
