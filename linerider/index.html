@@ -741,6 +741,31 @@
   </div>
 </div>
 
+<!-- 나만의 라이더 그리기 모달 -->
+<div class="modal-backdrop" id="customRiderModal">
+  <div class="modal" style="max-width:340px;">
+    <div class="modal-head">
+      <h2 class="modal-title">🎨 나만의 라이더 그리기</h2>
+      <button class="close-x" data-close="customRiderModal">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">오른쪽(→)을 바라보게 자유롭게 그려 보세요! 아래쪽 선이 바퀴(바닥) 위치예요.</p>
+    <div style="display:flex;justify-content:center;margin-bottom:10px;">
+      <canvas id="customRiderCanvas" width="220" height="220" style="border:1.5px solid var(--line);border-radius:14px;background:#ffffff;touch-action:none;cursor:crosshair;"></canvas>
+    </div>
+    <div id="crColorRow" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:6px;justify-content:center;align-items:center;margin-bottom:12px;">
+      <button class="pill-btn" id="crPenThin" data-cr-size="3">얇게</button>
+      <button class="pill-btn primary" id="crPenMed" data-cr-size="6">보통</button>
+      <button class="pill-btn" id="crPenThick" data-cr-size="11">굵게</button>
+      <button class="pill-btn" id="crEraser">🧽 지우개</button>
+      <button class="pill-btn" id="crClear">🗑️</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-full primary" id="btnSaveCustomRider">이 캐릭터로 달리기</button>
+    </div>
+  </div>
+</div>
+
 <!-- 샘플 모달 -->
 <div class="modal-backdrop" id="samplesModal">
   <div class="modal">
@@ -926,8 +951,23 @@
     { id: 'car',    icon: '🏎️', name: '멋진 스포츠카', desc: '날렵한 차체와 회전하는 레이싱 휠' },
     { id: 'bike',   icon: '🚵', name: '산악 자전거',   desc: '험한 트랙도 거뜬한 MTB와 라이더' },
     { id: 'poodle', icon: '🐩', name: '귀여운 푸들',   desc: '복슬복슬 귀와 꼬리가 펄럭이는 푸들 강아지' },
-    { id: 'sled',   icon: '🛷', name: '클래식 썰매',   desc: '빨간 스카프가 휘날리는 기본 썰매' }
+    { id: 'sled',   icon: '🛷', name: '클래식 썰매',   desc: '빨간 스카프가 휘날리는 기본 썰매' },
+    { id: 'custom', icon: '🎨', name: '내가 그린 라이더', desc: '직접 그린 나만의 캐릭터가 트랙을 달려요' }
   ];
+  let customRiderDataUrl = localStorage.getItem('lr_custom_rider') || '';
+  let customRiderImg = null;
+  function setCustomRiderDataUrl(url) {
+    customRiderDataUrl = url || '';
+    if (customRiderDataUrl) {
+      localStorage.setItem('lr_custom_rider', customRiderDataUrl);
+      const img = new Image();
+      img.onload = () => { customRiderImg = img; };
+      img.src = customRiderDataUrl;
+    } else {
+      customRiderImg = null;
+    }
+  }
+  if (customRiderDataUrl) setCustomRiderDataUrl(customRiderDataUrl);
   let crashed = false;
   let lastSurface = null; // last track tangent the rider stood on (used while airborne)
   let noteStep = 0;
@@ -1965,6 +2005,15 @@
     const angle = Math.atan2(dy, dx) + speedLean;
     const midX = (ax + bx) / 2, midY = (ay + by) / 2;
 
+    if (currentRider === 'custom' && customRiderImg && customRiderImg.complete && customRiderImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.translate(midX, midY);
+      ctx.rotate(angle);
+      ctx.drawImage(customRiderImg, -22, -40, 44, 44);
+      ctx.restore();
+      return;
+    }
+
     if (currentRider === 'car') {
       // Sports Car
       ctx.save();
@@ -2852,6 +2901,7 @@
       t: title || '나의 라인 라이더',
       r: currentRider,
       rc: riderCount,
+      cr: (currentRider === 'custom' && customRiderDataUrl) ? customRiderDataUrl : '',
       bg: canvasBg || '',
       y: ytVideoId || '',
       ys: ytStartSec || 0,
@@ -2910,6 +2960,9 @@
   function loadPayload(data, showBanner = true) {
     if (!data || !Array.isArray(data.l)) throw new Error('invalid');
     snapshot();
+    if (data.cr) {
+      setCustomRiderDataUrl(data.cr);
+    }
     if (data.r && RIDER_STYLES.some(x => x.id === data.r)) {
       currentRider = data.r;
       updateRiderBtn();
@@ -3186,20 +3239,138 @@
           <div class="list-item-title">${r.icon} ${r.name}</div>
           <div class="list-item-sub">${r.desc}</div>
         </div>
-        <button class="pill-btn ${r.id === currentRider ? 'primary' : ''}" data-pick-rider="${r.id}">
-          ${r.id === currentRider ? '선택됨' : '선택'}
-        </button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          ${r.id === 'custom' ? `<button class="pill-btn" id="btnOpenCustomDraw">✏️ 그리기</button>` : ''}
+          <button class="pill-btn ${r.id === currentRider ? 'primary' : ''}" data-pick-rider="${r.id}">
+            ${r.id === currentRider ? '선택됨' : '선택'}
+          </button>
+        </div>
       </div>
     `).join('');
+    const drawBtn = document.getElementById('btnOpenCustomDraw');
+    if (drawBtn) {
+      drawBtn.addEventListener('click', () => {
+        closeModal('riderModal');
+        openCustomRiderDraw();
+      });
+    }
     riderListEl.querySelectorAll('[data-pick-rider]').forEach(b => {
       b.addEventListener('click', () => {
-        currentRider = b.dataset.pickRider;
+        const picked = b.dataset.pickRider;
+        if (picked === 'custom' && !customRiderDataUrl) {
+          closeModal('riderModal');
+          openCustomRiderDraw();
+          return;
+        }
+        currentRider = picked;
         localStorage.setItem('lr_rider', currentRider);
         updateRiderBtn();
         closeModal('riderModal');
         const info = RIDER_STYLES.find(x => x.id === currentRider);
         toast(`${info.icon} ${info.name}로 바꿨어요!`);
       });
+    });
+  }
+
+  // Custom Rider Drawing Canvas
+  const crCanvas = document.getElementById('customRiderCanvas');
+  const crCtx = crCanvas ? crCanvas.getContext('2d') : null;
+  let crColor = '#1e293b';
+  let crSize = 6;
+  let crErasing = false;
+  let crDrawing = false;
+  let crLast = null;
+  const CR_COLORS = ['#1e293b', '#ef4444', '#3b82f6', '#10b981', '#eab308', '#f97316', '#a855f7', '#92400e'];
+  function renderCrColors() {
+    const row = document.getElementById('crColorRow');
+    if (!row) return;
+    row.innerHTML = '';
+    CR_COLORS.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const active = !crErasing && crColor === c;
+      btn.style.cssText = `width:24px;height:24px;border-radius:999px;border:${active ? '2.5px solid var(--accent)' : '1.5px solid rgba(15,23,42,0.2)'};background:${c};cursor:pointer;padding:0;`;
+      btn.addEventListener('click', () => {
+        crErasing = false;
+        crColor = c;
+        document.getElementById('crEraser').classList.remove('primary');
+        renderCrColors();
+      });
+      row.appendChild(btn);
+    });
+  }
+  function openCustomRiderDraw() {
+    if (!crCtx) return;
+    crCtx.clearRect(0, 0, crCanvas.width, crCanvas.height);
+    if (customRiderImg && customRiderImg.complete && customRiderImg.naturalWidth > 0) {
+      crCtx.drawImage(customRiderImg, 0, 0, crCanvas.width, crCanvas.height);
+    }
+    renderCrColors();
+    openModal('customRiderModal');
+  }
+  if (crCanvas && crCtx) {
+    const getCrPos = (e) => {
+      const r = crCanvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (crCanvas.width / r.width), y: (e.clientY - r.top) * (crCanvas.height / r.height) };
+    };
+    crCanvas.addEventListener('pointerdown', (e) => {
+      crCanvas.setPointerCapture(e.pointerId);
+      crDrawing = true;
+      crLast = getCrPos(e);
+      crCtx.save();
+      crCtx.globalCompositeOperation = crErasing ? 'destination-out' : 'source-over';
+      crCtx.fillStyle = crColor;
+      crCtx.beginPath();
+      crCtx.arc(crLast.x, crLast.y, crSize / 2, 0, Math.PI * 2);
+      crCtx.fill();
+      crCtx.restore();
+    });
+    crCanvas.addEventListener('pointermove', (e) => {
+      if (!crDrawing || !crLast) return;
+      const p = getCrPos(e);
+      crCtx.save();
+      crCtx.globalCompositeOperation = crErasing ? 'destination-out' : 'source-over';
+      crCtx.strokeStyle = crColor;
+      crCtx.lineWidth = crSize;
+      crCtx.lineCap = 'round';
+      crCtx.lineJoin = 'round';
+      crCtx.beginPath();
+      crCtx.moveTo(crLast.x, crLast.y);
+      crCtx.lineTo(p.x, p.y);
+      crCtx.stroke();
+      crCtx.restore();
+      crLast = p;
+    });
+    const endCr = () => { crDrawing = false; crLast = null; };
+    crCanvas.addEventListener('pointerup', endCr);
+    crCanvas.addEventListener('pointercancel', endCr);
+
+    document.querySelectorAll('[data-cr-size]').forEach(b => {
+      b.addEventListener('click', () => {
+        crSize = Number(b.dataset.crSize);
+        document.querySelectorAll('[data-cr-size]').forEach(x => x.classList.toggle('primary', x === b));
+      });
+    });
+    document.getElementById('crEraser').addEventListener('click', (e) => {
+      crErasing = !crErasing;
+      e.currentTarget.classList.toggle('primary', crErasing);
+      renderCrColors();
+    });
+    document.getElementById('crClear').addEventListener('click', () => {
+      crCtx.clearRect(0, 0, crCanvas.width, crCanvas.height);
+    });
+    document.getElementById('btnSaveCustomRider').addEventListener('click', () => {
+      const off = document.createElement('canvas');
+      off.width = 96; off.height = 96;
+      const octx = off.getContext('2d');
+      octx.drawImage(crCanvas, 0, 0, 96, 96);
+      const url = off.toDataURL('image/png');
+      setCustomRiderDataUrl(url);
+      currentRider = 'custom';
+      localStorage.setItem('lr_rider', 'custom');
+      updateRiderBtn();
+      closeModal('customRiderModal');
+      toast('🎨 내가 그린 라이더가 적용됐어요!');
     });
   }
   document.getElementById('btnRider').addEventListener('click', () => {
