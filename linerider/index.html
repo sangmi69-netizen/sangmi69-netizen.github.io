@@ -539,6 +539,7 @@
       <button class="pill-btn" id="btnMusic">🎵 음악</button>
       <button class="pill-btn" id="btnRider">🏎️ 스포츠카</button>
       <button class="pill-btn" id="btnBgColor" title="배경 색깔 선택">🎨 배경</button>
+      <button class="pill-btn" id="btnPlayLineMode" title="재생할 때 선 색깔 선택">🌈 재생선: 원래색</button>
       <button class="pill-btn" id="btnSamples">✨ 샘플</button>
       <button class="pill-btn" id="btnSaved">💾 보관함</button>
       <button class="pill-btn primary" id="btnSubmit">📤 과제 제출</button>
@@ -1000,6 +1001,7 @@
   let slowTick = 0;
   let rescue = null;
   let canvasBg = localStorage.getItem('lr_bg') || '';
+  let playLineMode = localStorage.getItem('lr_play_line_mode') || 'color';
   let bgImageDataUrl = localStorage.getItem('lr_bg_img') || '';
   let bgImageAlpha = Math.max(0.15, Math.min(1, Number(localStorage.getItem('lr_bg_img_alpha')) || 0.5));
   let bgImageObj = null;
@@ -1749,7 +1751,7 @@
         ctx.globalAlpha = playing ? 0.88 : 0.72;
         ctx.strokeStyle = s.color || getLineColor('deco');
       } else {
-        ctx.strokeStyle = playing ? playDarkLine : getLineColor(s.type);
+        ctx.strokeStyle = (playing && playLineMode === 'dark') ? playDarkLine : getLineColor(s.type);
       }
       ctx.lineWidth = info.width;
       ctx.beginPath();
@@ -2946,6 +2948,7 @@
       bg: canvasBg || '',
       bgi: bgImageDataUrl || '',
       bga: bgImageDataUrl ? bgImageAlpha : 0.5,
+      plm: playLineMode,
       y: ytVideoId || '',
       ys: ytStartSec || 0,
       s: [spawn.x, spawn.y],
@@ -3019,6 +3022,11 @@
         bgImageAlpha = Math.max(0.15, Math.min(1, Number(data.bga) || 0.5));
         localStorage.setItem('lr_bg_img_alpha', String(bgImageAlpha));
       }
+    }
+    if (data.plm === 'dark' || data.plm === 'color') {
+      playLineMode = data.plm;
+      localStorage.setItem('lr_play_line_mode', playLineMode);
+      updatePlayLineModeBtn();
     }
     if (data.y !== undefined) {
       ytVideoId = data.y || '';
@@ -3520,6 +3528,25 @@
     };
     reader.readAsDataURL(file);
     inpBgImage.value = '';
+  });
+
+  function updatePlayLineModeBtn() {
+    const btn = document.getElementById('btnPlayLineMode');
+    if (!btn) return;
+    if (playLineMode === 'dark') {
+      btn.textContent = '⬛ 재생선: 검정';
+    } else {
+      btn.textContent = '🌈 재생선: 원래색';
+    }
+  }
+  updatePlayLineModeBtn();
+  document.getElementById('btnPlayLineMode').addEventListener('click', () => {
+    playLineMode = playLineMode === 'color' ? 'dark' : 'color';
+    localStorage.setItem('lr_play_line_mode', playLineMode);
+    updatePlayLineModeBtn();
+    toast(playLineMode === 'color'
+      ? '🌈 재생할 때도 원래 선색(가속·감속·점프) 그대로 보여요!'
+      : '⬛ 재생할 때는 트랙 선이 검정색으로 통일돼요!');
   });
 
   document.getElementById('btnHelp').addEventListener('click', () => openModal('helpModal'));
