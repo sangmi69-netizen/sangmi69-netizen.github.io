@@ -555,9 +555,9 @@
 <div class="toast" id="toast"></div>
 
 <div class="dock-wrap">
-  <div id="timelineBar" style="display:flex;align-items:center;gap:8px;padding:4px 10px 2px;max-width:680px;margin:0 auto;width:100%;box-sizing:border-box;">
+  <div id="timelineBar" style="pointer-events:auto;display:flex;align-items:center;gap:8px;padding:7px 12px;max-width:680px;margin:0 auto 6px;width:calc(100% - 16px);box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,0.08);">
     <span id="tlCur" style="font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted);min-width:38px;text-align:right;">0:00.0</span>
-    <input id="timelineSlider" type="range" min="0" max="0" value="0" step="1" aria-label="재생 위치" style="flex:1;accent-color:var(--accent);height:4px;cursor:pointer;margin:0;" />
+    <input id="timelineSlider" type="range" min="0" max="0" value="0" step="1" aria-label="재생 위치" style="flex:1;accent-color:var(--accent);height:20px;cursor:pointer;margin:0;pointer-events:auto;" />
     <span id="tlMax" style="font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);min-width:38px;">0:00.0</span>
   </div>
   <div class="dock-row" aria-label="도구 및 재생">
