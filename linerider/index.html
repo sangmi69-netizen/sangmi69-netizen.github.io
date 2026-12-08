@@ -718,10 +718,23 @@
       <button class="close-x" data-close="bgModal">✕</button>
     </div>
     <div id="bgPalette" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;"></div>
-    <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-sub);">
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-sub);margin-bottom:10px;">
       <span style="font-size:13px;font-weight:700;">직접 고르기</span>
       <input type="color" id="inpBgCustom" value="#faf8f5" style="width:44px;height:32px;border:none;background:none;cursor:pointer;">
       <button class="pill-btn" id="btnBgReset" style="margin-left:auto;">기본값</button>
+    </div>
+    <div style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-sub);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:13px;font-weight:700;">🖼️ 배경 이미지</span>
+        <input type="file" id="inpBgImage" accept="image/*" style="display:none;">
+        <button class="pill-btn primary" id="btnPickBgImage" style="margin-left:auto;">사진 선택</button>
+        <button class="pill-btn" id="btnClearBgImage" style="display:none;">삭제</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+        <span>진하기</span>
+        <input type="range" id="inpBgImageAlpha" min="0.15" max="1" step="0.05" value="0.5" style="flex:1;accent-color:var(--accent);">
+        <span id="lblBgImageAlpha">50%</span>
+      </div>
     </div>
   </div>
 </div>
@@ -987,6 +1000,24 @@
   let slowTick = 0;
   let rescue = null;
   let canvasBg = localStorage.getItem('lr_bg') || '';
+  let bgImageDataUrl = localStorage.getItem('lr_bg_img') || '';
+  let bgImageAlpha = Math.max(0.15, Math.min(1, Number(localStorage.getItem('lr_bg_img_alpha')) || 0.5));
+  let bgImageObj = null;
+  function setBgImageDataUrl(url) {
+    bgImageDataUrl = url || '';
+    if (bgImageDataUrl) {
+      try { localStorage.setItem('lr_bg_img', bgImageDataUrl); } catch (_) {}
+      const img = new Image();
+      img.onload = () => { bgImageObj = img; };
+      img.src = bgImageDataUrl;
+    } else {
+      localStorage.removeItem('lr_bg_img');
+      bgImageObj = null;
+    }
+    const clearBtn = document.getElementById('btnClearBgImage');
+    if (clearBtn) clearBtn.style.display = bgImageDataUrl ? 'inline-flex' : 'none';
+  }
+  if (bgImageDataUrl) setBgImageDataUrl(bgImageDataUrl);
   let onionPast = [];
   let maxSpeed = 0;
   let notesHit = 0;
@@ -1664,6 +1695,16 @@
       ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
     } else {
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+    if (bgImageObj && bgImageObj.complete && bgImageObj.naturalWidth > 0) {
+      const iw = bgImageObj.naturalWidth, ih = bgImageObj.naturalHeight;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const sc = Math.max(vw / iw, vh / ih);
+      const dw = iw * sc, dh = ih * sc;
+      ctx.save();
+      ctx.globalAlpha = bgImageAlpha;
+      ctx.drawImage(bgImageObj, (vw - dw) / 2, (vh - dh) / 2, dw, dh);
+      ctx.restore();
     }
 
     ctx.save();
@@ -2903,6 +2944,8 @@
       rc: riderCount,
       cr: (currentRider === 'custom' && customRiderDataUrl) ? customRiderDataUrl : '',
       bg: canvasBg || '',
+      bgi: bgImageDataUrl || '',
+      bga: bgImageDataUrl ? bgImageAlpha : 0.5,
       y: ytVideoId || '',
       ys: ytStartSec || 0,
       s: [spawn.x, spawn.y],
@@ -2969,6 +3012,13 @@
     }
     if (data.bg !== undefined) {
       applyBgColor(data.bg || '');
+    }
+    if (data.bgi !== undefined) {
+      setBgImageDataUrl(data.bgi || '');
+      if (data.bga !== undefined) {
+        bgImageAlpha = Math.max(0.15, Math.min(1, Number(data.bga) || 0.5));
+        localStorage.setItem('lr_bg_img_alpha', String(bgImageAlpha));
+      }
     }
     if (data.y !== undefined) {
       ytVideoId = data.y || '';
@@ -3422,11 +3472,54 @@
   inpBgCustom.addEventListener('input', () => applyBgColor(inpBgCustom.value));
   document.getElementById('btnBgReset').addEventListener('click', () => {
     applyBgColor('');
+    setBgImageDataUrl('');
     closeModal('bgModal');
   });
   document.getElementById('btnBgColor').addEventListener('click', () => {
     renderBgPalette();
+    const clearBtn = document.getElementById('btnClearBgImage');
+    if (clearBtn) clearBtn.style.display = bgImageDataUrl ? 'inline-flex' : 'none';
+    const alphaInp = document.getElementById('inpBgImageAlpha');
+    const alphaLbl = document.getElementById('lblBgImageAlpha');
+    if (alphaInp) alphaInp.value = String(bgImageAlpha);
+    if (alphaLbl) alphaLbl.textContent = `${Math.round(bgImageAlpha * 100)}%`;
     openModal('bgModal');
+  });
+
+  const inpBgImage = document.getElementById('inpBgImage');
+  document.getElementById('btnPickBgImage').addEventListener('click', () => inpBgImage.click());
+  document.getElementById('btnClearBgImage').addEventListener('click', () => {
+    setBgImageDataUrl('');
+    toast('배경 이미지를 지웠어요');
+  });
+  document.getElementById('inpBgImageAlpha').addEventListener('input', (e) => {
+    bgImageAlpha = Number(e.target.value) || 0.5;
+    localStorage.setItem('lr_bg_img_alpha', String(bgImageAlpha));
+    document.getElementById('lblBgImageAlpha').textContent = `${Math.round(bgImageAlpha * 100)}%`;
+  });
+  inpBgImage.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 960;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const off = document.createElement('canvas');
+        off.width = w; off.height = h;
+        off.getContext('2d').drawImage(img, 0, 0, w, h);
+        const compressedUrl = off.toDataURL('image/jpeg', 0.72);
+        setBgImageDataUrl(compressedUrl);
+        closeModal('bgModal');
+        toast('🖼️ 배경 이미지를 넣었어요!');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    inpBgImage.value = '';
   });
 
   document.getElementById('btnHelp').addEventListener('click', () => openModal('helpModal'));
