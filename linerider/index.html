@@ -966,6 +966,7 @@
     { id: 'bike',   icon: '🚵', name: '산악 자전거',   desc: '험한 트랙도 거뜬한 MTB와 라이더' },
     { id: 'poodle', icon: '🐩', name: '귀여운 푸들',   desc: '복슬복슬 귀와 꼬리가 펄럭이는 푸들 강아지' },
     { id: 'sled',   icon: '🛷', name: '클래식 썰매',   desc: '빨간 스카프가 휘날리는 기본 썰매' },
+    { id: 'soccer', icon: '⚽', name: '축구공',        desc: '트랙을 따라 데굴데굴 굴러가는 축구공' },
     { id: 'custom', icon: '🎨', name: '내가 그린 라이더', desc: '직접 그린 나만의 캐릭터가 트랙을 달려요' }
   ];
   let customRiderDataUrl = localStorage.getItem('lr_custom_rider') || '';
@@ -2053,6 +2054,57 @@
       ctx.translate(midX, midY);
       ctx.rotate(angle);
       ctx.drawImage(customRiderImg, -22, -40, 44, 44);
+      ctx.restore();
+      return;
+    }
+
+    if (currentRider === 'soccer') {
+      const r = 14;
+      const cx = midX - uy * (r - 4);
+      const cy = midY + ux * (r - 4);
+      const roll = rider.wheelAngle || 0;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(roll);
+      // Ball body
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Subtle shading
+      ctx.fillStyle = 'rgba(15,23,42,0.08)';
+      ctx.beginPath();
+      ctx.arc(2.5, 2.5, r - 2, 0, Math.PI * 2);
+      ctx.fill();
+      // Center pentagon
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+        const px = Math.cos(a) * 5.2;
+        const py = Math.sin(a) * 5.2;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      // Seam lines & outer patches
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.15;
+      for (let i = 0; i < 5; i++) {
+        const a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 5.0, Math.sin(a) * 5.0);
+        ctx.lineTo(Math.cos(a) * (r - 1.5), Math.sin(a) * (r - 1.5));
+        ctx.stroke();
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * (r - 1.8), Math.sin(a) * (r - 1.8), 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
       return;
     }
