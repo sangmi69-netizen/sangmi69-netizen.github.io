@@ -530,7 +530,7 @@
           <span class="swatch-dot" style="background:#10b981"></span>점프
         </button>
         <button class="swatch" data-type="deco" title="충돌 없는 배경 꾸미기 선">
-          <span class="swatch-dot" style="background:#a855f7"></span>꾸미기
+          <span class="swatch-dot" id="decoSwatchDot" style="background:#a855f7"></span>꾸미기
         </button>
       </div>
     </div>
@@ -585,7 +585,10 @@
 </div>
 
 <!-- 출발점 번호 선택 바 (라이더 2명 이상 + 출발점 도구일 때 표시) -->
-<div id="spawnPickerBar" style="display:none;position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:25;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 10px;box-shadow:0 6px 20px rgba(0,0,0,0.14);gap:6px;align-items:center;white-space:nowrap;"></div>
+<div id="spawnPickerBar" style="display:none;position:fixed;bottom:calc(98px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:25;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 10px;box-shadow:0 6px 20px rgba(0,0,0,0.14);gap:6px;align-items:center;white-space:nowrap;"></div>
+
+<!-- 꾸미기 선 색상 선택 바 -->
+<div id="decoColorBar" style="display:none;position:fixed;bottom:calc(98px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:25;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 10px;box-shadow:0 6px 20px rgba(0,0,0,0.14);gap:6px;align-items:center;white-space:nowrap;max-width:94vw;overflow-x:auto;"></div>
 
 <!-- 과제 제출 / 링크 열기 모달 -->
 <div class="modal-backdrop" id="submitModal">
@@ -648,7 +651,7 @@
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">2. 5가지 색상별 레일 효과</div>
-        <div>• ⚫ <b>기본</b> · 🔴 <b>⚡가속</b> · 🔵 <b>❄️감속</b> · 🟢 <b>🦘점프</b> · 🟣 <b>🎨꾸미기</b> (달리기 재생 중에는 모두 깔끔한 검정색 선으로 보여요!)</div>
+        <div>• ⚫ <b>기본</b> · 🔴 <b>⚡가속</b> · 🔵 <b>❄️감속</b> · 🟢 <b>🦘점프</b> (달리기 재생 중에는 깔끔한 검정색 선으로 보여요!)<br>• 🎨 <b>꾸미기</b>: 원하는 선 색상을 고를 수 있고, <b>달리기 재생 중에도 그 색상 그대로</b> 보여요!</div>
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">3. 캐릭터 · 라이더 개수 &amp; 음악 · 녹화</div>
@@ -825,6 +828,9 @@
   }
   let currentTool = 'pen';
   let currentType = 'classic';
+  let decoColor = localStorage.getItem('lr_deco_color') || '#a855f7';
+  const decoDotInit = document.getElementById('decoSwatchDot');
+  if (decoDotInit) decoDotInit.style.background = decoColor;
   let currentRider = localStorage.getItem('lr_rider') || 'car';
   let wheelAngle = 0;
   let playing = false;
@@ -1650,8 +1656,12 @@
     for (const s of segments) {
       const info = LINE_TYPES[s.type] || LINE_TYPES.classic;
       ctx.save();
-      if (s.type === 'deco') ctx.globalAlpha = 0.55;
-      ctx.strokeStyle = playing ? playDarkLine : getLineColor(s.type);
+      if (s.type === 'deco') {
+        ctx.globalAlpha = playing ? 0.88 : 0.72;
+        ctx.strokeStyle = s.color || getLineColor('deco');
+      } else {
+        ctx.strokeStyle = playing ? playDarkLine : getLineColor(s.type);
+      }
       ctx.lineWidth = info.width;
       ctx.beginPath();
       ctx.moveTo(s.x1, s.y1);
@@ -1674,7 +1684,7 @@
     // Preview line while drawing straight line
     if (previewLine) {
       ctx.save();
-      ctx.strokeStyle = getLineColor(currentType);
+      ctx.strokeStyle = currentType === 'deco' ? decoColor : getLineColor(currentType);
       ctx.lineWidth = (LINE_TYPES[currentType] || LINE_TYPES.classic).width;
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
@@ -2593,7 +2603,7 @@
       const nx2 = Math.round(w.x), ny2 = Math.round(w.y);
       const prev = segments[segments.length - 1];
       let merged = false;
-      if (prev && prev.type === currentType && prev.x2 === nx1 && prev.y2 === ny1) {
+      if (prev && prev.type === currentType && prev.x2 === nx1 && prev.y2 === ny1 && (currentType !== 'deco' || (prev.color || '#a855f7') === decoColor)) {
         const v1x = prev.x2 - prev.x1, v1y = prev.y2 - prev.y1;
         const v2x = nx2 - nx1, v2y = ny2 - ny1;
         const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
@@ -2604,7 +2614,9 @@
         }
       }
       if (!merged) {
-        segments.push({ x1: nx1, y1: ny1, x2: nx2, y2: ny2, type: currentType });
+        const segObj = { x1: nx1, y1: ny1, x2: nx2, y2: ny2, type: currentType };
+        if (currentType === 'deco') segObj.color = decoColor;
+        segments.push(segObj);
       }
       lastPt = { x: nx2, y: ny2 };
       updateHud();
@@ -2623,11 +2635,13 @@
     if (currentTool === 'line' && previewLine) {
       if (Math.hypot(previewLine.x2 - previewLine.x1, previewLine.y2 - previewLine.y1) >= 8) {
         snapshot();
-        segments.push({
+        const segObj = {
           x1: Math.round(previewLine.x1), y1: Math.round(previewLine.y1),
           x2: Math.round(previewLine.x2), y2: Math.round(previewLine.y2),
           type: currentType
-        });
+        };
+        if (currentType === 'deco') segObj.color = decoColor;
+        segments.push(segObj);
         updateHud();
       }
       previewLine = null;
@@ -2652,6 +2666,53 @@
   }
 
   // UI wiring
+  const DECO_COLORS = ['#a855f7', '#1e293b', '#ef4444', '#f97316', '#eab308', '#10b981', '#3b82f6', '#ec4899', '#ffffff'];
+  const decoColorBar = document.getElementById('decoColorBar');
+  function setDecoColor(col) {
+    decoColor = col;
+    localStorage.setItem('lr_deco_color', col);
+    const dot = document.getElementById('decoSwatchDot');
+    if (dot) dot.style.background = col;
+  }
+  function renderDecoColorBar(show) {
+    if (!decoColorBar) return;
+    if (!show) { decoColorBar.style.display = 'none'; return; }
+    decoColorBar.innerHTML = '';
+    const lbl = document.createElement('span');
+    lbl.textContent = '🎨 꾸미기 색';
+    lbl.style.cssText = 'font-size:11px;font-weight:700;color:var(--muted);margin-right:2px;';
+    decoColorBar.appendChild(lbl);
+    DECO_COLORS.forEach(col => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.title = col;
+      const active = decoColor.toLowerCase() === col.toLowerCase();
+      b.style.cssText = `width:22px;height:22px;border-radius:999px;border:${active ? '2.5px solid var(--accent)' : '1.5px solid rgba(15,23,42,0.22)'};background:${col};cursor:pointer;padding:0;flex-shrink:0;`;
+      b.addEventListener('click', () => {
+        setDecoColor(col);
+        renderDecoColorBar(true);
+      });
+      decoColorBar.appendChild(b);
+    });
+    const picker = document.createElement('input');
+    picker.type = 'color';
+    picker.value = decoColor;
+    picker.title = '직접 색상 고르기';
+    picker.style.cssText = 'width:24px;height:24px;border:none;background:none;padding:0;cursor:pointer;flex-shrink:0;';
+    picker.addEventListener('input', () => {
+      setDecoColor(picker.value);
+      renderDecoColorBar(true);
+    });
+    decoColorBar.appendChild(picker);
+    const closeB = document.createElement('button');
+    closeB.type = 'button';
+    closeB.textContent = '✕';
+    closeB.style.cssText = 'border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;padding:2px 4px;';
+    closeB.addEventListener('click', () => renderDecoColorBar(false));
+    decoColorBar.appendChild(closeB);
+    decoColorBar.style.display = 'flex';
+  }
+
   document.querySelectorAll('.swatch').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.swatch').forEach(b => b.classList.remove('active'));
@@ -2660,6 +2721,7 @@
       if (currentTool === 'pan' || currentTool === 'erase' || currentTool === 'spawn') {
         selectTool('pen');
       }
+      renderDecoColorBar(currentType === 'deco');
       showEffect(LINE_TYPES[currentType].desc);
     });
   });
@@ -2807,11 +2869,9 @@
       ys: ytStartSec || 0,
       s: [spawn.x, spawn.y],
       es: extraSpawns.slice(0, Math.max(0, riderCount - 1)).map(p => [p.x, p.y]),
-      l: segments.map(seg => [
-        Math.round(seg.x1), Math.round(seg.y1),
-        Math.round(seg.x2), Math.round(seg.y2),
-        (LINE_TYPES[seg.type] || LINE_TYPES.classic).id
-      ])
+      l: segments.map(seg => seg.type === 'deco' && seg.color
+        ? [Math.round(seg.x1), Math.round(seg.y1), Math.round(seg.x2), Math.round(seg.y2), (LINE_TYPES[seg.type] || LINE_TYPES.classic).id, seg.color]
+        : [Math.round(seg.x1), Math.round(seg.y1), Math.round(seg.x2), Math.round(seg.y2), (LINE_TYPES[seg.type] || LINE_TYPES.classic).id])
     };
     const json = JSON.stringify(payload);
     const bytes = new TextEncoder().encode(json);
@@ -2885,10 +2945,14 @@
     }
     extraSpawns = Array.isArray(data.es) ? data.es.map(p => ({ x: p[0], y: p[1] })) : [];
     renderSpawnPicker();
-    segments = data.l.map(arr => ({
-      x1: arr[0], y1: arr[1], x2: arr[2], y2: arr[3],
-      type: TYPE_BY_ID[arr[4]] || 'classic'
-    }));
+    segments = data.l.map(arr => {
+      const seg = {
+        x1: arr[0], y1: arr[1], x2: arr[2], y2: arr[3],
+        type: TYPE_BY_ID[arr[4]] || 'classic'
+      };
+      if (arr[5]) seg.color = arr[5];
+      return seg;
+    });
     playing = false;
     btnPlay.textContent = '▶ 달리기';
     btnPlay.classList.remove('playing');
