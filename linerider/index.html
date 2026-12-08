@@ -1448,14 +1448,13 @@
       rider[py] = cy + ny * radius;
 
       {
-        // Tangent along line
+        // Tangent along drawn line direction (x1->x2) for boost; motion direction otherwise
         let tx = sx / len;
         let ty = sy / len;
-        if (tx * vx + ty * vy < 0) { tx = -tx; ty = -ty; }
 
         if (seg.type === 'boost') {
-          rider[ppx] = rider[px] - (vx - vn * nx + tx * 0.012);
-          rider[ppy] = rider[py] - (vy - vn * ny + ty * 0.012);
+          rider[ppx] = rider[px] - (vx - vn * nx + tx * 0.022);
+          rider[ppy] = rider[py] - (vy - vn * ny + ty * 0.022);
           if (allowFx && Math.random() < 0.45) {
             spawnParticles(cx, cy, '#ef4444', 2, 'spark');
           }
@@ -1687,6 +1686,21 @@
         ctx.lineTo(s.x2, s.y2);
         ctx.stroke();
       }
+      ctx.restore();
+    }
+
+    // Eraser area indicator (matches eraseAt radius = 18 / cam.zoom)
+    if (currentTool === 'erase' && hoverClient && !playing) {
+      const ew = screenToWorld(hoverClient.x, hoverClient.y);
+      const er = 18 / cam.zoom;
+      ctx.save();
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
+      ctx.lineWidth = 1.5 / cam.zoom;
+      ctx.beginPath();
+      ctx.arc(ew.x, ew.y, er, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
     }
 
@@ -2488,6 +2502,7 @@
   let isDown = false;
   let lastPt = null;
   let lastDrawClient = null;
+  let hoverClient = null;
   let panStart = null;
   let previewLine = null;
   let activePointers = new Map();
@@ -2516,6 +2531,7 @@
 
     const w = screenToWorld(e.clientX, e.clientY);
     isDown = true;
+    hoverClient = { x: e.clientX, y: e.clientY };
     lastDrawClient = { x: e.clientX, y: e.clientY };
 
     if (currentTool === 'pan' || e.button === 1 || e.button === 2) {
@@ -2578,6 +2594,7 @@
       return;
     }
 
+    hoverClient = { x: e.clientX, y: e.clientY };
     if (!isDown) return;
     lastDrawClient = { x: e.clientX, y: e.clientY };
     const w = screenToWorld(e.clientX, e.clientY);
@@ -2660,6 +2677,7 @@
 
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('pointerleave', () => { hoverClient = null; });
 
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
