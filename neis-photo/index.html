@@ -1,0 +1,1553 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>나이스 증명사진 스튜디오</title>
+<style>
+  :root {
+    --bg: #f4f5f8;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --line: #dde2ec;
+    --ink: #171c26;
+    --ink-2: #525d70;
+    --muted: #7b869a;
+    --accent: #2563eb;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(37, 99, 235, 0.11);
+    --good: #0f9d58;
+    --good-soft: rgba(15, 157, 88, 0.12);
+    --warn: #d97706;
+    --danger: #dc2626;
+    --studio-bg: #1c222e;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f131a;
+      --surface: #171d27;
+      --surface-2: #212938;
+      --line: #2d3748;
+      --ink: #f1f5f9;
+      --ink-2: #b4c0d3;
+      --muted: #8290a6;
+      --accent: #3b82f6;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --good: #34d399;
+      --good-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --studio-bg: #0b0e14;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  .app {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14px 14px 20px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .brand {
+    min-width: 0;
+  }
+  .brand-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .pill-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .pill-btn:active { transform: scale(0.97); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 9px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  .badge-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Layout */
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (min-width: 780px) {
+    .studio-grid {
+      grid-template-columns: minmax(320px, 400px) 1fr;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Studio Viewfinder */
+  .viewfinder-card {
+    background: var(--studio-bg);
+    border: 1px solid #2b3446;
+    border-radius: var(--radius);
+    padding: 14px;
+    color: #e2e8f0;
+  }
+  .spec-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .spec-chip {
+    flex: 1;
+    min-width: 96px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .spec-chip small {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    opacity: 0.78;
+    margin-top: 1px;
+  }
+  .spec-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 290px;
+    margin: 0 auto;
+    aspect-ratio: 413 / 531;
+    background: #10141d;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    touch-action: none;
+    user-select: none;
+  }
+  canvas#previewCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas#previewCanvas:active { cursor: grabbing; }
+
+  .empty-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    color: #94a3b8;
+    pointer-events: none;
+  }
+  .empty-stage .big-ico { font-size: 38px; margin-bottom: 8px; }
+  .empty-stage strong { color: #f8fafc; font-size: 14.5px; margin-bottom: 4px; }
+  .empty-stage span { font-size: 12px; line-height: 1.45; }
+
+  .guide-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .guide-overlay.hidden { display: none; }
+
+  .stage-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  .meta-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+    color: #cbd5e1;
+  }
+  .meta-pill.ok {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+  }
+  .guide-toggle {
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.08);
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .guide-toggle.on {
+    border-color: #60a5fa;
+    background: rgba(59, 130, 246, 0.24);
+    color: #ffffff;
+  }
+
+  /* Capture Buttons */
+  .capture-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .cap-btn {
+    border: 0;
+    border-radius: 11px;
+    padding: 11px 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .cap-btn.primary {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .cap-btn.secondary {
+    background: rgba(255,255,255,0.12);
+    color: #f1f5f9;
+  }
+  .cap-btn:active { transform: scale(0.98); }
+
+  /* Controls */
+  .sec-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mini-link {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  .slider-row {
+    display: grid;
+    grid-template-columns: 64px 1fr 44px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .slider-row label {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .slider-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .slider-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .tool-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .sm-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sm-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 13px 0;
+  }
+
+  /* NEIS Naming & Save */
+  .neis-inputs {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .field label {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .field input {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+  }
+  .field input:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .filename-preview {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-2);
+    background: var(--surface-2);
+    border-radius: 9px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .auto-inc {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 11.5px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .save-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .action-btn {
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .action-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .action-btn.save {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .action-btn.album {
+    background: var(--good-soft);
+    color: var(--good);
+  }
+
+  .privacy-note {
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Album View */
+  .album-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .album-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+    gap: 10px;
+  }
+  .student-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .student-card img {
+    width: 100%;
+    aspect-ratio: 413 / 531;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--surface-2);
+  }
+  .student-name {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .student-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .student-btns {
+    display: flex;
+    gap: 5px;
+  }
+  .student-btns button {
+    flex: 1;
+    border: 0;
+    border-radius: 8px;
+    padding: 6px 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-dl { background: var(--accent-soft); color: var(--accent); }
+  .btn-del { background: rgba(220, 38, 38, 0.1); color: var(--danger); }
+
+  .empty-album {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Footer badge */
+  .footer-badge {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 640px) {
+    .modal-backdrop { align-items: center; }
+  }
+  .modal-sheet {
+    width: 100%;
+    max-width: 480px;
+    max-height: 82vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.25);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .modal-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .modal-body h3 {
+    font-size: 13.5px;
+    margin: 12px 0 4px;
+    color: var(--accent);
+  }
+  .modal-body p, .modal-body li {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin: 4px 0;
+  }
+  .modal-body ul { padding-left: 18px; margin: 4px 0; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(12px);
+    background: #111827;
+    color: #ffffff;
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 60;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Zoom button */
+  .zoom-chip {
+    position: fixed;
+    right: 14px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 40;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">🪪 나이스 증명사진 스튜디오</div>
+      <div class="brand-sub">3.5×4.5cm · 200KB 이하 JPG 자동 맞춤</div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="btnHelp" type="button">📖 사용법</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" id="tabStudio" type="button">📷 촬영 · 편집</button>
+    <button class="tab-btn" id="tabAlbum" type="button">🗂️ 학급 보관함 <span class="badge-count" id="albumCount">0</span></button>
+  </nav>
+
+  <!-- Studio View -->
+  <section id="viewStudio" class="studio-grid">
+    <div class="viewfinder-card">
+      <div class="spec-row" id="specRow">
+        <button class="spec-chip active" data-spec="neis" type="button">
+          나이스(NEIS)
+          <small>413×531 · ≤200KB</small>
+        </button>
+        <button class="spec-chip" data-spec="half" type="button">
+          반명함(3×4)
+          <small>354×472 · ≤200KB</small>
+        </button>
+        <button class="spec-chip" data-spec="passport" type="button">
+          여권·수능
+          <small>413×531 · ≤500KB</small>
+        </button>
+      </div>
+
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="previewCanvas" width="413" height="531"></canvas>
+        <div class="empty-stage" id="emptyStage">
+          <div class="big-ico">📸</div>
+          <strong>학생 사진을 찍거나 불러오세요</strong>
+          <span>찍은 뒤 손가락으로 끌어<br>얼굴 크기와 위치를 맞출 수 있어요</span>
+        </div>
+        <svg class="guide-overlay" id="guideOverlay" viewBox="0 0 413 531" preserveAspectRatio="none">
+          <!-- 모서리 뷰파인더 마크 -->
+          <path d="M18 42 V18 H42 M371 18 H395 V42 M18 489 V513 H42 M371 513 H395 V489" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5"/>
+          <!-- 머리 위 여백선 (상단 10%) -->
+          <line x1="50" y1="54" x2="363" y2="54" stroke="rgba(96,165,250,0.8)" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <text x="54" y="48" fill="rgba(147,197,253,0.95)" font-size="13" font-weight="700">정수리 선</text>
+          <!-- 얼굴 타원 & 눈 높이 -->
+          <ellipse cx="206.5" cy="222" rx="92" ry="125" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <line x1="95" y1="215" x2="318" y2="215" stroke="rgba(52,211,153,0.8)" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <text x="274" y="209" fill="rgba(110,231,183,0.95)" font-size="12" font-weight="700">눈 높이</text>
+          <!-- 중앙선 -->
+          <line x1="206.5" y1="36" x2="206.5" y2="495" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="3 5"/>
+          <!-- 어깨선 -->
+          <path d="M40 460 Q120 400 206.5 400 Q293 400 373 460" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.5" stroke-dasharray="5 5"/>
+        </svg>
+      </div>
+
+      <div class="stage-footer">
+        <span class="meta-pill" id="sizeBadge">413×531px · 대기 중</span>
+        <button class="guide-toggle on" id="btnGuide" type="button">👁️ 가이드선 켜짐</button>
+      </div>
+
+      <div class="capture-row">
+        <button class="cap-btn primary" id="btnCamera" type="button">📷 사진 찍기</button>
+        <button class="cap-btn secondary" id="btnGallery" type="button">🖼️ 앨범 선택</button>
+      </div>
+      <input type="file" id="inpCamera" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="inpGallery" accept="image/*" class="hidden">
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>🎛️ 구도 · 밝기 보정</span>
+        <button class="mini-link" id="btnResetAdj" type="button">초기화</button>
+      </div>
+
+      <div class="slider-row">
+        <label for="rngZoom">확대</label>
+        <input id="rngZoom" type="range" min="0.5" max="3.0" step="0.02" value="1">
+        <span class="slider-val" id="valZoom">100%</span>
+      </div>
+      <div class="slider-row">
+        <label for="rngRotate">기울기</label>
+        <input id="rngRotate" type="range" min="-20" max="20" step="0.5" value="0">
+        <span class="slider-val" id="valRotate">0°</span>
+      </div>
+      <div class="slider-row">
+        <label for="rngBright">밝기</label>
+        <input id="rngBright" type="range" min="-35" max="35" step="1" value="0">
+        <span class="slider-val" id="valBright">0</span>
+      </div>
+      <div class="slider-row">
+        <label for="rngContrast">대비</label>
+        <input id="rngContrast" type="range" min="-25" max="35" step="1" value="0">
+        <span class="slider-val" id="valContrast">0</span>
+      </div>
+      <div class="slider-row">
+        <label for="rngWarm">화사함</label>
+        <input id="rngWarm" type="range" min="0" max="30" step="1" value="6">
+        <span class="slider-val" id="valWarm">+6</span>
+      </div>
+
+      <div class="tool-row">
+        <button class="sm-btn" id="btnRot90" type="button">↻ 90° 회전</button>
+        <button class="sm-btn" id="btnFlip" type="button">⇄ 좌우 반전</button>
+        <button class="sm-btn" id="btnCenter" type="button">⌖ 중앙 맞춤</button>
+        <button class="sm-btn" id="btnBgSoft" type="button">✨ 배경 흐림</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sec-title">
+        <span>📝 나이스 파일명 · 저장</span>
+        <button class="mini-link" id="btnRoster" type="button">📋 명단 넣기 (25명)</button>
+      </div>
+
+      <div class="neis-inputs">
+        <div class="field">
+          <label for="inpNum">번호</label>
+          <input id="inpNum" type="number" min="1" max="99" value="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="inpName">학생 이름</label>
+          <input id="inpName" type="text" placeholder="예: 홍길동 (비워도 저장 가능)" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="filename-preview">
+        <span id="fileNamePreview">학생(1).jpg</span>
+        <label class="auto-inc">
+          <input id="chkAutoInc" type="checkbox" checked> 저장 후 번호 +1
+        </label>
+      </div>
+
+      <div class="save-actions">
+        <button class="action-btn album" id="btnAddAlbum" type="button" disabled>➕ 보관함에 담기</button>
+        <button class="action-btn save" id="btnDownload" type="button" disabled>💾 사진 저장하기</button>
+      </div>
+
+      <div class="privacy-note">🔒 모든 사진은 내 기기 안에서만 처리되며 외부 서버로 전송되지 않아요.</div>
+    </div>
+  </section>
+
+  <!-- Album View -->
+  <section id="viewAlbum" class="card hidden">
+    <div class="album-head" style="flex-wrap:wrap;">
+      <div>
+        <strong style="font-size:15px;">🗂️ 학급 사진 보관함</strong>
+        <div style="font-size:12px;color:var(--muted);">만든 사진을 확인하고 한 번에 ZIP으로 내려받아요</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="sm-btn active" id="btnZipAll" type="button">📦 전체 ZIP 받기</button>
+        <button class="sm-btn" id="btnClearAlbum" type="button">전체 비우기</button>
+      </div>
+    </div>
+    <div id="albumGrid" class="album-grid"></div>
+    <div id="emptyAlbum" class="empty-album">
+      아직 담은 사진이 없어요.<br>
+      촬영 · 편집 탭에서 <strong>➕ 보관함에 담기</strong>를 누르면 여기에 모여요.
+    </div>
+  </section>
+
+  <div class="footer-badge">음악교사 이상미 · 2026.12.09.</div>
+</div>
+
+<!-- Roster Modal -->
+<div class="modal-backdrop" id="rosterModal" role="dialog" aria-modal="true">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2>📋 학급 명단 붙여넣기</h2>
+      <button class="pill-btn" id="btnCloseRoster" type="button">닫기</button>
+    </div>
+    <div class="modal-body">
+      <p>1번부터 순서대로 이름을 한 줄에 한 명씩 붙여넣으면, 사진을 저장할 때마다 다음 번호와 이름이 자동으로 채워져요.</p>
+      <textarea id="txtRoster" rows="10" placeholder="홍길동&#10;김철수&#10;이영희&#10;..." style="width:100%;margin:8px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:14px;font-family:inherit;"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="sm-btn" id="btnClearRoster" type="button" style="flex:1;padding:10px;">명단 지우기</button>
+        <button class="action-btn save" id="btnApplyRoster" type="button" style="flex:2;padding:10px;">적용하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2>📖 나이스 증명사진 사용법</h2>
+      <button class="pill-btn" id="btnCloseHelp" type="button">닫기</button>
+    </div>
+    <div class="modal-body">
+      <h3>1. 촬영 및 구도 맞추기</h3>
+      <ul>
+        <li><strong>📷 사진 찍기</strong> 또는 <strong>🖼️ 앨범 선택</strong>으로 학생 사진을 불러와요.</li>
+        <li>모자를 벗고 정면을 본 상태에서 <strong>정수리 선·눈 높이선</strong>에 맞춰 손가락으로 위치를 끌어 조절해요.</li>
+        <li>배경이 어수선하면 <strong>✨ 배경 흐림</strong>을 켜서 인물만 또렷하게 살릴 수 있어요.</li>
+      </ul>
+      <h3>2. 나이스(NEIS) 일괄 등록 파일명</h3>
+      <ul>
+        <li>나이스 <code>[학급담임] → [학적] → [기본학적관리] → [기본신상관리] → [사진일괄올리기]</code>에서는 파일명이 <strong>이름(번호).jpg</strong> 형식이어야 한 번에 올라가요.</li>
+        <li>저장 후 <strong>번호 +1</strong>이 켜져 있어서 1번부터 차례로 찍기 편해요.</li>
+      </ul>
+      <h3>3. 규격 및 용량 자동 맞춤</h3>
+      <ul>
+        <li><strong>나이스(NEIS)</strong> 기준(3.5×4.5cm · <strong>413×531px</strong> · <strong>200KB 이하 JPG</strong>)에 맞춰 자동으로 압축해요.</li>
+      </ul>
+      <h3>4. 개인정보 보호</h3>
+      <ul>
+        <li>선택한 사진과 학급 보관함은 <strong>기기의 브라우저 안에서만</strong> 보관·변환되며 외부로 전송되지 않아요.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<button class="zoom-chip" id="btnPageZoom" type="button">🔍 100%</button>
+
+<script>
+(() => {
+  // iOS 기본 핀치 줌 차단 (단, 캔버스 내부 제스처는 별도 처리)
+  document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+  document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
+
+  const SPECS = {
+    neis:     { w: 413, h: 531, maxKb: 200, label: '나이스(NEIS)' },
+    half:     { w: 354, h: 472, maxKb: 200, label: '반명함(3×4)' },
+    passport: { w: 413, h: 531, maxKb: 500, label: '여권·수능' }
+  };
+
+  const state = {
+    spec: 'neis',
+    img: null,
+    baseScale: 1,
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+    rotate: 0,
+    rot90: 0,
+    flipX: false,
+    bright: 0,
+    contrast: 0,
+    warm: 6,
+    bgSoft: false,
+    guide: true,
+    lastBlob: null,
+    lastKb: 0
+  };
+
+  // IndexedDB (기기 내 학급 보관함: 외부/서버 전송 없음)
+  const DB_NAME = 'neis_photo_studio_v1';
+  const STORE = 'photos';
+  let dbPromise = null;
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          db.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbPromise;
+  }
+
+  // Elements
+  const canvas = document.getElementById('previewCanvas');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+  const emptyStage = document.getElementById('emptyStage');
+  const guideOverlay = document.getElementById('guideOverlay');
+  const sizeBadge = document.getElementById('sizeBadge');
+
+  const rngZoom = document.getElementById('rngZoom');
+  const rngRotate = document.getElementById('rngRotate');
+  const rngBright = document.getElementById('rngBright');
+  const rngContrast = document.getElementById('rngContrast');
+  const rngWarm = document.getElementById('rngWarm');
+  const valZoom = document.getElementById('valZoom');
+  const valRotate = document.getElementById('valRotate');
+  const valBright = document.getElementById('valBright');
+  const valContrast = document.getElementById('valContrast');
+  const valWarm = document.getElementById('valWarm');
+
+  const inpNum = document.getElementById('inpNum');
+  const inpName = document.getElementById('inpName');
+  const chkAutoInc = document.getElementById('chkAutoInc');
+  const fileNamePreview = document.getElementById('fileNamePreview');
+  const btnDownload = document.getElementById('btnDownload');
+  const btnAddAlbum = document.getElementById('btnAddAlbum');
+  const btnBgSoft = document.getElementById('btnBgSoft');
+  const btnFlip = document.getElementById('btnFlip');
+
+  // 학급 명단 (로컬 메모리/세션 보관)
+  let roster = [];
+  try {
+    roster = JSON.parse(sessionStorage.getItem('neis_roster_v1') || '[]');
+  } catch {}
+  function applyRosterNameForNum() {
+    const n = Number(inpNum.value);
+    if (n >= 1 && roster[n - 1]) {
+      inpName.value = roster[n - 1];
+    }
+    updateFileName();
+  }
+  const rosterModal = document.getElementById('rosterModal');
+  const txtRoster = document.getElementById('txtRoster');
+  document.getElementById('btnRoster').onclick = () => {
+    txtRoster.value = roster.join('\n');
+    rosterModal.classList.add('open');
+  };
+  document.getElementById('btnCloseRoster').onclick = () => rosterModal.classList.remove('open');
+  rosterModal.onclick = (e) => { if (e.target === rosterModal) rosterModal.classList.remove('open'); };
+  document.getElementById('btnApplyRoster').onclick = () => {
+    roster = txtRoster.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    sessionStorage.setItem('neis_roster_v1', JSON.stringify(roster));
+    applyRosterNameForNum();
+    rosterModal.classList.remove('open');
+    showToast(`${roster.length}명 명단을 적용했어요!`);
+  };
+  document.getElementById('btnClearRoster').onclick = () => {
+    roster = [];
+    txtRoster.value = '';
+    sessionStorage.removeItem('neis_roster_v1');
+    showToast('명단을 비웠어요.');
+  };
+  inpNum.addEventListener('change', applyRosterNameForNum);
+  if (roster.length) applyRosterNameForNum();
+
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  // 탭 전환
+  const tabStudio = document.getElementById('tabStudio');
+  const tabAlbum = document.getElementById('tabAlbum');
+  const viewStudio = document.getElementById('viewStudio');
+  const viewAlbum = document.getElementById('viewAlbum');
+  tabStudio.onclick = () => {
+    tabStudio.classList.add('active');
+    tabAlbum.classList.remove('active');
+    viewStudio.classList.remove('hidden');
+    viewAlbum.classList.add('hidden');
+  };
+  tabAlbum.onclick = () => {
+    tabAlbum.classList.add('active');
+    tabStudio.classList.remove('active');
+    viewAlbum.classList.remove('hidden');
+    viewStudio.classList.add('hidden');
+    renderAlbum();
+  };
+
+  // 사용법 모달
+  const helpModal = document.getElementById('helpModal');
+  document.getElementById('btnHelp').onclick = () => helpModal.classList.add('open');
+  document.getElementById('btnCloseHelp').onclick = () => helpModal.classList.remove('open');
+  helpModal.onclick = (e) => { if (e.target === helpModal) helpModal.classList.remove('open'); };
+
+  // 파일명 미리보기
+  function getFileName() {
+    const num = (inpNum.value || '').trim();
+    const rawName = (inpName.value || '').trim().replace(/[\\/:*?"<>|]/g, '');
+    const base = rawName || '학생';
+    return num ? `${base}(${num}).jpg` : `${base}.jpg`;
+  }
+  function updateFileName() {
+    fileNamePreview.textContent = getFileName();
+  }
+  inpNum.addEventListener('input', updateFileName);
+  inpName.addEventListener('input', updateFileName);
+  updateFileName();
+
+  // 규격 변경
+  document.getElementById('specRow').addEventListener('click', (e) => {
+    const btn = e.target.closest('.spec-chip');
+    if (!btn) return;
+    document.querySelectorAll('.spec-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    state.spec = btn.dataset.spec;
+    const sp = SPECS[state.spec];
+    canvas.width = sp.w;
+    canvas.height = sp.h;
+    stageWrap.style.aspectRatio = `${sp.w} / ${sp.h}`;
+    if (state.img) fitImage();
+    renderCanvas();
+  });
+
+  // 가이드 토글
+  const btnGuide = document.getElementById('btnGuide');
+  btnGuide.onclick = () => {
+    state.guide = !state.guide;
+    guideOverlay.classList.toggle('hidden', !state.guide);
+    btnGuide.classList.toggle('on', state.guide);
+    btnGuide.textContent = state.guide ? '👁️ 가이드선 켜짐' : '👁️ 가이드선 꺼짐';
+  };
+
+  // 사진 불러오기
+  const inpCamera = document.getElementById('inpCamera');
+  const inpGallery = document.getElementById('inpGallery');
+  document.getElementById('btnCamera').onclick = () => inpCamera.click();
+  document.getElementById('btnGallery').onclick = () => inpGallery.click();
+
+  function handleFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        state.img = img;
+        state.rot90 = 0;
+        state.flipX = false;
+        state.rotate = 0;
+        rngRotate.value = 0;
+        valRotate.textContent = '0°';
+        fitImage();
+        emptyStage.classList.add('hidden');
+        btnDownload.disabled = false;
+        btnAddAlbum.disabled = false;
+        renderCanvas();
+        showToast('사진을 불러왔어요. 손가락으로 끌어 구도를 맞춰 보세요!');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  inpCamera.onchange = (e) => { handleFile(e.target.files[0]); e.target.value = ''; };
+  inpGallery.onchange = (e) => { handleFile(e.target.files[0]); e.target.value = ''; };
+
+  function fitImage() {
+    if (!state.img) return;
+    const sp = SPECS[state.spec];
+    const rotated = (state.rot90 % 180) !== 0;
+    const iw = rotated ? state.img.height : state.img.width;
+    const ih = rotated ? state.img.width : state.img.height;
+    state.baseScale = Math.max(sp.w / iw, sp.h / ih);
+    state.zoom = 1.08;
+    state.offsetX = 0;
+    state.offsetY = 0;
+    rngZoom.value = state.zoom;
+    valZoom.textContent = Math.round(state.zoom * 100) + '%';
+  }
+
+  // 렌더링
+  let encodeTimer = null;
+  function renderCanvas() {
+    const sp = SPECS[state.spec];
+    ctx.clearRect(0, 0, sp.w, sp.h);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, sp.w, sp.h);
+
+    if (!state.img) {
+      sizeBadge.textContent = `${sp.w}×${sp.h}px · 대기 중`;
+      sizeBadge.classList.remove('ok');
+      return;
+    }
+
+    const totalScale = state.baseScale * state.zoom;
+    const rad = ((state.rot90 + state.rotate) * Math.PI) / 180;
+    const b = 100 + Number(state.bright);
+    const c = 100 + Number(state.contrast);
+    const s = 100 + Number(state.warm) * 0.7;
+
+    const drawSubject = (targetCtx, blurPx = 0) => {
+      targetCtx.save();
+      targetCtx.translate(sp.w / 2 + state.offsetX, sp.h / 2 + state.offsetY);
+      targetCtx.rotate(rad);
+      targetCtx.scale(state.flipX ? -totalScale : totalScale, totalScale);
+      const filters = [`brightness(${b}%)`, `contrast(${c}%)`, `saturate(${s}%)`];
+      if (blurPx > 0) filters.push(`blur(${blurPx}px)`);
+      targetCtx.filter = filters.join(' ');
+      targetCtx.drawImage(state.img, -state.img.width / 2, -state.img.height / 2);
+      targetCtx.restore();
+    };
+
+    if (state.bgSoft) {
+      // 배경 흐림(인물 중심 타원 밖을 자연스럽게 블러)
+      drawSubject(ctx, 7);
+      const off = document.createElement('canvas');
+      off.width = sp.w;
+      off.height = sp.h;
+      const octx = off.getContext('2d');
+      drawSubject(octx, 0);
+      octx.globalCompositeOperation = 'destination-in';
+      const grad = octx.createRadialGradient(
+        sp.w * 0.5, sp.h * 0.46, sp.w * 0.25,
+        sp.w * 0.5, sp.h * 0.46, sp.w * 0.58
+      );
+      grad.addColorStop(0, 'rgba(0,0,0,1)');
+      grad.addColorStop(0.68, 'rgba(0,0,0,0.92)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      octx.fillStyle = grad;
+      octx.fillRect(0, 0, sp.w, sp.h);
+      ctx.drawImage(off, 0, 0);
+    } else {
+      drawSubject(ctx, 0);
+    }
+
+    // 화사함 미세 톤업
+    if (state.warm > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 245, 238, ${state.warm * 0.0022})`;
+      ctx.fillRect(0, 0, sp.w, sp.h);
+      ctx.restore();
+    }
+
+    clearTimeout(encodeTimer);
+    encodeTimer = setTimeout(updateSizeEstimate, 160);
+  }
+
+  async function buildOptimizedJpeg() {
+    const sp = SPECS[state.spec];
+    const maxBytes = sp.maxKb * 1024;
+    let quality = 0.92;
+    let blob = null;
+    while (quality >= 0.52) {
+      blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', quality));
+      if (!blob || blob.size <= maxBytes) break;
+      quality -= 0.07;
+    }
+    return blob;
+  }
+
+  async function updateSizeEstimate() {
+    if (!state.img) return;
+    const sp = SPECS[state.spec];
+    const blob = await buildOptimizedJpeg();
+    if (!blob) return;
+    state.lastBlob = blob;
+    const kb = Math.round(blob.size / 102.4) / 10;
+    state.lastKb = kb;
+    sizeBadge.textContent = `${sp.w}×${sp.h}px · ${kb}KB (≤${sp.maxKb}KB ✓)`;
+    sizeBadge.classList.add('ok');
+  }
+
+  // 슬라이더 연결
+  rngZoom.oninput = () => {
+    state.zoom = Number(rngZoom.value);
+    valZoom.textContent = Math.round(state.zoom * 100) + '%';
+    renderCanvas();
+  };
+  rngRotate.oninput = () => {
+    state.rotate = Number(rngRotate.value);
+    valRotate.textContent = state.rotate + '°';
+    renderCanvas();
+  };
+  rngBright.oninput = () => {
+    state.bright = Number(rngBright.value);
+    valBright.textContent = (state.bright > 0 ? '+' : '') + state.bright;
+    renderCanvas();
+  };
+  rngContrast.oninput = () => {
+    state.contrast = Number(rngContrast.value);
+    valContrast.textContent = (state.contrast > 0 ? '+' : '') + state.contrast;
+    renderCanvas();
+  };
+  rngWarm.oninput = () => {
+    state.warm = Number(rngWarm.value);
+    valWarm.textContent = (state.warm > 0 ? '+' : '') + state.warm;
+    renderCanvas();
+  };
+
+  document.getElementById('btnRot90').onclick = () => {
+    if (!state.img) return;
+    state.rot90 = (state.rot90 + 90) % 360;
+    fitImage();
+    renderCanvas();
+  };
+  btnFlip.onclick = () => {
+    if (!state.img) return;
+    state.flipX = !state.flipX;
+    btnFlip.classList.toggle('active', state.flipX);
+    renderCanvas();
+  };
+  document.getElementById('btnCenter').onclick = () => {
+    if (!state.img) return;
+    fitImage();
+    renderCanvas();
+  };
+  btnBgSoft.onclick = () => {
+    state.bgSoft = !state.bgSoft;
+    btnBgSoft.classList.toggle('active', state.bgSoft);
+    renderCanvas();
+  };
+  document.getElementById('btnResetAdj').onclick = () => {
+    state.rotate = 0; state.bright = 0; state.contrast = 0; state.warm = 6; state.bgSoft = false;
+    rngRotate.value = 0; valRotate.textContent = '0°';
+    rngBright.value = 0; valBright.textContent = '0';
+    rngContrast.value = 0; valContrast.textContent = '0';
+    rngWarm.value = 6; valWarm.textContent = '+6';
+    btnBgSoft.classList.remove('active');
+    if (state.img) fitImage();
+    renderCanvas();
+  };
+
+  // 캔버스 드래그 & 핀치 줌
+  const pointers = new Map();
+  let lastDist = 0;
+  let lastMid = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!state.img) return;
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      lastDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      lastMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!state.img || !pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    const curr = { x: e.clientX, y: e.clientY };
+    pointers.set(e.pointerId, curr);
+    const ratio = canvas.width / canvas.clientWidth;
+
+    if (pointers.size === 1) {
+      state.offsetX += (curr.x - prev.x) * ratio;
+      state.offsetY += (curr.y - prev.y) * ratio;
+      renderCanvas();
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      if (lastDist > 0) {
+        const nextZoom = Math.min(3.0, Math.max(0.5, state.zoom * (dist / lastDist)));
+        state.zoom = nextZoom;
+        rngZoom.value = nextZoom;
+        valZoom.textContent = Math.round(nextZoom * 100) + '%';
+      }
+      if (lastMid) {
+        state.offsetX += (mid.x - lastMid.x) * ratio;
+        state.offsetY += (mid.y - lastMid.y) * ratio;
+      }
+      lastDist = dist;
+      lastMid = mid;
+      renderCanvas();
+    }
+  });
+  function clearPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) { lastDist = 0; lastMid = null; }
+  }
+  canvas.addEventListener('pointerup', clearPointer);
+  canvas.addEventListener('pointercancel', clearPointer);
+
+  // 저장 & 보관함
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function stepNextStudent() {
+    if (chkAutoInc.checked && inpNum.value) {
+      inpNum.value = Number(inpNum.value) + 1;
+    }
+    const n = Number(inpNum.value);
+    inpName.value = (n >= 1 && roster[n - 1]) ? roster[n - 1] : '';
+    updateFileName();
+  }
+
+  btnDownload.onclick = async () => {
+    if (!state.img) return;
+    const blob = await buildOptimizedJpeg();
+    const fname = getFileName();
+    triggerDownload(blob, fname);
+    showToast(`${fname} 저장했어요!`);
+    stepNextStudent();
+  };
+
+  btnAddAlbum.onclick = async () => {
+    if (!state.img) return;
+    const blob = await buildOptimizedJpeg();
+    const fname = getFileName();
+    const sp = SPECS[state.spec];
+    const db = await openDB();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).add({
+        filename: fname,
+        specLabel: sp.label,
+        kb: Math.round(blob.size / 102.4) / 10,
+        blob,
+        createdAt: Date.now()
+      });
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+    await updateAlbumCount();
+    showToast(`${fname} 보관함에 담았어요!`);
+    stepNextStudent();
+  };
+
+  async function updateAlbumCount() {
+    const db = await openDB();
+    const count = await new Promise((res) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const req = tx.objectStore(STORE).count();
+      req.onsuccess = () => res(req.result);
+    });
+    document.getElementById('albumCount').textContent = count;
+  }
+
+  async function renderAlbum() {
+    const db = await openDB();
+    const items = await new Promise((res) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const req = tx.objectStore(STORE).getAll();
+      req.onsuccess = () => res(req.result || []);
+    });
+    const grid = document.getElementById('albumGrid');
+    const empty = document.getElementById('emptyAlbum');
+    grid.innerHTML = '';
+    if (!items.length) {
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    for (const item of items) {
+      const url = URL.createObjectURL(item.blob);
+      const card = document.createElement('div');
+      card.className = 'student-card';
+      card.innerHTML = `
+        <img src="${url}" alt="${item.filename}">
+        <div class="student-name">${item.filename}</div>
+        <div class="student-meta">${item.specLabel} · ${item.kb}KB</div>
+        <div class="student-btns">
+          <button class="btn-dl" type="button">⬇ 저장</button>
+          <button class="btn-del" type="button">삭제</button>
+        </div>
+      `;
+      card.querySelector('.btn-dl').onclick = () => triggerDownload(item.blob, item.filename);
+      card.querySelector('.btn-del').onclick = async () => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(item.id);
+        tx.oncomplete = async () => {
+          URL.revokeObjectURL(url);
+          await updateAlbumCount();
+          renderAlbum();
+        };
+      };
+      grid.appendChild(card);
+    }
+  }
+
+  // 무압축 ZIP 생성기 (UTF-8 파일명 지원)
+  function makeZipBlob(entries) {
+    const enc = new TextEncoder();
+    const crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[i] = c >>> 0;
+    }
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    const now = new Date();
+    const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+
+    for (const { name, data } of entries) {
+      const nameBytes = enc.encode(name);
+      const crc = crc32(data);
+      const lfh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lfh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8
+      lv.setUint16(8, 0, true); // store
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lfh.set(nameBytes, 30);
+      localParts.push(lfh, data);
+
+      const cdh = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cdh.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cdh.set(nameBytes, 46);
+      centralParts.push(cdh);
+
+      offset += lfh.length + data.length;
+    }
+    const cdSize = centralParts.reduce((s, a) => s + a.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+  }
+
+  document.getElementById('btnZipAll').onclick = async () => {
+    const db = await openDB();
+    const items = await new Promise((res) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const req = tx.objectStore(STORE).getAll();
+      req.onsuccess = () => res(req.result || []);
+    });
+    if (!items.length) {
+      showToast('보관함에 담긴 사진이 없어요.');
+      return;
+    }
+    const entries = [];
+    for (const it of items) {
+      const buf = new Uint8Array(await it.blob.arrayBuffer());
+      entries.push({ name: it.filename, data: buf });
+    }
+    const zipBlob = makeZipBlob(entries);
+    triggerDownload(zipBlob, `나이스_학급사진_${items.length}명.zip`);
+    showToast(`${items.length}명 사진을 ZIP으로 내려받았어요!`);
+  };
+
+  let clearConfirm = false;
+  let clearTimer = null;
+  const btnClearAlbum = document.getElementById('btnClearAlbum');
+  btnClearAlbum.onclick = async () => {
+    if (!clearConfirm) {
+      clearConfirm = true;
+      btnClearAlbum.textContent = '정말 비울까요?';
+      btnClearAlbum.style.color = 'var(--danger)';
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => {
+        clearConfirm = false;
+        btnClearAlbum.textContent = '전체 비우기';
+        btnClearAlbum.style.color = '';
+      }, 3000);
+      return;
+    }
+    clearConfirm = false;
+    btnClearAlbum.textContent = '전체 비우기';
+    btnClearAlbum.style.color = '';
+    const db = await openDB();
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).clear();
+    tx.oncomplete = async () => {
+      await updateAlbumCount();
+      renderAlbum();
+      showToast('보관함을 비웠어요.');
+    };
+  };
+
+  // 페이지 화면 확대 버튼
+  const ZOOM_STEPS = [100, 115, 130, 150, 175];
+  let zoomIdx = Number(sessionStorage.getItem('neis_photo_zoom_idx') || 0);
+  const btnPageZoom = document.getElementById('btnPageZoom');
+  function applyPageZoom() {
+    const pct = ZOOM_STEPS[zoomIdx] || 100;
+    document.documentElement.style.zoom = pct / 100;
+    btnPageZoom.textContent = `🔍 ${pct}%`;
+    sessionStorage.setItem('neis_photo_zoom_idx', String(zoomIdx));
+  }
+  btnPageZoom.onclick = () => {
+    zoomIdx = (zoomIdx + 1) % ZOOM_STEPS.length;
+    applyPageZoom();
+  };
+  applyPageZoom();
+  updateAlbumCount();
+})();
+</script>
+</body>
+</html>
