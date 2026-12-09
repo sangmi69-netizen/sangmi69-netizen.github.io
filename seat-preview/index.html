@@ -1145,7 +1145,7 @@
         resetArmed = true;
         btn.textContent = '↺ 정말 초기화? (한 번 더)';
         clearTimeout(resetTimer);
-        resetTimer = setTimeout(() => { resetArmed = false; btn.textContent = '↺ 초기화'; }, 3500);
+        resetTimer = setTimeout(() => { resetArmed = false; btn.textContent = '↺ 초기화'; }, 9000);
         return;
       }
       try { localStorage.removeItem(KEY_CFG); localStorage.removeItem(KEY_SEATS); localStorage.removeItem(KEY_REC); } catch(e){}
