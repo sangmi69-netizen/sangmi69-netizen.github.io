@@ -302,6 +302,7 @@
   body.capture .tools, body.capture .zoom, body.capture .board-row button, body.capture .free-bar { display: none !important; }
   body.capture .board-row { margin-bottom: 10px; }
   body.capture .stage { margin-top: 10px; }
+  body.capture .fgroup.selected { border-color: rgba(0,0,0,.1); box-shadow: 0 3px 10px rgba(0,0,0,.07); }
   .capture-exit {
     position: fixed; right: 14px; top: calc(14px + env(safe-area-inset-top)); z-index: 50;
     border: 0; border-radius: 12px; padding: 10px 14px; background: var(--card); color: var(--ink);
@@ -357,6 +358,7 @@
     .print-head h2 { font-family: Jua, sans-serif; font-size: 20px; margin: 0; }
     .print-head p { font-size: 11px; color: #666; margin: 2px 0 0; }
     .seat, .fgroup, .fslot { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; }
+    .fgroup.selected { border-color: rgba(0,0,0,.1) !important; box-shadow: none !important; }
     .free-canvas { border: 1px solid #d1d5db; background: #fafafa; }
     .board { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .grid-wrap { overflow: visible; }
