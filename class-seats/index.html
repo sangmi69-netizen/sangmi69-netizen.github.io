@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>좌석표 뽑기</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  [hidden] { display: none !important; }
+  :root {
+    --bg: #f6f2e9;
+    --card: #fffdf8;
+    --ink: #2c2a26;
+    --sub: #837d70;
+    --line: #e8e1d2;
+    --soft: #f1ecdf;
+    --primary: #e85a3b;
+    --primary-2: #f47a5c;
+    --primary-shadow: #c94a30;
+    --board: #2f5f4f;
+    --board-2: #274f42;
+    --c0: #e7f5ec; --c1: #e5eefc; --c2: #fdf3d8; --c3: #efe9fd; --c4: #ffe9dd;
+    --tag: #fffdf8;
+    --tag-ink: #2c2a26;
+    --fs: 12.5px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16171b; --card: #202228; --ink: #ece7dc; --sub: #a39d90; --line: #34363d;
+      --soft: #262930; --primary: #f4775b; --primary-2: #f78a70; --primary-shadow: #a83e2a;
+      --board: #21473b; --board-2: #1b3b31;
+      --c0: #1e352b; --c1: #1e2b3e; --c2: #37301d; --c3: #2c2740; --c4: #3a2a22;
+      --tag: #2a2c33; --tag-ink: #ece7dc;
+    }
+  }
+  body {
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+    touch-action: manipulation;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(0,0,0,.045) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    body::before { background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px); }
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 14px; }
+
+  /* header */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 4px 6px; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 15px; font-size: 23px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #ffe0cf, #fff0cf);
+    box-shadow: 0 2px 0 rgba(0,0,0,.06), inset 0 0 0 1px rgba(255,255,255,.6);
+  }
+  @media (prefers-color-scheme: dark) { .logo { background: linear-gradient(135deg,#4a3226,#4a3d22); } }
+  h1 { font-family: Jua, Pretendard, sans-serif; font-size: 22px; margin: 0; letter-spacing: -.02em; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--sub); }
+  .iconbtn {
+    width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--sub); font-weight: 800; font-size: 15px;
+  }
+
+  /* panels */
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 14px; margin-top: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .row + .row { margin-top: 10px; }
+  .grow { flex: 1; }
+  .stepper {
+    display: flex; align-items: center; gap: 8px; padding: 5px 7px;
+    background: var(--soft); border: 1px solid var(--line); border-radius: 12px;
+  }
+  .stepper .lab { font-size: 12px; color: var(--sub); font-weight: 600; padding-left: 2px; }
+  .stepper button {
+    width: 28px; height: 28px; border-radius: 9px; border: 0; background: var(--card);
+    color: var(--ink); font-size: 17px; line-height: 1; box-shadow: 0 1px 0 rgba(0,0,0,.08);
+  }
+  .stepper b { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; font-size: 15px; }
+  .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); font-weight: 600; }
+  .check input { accent-color: var(--primary); width: 16px; height: 16px; }
+
+  .seg { display: flex; gap: 3px; padding: 3px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
+  .seg button {
+    flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 8px 10px;
+    font-size: 13px; font-weight: 700; color: var(--sub); font-family: inherit;
+  }
+  .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+
+  .field { flex: 1; min-width: 90px; }
+  .field label { display: block; font-size: 11px; color: var(--sub); font-weight: 700; margin: 0 0 4px 2px; }
+  input[type=number], input[type=text], textarea {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--card);
+    color: var(--ink); font-family: inherit; font-size: 14px; padding: 9px 10px; outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--primary); }
+  textarea { resize: vertical; line-height: 1.5; }
+  .hint { font-size: 11px; color: var(--sub); line-height: 1.5; margin: 6px 2px 0; }
+  .count { font-size: 11px; color: var(--sub); font-weight: 700; }
+
+  .btn {
+    border: 0; border-radius: 13px; font-family: inherit; font-size: 14px; font-weight: 800;
+    padding: 11px 14px; background: var(--soft); color: var(--ink);
+  }
+  .btn.ghost { border: 1.5px dashed var(--line); background: transparent; width: 100%; color: var(--sub); }
+  .btn.ghost:active { background: var(--soft); }
+
+  /* conditions */
+  .cond-head {
+    width: 100%; background: transparent; border: 0; display: flex; align-items: center;
+    justify-content: space-between; font-family: inherit; font-size: 14.5px; font-weight: 800;
+    color: var(--ink); padding: 2px; letter-spacing: -.01em;
+  }
+  .cond-head .chev { color: var(--sub); font-size: 13px; transition: transform .2s; }
+  .cond-head.open .chev { transform: rotate(180deg); }
+  .cond-body { margin-top: 12px; }
+  .cond-body .row + .row { margin-top: 12px; }
+  @media (min-width: 740px) {
+    .cond-body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+    .cond-body .row { margin-top: 0; }
+    .cond-body .pair-note, .cond-body .rec-actions, .cond-body .row.full { grid-column: 1 / -1; }
+  }
+  select {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--card);
+    color: var(--ink); font-family: inherit; font-size: 14px; padding: 9px 10px;
+  }
+  .pair-note { font-size: 11px; color: var(--sub); margin-top: 10px; line-height: 1.55; }
+  .rec-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rec-actions .btn { flex: 1; }
+
+  /* stage */
+  .stage {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    margin-top: 12px; padding: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  }
+  .stage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 8px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 2px 10px; }
+  .grid-wrap::-webkit-scrollbar { display: none; height: 0; }
+  .grid-wrap { scrollbar-width: none; }
+  .chip {
+    flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--sub);
+    font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 7px 10px; border-radius: 10px;
+  }
+  .chip.on { background: var(--soft); color: var(--ink); border-color: var(--soft); }
+  .stage-title { display: flex; flex-direction: column; }
+  .stage-title b { font-family: Jua, Pretendard, sans-serif; font-size: 16px; letter-spacing: -.01em; }
+  .stage-title span { font-size: 11px; color: var(--sub); margin-top: 2px; }
+  .zoom { display: flex; align-items: center; gap: 4px; }
+  .zoom button {
+    width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font-size: 15px; line-height: 1;
+  }
+  .zoom b { font-size: 10.5px; color: var(--sub); min-width: 34px; text-align: center; }
+
+  .board-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .board-row.after { margin-bottom: 0; margin-top: 10px; }
+  .board {
+    flex: 1; height: 44px; border-radius: 9px; display: grid; place-items: center;
+    background: linear-gradient(180deg, var(--board), var(--board-2));
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.09), inset 0 10px 22px rgba(0,0,0,.18);
+    color: #eaf4ec; font-family: Jua, sans-serif; font-size: 14px; letter-spacing: .34em; text-indent: .34em;
+  }
+  .board-row button {
+    height: 44px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--card); color: var(--sub); font-family: inherit; font-size: 11.5px; font-weight: 700;
+  }
+
+  .grid-wrap { overflow-x: auto; padding-bottom: 2px; }
+  .grid { display: grid; gap: 7px; min-width: 0; }
+  .seat {
+    position: relative; min-height: 78px; border-radius: 12px; background: var(--gc, var(--soft));
+    border: 1px solid rgba(0,0,0,.05); display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end; padding: 6px 4px 5px; user-select: none;
+    -webkit-user-select: none; overflow: visible;
+  }
+  @media (prefers-color-scheme: dark) { .seat { border-color: rgba(255,255,255,.05); } }
+  .seat.off { visibility: hidden; pointer-events: none; }
+  .seat .art { width: 74%; max-width: 52px; margin-bottom: 2px; transition: opacity .2s; }
+  .seat .art svg { display: block; width: 100%; height: auto; }
+  .seat .tag {
+    max-width: calc(100% + 6px); padding: 2px 4px; border-radius: 8px; background: var(--tag);
+    color: var(--tag-ink); font-size: clamp(var(--fs), 1.5vw, 15px); font-weight: 800; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08); font-variant-numeric: tabular-nums;
+  }
+  .seat.num .tag { font-size: clamp(14px, 1.7vw, 18px); padding: 1px 6px; }
+  @media (min-width: 720px) {
+    .seat { min-height: 96px; }
+    .seat .art { max-width: 66px; }
+  }
+  .seat.empty .tag { display: none; }
+  .seat.filled { cursor: pointer; }
+  .seat.filled.selected { outline: 2.5px solid var(--primary); outline-offset: -2px; }
+  .seat.excluded { background: transparent; border: 1.5px dashed var(--line); }
+  .seat.excluded::after {
+    content: "제외"; position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 10px; font-weight: 700; color: var(--sub); letter-spacing: .05em;
+  }
+  .seat.excluded .art, .seat.excluded .tag { display: none; }
+  .grid.no-desks .seat { min-height: 38px; padding: 4px 2px; justify-content: center; border-radius: 11px; }
+  .grid.no-desks .seat .art { display: none; }
+  .grid.no-desks .seat .tag {
+    max-width: 100%; background: transparent; box-shadow: none; padding: 1px 2px;
+    font-size: clamp(11px, 2.8vw, 14px); letter-spacing: -.03em;
+  }
+  .grid.no-desks .seat.num .tag { font-size: clamp(13.5px, 3vw, 17px); }
+  @media (min-width: 720px) {
+    .grid.no-desks .seat { min-height: 44px; }
+  }
+
+  .seat.pop { animation: pop .38s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i, 0) * 14ms); }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .seat .tag.peek { color: var(--tag-ink); }
+  .grid.hide .seat.filled:not(.peek) .tag { color: transparent; text-shadow: none; }
+  .grid.hide .seat.filled:not(.peek) .tag::after {
+    content: "?"; position: absolute; left: 0; right: 0; bottom: 6px; text-align: center;
+    color: var(--tag-ink); font-size: calc(var(--fs) + 1px); font-weight: 800;
+  }
+
+  /* swipe hint */
+  .legend { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 2px 0; }
+  .legend span { font-size: 11px; color: var(--sub); }
+
+  /* CTA */
+  .cta {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(246,242,233,0), var(--bg) 34%);
+  }
+  @media (prefers-color-scheme: dark) {
+    .cta { background: linear-gradient(180deg, rgba(22,23,27,0), var(--bg) 34%); }
+  }
+  .cta-inner { max-width: 932px; margin: 0 auto; }
+  body.kb-open .cta { display: none; }
+  body.kb-open { padding-bottom: 24px; }
+  .btn-primary {
+    width: 100%; border: 0; border-radius: 16px; padding: 15px; font-family: Jua, Pretendard, sans-serif;
+    font-size: 18px; letter-spacing: .01em; color: #fff;
+    background: linear-gradient(180deg, var(--primary-2), var(--primary));
+    box-shadow: 0 4px 0 var(--primary-shadow), 0 10px 24px rgba(232,90,59,.25);
+  }
+  .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--primary-shadow); }
+  .btn-primary:disabled { opacity: .55; }
+
+  /* countdown */
+  .countdown {
+    position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+    background: rgba(20,18,15,.55); backdrop-filter: blur(3px);
+  }
+  .countdown .num {
+    font-family: Jua, sans-serif; font-size: 110px; color: #fff; line-height: 1;
+    text-shadow: 0 6px 30px rgba(0,0,0,.35); animation: cd .55s ease both;
+  }
+  @keyframes cd { from { transform: scale(.6); opacity: 0; } 40% { transform: scale(1.08); opacity: 1; } to { transform: scale(1); opacity: .95; } }
+
+  /* toast */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(10px);
+    background: rgba(30,28,25,.92); color: #fff; font-size: 12.5px; font-weight: 600;
+    padding: 10px 14px; border-radius: 12px; z-index: 70; opacity: 0; pointer-events: none;
+    transition: opacity .2s, transform .2s; max-width: 82vw; text-align: center; line-height: 1.4;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* sheet */
+  .sheet-wrap {
+    position: fixed; inset: 0; z-index: 80; background: rgba(20,18,15,.45);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .sheet {
+    width: 100%; max-width: 560px; max-height: 84vh; overflow: auto; background: var(--card);
+    border-radius: 22px 22px 0 0; padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgba(0,0,0,.18);
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .sheet-head b { font-family: Jua, sans-serif; font-size: 17px; }
+  .sheet-head button { border: 0; background: var(--soft); width: 30px; height: 30px; border-radius: 9px; color: var(--sub); font-size: 15px; }
+  .sheet h3 { font-size: 13px; margin: 14px 0 6px; color: var(--ink); }
+  .sheet p, .sheet li { font-size: 12.5px; color: var(--sub); line-height: 1.62; margin: 0; }
+  .sheet ul { margin: 4px 0 0; padding-left: 18px; }
+  .rec-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line);
+    border-radius: 12px; margin-top: 8px; background: var(--card);
+  }
+  .rec-item input { accent-color: var(--primary); }
+  .rec-item .t { flex: 1; font-size: 13px; font-weight: 700; }
+  .rec-item .d { font-size: 11px; color: var(--sub); font-weight: 600; }
+  .rec-item .del { border: 0; background: transparent; color: var(--sub); font-size: 15px; padding: 4px 6px; }
+
+  /* capture mode */
+  body.capture .top, body.capture .panel, body.capture .cta, body.capture .legend,
+  body.capture .tools, body.capture .zoom, body.capture .board-row button { display: none !important; }
+  body.capture .board-row { margin-bottom: 10px; }
+  body.capture .stage { margin-top: 10px; }
+  .capture-exit {
+    position: fixed; right: 14px; top: calc(14px + env(safe-area-inset-top)); z-index: 50;
+    border: 0; border-radius: 12px; padding: 10px 14px; background: var(--card); color: var(--ink);
+    font-weight: 800; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.18);
+  }
+
+  /* print */
+  .print-head { display: none; }
+  @media print {
+    body { background: #fff; color: #111; padding: 0; }
+    body::before { display: none; }
+    .top, .panel, .cta, .countdown, .toast, .sheet-wrap, .zoom, .board-row button, .legend, .capture-exit { display: none !important; }
+    .stage { border: 0; box-shadow: none; margin: 0; padding: 0; background: #fff; }
+    .print-head { display: block; margin-bottom: 10px; }
+    .print-head h2 { font-family: Jua, sans-serif; font-size: 20px; margin: 0; }
+    .print-head p { font-size: 11px; color: #666; margin: 2px 0 0; }
+    .seat { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; }
+    .board { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .grid-wrap { overflow: visible; }
+    @page { size: A4 portrait; margin: 12mm; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🪑</div>
+      <div>
+        <h1>좌석표 뽑기</h1>
+        <p>자리 배치를 공정하고 예쁘게</p>
+      </div>
+    </div>
+    <button class="iconbtn" id="helpBtn" aria-label="사용법">?</button>
+  </header>
+
+  <section class="panel">
+    <div class="row">
+      <div class="stepper">
+        <span class="lab">줄</span>
+        <button type="button" id="rowsMinus">−</button><b id="rowsVal">5</b><button type="button" id="rowsPlus">+</button>
+      </div>
+      <div class="stepper">
+        <span class="lab">칸</span>
+        <button type="button" id="colsMinus">−</button><b id="colsVal">5</b><button type="button" id="colsPlus">+</button>
+      </div>
+      <label class="check"><input type="checkbox" id="splitChk"> 책상분리</label>
+    </div>
+
+    <div class="row">
+      <div class="seg grow">
+        <button type="button" id="modeNum" class="on">번호로</button>
+        <button type="button" id="modeName">이름으로</button>
+      </div>
+    </div>
+
+    <div class="row" id="numFields">
+      <div class="field"><label>시작번호</label><input type="number" id="numStart" value="1" inputmode="numeric"></div>
+      <div class="field"><label>종료번호</label><input type="number" id="numEnd" value="25" inputmode="numeric"></div>
+      <div class="field"><label>제외할 번호</label><input type="text" id="numExcl" placeholder="예: 3, 7"></div>
+    </div>
+
+    <div class="row" id="nameFields" hidden>
+      <div class="field">
+        <label>이름 입력 <span class="count" id="nameCount">0명</span></label>
+        <textarea id="names" rows="3" placeholder="김민수, 이서연, 박지호 …&#10;줄바꿈도 괜찮아요. 성별은 김민수(남)처럼."></textarea>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn ghost" id="buildBtn" type="button">1. 자리 만들기</button>
+    </div>
+    <p class="hint">* 자리에서 빼고 싶은 칸은 만든 뒤 그 칸을 누르면 됩니다.<br>* 뽑은 뒤 두 학생을 끌거나, 한 명씩 눌러서 자리를 바꿀 수 있어요.</p>
+  </section>
+
+  <section class="panel">
+    <button class="cond-head" id="condToggle" type="button">
+      <span>⚙️ 조건 배치</span><span class="chev">▾</span>
+    </button>
+    <div class="cond-body" id="condBody" hidden>
+      <div class="row">
+        <div class="field">
+          <label>레이아웃</label>
+          <select id="preset">
+            <option value="rect">직사각(기본)</option>
+            <option value="u">U자</option>
+            <option value="c">ㄷ자</option>
+            <option value="group">모둠형(2×2)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="genderChk" checked> 성별 균형(옆자리)</label>
+      </div>
+      <div class="row">
+        <div class="field" style="max-width:120px">
+          <label>앞자리 고정 줄 수</label>
+          <input type="number" id="frontRows" value="0" min="0" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>앞자리 고정 이름</label>
+          <input type="text" id="frontNames" placeholder="예: 김민수, 7, 이서연">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>붙이기 짝 (이름-이름; …)</label><input type="text" id="pairIn" placeholder="홍길동-김철수; 이영희-박민수"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>떼기 짝 (이름-이름; …)</label><input type="text" id="pairOut" placeholder="김민수-박지호"></div>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="avoidChk"> 지난 옆자리 피하기</label>
+        <span class="count" id="prevLabel">기준 없음</span>
+      </div>
+      <div class="row rec-actions">
+        <button class="btn" type="button" id="saveRecBtn">현재 배치 저장</button>
+        <button class="btn" type="button" id="recListBtn">배치 기록</button>
+      </div>
+      <p class="pair-note">* 두 칸이 한 짝(책상 한 쌍)이에요. 성별 균형과 지난 옆자리는 이 짝을 기준으로 해요.<br>* 성별은 이름에 (남)/(여)를 붙이면 인식해요.<br>* 조건은 다시 뽑을 때마다 적용돼요.</p>
+    </div>
+  </section>
+
+  <section class="stage" id="stage">
+    <div class="print-head">
+      <h2>우리 반 좌석표</h2>
+      <p id="printDate"></p>
+    </div>
+    <div class="stage-head">
+      <div class="stage-title">
+        <b>우리 반 좌석표</b>
+        <span id="todayLabel"></span>
+      </div>
+      <div class="zoom">
+        <button type="button" id="zoomOut" aria-label="축소">−</button>
+        <b id="zoomLabel">100%</b>
+        <button type="button" id="zoomIn" aria-label="확대">＋</button>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="chip" type="button" id="hideResBtn">👁 결과 숨기기</button>
+      <button class="chip" type="button" id="hideDeskBtn">🪑 책상 숨기기</button>
+      <button class="chip" type="button" id="printBtn">🖨 A4 인쇄</button>
+      <button class="chip" type="button" id="captureBtn">📸 캡처</button>
+      <button class="chip" type="button" id="resetBtn">↺ 초기화</button>
+    </div>
+    <div class="board-row">
+      <div class="board">칠 판 · 정 면</div>
+      <button type="button" id="flipBtn">앞뒤 전환</button>
+    </div>
+    <div class="grid-wrap">
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="legend">
+      <span id="statLabel">자리를 만들어 주세요</span>
+      <span id="tipLabel">빈 칸을 누르면 그 자리를 빼요</span>
+    </div>
+  </section>
+</div>
+
+<div class="cta">
+  <div class="cta-inner">
+    <button class="btn-primary" id="drawBtn" type="button">🎲 자리 뽑기</button>
+  </div>
+</div>
+
+<div class="countdown" id="countdown" hidden><div class="num" id="countNum">3</div></div>
+<div class="toast" id="toast"></div>
+
+<div class="sheet-wrap" id="helpSheet" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><b>📖 사용법</b><button type="button" data-close="helpSheet">×</button></div>
+    <h3>1. 자리 만들기</h3>
+    <p>줄·칸을 고르고 <b>1. 자리 만들기</b>를 눌러요. 번호로 뽑으면 시작~종료 번호가 자동으로 채워지고, 이름으로 뽑으면 명단을 쉼표나 줄바꿈으로 붙여넣어요.</p>
+    <h3>2. 자리 뽑기</h3>
+    <p>아래 <b>🎲 자리 뽑기</b>를 누르면 3초 카운트 뒤 자리가 공정하게 섞여요. 뽑기 전에 빼고 싶은 칸을 누르면 그 자리는 비워 둬요.</p>
+    <h3>3. 조건 배치</h3>
+    <ul>
+      <li><b>성별 균형</b>: 이름에 (남)/(여)를 붙이면 옆자리끼리 남·여가 섞이도록 해요.</li>
+      <li><b>앞자리 고정</b>: 앞줄 수와 이름을 적으면 그 학생들은 앞쪽 줄에 앉아요.</li>
+      <li><b>붙이기/떼기 짝</b>: 이름-이름을 적으면 같은 짝/다른 짝으로 배치해요.</li>
+      <li><b>지난 옆자리 피하기</b>: 저장해 둔 지난 배치와 같은 옆자리가 되지 않게 해요.</li>
+    </ul>
+    <h3>4. 자리 바꾸기</h3>
+    <p>뽑은 뒤 학생을 끌어다 다른 학생에게 놓으면 자리가 바뀌어요. 휴대폰에서는 한 학생을 누르고 다른 학생을 누르면 돼요.</p>
+    <h3>5. 인쇄·캡처</h3>
+    <p>좌석표 위 <b>🖨 A4 인쇄</b>는 인쇄용 화면, <b>📸 캡처</b>는 좌석표만 크게 보여 줘요. <b>결과 숨기기</b>는 이름을 가렸다가 한 칸을 누르면 보여 줘요.</p>
+    <p style="margin-top:12px">자리 배정은 기기 안에서 무작위로 계산되고, 설정과 마지막 배치는 이 기기에 저장돼요.</p>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="recSheet" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><b>🗂 배치 기록</b><button type="button" data-close="recSheet">×</button></div>
+    <p>지난 옆자리 피하기에 쓸 배치를 고르세요. 배치는 '현재 배치 저장'으로 남겨요.</p>
+    <div id="recList"></div>
+    <p class="pair-note" id="recEmpty" hidden>아직 저장된 배치가 없어요. 자리를 뽑은 뒤 '현재 배치 저장'을 눌러 주세요.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const KEY_CFG = 'sr_cfg_v1', KEY_SEATS = 'sr_seats_v1', KEY_REC = 'sr_records_v1';
+
+  const state = {
+    rows: 5, cols: 5, split: false,
+    mode: 'num', numStart: 1, numEnd: 25, numExcl: '',
+    names: '',
+    preset: 'rect',
+    gender: true, frontRows: 0, frontNames: '',
+    pairIn: '', pairOut: '', avoid: false,
+    prevId: null,
+    hideResults: false,
+    hideDesks: true,
+    zoom: 1,
+    flip: false,
+    records: [],
+    seats: null, // {rows, cols, preset, cells:[{r,c,on,ex}], assign:{key:sid}, students:[...]}
+    selected: null
+  };
+
+  const PALETTE = ['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+
+  function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  function toast(msg, ms){
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('show'), ms || 2200);
+  }
+
+  /* ---------- persistence ---------- */
+  function saveCfg(){
+    const cfg = {
+      v2: true,
+      rows: state.rows, cols: state.cols, split: state.split,
+      mode: state.mode, numStart: state.numStart, numEnd: state.numEnd, numExcl: state.numExcl,
+      names: state.names, preset: state.preset, gender: state.gender,
+      frontRows: state.frontRows, frontNames: state.frontNames,
+      pairIn: state.pairIn, pairOut: state.pairOut, avoid: state.avoid, prevId: state.prevId,
+      hideResults: state.hideResults, hideDesks: state.hideDesks, zoom: state.zoom, flip: state.flip
+    };
+    try { localStorage.setItem(KEY_CFG, JSON.stringify(cfg)); } catch(e){}
+  }
+  function saveSeats(){
+    if(!state.seats) return;
+    try { localStorage.setItem(KEY_SEATS, JSON.stringify(state.seats)); } catch(e){}
+  }
+  function saveRecords(){
+    try { localStorage.setItem(KEY_REC, JSON.stringify(state.records)); } catch(e){}
+  }
+
+  function load(){
+    try {
+      const cfg = JSON.parse(localStorage.getItem(KEY_CFG) || 'null');
+      if(cfg){
+        Object.assign(state, cfg);
+        if(!cfg.v2){ state.hideDesks = true; saveCfg(); }
+      }
+      const recs = JSON.parse(localStorage.getItem(KEY_REC) || '[]');
+      if(Array.isArray(recs)) state.records = recs;
+      const seats = JSON.parse(localStorage.getItem(KEY_SEATS) || 'null');
+      if(seats && seats.cells) state.seats = seats;
+    } catch(e){}
+  }
+
+  /* ---------- students ---------- */
+  function parseNames(raw){
+    return String(raw || '').split(/[,，\n;\t|]+/).map(s=>s.trim()).filter(s => /[가-힣a-zA-Z0-9]/.test(s)).map((s, i) => {
+      let gender = null, label = s;
+      let m = s.match(/^(남|여)[\s:：]+(.+)$/);
+      if(m){ gender = m[1] === '남' ? 'm' : 'f'; label = m[2].trim(); }
+      else {
+        m = s.match(/^(.+?)\s*\((남|여)\)\s*$/);
+        if(m){ label = m[1].trim(); gender = m[2] === '남' ? 'm' : 'f'; }
+        else {
+          m = s.match(/^(.+?)\s+(남|여)$/);
+          if(m){ label = m[1].trim(); gender = m[2] === '남' ? 'm' : 'f'; }
+        }
+      }
+      return { id: 'p' + i, num: null, label, gender };
+    });
+  }
+
+  function getStudents(){
+    if(state.mode === 'num'){
+      let a = parseInt($('#numStart').value, 10); let b = parseInt($('#numEnd').value, 10);
+      if(isNaN(a)) a = 1; if(isNaN(b)) b = a;
+      if(b < a){ const t = a; a = b; b = t; }
+      const ex = new Set(String($('#numExcl').value).split(/[,\s]+/).map(x => parseInt(x, 10)).filter(n => !isNaN(n)));
+      const arr = [];
+      for(let n = a; n <= b; n++){ if(!ex.has(n)) arr.push({ id: 'n' + n, num: n, label: String(n), gender: null }); }
+      return arr;
+    }
+    return parseNames($('#names').value);
+  }
+
+  /* ---------- seats ---------- */
+  function presetOn(preset, r, c, rows, cols){
+    if(preset === 'u'){
+      return c === 0 || c === cols - 1 || r === rows - 1;
+    }
+    if(preset === 'c'){
+      return c === 0 || c === cols - 1 || r === 0;
+    }
+    return true; // rect, group
+  }
+
+  function buildSeats(rebuild){
+    const rows = state.rows, cols = state.cols, preset = state.preset;
+    let exMap = new Map();
+    if(rebuild && state.seats && state.seats.rows === rows && state.seats.cols === cols){
+      for(const s of state.seats.cells) exMap.set(s.r + '-' + s.c, s.ex);
+    }
+    const cells = [];
+    for(let r = 0; r < rows; r++){
+      for(let c = 0; c < cols; c++){
+        const key = r + '-' + c;
+        cells.push({ r, c, on: presetOn(preset, r, c, rows, cols), ex: !!exMap.get(key) });
+      }
+    }
+    state.seats = { rows, cols, preset, cells, assign: {}, students: [] };
+    state.selected = null;
+    saveSeats();
+    render();
+  }
+
+  function seatKey(s){ return s.r + '-' + s.c; }
+  function pairKey(s){ return s.r + '-' + Math.floor(s.c / 2); }
+
+  /* ---------- assignment ---------- */
+  function parsePairs(txt){
+    return String(txt || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean)
+      .map(x => x.split(/\s*-\s*/)).filter(a => a.length === 2 && a[0] && a[1])
+      .map(a => [a[0].trim(), a[1].trim()]);
+  }
+
+  function matchStudent(list, token){
+    const t = String(token).trim();
+    return list.find(s => s.label === t) || list.find(s => s.num !== null && String(s.num) === t) || null;
+  }
+
+  function computeAssignment(students, seats, opts){
+    const avail = seats.filter(s => s.on && !s.ex);
+    const m = avail.length, n = students.length;
+    if(n > m) return { error: 'short', need: n - m };
+
+    const byId = new Map(students.map(s => [s.id, s]));
+    const pairIn = parsePairs(opts.pairIn).map(([a, b]) => [matchStudent(students, a), matchStudent(students, b)]).filter(p => p[0] && p[1]);
+    const pairOut = parsePairs(opts.pairOut).map(([a, b]) => [matchStudent(students, a), matchStudent(students, b)]).filter(p => p[0] && p[1]);
+    const frontIds = new Set();
+    if(opts.frontRows > 0){
+      String(opts.frontNames || '').split(/[,，\n;]+/).map(x => x.trim()).filter(Boolean)
+        .forEach(t => { const st = matchStudent(students, t); if(st) frontIds.add(st.id); });
+    }
+    const partnerOf = new Map();
+    if(opts.avoid && opts.prevPairs){
+      for(const [a, b] of opts.prevPairs){ partnerOf.set(a, b); partnerOf.set(b, a); }
+    }
+    const anyGender = students.some(s => s.gender);
+
+    function score(assign){
+      let sc = 0;
+      const pairMap = new Map();
+      for(let i = 0; i < m; i++){
+        const sid = assign[i]; if(!sid) continue;
+        const k = pairKey(avail[i]);
+        if(!pairMap.has(k)) pairMap.set(k, []);
+        pairMap.get(k).push(sid);
+      }
+      for(const arr of pairMap.values()){
+        if(arr.length === 2){
+          const A = byId.get(arr[0]), B = byId.get(arr[1]);
+          if(opts.gender && anyGender && A.gender && B.gender && A.gender === B.gender) sc += 6;
+          if(partnerOf.get(A.label) === B.label) sc += 30;
+          for(const [a, b] of pairOut){
+            if((a.label === A.label && b.label === B.label) || (a.label === B.label && b.label === A.label)) sc += 60;
+          }
+        }
+      }
+      if(pairIn.length){
+        const pos = new Map();
+        for(let i = 0; i < m; i++) if(assign[i]) pos.set(assign[i], i);
+        for(const [a, b] of pairIn){
+          const ia = pos.get(a.id), ib = pos.get(b.id);
+          if(ia == null || ib == null || pairKey(avail[ia]) !== pairKey(avail[ib])) sc += 100;
+        }
+      }
+      if(opts.frontRows > 0 && frontIds.size){
+        for(let i = 0; i < m; i++){
+          if(assign[i] && frontIds.has(assign[i]) && avail[i].r >= opts.frontRows) sc += 100;
+        }
+      }
+      return sc;
+    }
+
+    function shuffle(a){
+      for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+
+    let best = null, bestScore = Infinity;
+    const restarts = 4, iters = 1400;
+    for(let rs = 0; rs < restarts; rs++){
+      const ids = shuffle(students.map(s => s.id));
+      const assign = new Array(m).fill(null);
+      shuffle(avail.map((_, i) => i)).slice(0, n).forEach((slot, i) => { assign[slot] = ids[i]; });
+      let cur = score(assign);
+      for(let it = 0; it < iters; it++){
+        const i = Math.floor(Math.random() * m), j = Math.floor(Math.random() * m);
+        if(i === j) continue;
+        const t = assign[i]; assign[i] = assign[j]; assign[j] = t;
+        const ns = score(assign);
+        if(ns <= cur) cur = ns;
+        else { const u = assign[i]; assign[i] = assign[j]; assign[j] = u; }
+      }
+      if(cur < bestScore){ bestScore = cur; best = assign.slice(); }
+      if(bestScore === 0) break;
+    }
+
+    const map = {};
+    for(let i = 0; i < m; i++) if(best[i]) map[seatKey(avail[i])] = best[i];
+    return { map, score: bestScore };
+  }
+
+  /* ---------- rendering ---------- */
+  function currentStudents(){
+    if(state.seats && state.seats.students && state.seats.students.length) return state.seats.students;
+    return [];
+  }
+
+  function render(){
+    const g = $('#grid');
+    const seats = state.seats;
+    if(!seats){ g.innerHTML = ''; updateStat(null); return; }
+    const { rows, cols, cells, assign } = seats;
+    const stage = $('#stage'), boardRow = document.querySelector('.board-row'), gridWrap = document.querySelector('.grid-wrap');
+    if(state.flip){ if(gridWrap.nextElementSibling !== boardRow) gridWrap.after(boardRow); boardRow.classList.add('after'); }
+    else { if(boardRow.nextElementSibling !== gridWrap) gridWrap.before(boardRow); boardRow.classList.remove('after'); }
+    const stuById = new Map((seats.students || []).map(s => [s.id, s]));
+
+    g.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+    g.style.columnGap = '7px';
+    g.style.rowGap = (seats.preset === 'group') ? '16px' : '7px';
+    g.classList.toggle('no-desks', state.hideDesks);
+    g.classList.toggle('hide', state.hideResults);
+    g.style.setProperty('--fs', cols <= 4 ? '12px' : cols === 5 ? '11px' : cols === 6 ? '10px' : '9px');
+
+    const deskSvg = '<svg viewBox="0 0 80 54"><rect x="10" y="19" width="60" height="21" rx="6" fill="#f0cfa8"/><rect x="10" y="19" width="60" height="7" rx="3.5" fill="#f9e7cd"/><rect x="15" y="40" width="6" height="10" rx="3" fill="#c99e6f"/><rect x="59" y="40" width="6" height="10" rx="3" fill="#c99e6f"/><rect x="22" y="23" width="16" height="10" rx="2" fill="#fffdf7" opacity=".85"/><rect x="42" y="27" width="18" height="3" rx="1.5" fill="#ddb88f"/><rect x="30" y="4" width="20" height="11" rx="5.5" fill="#aebfd9"/><rect x="30" y="4" width="20" height="4" rx="2" fill="#c9d7e9"/></svg>';
+
+    g.innerHTML = '';
+    let idx = 0;
+    for(let rr = 0; rr < rows; rr++){
+      const r = state.flip ? rows - 1 - rr : rr;
+      for(let cc = 0; cc < cols; cc++){
+        const c = state.flip ? cols - 1 - cc : cc;
+        const cell = cells.find(x => x.r === r && x.c === c);
+        if(!cell.on){
+          const off = document.createElement('div');
+          off.className = 'seat off';
+          g.appendChild(off);
+          continue;
+        }
+        const key = r + '-' + c;
+        const sid = assign[key];
+        const stu = sid ? stuById.get(sid) : null;
+        const el = document.createElement('div');
+        el.className = 'seat' + (cell.ex ? ' excluded' : stu ? ' filled' : ' empty') + (stu && stu.num !== null ? ' num' : '');
+        el.dataset.key = key;
+        el.style.setProperty('--gc', PALETTE[r % PALETTE.length]);
+        if(state.hideDesks) el.classList.add('compact');
+        if(!cell.ex){
+          el.innerHTML = '<span class="art">' + deskSvg + '</span>';
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = stu ? stu.label : '';
+          if(stu) tag.title = stu.label;
+          el.appendChild(tag);
+          if(stu) el.style.setProperty('--i', idx);
+          idx++;
+        }
+        g.appendChild(el);
+      }
+    }
+
+    updateStat(seats);
+    bindSeatEvents();
+  }
+
+  function updateStat(seats){
+    const stat = $('#statLabel'), tip = $('#tipLabel');
+    if(!seats){ stat.textContent = '자리를 만들어 주세요'; return; }
+    const active = seats.cells.filter(s => s.on);
+    const ex = active.filter(s => s.ex).length;
+    const filled = Object.keys(seats.assign || {}).length;
+    if(filled) stat.textContent = '학생 ' + filled + '명 · 빈자리 ' + (active.length - ex - filled) + '칸' + (ex ? ' · 제외 ' + ex : '');
+    else stat.textContent = '자리 ' + active.length + '칸' + (ex ? ' (제외 ' + ex + ')' : '') + ' · 아직 안 뽑았어요';
+    tip.textContent = filled ? '끌어서 자리 바꾸기' : '빈 칸을 누르면 그 자리를 빼요';
+  }
+
+  function bindSeatEvents(){
+    const g = $('#grid');
+    g.querySelectorAll('.seat').forEach(el => {
+      const key = el.dataset.key;
+      if(!key) return;
+      el.addEventListener('click', () => onSeatClick(key, el));
+      el.addEventListener('pointerenter', e => {
+        if(state.hideResults && el.classList.contains('filled')) el.classList.add('peek');
+      });
+      el.addEventListener('pointerleave', () => el.classList.remove('peek'));
+      if(el.classList.contains('filled')){
+        el.setAttribute('draggable', 'true');
+        el.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', key);
+          el.style.opacity = '.55';
+        });
+        el.addEventListener('dragend', () => { el.style.opacity = ''; });
+      }
+      el.addEventListener('dragover', e => { if(el.dataset.key) e.preventDefault(); });
+      el.addEventListener('drop', e => {
+        e.preventDefault();
+        const from = e.dataTransfer.getData('text/plain');
+        if(from && from !== key) swapSeats(from, key);
+      });
+    });
+  }
+
+  function onSeatClick(key, el){
+    const seats = state.seats; if(!seats) return;
+    const cell = seats.cells.find(s => seatKey(s) === key); if(!cell) return;
+    const sid = seats.assign ? seats.assign[key] : null;
+
+    if(sid){
+      if(state.hideResults && !el.classList.contains('peek')){
+        el.classList.add('peek');
+        setTimeout(() => el.classList.remove('peek'), 2600);
+        return;
+      }
+      if(state.selected === key){ state.selected = null; el.classList.remove('selected'); return; }
+      if(state.selected){
+        const prev = state.selected;
+        state.selected = null;
+        document.querySelectorAll('.seat.selected').forEach(x => x.classList.remove('selected'));
+        swapSeats(prev, key);
+      } else {
+        state.selected = key;
+        el.classList.add('selected');
+      }
+      return;
+    }
+
+    if(!cell.on) return;
+    if(state.selected){
+      const prev = state.selected;
+      state.selected = null;
+      document.querySelectorAll('.seat.selected').forEach(x => x.classList.remove('selected'));
+      swapSeats(prev, key);
+      return;
+    }
+    cell.ex = !cell.ex;
+    saveSeats();
+    render();
+    if(cell.ex) toast('이 자리는 빼 둘게요. 다시 누르면 돌아와요.');
+  }
+
+  function swapSeats(a, b){
+    const seats = state.seats; if(!seats || !seats.assign) return;
+    const A = seats.assign[a], B = seats.assign[b];
+    if(!A && !B) return;
+    if(A) seats.assign[b] = A; else delete seats.assign[b];
+    if(B) seats.assign[a] = B; else delete seats.assign[a];
+    state.selected = null;
+    saveSeats();
+    render();
+  }
+
+  /* ---------- drawing ---------- */
+  function ensureSeats(){
+    if(!state.seats || state.seats.rows !== state.rows || state.seats.cols !== state.cols || state.seats.preset !== state.preset){
+      buildSeats(true);
+      toast('설정에 맞춰 자리를 새로 만들었어요.');
+    }
+  }
+
+  function draw(){
+    ensureSeats();
+    const students = getStudents();
+    if(!students.length){ toast('번호나 이름을 먼저 넣어 주세요.'); return; }
+    const cond = {
+      gender: state.gender, frontRows: state.frontRows, frontNames: state.frontNames,
+      pairIn: state.pairIn, pairOut: state.pairOut, avoid: state.avoid,
+      prevPairs: getPrevPairs()
+    };
+    const out = computeAssignment(students, state.seats.cells, cond);
+    if(out.error === 'short'){
+      toast('자리가 ' + out.need + '칸 부족해요. 줄이나 칸을 늘려 주세요.');
+      return;
+    }
+
+    state.seats.students = students;
+    state.seats.assign = {};
+    state.seats._pending = out.map;
+    saveSeats();
+
+    const cd = $('#countdown'), num = $('#countNum');
+    cd.hidden = false;
+    let n = 3;
+    function step(){
+      num.textContent = n;
+      num.style.animation = 'none'; void num.offsetWidth; num.style.animation = '';
+      if(n === 1){
+        setTimeout(() => {
+          cd.hidden = true;
+          state.seats.assign = out.map || {};
+          delete state.seats._pending;
+          saveSeats();
+          render();
+          document.querySelectorAll('.seat.filled').forEach(el => el.classList.add('pop'));
+          toast('자리를 뽑았어요! 마음에 안 들면 다시 뽑아 보세요.', 2600);
+          try { document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
+        }, 620);
+      } else {
+        n--; setTimeout(step, 560);
+      }
+    }
+    step();
+  }
+
+  function getPrevPairs(){
+    if(!state.avoid || !state.prevId) return null;
+    const rec = state.records.find(r => r.id === state.prevId);
+    return rec ? rec.pairs : null;
+  }
+
+  /* ---------- records ---------- */
+  function saveRecord(){
+    const seats = state.seats;
+    if(!seats || !Object.keys(seats.assign || {}).length){ toast('먼저 자리를 뽑아 주세요.'); return; }
+    const stuById = new Map((seats.students || []).map(s => [s.id, s]));
+    const map = new Map();
+    for(const [key, sid] of Object.entries(seats.assign)){
+      const [r, c] = key.split('-').map(Number);
+      const k = r + '-' + Math.floor(c / 2);
+      if(!map.has(k)) map.set(k, []);
+      const st = stuById.get(sid);
+      if(st) map.get(k).push(st.label);
+    }
+    const pairs = [];
+    for(const arr of map.values()) if(arr.length === 2) pairs.push(arr);
+    const now = new Date();
+    const label = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const rec = { id: 'r' + Date.now(), ts: now.getTime(), label, pairs };
+    state.records.unshift(rec);
+    state.records = state.records.slice(0, 20);
+    saveRecords();
+    renderRecords();
+    toast('이 배치를 기록해 뒀어요.');
+  }
+
+  function renderRecords(){
+    const list = $('#recList');
+    list.innerHTML = '';
+    const empty = $('#recEmpty');
+    empty.hidden = state.records.length > 0;
+    state.records.forEach(rec => {
+      const row = document.createElement('div');
+      row.className = 'rec-item';
+      row.innerHTML = '<input type="radio" name="rec" ' + (state.prevId === rec.id ? 'checked' : '') + ' aria-label="기준 선택">' +
+        '<div class="t">' + esc(rec.label) + '<div class="d">옆자리 ' + rec.pairs.length + '쌍</div></div>' +
+        '<button class="del" type="button" aria-label="삭제">✕</button>';
+      row.querySelector('input').addEventListener('change', () => {
+        state.prevId = rec.id;
+        saveCfg(); updatePrevLabel();
+        toast('이 기록을 기준으로 다음 배치를 뽑을게요.');
+      });
+      row.querySelector('.del').addEventListener('click', () => {
+        state.records = state.records.filter(r => r.id !== rec.id);
+        if(state.prevId === rec.id) state.prevId = null;
+        saveRecords(); saveCfg(); updatePrevLabel(); renderRecords();
+      });
+      list.appendChild(row);
+    });
+    // '기준 없음'
+    const none = document.createElement('div');
+    none.className = 'rec-item';
+    none.innerHTML = '<input type="radio" name="rec" ' + (!state.prevId ? 'checked' : '') + '><div class="t">기준 없음</div>';
+    none.querySelector('input').addEventListener('change', () => {
+      state.prevId = null; saveCfg(); updatePrevLabel(); toast('기록 기준을 껐어요.');
+    });
+    list.appendChild(none);
+  }
+
+  function updatePrevLabel(){
+    const rec = state.records.find(r => r.id === state.prevId);
+    $('#prevLabel').textContent = rec ? rec.label : '기준 없음';
+  }
+
+  /* ---------- ui sync ---------- */
+  function syncUI(){
+    $('#rowsVal').textContent = state.rows;
+    $('#colsVal').textContent = state.cols;
+    $('#splitChk').checked = state.split;
+    $('#modeNum').classList.toggle('on', state.mode === 'num');
+    $('#modeName').classList.toggle('on', state.mode === 'name');
+    $('#numFields').hidden = state.mode !== 'num';
+    $('#nameFields').hidden = state.mode !== 'name';
+    $('#numStart').value = state.numStart;
+    $('#numEnd').value = state.numEnd;
+    $('#numExcl').value = state.numExcl;
+    $('#names').value = state.names;
+    $('#preset').value = state.preset;
+    $('#genderChk').checked = state.gender;
+    $('#frontRows').value = state.frontRows;
+    $('#frontNames').value = state.frontNames;
+    $('#pairIn').value = state.pairIn;
+    $('#pairOut').value = state.pairOut;
+    $('#avoidChk').checked = state.avoid;
+    updatePrevLabel();
+    updateNameCount();
+    $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+    $('#hideResBtn').classList.toggle('on', state.hideResults);
+    $('#hideDeskBtn').classList.toggle('on', state.hideDesks);
+    const d = new Date();
+    const label = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+    $('#todayLabel').textContent = label;
+    $('#printDate').textContent = label + ' · 좌석표 뽑기';
+    applyZoom();
+  }
+
+  function updateNameCount(){
+    if(state.mode !== 'name') return;
+    const n = parseNames($('#names').value).length;
+    $('#nameCount').textContent = n + '명';
+  }
+
+  /* ---------- zoom ---------- */
+  function applyZoom(){
+    document.documentElement.style.zoom = state.zoom;
+    const el = $('#zoomLabel'); if(el) el.textContent = Math.round(state.zoom * 100) + '%';
+  }
+  const ZOOMS = [0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5];
+  function stepZoom(dir){
+    let i = ZOOMS.findIndex(z => Math.abs(z - state.zoom) < 0.001);
+    if(i < 0) i = 3;
+    i = clamp(i + dir, 0, ZOOMS.length - 1);
+    state.zoom = ZOOMS[i];
+    saveCfg(); applyZoom();
+  }
+  let pinch = null;
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('touchstart', e => {
+    if(e.touches.length === 2){
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      pinch = { d: Math.hypot(dx, dy), z: state.zoom };
+    }
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if(e.touches.length === 2){
+      e.preventDefault();
+      if(!pinch) return;
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const d = Math.hypot(dx, dy);
+      state.zoom = clamp(pinch.z * (d / pinch.d), 0.7, 1.5);
+      applyZoom();
+    }
+  }, { passive: false });
+  document.addEventListener('touchend', e => { if(e.touches.length < 2) pinch = null; });
+
+  /* ---------- events ---------- */
+  function bindUI(){
+    $('#rowsMinus').addEventListener('click', () => { state.rows = clamp(state.rows - 1, 1, 12); $('#rowsVal').textContent = state.rows; saveCfg(); });
+    $('#rowsPlus').addEventListener('click', () => { state.rows = clamp(state.rows + 1, 1, 12); $('#rowsVal').textContent = state.rows; saveCfg(); });
+    $('#colsMinus').addEventListener('click', () => { state.cols = clamp(state.cols - 1, 1, 12); $('#colsVal').textContent = state.cols; saveCfg(); });
+    $('#colsPlus').addEventListener('click', () => { state.cols = clamp(state.cols + 1, 1, 12); $('#colsVal').textContent = state.cols; saveCfg(); });
+
+    $('#splitChk').addEventListener('change', e => { state.split = e.target.checked; saveCfg(); render(); });
+    $('#modeNum').addEventListener('click', () => { state.mode = 'num'; saveCfg(); syncUI(); });
+    $('#modeName').addEventListener('click', () => { state.mode = 'name'; saveCfg(); syncUI(); });
+
+    ['numStart','numEnd','numExcl'].forEach(id => {
+      $('#' + id).addEventListener('input', () => {
+        state.numStart = parseInt($('#numStart').value, 10) || 1;
+        state.numEnd = parseInt($('#numEnd').value, 10) || 1;
+        state.numExcl = $('#numExcl').value;
+        saveCfg();
+      });
+    });
+    $('#names').addEventListener('input', () => {
+      state.names = $('#names').value; saveCfg(); updateNameCount();
+    });
+
+    $('#preset').addEventListener('change', e => { state.preset = e.target.value; saveCfg(); });
+    $('#genderChk').addEventListener('change', e => { state.gender = e.target.checked; saveCfg(); });
+    $('#frontRows').addEventListener('input', e => { state.frontRows = clamp(parseInt(e.target.value, 10) || 0, 0, 12); saveCfg(); });
+    $('#frontNames').addEventListener('input', e => { state.frontNames = e.target.value; saveCfg(); });
+    $('#pairIn').addEventListener('input', e => { state.pairIn = e.target.value; saveCfg(); });
+    $('#pairOut').addEventListener('input', e => { state.pairOut = e.target.value; saveCfg(); });
+    $('#avoidChk').addEventListener('change', e => { state.avoid = e.target.checked; saveCfg(); });
+
+    $('#condToggle').addEventListener('click', () => {
+      const b = $('#condBody'); b.hidden = !b.hidden;
+      $('#condToggle').classList.toggle('open', !b.hidden);
+    });
+
+    let buildArmed = false, buildTimer = null;
+    $('#buildBtn').addEventListener('click', () => {
+      const btn = $('#buildBtn');
+      const hasAssign = state.seats && Object.keys(state.seats.assign || {}).length > 0;
+      if(hasAssign && !buildArmed){
+        buildArmed = true;
+        btn.textContent = '한 번 더 누르면 새로 만들어요';
+        clearTimeout(buildTimer);
+        buildTimer = setTimeout(() => { buildArmed = false; btn.textContent = '1. 자리 만들기'; }, 5000);
+        return;
+      }
+      buildArmed = false;
+      btn.textContent = '1. 자리 만들기';
+      state.seats = null;
+      buildSeats(false);
+      toast('자리를 만들었어요. 이제 뽑아 보세요.');
+    });
+
+    $('#drawBtn').addEventListener('click', draw);
+
+    $('#saveRecBtn').addEventListener('click', saveRecord);
+    $('#recListBtn').addEventListener('click', () => { renderRecords(); openSheet('recSheet'); });
+
+    $('#flipBtn').addEventListener('click', () => { state.flip = !state.flip; saveCfg(); render(); });
+    $('#zoomIn').addEventListener('click', () => stepZoom(1));
+    $('#zoomOut').addEventListener('click', () => stepZoom(-1));
+
+    $('#hideResBtn').addEventListener('click', () => {
+      state.hideResults = !state.hideResults; saveCfg(); render();
+      $('#hideResBtn').classList.toggle('on', state.hideResults);
+      toast(state.hideResults ? '이름을 가렸어요. 한 칸을 누르면 보여요.' : '이름을 다시 보여요.');
+    });
+    $('#hideDeskBtn').addEventListener('click', () => {
+      state.hideDesks = !state.hideDesks; saveCfg(); render();
+      $('#hideDeskBtn').classList.toggle('on', state.hideDesks);
+    });
+    $('#printBtn').addEventListener('click', () => window.print());
+    $('#captureBtn').addEventListener('click', () => {
+      document.body.classList.add('capture');
+      $('#stage').scrollIntoView({ behavior: 'instant', block: 'start' });
+      toast('화면을 탭하면 돌아와요.', 1800);
+      setTimeout(() => {
+        document.body.addEventListener('click', function exitCapture(){
+          document.body.classList.remove('capture');
+          document.body.removeEventListener('click', exitCapture);
+        });
+      }, 380);
+    });
+
+    let resetArmed = false, resetTimer = null;
+    $('#resetBtn').addEventListener('click', () => {
+      const btn = $('#resetBtn');
+      if(!resetArmed){
+        resetArmed = true;
+        btn.textContent = '↺ 정말 초기화? (한 번 더)';
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => { resetArmed = false; btn.textContent = '↺ 초기화'; }, 9000);
+        return;
+      }
+      try { localStorage.removeItem(KEY_CFG); localStorage.removeItem(KEY_SEATS); localStorage.removeItem(KEY_REC); } catch(e){}
+      location.reload();
+    });
+
+    $('#helpBtn').addEventListener('click', () => openSheet('helpSheet'));
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeSheet(btn.dataset.close));
+    });
+    document.querySelectorAll('.sheet-wrap').forEach(w => {
+      w.addEventListener('click', e => { if(e.target === w) closeSheet(w.id); });
+    });
+  }
+
+  function openSheet(id){ $('#' + id).hidden = false; document.body.style.overflow = 'hidden'; }
+  function closeSheet(id){ $('#' + id).hidden = true; document.body.style.overflow = ''; }
+
+  function bindKeyboardGuard(){
+    const isField = el => el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'checkbox' && el.type !== 'radio';
+    const sync = () => {
+      const focused = isField(document.activeElement);
+      const vvSmall = window.visualViewport && window.visualViewport.height < window.innerHeight * 0.78;
+      document.body.classList.toggle('kb-open', Boolean(focused || vvSmall));
+    };
+    document.addEventListener('focusin', e => {
+      if(isField(e.target)){
+        document.body.classList.add('kb-open');
+        setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+      }
+    });
+    document.addEventListener('focusout', () => setTimeout(sync, 80));
+    if(window.visualViewport) window.visualViewport.addEventListener('resize', sync);
+  }
+
+  /* ---------- init ---------- */
+  load();
+  bindUI();
+  bindKeyboardGuard();
+  syncUI();
+  if(state.seats){
+    state.seats.students = state.seats.students || [];
+    render();
+  } else {
+    buildSeats(false);
+  }
+})();
+</script>
+</body>
+</html>
