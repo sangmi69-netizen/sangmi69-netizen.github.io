@@ -299,7 +299,7 @@
 
   /* capture mode */
   body.capture .top, body.capture .panel, body.capture .cta, body.capture .legend,
-  body.capture .tools, body.capture .zoom, body.capture .board-row button { display: none !important; }
+  body.capture .tools, body.capture .zoom, body.capture .board-row button, body.capture .free-bar { display: none !important; }
   body.capture .board-row { margin-bottom: 10px; }
   body.capture .stage { margin-top: 10px; }
   .capture-exit {
@@ -308,17 +308,56 @@
     font-weight: 800; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.18);
   }
 
+  /* free group layout */
+  .free-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+  .free-sel-bar { background: var(--soft); padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); }
+  .free-canvas {
+    position: relative; width: 100%; aspect-ratio: 16 / 11; min-height: 300px;
+    background: var(--soft); border: 1.5px dashed var(--line); border-radius: 14px;
+    overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .fgroup {
+    position: absolute; transform: translate(-50%, -50%);
+    background: var(--gc, var(--c0)); border: 1.5px solid rgba(0,0,0,.1);
+    border-radius: 12px; padding: 4px 5px 5px; box-shadow: 0 3px 10px rgba(0,0,0,.07);
+    cursor: grab; touch-action: none; z-index: 2;
+  }
+  .fgroup:active { cursor: grabbing; }
+  .fgroup.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(235,94,40,.28); z-index: 10; }
+  .fgroup-head {
+    font-size: 10px; font-weight: 800; color: var(--sub); text-align: center;
+    margin-bottom: 3px; line-height: 1.1; letter-spacing: -.02em;
+  }
+  .fgroup-slots { display: grid; gap: 3px; }
+  .fslot {
+    background: rgba(255,255,255,.9); border: 1px solid rgba(0,0,0,.07); border-radius: 7px;
+    min-height: 26px; min-width: 44px; padding: 2px 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; color: #1f2937; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 68px;
+  }
+  .fslot.empty { background: rgba(255,255,255,.52); color: #6b7280; font-weight: 600; font-size: 10px; }
+  .fslot.selected { outline: 2px solid var(--primary); background: #fff7ed; }
+  .fslot.hide-txt { color: transparent; }
+  .fslot.hide-txt::after { content: '?'; color: var(--sub); font-size: 11px; }
+  @media (max-width: 460px) {
+    .free-canvas { aspect-ratio: 4 / 3.4; min-height: 290px; }
+    .fslot { min-width: 36px; min-height: 23px; font-size: 10px; max-width: 54px; padding: 1px 3px; }
+    .fgroup { padding: 3px 4px 4px; border-radius: 10px; }
+  }
+
   /* print */
   .print-head { display: none; }
   @media print {
     body { background: #fff; color: #111; padding: 0; }
     body::before { display: none; }
-    .top, .panel, .cta, .countdown, .toast, .sheet-wrap, .zoom, .tools, .stage-head, .board-row button, .legend, .capture-exit { display: none !important; }
+    .top, .panel, .cta, .countdown, .toast, .sheet-wrap, .zoom, .tools, .stage-head, .board-row button, .legend, .capture-exit, .free-bar { display: none !important; }
     .stage { border: 0; box-shadow: none; margin: 0; padding: 0; background: #fff; }
     .print-head { display: block; margin-bottom: 10px; }
     .print-head h2 { font-family: Jua, sans-serif; font-size: 20px; margin: 0; }
     .print-head p { font-size: 11px; color: #666; margin: 2px 0 0; }
-    .seat { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; }
+    .seat, .fgroup, .fslot { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; }
+    .free-canvas { border: 1px solid #d1d5db; background: #fafafa; }
     .board { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .grid-wrap { overflow: visible; }
     @page { size: A4 portrait; margin: 12mm; }
@@ -340,6 +379,13 @@
 
   <section class="panel">
     <div class="row">
+      <div class="seg grow">
+        <button type="button" id="lmGrid" class="on">📐 기본 격자</button>
+        <button type="button" id="lmFree">🧩 모둠 자유 배치</button>
+      </div>
+    </div>
+
+    <div class="row" id="gridRowCfg">
       <div class="stepper">
         <span class="lab">줄</span>
         <button type="button" id="rowsMinus">−</button><b id="rowsVal">5</b><button type="button" id="rowsPlus">+</button>
@@ -371,10 +417,11 @@
       </div>
     </div>
 
-    <div class="row">
+    <div class="row" id="gridBuildRow">
       <button class="btn ghost" id="buildBtn" type="button">1. 자리 만들기</button>
     </div>
-    <p class="hint">* 자리에서 빼고 싶은 칸은 만든 뒤 그 칸을 누르면 됩니다.<br>* 뽑은 뒤 두 학생을 끌거나, 한 명씩 눌러서 자리를 바꿀 수 있어요.</p>
+    <p class="hint" id="gridHint">* 자리에서 빼고 싶은 칸은 만든 뒤 그 칸을 누르면 됩니다.<br>* 뽑은 뒤 두 학생을 끌거나, 한 명씩 눌러서 자리를 바꿀 수 있어요.</p>
+    <p class="hint" id="freeHint" hidden>* 아래 교실 판에서 모둠을 드래그해 배치한 뒤 「🎲 자리 뽑기」를 눌러 주세요.<br>* 모둠을 누르면 회전·색 변경·삭제가 되고, 뽑힌 학생 이름을 눌러 자리를 바꿀 수 있어요.</p>
   </section>
 
   <section class="panel">
@@ -451,8 +498,24 @@
       <div class="board">칠 판 · 정 면</div>
       <button type="button" id="flipBtn">앞뒤 전환</button>
     </div>
-    <div class="grid-wrap">
+    <div class="grid-wrap" id="gridWrap">
       <div class="grid" id="grid"></div>
+    </div>
+    <div id="freeWrap" hidden>
+      <div class="free-bar" id="freeBar">
+        <button class="chip" type="button" id="addG4">＋ 4인 모둠</button>
+        <button class="chip" type="button" id="addG6">＋ 6인 모둠</button>
+        <button class="chip" type="button" id="addG1">＋ 1인 책상</button>
+        <button class="chip" type="button" id="presetG25">✨ 25명 기본</button>
+        <button class="chip" type="button" id="clearG">비우기</button>
+      </div>
+      <div class="free-bar free-sel-bar" id="freeSelBar" hidden>
+        <span id="selGroupName" style="font-size:12px;font-weight:800;color:var(--primary);margin-right:2px">1모둠</span>
+        <button class="chip" type="button" id="rotGroupBtn">↻ 회전</button>
+        <button class="chip" type="button" id="colGroupBtn">🎨 색</button>
+        <button class="chip" type="button" id="delGroupBtn">🗑 삭제</button>
+      </div>
+      <div class="free-canvas" id="freeCanvas"></div>
     </div>
     <div class="legend">
       <span id="statLabel">자리를 만들어 주세요</span>
@@ -505,9 +568,10 @@
 (function(){
   'use strict';
   const $ = s => document.querySelector(s);
-  const KEY_CFG = 'sr_cfg_v1', KEY_SEATS = 'sr_seats_v1', KEY_REC = 'sr_records_v1';
+  const KEY_CFG = 'sr_cfg_v1', KEY_SEATS = 'sr_seats_v1', KEY_REC = 'sr_records_v1', KEY_FREE = 'sr_free_v1';
 
   const state = {
+    layoutMode: 'grid',
     rows: 5, cols: 5, split: false,
     mode: 'num', numStart: 1, numEnd: 25, numExcl: '',
     names: '',
@@ -521,7 +585,10 @@
     flip: false,
     records: [],
     seats: null, // {rows, cols, preset, cells:[{r,c,on,ex}], assign:{key:sid}, students:[...]}
-    selected: null
+    free: { groups: [], students: [], assign: {} },
+    selected: null,
+    selGroupId: null,
+    selFreeSlot: null
   };
 
   const PALETTE = ['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
@@ -537,7 +604,7 @@
   /* ---------- persistence ---------- */
   function saveCfg(){
     const cfg = {
-      v2: true,
+      v2: true, layoutMode: state.layoutMode,
       rows: state.rows, cols: state.cols, split: state.split,
       mode: state.mode, numStart: state.numStart, numEnd: state.numEnd, numExcl: state.numExcl,
       names: state.names, preset: state.preset, gender: state.gender,
@@ -550,6 +617,9 @@
   function saveSeats(){
     if(!state.seats) return;
     try { localStorage.setItem(KEY_SEATS, JSON.stringify(state.seats)); } catch(e){}
+  }
+  function saveFree(){
+    try { localStorage.setItem(KEY_FREE, JSON.stringify(state.free)); } catch(e){}
   }
   function saveRecords(){
     try { localStorage.setItem(KEY_REC, JSON.stringify(state.records)); } catch(e){}
@@ -566,6 +636,8 @@
       if(Array.isArray(recs)) state.records = recs;
       const seats = JSON.parse(localStorage.getItem(KEY_SEATS) || 'null');
       if(seats && seats.cells) state.seats = seats;
+      const free = JSON.parse(localStorage.getItem(KEY_FREE) || 'null');
+      if(free && Array.isArray(free.groups)) state.free = free;
     } catch(e){}
   }
 
@@ -887,7 +959,233 @@
     }
   }
 
+  /* ---------- free group layout ---------- */
+  function makePreset25(){
+    state.free.groups = [
+      { id: 'g1', name: '1모둠', type: '4', x: 20, y: 24, rot: 0, color: 0 },
+      { id: 'g2', name: '2모둠', type: '4', x: 50, y: 24, rot: 0, color: 1 },
+      { id: 'g3', name: '3모둠', type: '4', x: 80, y: 24, rot: 0, color: 2 },
+      { id: 'g4', name: '4모둠', type: '4', x: 20, y: 70, rot: 0, color: 3 },
+      { id: 'g5', name: '5모둠', type: '4', x: 50, y: 70, rot: 0, color: 4 },
+      { id: 'g6', name: '6모둠', type: '6', x: 80, y: 70, rot: 0, color: 0 }
+    ];
+    state.free.assign = {};
+    state.free.students = [];
+    state.selGroupId = null;
+    state.selFreeSlot = null;
+    saveFree();
+  }
+
+  function groupCount(g){ return g.type === '6' ? 6 : g.type === '4' ? 4 : 1; }
+
+  function addFreeGroup(type){
+    const idx = state.free.groups.length + 1;
+    const label = type === '1' ? '낱개' + idx : idx + '모둠';
+    const x = clamp(24 + ((idx - 1) % 3) * 26, 15, 85);
+    const y = clamp(28 + (Math.floor((idx - 1) / 3) % 2) * 40, 18, 82);
+    const g = { id: 'g' + Date.now() + Math.floor(Math.random()*99), name: label, type, x, y, rot: 0, color: (idx - 1) % PALETTE.length };
+    state.free.groups.push(g);
+    state.selGroupId = g.id;
+    saveFree();
+    renderFree();
+  }
+
+  function syncBoardPosition(){
+    const boardRow = document.querySelector('.board-row');
+    const target = state.layoutMode === 'free' ? $('#freeWrap') : $('#gridWrap');
+    if(state.flip){
+      if(target.nextElementSibling !== boardRow) target.after(boardRow);
+      boardRow.classList.add('after');
+    } else {
+      if(boardRow.nextElementSibling !== target && boardRow.nextElementSibling !== $('#gridWrap')) {
+        $('#gridWrap').before(boardRow);
+      } else if(state.layoutMode === 'free' && boardRow.nextElementSibling !== $('#gridWrap')) {
+        $('#gridWrap').before(boardRow);
+      }
+      boardRow.classList.remove('after');
+    }
+  }
+
+  function renderFree(){
+    if(state.layoutMode !== 'free') return;
+    if(!state.free.groups.length && !state.free._cleared) makePreset25();
+    syncBoardPosition();
+    const canvas = $('#freeCanvas');
+    canvas.innerHTML = '';
+    const stuById = new Map((state.free.students || []).map(s => [s.id, s]));
+    const assign = state.free.assign || {};
+
+    let totalSlots = 0, filledCount = 0;
+    state.free.groups.forEach(g => {
+      const cnt = groupCount(g);
+      totalSlots += cnt;
+      const dx = state.flip ? (100 - g.x) : g.x;
+      const dy = state.flip ? (100 - g.y) : g.y;
+      const box = document.createElement('div');
+      box.className = 'fgroup' + (state.selGroupId === g.id ? ' selected' : '');
+      box.style.left = dx + '%';
+      box.style.top = dy + '%';
+      box.style.setProperty('--gc', PALETTE[(g.color || 0) % PALETTE.length]);
+      box.dataset.gid = g.id;
+
+      const head = document.createElement('div');
+      head.className = 'fgroup-head';
+      head.textContent = g.name;
+      box.appendChild(head);
+
+      const slotsEl = document.createElement('div');
+      slotsEl.className = 'fgroup-slots';
+      const cols = g.type === '1' ? 1 : g.type === '4' ? 2 : (g.rot === 90 ? 2 : 3);
+      slotsEl.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+
+      for(let ii = 0; ii < cnt; ii++){
+        const i = state.flip ? (cnt - 1 - ii) : ii;
+        const skey = g.id + ':' + i;
+        const sid = assign[skey];
+        const stu = sid ? stuById.get(sid) : null;
+        if(stu) filledCount++;
+        const slot = document.createElement('div');
+        slot.className = 'fslot' + (stu ? '' : ' empty') + (state.selFreeSlot === skey ? ' selected' : '') + (stu && state.hideResults ? ' hide-txt' : '');
+        slot.dataset.skey = skey;
+        slot.textContent = stu ? stu.label : String(i + 1);
+        slotsEl.appendChild(slot);
+      }
+      box.appendChild(slotsEl);
+
+      // drag & tap
+      let startX = 0, startY = 0, origX = dx, origY = dy, moved = false, downTarget = null;
+      box.addEventListener('pointerdown', e => {
+        if(e.button !== 0 && e.pointerType === 'mouse') return;
+        e.stopPropagation();
+        downTarget = e.target;
+        startX = e.clientX; startY = e.clientY;
+        origX = state.flip ? (100 - g.x) : g.x;
+        origY = state.flip ? (100 - g.y) : g.y;
+        moved = false;
+        box.setPointerCapture(e.pointerId);
+      });
+      box.addEventListener('pointermove', e => {
+        if(!box.hasPointerCapture(e.pointerId)) return;
+        const dxPx = e.clientX - startX, dyPx = e.clientY - startY;
+        if(!moved && Math.hypot(dxPx, dyPx) < 5) return;
+        moved = true;
+        const rect = canvas.getBoundingClientRect();
+        const nx = clamp(Math.round(origX + (dxPx / rect.width) * 100), 10, 90);
+        const ny = clamp(Math.round(origY + (dyPx / rect.height) * 100), 12, 88);
+        box.style.left = nx + '%';
+        box.style.top = ny + '%';
+        g.x = state.flip ? (100 - nx) : nx;
+        g.y = state.flip ? (100 - ny) : ny;
+      });
+      box.addEventListener('pointerup', e => {
+        if(box.hasPointerCapture(e.pointerId)) box.releasePointerCapture(e.pointerId);
+        if(moved){
+          saveFree();
+          return;
+        }
+        const slotEl = downTarget && downTarget.closest('.fslot');
+        if(slotEl){
+          const skey = slotEl.dataset.skey;
+          if(state.hideResults && assign[skey]){
+            slotEl.classList.remove('hide-txt');
+            setTimeout(() => slotEl.classList.add('hide-txt'), 2600);
+            return;
+          }
+          if(Object.keys(assign).length > 0 && (assign[skey] || state.selFreeSlot)){
+            if(state.selFreeSlot === skey){ state.selFreeSlot = null; renderFree(); return; }
+            if(state.selFreeSlot){
+              swapFreeSlots(state.selFreeSlot, skey);
+              return;
+            }
+            if(assign[skey]){ state.selFreeSlot = skey; renderFree(); return; }
+          }
+        }
+        state.selGroupId = (state.selGroupId === g.id) ? null : g.id;
+        renderFree();
+      });
+
+      canvas.appendChild(box);
+    });
+
+    canvas.onclick = e => {
+      if(e.target === canvas){ state.selGroupId = null; state.selFreeSlot = null; renderFree(); }
+    };
+
+    const sel = state.free.groups.find(g => g.id === state.selGroupId);
+    const selBar = $('#freeSelBar');
+    if(sel){
+      selBar.hidden = false;
+      $('#selGroupName').textContent = sel.name;
+      $('#rotGroupBtn').hidden = (sel.type !== '6');
+    } else {
+      selBar.hidden = true;
+    }
+
+    const stat = $('#statLabel'), tip = $('#tipLabel');
+    if(!totalSlots) stat.textContent = '모둠이나 책상을 추가해 주세요';
+    else if(filledCount) stat.textContent = '모둠 ' + state.free.groups.length + '개 · 학생 ' + filledCount + '명 · 빈자리 ' + (totalSlots - filledCount) + '칸';
+    else stat.textContent = '모둠 ' + state.free.groups.length + '개 · 총 ' + totalSlots + '자리';
+    tip.textContent = filledCount ? '모둠을 끌어 이동 · 이름 눌러 바꾸기' : '모둠을 끌어 원하는 위치에 놓으세요';
+  }
+
+  function swapFreeSlots(a, b){
+    const assign = state.free.assign || {};
+    const A = assign[a], B = assign[b];
+    if(!A && !B) return;
+    if(A) assign[b] = A; else delete assign[b];
+    if(B) assign[a] = B; else delete assign[a];
+    state.selFreeSlot = null;
+    saveFree();
+    renderFree();
+  }
+
+  function drawFree(){
+    const students = getStudents();
+    if(!students.length){ toast('번호나 이름을 먼저 넣어 주세요.'); return; }
+    const keys = [];
+    const sorted = [...state.free.groups].sort((a, b) => (a.y - b.y) || (a.x - b.x));
+    sorted.forEach(g => {
+      const cnt = groupCount(g);
+      for(let i = 0; i < cnt; i++) keys.push(g.id + ':' + i);
+    });
+    if(students.length > keys.length){
+      toast('자리가 ' + (students.length - keys.length) + '칸 부족해요. 모둠이나 책상을 더 추가해 주세요.');
+      return;
+    }
+    const pool = [...students];
+    for(let i = pool.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    const nextMap = {};
+    for(let i = 0; i < pool.length; i++) nextMap[keys[i]] = pool[i].id;
+
+    const cd = $('#countdown'), num = $('#countNum');
+    cd.hidden = false;
+    let n = 3;
+    function step(){
+      num.textContent = n;
+      num.style.animation = 'none'; void num.offsetWidth; num.style.animation = '';
+      if(n === 1){
+        setTimeout(() => {
+          cd.hidden = true;
+          state.free.students = students;
+          state.free.assign = nextMap;
+          state.selFreeSlot = null;
+          saveFree();
+          renderFree();
+          toast('모둠 자리를 뽑았어요! 이름을 눌러 서로 바꿀 수도 있어요.', 2600);
+          try { document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
+        }, 620);
+      } else {
+        n--; setTimeout(step, 560);
+      }
+    }
+    step();
+  }
+
   function draw(){
+    if(state.layoutMode === 'free'){ drawFree(); return; }
     ensureSeats();
     const students = getStudents();
     if(!students.length){ toast('번호나 이름을 먼저 넣어 주세요.'); return; }
@@ -1002,6 +1300,17 @@
 
   /* ---------- ui sync ---------- */
   function syncUI(){
+    const isFree = state.layoutMode === 'free';
+    $('#lmGrid').classList.toggle('on', !isFree);
+    $('#lmFree').classList.toggle('on', isFree);
+    $('#gridRowCfg').hidden = isFree;
+    $('#gridBuildRow').hidden = isFree;
+    $('#gridHint').hidden = isFree;
+    $('#freeHint').hidden = !isFree;
+    $('#gridWrap').hidden = isFree;
+    $('#freeWrap').hidden = !isFree;
+    $('#hideDeskBtn').hidden = isFree;
+
     $('#rowsVal').textContent = state.rows;
     $('#colsVal').textContent = state.cols;
     $('#splitChk').checked = state.split;
@@ -1075,6 +1384,38 @@
 
   /* ---------- events ---------- */
   function bindUI(){
+    $('#lmGrid').addEventListener('click', () => {
+      state.layoutMode = 'grid'; saveCfg(); syncUI();
+      if(state.seats) render(); else buildSeats(false);
+    });
+    $('#lmFree').addEventListener('click', () => {
+      state.layoutMode = 'free'; saveCfg(); syncUI(); renderFree();
+    });
+    $('#addG4').addEventListener('click', () => addFreeGroup('4'));
+    $('#addG6').addEventListener('click', () => addFreeGroup('6'));
+    $('#addG1').addEventListener('click', () => addFreeGroup('1'));
+    $('#presetG25').addEventListener('click', () => { delete state.free._cleared; makePreset25(); renderFree(); toast('25명 기본 모둠(6모둠)으로 놓았어요.'); });
+    $('#clearG').addEventListener('click', () => {
+      state.free = { groups: [], students: [], assign: {}, _cleared: true };
+      state.selGroupId = null; state.selFreeSlot = null;
+      saveFree(); renderFree();
+    });
+    $('#rotGroupBtn').addEventListener('click', () => {
+      const g = state.free.groups.find(x => x.id === state.selGroupId); if(!g) return;
+      g.rot = g.rot === 90 ? 0 : 90; saveFree(); renderFree();
+    });
+    $('#colGroupBtn').addEventListener('click', () => {
+      const g = state.free.groups.find(x => x.id === state.selGroupId); if(!g) return;
+      g.color = ((g.color || 0) + 1) % PALETTE.length; saveFree(); renderFree();
+    });
+    $('#delGroupBtn').addEventListener('click', () => {
+      const gid = state.selGroupId; if(!gid) return;
+      state.free.groups = state.free.groups.filter(x => x.id !== gid);
+      Object.keys(state.free.assign || {}).forEach(k => { if(k.startsWith(gid + ':')) delete state.free.assign[k]; });
+      if(!state.free.groups.length) state.free._cleared = true;
+      state.selGroupId = null; saveFree(); renderFree();
+    });
+
     $('#rowsMinus').addEventListener('click', () => { state.rows = clamp(state.rows - 1, 1, 12); $('#rowsVal').textContent = state.rows; saveCfg(); });
     $('#rowsPlus').addEventListener('click', () => { state.rows = clamp(state.rows + 1, 1, 12); $('#rowsVal').textContent = state.rows; saveCfg(); });
     $('#colsMinus').addEventListener('click', () => { state.cols = clamp(state.cols - 1, 1, 12); $('#colsVal').textContent = state.cols; saveCfg(); });
@@ -1132,12 +1473,12 @@
     $('#saveRecBtn').addEventListener('click', saveRecord);
     $('#recListBtn').addEventListener('click', () => { renderRecords(); openSheet('recSheet'); });
 
-    $('#flipBtn').addEventListener('click', () => { state.flip = !state.flip; saveCfg(); render(); });
+    $('#flipBtn').addEventListener('click', () => { state.flip = !state.flip; saveCfg(); if(state.layoutMode === 'free') renderFree(); else render(); });
     $('#zoomIn').addEventListener('click', () => stepZoom(1));
     $('#zoomOut').addEventListener('click', () => stepZoom(-1));
 
     $('#hideResBtn').addEventListener('click', () => {
-      state.hideResults = !state.hideResults; saveCfg(); render();
+      state.hideResults = !state.hideResults; saveCfg(); if(state.layoutMode === 'free') renderFree(); else render();
       $('#hideResBtn').classList.toggle('on', state.hideResults);
       toast(state.hideResults ? '이름을 가렸어요. 한 칸을 누르면 보여요.' : '이름을 다시 보여요.');
     });
@@ -1168,7 +1509,7 @@
         resetTimer = setTimeout(() => { resetArmed = false; btn.textContent = '↺ 초기화'; }, 9000);
         return;
       }
-      try { localStorage.removeItem(KEY_CFG); localStorage.removeItem(KEY_SEATS); localStorage.removeItem(KEY_REC); } catch(e){}
+      try { localStorage.removeItem(KEY_CFG); localStorage.removeItem(KEY_SEATS); localStorage.removeItem(KEY_REC); localStorage.removeItem(KEY_FREE); } catch(e){}
       location.reload();
     });
 
@@ -1207,7 +1548,9 @@
   bindUI();
   bindKeyboardGuard();
   syncUI();
-  if(state.seats){
+  if(state.layoutMode === 'free'){
+    renderFree();
+  } else if(state.seats){
     state.seats.students = state.seats.students || [];
     render();
   } else {
