@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>생활기록부 점검기 – AI 정밀점검용</title>
+<title>생활기록부 점검기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -101,7 +101,6 @@ mark[class]{text-decoration-color:var(--k);background:color-mix(in srgb,var(--k)
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .dlk{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;margin-top:10px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink)!important;background:var(--bg)}.dlk span{font-size:14px;font-weight:600}.dlk small{grid-column:1;font-size:12px;opacity:.7}.dlk i{grid-row:1/span 2;grid-column:2;font-style:normal;font-size:16px;opacity:.8}.dlk:hover{border-color:currentColor}.dlk:focus-visible{outline:3px solid var(--acc,#1f5fa8);outline-offset:2px}
 .dlk-alt{margin:6px 0 0;font-size:13px;color:var(--mute)}.dlk-alt .cpy{min-height:30px;padding:2px 10px;font-size:13px;margin:0 2px;vertical-align:baseline}
-.simg{margin:12px 0 0}.simg h3{font-size:15px;margin:0 0 4px}.simg ol{margin:0;padding-left:20px}.simg li{margin:4px 0}.simg li small{color:var(--k-rule);margin-left:4px}.simai{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}.simai h3{font-size:16px;margin:0 0 4px}
 .acts button{min-height:36px;font-size:14px}
 .empty{padding:40px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
@@ -121,11 +120,6 @@ mark[class]{text-decoration-color:var(--k);background:color-mix(in srgb,var(--k)
 .byline{margin:2px 0 12px;font-size:14px;font-weight:500;color:var(--mute);letter-spacing:.02em}
 .top button{flex:none;border-color:var(--acc);color:var(--acc);font-weight:700}
 .top button:hover{background:var(--acc);color:#fff}
-.aibox{border-top:1px solid var(--line);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:8px}
-.aih{font-size:16px;margin:0;display:flex;gap:8px;align-items:center}
-.aiexcl details{margin:8px 0;padding:8px 12px;border-radius:8px;background:light-dark(#fdf3e3,#3a2e18);font-size:14px}.aiexcl summary{cursor:pointer}
-.aiprev{margin:10px 0;padding-left:44px;max-height:52vh;overflow:auto;font-size:14px;line-height:1.7;background:var(--panel);border-radius:8px;padding-top:8px;padding-bottom:8px}
-.aiprev li{margin:2px 0}
 .edition{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;font-size:15px}
 .badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
 .badge.safe{background:light-dark(#e3f4e8,#173622);color:light-dark(#17703a,#7fdc9f)}
@@ -197,7 +191,7 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
   <div class="hero">
   <div class="top"><h1>생활기록부 <span>점검기</span> <small class="lvl">(중학교용)</small></h1><button id="helpBtn" aria-haspopup="dialog">사용 설명서</button></div>
   <p class="byline">음악교사 이상미(<span id="updDate">2026.12.10.</span> 업데이트)</p>
-  <p class="edition"><b>AI 정밀점검용</b><span class="badge danger">AI 사용 · 가명 처리 후 문장 단위 전송</span><a href="https://sangmi69-netizen.github.io/saenggibu-school/" style="font-size:14px;color:var(--acc);font-weight:700">학생정보와 특기사항을 외부로 보내지 않는 교내용 열기</a></p>
+  <p class="edition"><b>외부 전송 없음</b><span class="badge safe">학생정보와 특기사항은 이 브라우저 안에서만 점검</span></p>
   <p class="lead">나이스에서 영역별로 출력한 파일을 올리면, 탑재한 학교생활기록부 기재 길라잡이와 맞춰 보고 기재 불가 사항·맞춤법·띄어쓰기·중복·글자수를 학생별로 짚어 줍니다.</p>
   <p class="notice">2026 중학교 학교생활기록부 기재요령 기준 참고용 도구입니다. 최종 확인은 기재요령과 학교 방침에 따라 직접 해 주세요.</p>
   </div>
@@ -242,22 +236,12 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
 
     <div class="card">
       <h2><span class="num">3</span>점검</h2>
-      <p class="st"><b class="ok">기본 점검은 이 컴퓨터 안에서만 실행됩니다.</b> 특기사항은 아래 AI 정밀 점검에서 '보내기'를 눌렀을 때만 가린 뒤 전송됩니다.</p>
+      <p class="st"><b class="ok">모든 점검은 이 컴퓨터 안에서만 실행됩니다.</b> 학생정보와 특기사항은 외부로 전송되지 않습니다.</p>
       <div class="cats" id="cats"></div>
       <button class="pri" id="run">다시 점검</button>
       <button id="exBtn" style="margin-top:8px;width:100%">영역별 좋은 문장 예시 보기</button>
       <button id="simBtn" style="margin-top:8px;width:100%">비슷한 문장 만들기</button>
       <p class="st" id="runStatus">파일을 올리면 바로 점검합니다.</p>
-      <div class="aibox" id="aiBox">
-        <h3 class="aih">AI 정밀 점검 <span class="badge danger">외부 전송</span></h3>
-        <p class="note">맞춤법·비문·주어·서술어 호응을 AI가 한 문장씩 봅니다. 보내기 전에 이름·학교명·날짜·동아리명·희망 직업·지명·사람 이름을 'ㅇㅇ'으로 가리고, 여러 학생의 문장을 뒤섞어 번호 없이 보냅니다. <b>질병·상담·학교폭력·가정 형편·종교 같은 민감한 내용이 든 문장은 아예 보내지 않습니다.</b></p>
-        <label class="chk"><input type="radio" name="aiScope" value="flag" checked>기본 점검에서 문제가 나온 기록의 문장만</label>
-        <label class="chk"><input type="radio" name="aiScope" value="all">모든 기록의 문장</label>
-        <button id="aiPrep">보낼 내용 미리 보기</button>
-        <div class="prog" id="aiProg" hidden><i></i></div>
-        <p class="st" id="aiStatus"></p>
-        <button id="aiStop" hidden>중지</button>
-      </div>
     </div>
   </div>
 
@@ -303,7 +287,7 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
 <dialog class="help" id="help" aria-labelledby="helpTitle">
  <div class="hd"><h2 id="helpTitle">사용 설명서</h2><button id="helpClose">닫기</button></div>
  <div class="bd">
-  <p>나이스에서 항목별로 출력한 파일을 올리면 학교생활기록부 기재 길라잡이에 어긋나는 내용, 맞춤법·띄어쓰기, 표현, 중복, 글자수를 학생별로 짚어 주고 학교 점검표 양식으로 정리해 줍니다. 기본 점검은 이 컴퓨터 안에서만 이루어지고, AI 정밀 점검은 선생님이 확인한 뒤에만 가린 문장을 보냅니다.</p>
+  <p>나이스에서 항목별로 출력한 파일을 올리면 학교생활기록부 기재 길라잡이에 어긋나는 내용, 맞춤법·띄어쓰기, 표현, 중복, 글자수를 학생별로 짚어 주고 학교 점검표 양식으로 정리해 줍니다. 모든 처리는 이 컴퓨터 안에서만 이루어집니다.</p>
 
   <h3><span class="num">1</span>학교생활기록부 기재 길라잡이 탑재 (해마다 한 번)</h3>
   <ul>
@@ -328,7 +312,7 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
 
   <h3><span class="num">3</span>점검</h3>
   <ul>
-   <li>파일을 올리는 즉시 기본 점검을 합니다. <b>기본 점검은 이 컴퓨터 안에서만</b> 실행됩니다.</li>
+   <li>파일을 올리는 즉시 점검합니다. <b>모든 점검은 이 컴퓨터 안에서만</b> 실행됩니다.</li>
    <li><b>지침위반</b>: 기재 불가 낱말(공인어학시험, 대회·수상, 대학·기관명, 부모 직업, 학원, 자격증 등), 과장 표현(최고의, 완벽한 등), 추측·전망 표현(것 같음, 기대됨 등), 학생 글을 그대로 옮긴 듯한 문장(나는·저는, 긴 따옴표), 활동 나열식 문장, 특수문자</li>
    <li><b>맞춤법</b>: 자주 틀리는 낱말과 외래어 표기(리더쉽→리더십, 컨텐츠→콘텐츠 등) 약 160개, 나이스 맞춤법 검사에서 나오는 겹말(다시 재생→재생, 가장 최선→최선, 함께 동참→동참 등)과 헷갈리는 말(길이를 늘려→늘여, 참여률→참여율, 활기를 띄고→띠고 등)</li>
    <li><b>띄어쓰기</b>: 의존명사(수·것·때·데·적·줄) 등 약 50개 낱말과 '~을 통해·~에 대한' 등 붙여 쓴 말, 꾸미는 말 뒤 붙여쓰기, 문장부호 앞뒤 공백</li>
@@ -339,7 +323,6 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
     <li><b>중복</b>: 한 학생 안에서 되풀이된 문장, 여러 학생에게 같은 문장, 학생 간 거의 같은 기록</li>
    <li><b>글자수 초과</b>: 나이스와 같은 바이트 기준으로 최대 글자수를 넘었거나 거의 닿은 기록</li>
    <li>3단계에서 유형별로 점검을 켜고 끌 수 있습니다.</li>
-   <li><b>AI 정밀 점검</b>(이 판에만 있음): 기본 점검으로 잡기 어려운 오타, 비문, 주어·서술어 호응을 AI가 문장마다 봅니다. 기본 점검에서 문제가 나온 기록만 보내거나 모든 기록을 보낼 수 있고, 결과는 '출처 AI'로 표시됩니다.</li>
    <li>지적에 근거가 되는 길라잡이 쪽수가 있으면 함께 표시되고, <b>길라잡이 보기</b>를 누르면 그 쪽의 문장을 바로 볼 수 있습니다.</li>
   </ul>
 
@@ -365,21 +348,12 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
   <h3><span class="num">6</span>글자수 기준</h3>
   <div class="box">나이스와 같은 <b>바이트</b> 기준으로 셉니다. 한글 1자 3바이트, 공백·숫자·영문 1바이트, 줄바꿈 2바이트이며 500자 = 1,500바이트입니다. 2026학년도는 진로활동 500자, 행동특성 및 종합의견 300자로 줄었습니다. 영역 옆 칸에서 한도를 바꿀 수 있습니다.</div>
 
-  <h3><span class="num">7</span>개인정보·보안 (AI 정밀점검용)</h3>
+  <h3><span class="num">7</span>개인정보·보안</h3>
   <div class="box warnbox">
    <ul>
-    <li><b>파일 읽기와 기본 점검은 이 컴퓨터 안에서만</b> 처리됩니다.</li>
-    <li><b>AI 정밀 점검</b>은 '보낼 내용 미리 보기' → 확인 → '보내기'를 눌러야만 실행됩니다. 누르지 않으면 아무것도 전송되지 않습니다.</li>
-    <li>AI로 보내는 것은 <b>서술형 특기사항(창의적체험활동, 세부능력및특기사항, 자유학기활동, 행동특성 및 종합의견)</b>뿐입니다. 학년반이력, 인적·학적사항(주소 등), 출결, 수상, 학교폭력, 봉사, 독서 기록은 보내지 않습니다.</li>
-    <li>보내는 것은 <b>문장 단위로 쪼개 여러 학생 것을 뒤섞은 글</b>이며, 학생 번호·이름·학번은 붙지 않습니다. 어느 문장이 누구 것인지는 이 컴퓨터만 압니다.</li>
-    <li><b>민감한 내용이 든 문장은 보내지 않습니다.</b> 건강·질병·장애, 상담(Wee 클래스 등), 학교폭력·징계, 가정 형편(이혼·한부모·수급 등), 종교, 비행(흡연·음주 등)과 관련된 낱말이 있는 문장은 보낼 목록에서 자동으로 빠지고, 미리 보기 창에 '보내지 않는 문장'으로 따로 표시됩니다. 이런 문장도 이 컴퓨터 안의 기본 점검은 그대로 받습니다. 예방 교육(학교폭력 예방교육 등)을 받았다는 문장은 보냅니다.</li>
-    <li><b>올린 파일은 이 브라우저 안에만 저장됩니다.</b> 다음에 이어서 볼 수 있도록 남겨 두며(학생개인번호·주소는 저장하지 않음, 외부로 보내지 않음), 새 파일을 올리거나 '올린 파일 모두 지우기'를 누르면 지워집니다.</li>
-    <li><b>학생 주소는 절대 보내지 않습니다.</b> 출력물의 '주소'·'거주지' 칸과 주소처럼 생긴 칸은 파일을 읽자마자 지우고, 문장 속 주소(시·도·구, 도로명·번지, 아파트 동·호수 등)도 모두 가립니다. 보내기 직전에 다시 검사해 주소가 하나라도 남아 있으면 전송을 멈춥니다.</li>
-    <li><b>학생개인번호는 절대 보내지 않습니다.</b> 출력물의 '학생개인번호' 칸과 6자리 이상 숫자만 있는 칸은 파일을 읽자마자 지우고, 문장 속 6자리 이상 숫자도 모두 가립니다. 보내기 직전에 다시 검사해 하나라도 남아 있으면 전송을 멈춥니다.</li>
-    <li>보내기 전에 학생 이름, 학교명, 날짜, 동아리명, 희망 직업, 지명, 다른 사람 이름을 'ㅇㅇ'으로 가립니다. 결과는 이 컴퓨터에서 원래 말로 되돌려 보여 줍니다.</li>
-    <li>가린 뒤에도 문장 내용은 Claude 운영사(Anthropic) 서버로 전송됩니다. Claude 개인정보 설정에서 '모델 개선에 사용'을 끄면 학습에 쓰이지 않습니다. 사용 전에 교육청·학교 지침을 확인해 주세요.</li>
-    <li><b>비슷한 문장 만들기의 'AI로 만들기'</b>도 같습니다. 붙여 넣은 문장에서 이름·날짜 등을 가린 뒤 보낼 내용을 보여 주고, 확인해야만 보냅니다. 민감한 내용이 있으면 보내지 않습니다. '만들기' 버튼은 이 컴퓨터 안에서만 바꿉니다.</li>
-   <li>동료에게는 학생정보와 특기사항을 외부로 보내지 않는 <a href="https://sangmi69-netizen.github.io/saenggibu-school/">교내용</a>을 공유하세요.</li>
+    <li><b>파일 읽기와 모든 점검은 이 컴퓨터의 브라우저 안에서만</b> 처리됩니다. 학생 내용은 어디로도 전송되지 않습니다. 올린 파일은 다음에 이어서 볼 수 있도록 <b>이 브라우저 안에만</b> 저장되며(학생개인번호·주소는 저장하지 않음), 새 파일을 올리거나 '올린 파일 모두 지우기'를 누르면 지워집니다.</li>
+    <li>이 페이지를 공유받은 사람도 내가 올린 파일과 점검 결과는 볼 수 없습니다.</li>
+    <li>이 프로그램은 생성형 AI를 쓰지 않습니다. 규칙과 사전으로 점검하므로, 문맥을 따져야 하는 비문은 놓칠 수 있습니다. 최종 판단은 선생님이 해 주세요.</li>
    </ul>
   </div>
 
@@ -418,17 +392,6 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
  <div class="bd"><form id="bkForm" class="row" style="margin-top:12px"><input type="search" id="bkQ" placeholder="찾을 낱말 (예: 자격증, 대회, 행동특성)" aria-label="길라잡이 검색어"><button class="pri" style="flex:0 0 auto">찾기</button></form>
  <p class="note" id="bkInfo"></p><ul class="bkres" id="bkRes"></ul></div>
 </dialog>
-<dialog class="help" id="aiDlg" aria-labelledby="aiDlgT">
- <div class="hd"><h2 id="aiDlgT">AI로 보낼 내용 확인</h2><button id="aiDlgClose">닫기</button></div>
- <div class="bd">
-  <p id="aiSum"></p>
-  <p class="note">아래 문장이 이 순서 그대로, 학생 번호·이름 없이 Claude 운영사(Anthropic) 서버로 전송됩니다. 'ㅇㅇ1', 'ㅇㅇ2'…와 '[날짜1]'은 가린 부분입니다. 가려지지 않은 개인정보가 보이면 보내지 말고 원문을 고친 뒤 다시 미리 보세요.</p>
-  <ol class="aiprev" id="aiPrev"></ol>
-  <div class="aiexcl" id="aiExcl"></div>
-  <label class="chk"><input type="checkbox" id="aiAgree">위 문장이 외부로 전송된다는 것을 확인했습니다.</label>
-  <div class="acts"><button id="aiCancel">보내지 않기</button><button class="pri" id="aiSend" disabled>보내기</button></div>
- </div>
-</dialog>
 <dialog class="help wide" id="isbnDlg" aria-labelledby="isbnDlgT">
  <div class="hd"><h2 id="isbnDlgT">ISBN 검색 · 독서활동 도서 확인</h2><button id="isbnClose">닫기</button></div>
  <div class="bd">
@@ -457,23 +420,11 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
 <dialog class="help wide" id="simDlg" aria-labelledby="simDlgT">
  <div class="hd"><h2 id="simDlgT">비슷한 문장 만들기</h2><button id="simClose">닫기</button></div>
  <div class="bd">
-  <p class="note">여러 학생에게 똑같이 들어간 문장을 붙여 넣으면, 뜻은 같고 표현이 다른 문장을 만들어 줍니다. <b>'만들기'는 이 컴퓨터 안의 규칙으로만 바꾸며, 붙여 넣은 문장을 어디로도 보내지 않습니다.</b> 아래 'AI로 만들기'는 확인을 거쳐야만 보냅니다.</p>
+  <p class="note">여러 학생에게 똑같이 들어간 문장을 붙여 넣으면, 뜻은 같고 표현이 다른 문장을 만들어 줍니다. <b>이 컴퓨터 안의 규칙으로만 바꾸며, 붙여 넣은 문장은 어디로도 보내지 않습니다.</b></p>
   <textarea id="simIn" placeholder="예) 보건교육 시간에 건강의 의미를 신체적, 정신적, 사회적 측면에서 이해함."></textarea>
   <div class="acts"><button class="pri" id="simGo">만들기</button></div>
   <div id="simOut"></div>
   <p class="note"><b>낱말만 바꾼 문장은 '학생 간 같은 문장'(기재요령 p.121~122) 문제를 완전히 풀지 못합니다.</b> 만든 문장 뒤에 이 학생에게서 실제로 관찰한 행동이나 결과를 한 문장 덧붙이세요.</p>
-  <div class="simai">
-   <h3>AI로 자연스럽게 만들기</h3>
-   <p class="note">규칙으로 만든 문장이 어색하면 AI에게 맡길 수 있습니다. 누르면 먼저 보낼 내용을 보여 드리고, 확인해야 보냅니다. 민감한 내용(건강·상담·학교폭력·가정 형편·종교 등)이 있는 문장은 보내지 않습니다.</p>
-   <button id="simAi">AI로 만들기 (보낼 내용 먼저 확인)</button>
-   <div id="simAiBox" hidden>
-    <p class="note">아래 문장이 학생 번호·이름 없이 Claude 운영사(Anthropic) 서버로 전송됩니다. 'ㅇㅇ1'과 '[날짜1]'은 가린 부분입니다. 가려지지 않은 개인정보가 보이면 보내지 마세요.</p>
-    <ol class="aiprev" id="simAiPrev"></ol>
-    <label class="chk"><input type="checkbox" id="simAiAgree">위 문장이 외부로 전송된다는 것을 확인했습니다.</label>
-    <div class="acts"><button id="simAiCancel">보내지 않기</button><button class="pri" id="simAiSend" disabled>보내기</button></div>
-   </div>
-   <div id="simAiOut"></div>
-  </div>
  </div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -1615,177 +1566,6 @@ async function copySel(){const rows=selRows();if(!rows)return false;const {text,
 document.addEventListener('keydown',ev=>{if($('#sheetPanel').hidden||!SEL.a)return;const t=ev.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
   if(ev.key==='Escape'){SEL.a=SEL.b=null;paintSel();return}
   if((ev.ctrlKey||ev.metaKey)&&(ev.key==='c'||ev.key==='C')){const s=getSelection();if(s&&String(s).trim())return;ev.preventDefault();const rows=selRows();copySel().then(ok=>toast(ok?`고른 ${rows.length}줄을 표로 복사했습니다.`:'복사하지 못했습니다.'))}});
-/* ======================= AI 정밀 점검 (이 판에만 있음) =======================
-   보내는 것: 서술형 특기사항 문장만. 이름·학교명·날짜·주소·번호·동아리명·희망 직업·지명·사람 이름을 가린 뒤,
-   여러 학생 문장을 섞어 번호 없이 보냄. 미리 보기 → 확인란 → '보내기'를 눌러야만 보냄. 민감한 문장은 보내지 않음. */
-const SENS=new RegExp(['질병(?!\\s?예방)','질환(?!\\s?예방)','병명','입원','퇴원','수술','투병','투약','복용','우울(증|감)','불안\\s?장애','공황','ADHD','주의력\\s?결핍','과잉\\s?행동','자폐','틱\\s?장애','발달\\s?장애','지적\\s?장애','장애\\s?(학생|등급|판정|진단)','특수\\s?교육\\s?대상','특수\\s?학급','정신과','진료','심리\\s?치료','상담\\s?치료','약을\\s?먹','자해(?!\\s?예방)','자살(?!\\s?예방)','극단적\\s?선택','섭식\\s?장애','거식','폭식','임신','출산','백혈병','뇌전증','간질','당뇨',
- 'Wee\\s?(클래스|센터)','위\\s?(클래스|센터)','심리\\s?상담','정서\\s?[·ㆍ]?\\s?행동','관심군','위기\\s?학생','상담을\\s?받','상담\\s?받',
- '학교\\s?폭력(?!\\s?(예방|교육|근절|추방))','학폭','가해\\s?(학생|사실|행위)','피해\\s?학생','따돌림(?!\\s?(예방|근절))','괴롭힘(?!\\s?(예방|근절))','폭행','징계','선도\\s?위원회','교권\\s?침해','출석\\s?정지','퇴학','전학\\s?조치','특별\\s?교육\\s?이수',
- '이혼','별거','한부모','조손','기초\\s?생활','수급자','차상위','저소득','다문화\\s?가정','탈북','북한\\s?이탈','새터민','보육원','위탁\\s?가정','그룹홈','가정\\s?폭력','학대','방임','돌아가','사망','장례','가정\\s?형편','형편이\\s?어려',
- '교회','성당','사찰','기독교','불교','천주교','이슬람','종교',
- '소년원','보호\\s?관찰','범죄','절도','경찰\\s?조사','흡연(?!\\s?(예방|교육))','음주(?!\\s?(예방|교육))'].join('|'));
-const sensOf=s=>{const m=s.match(SENS);return m?m[0]:''};
-const esc2=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const PLACE_EX=/(연구|탐구|도구|친구|요구|입구|출구|가구|기구|장군|국군|아군|표시|제시|동시|당시|수시|감시|무시|지시|전시|개시|고시|게시|착시|역시|혹시|일시|잠시|항시|즉시|임시|직시|중시|경시|암시|명시|교시|강구|추구|창구|전구|문구|운구|시시|모시|여시|감수|교구|소구|용구|완구|광구|매시|정시|평시|상시)$/;
-const ADDR_MASK=[/[가-힣0-9]{1,12}(?:대로|로|길)\s?\d{1,4}(?:-\d{1,4})?(?:번길\s?\d{1,4})?(?=\s|,|\.|$|번|에|의|\))/g,/[가-힣]{1,8}(?:동|읍|면|리)\s?\d{1,5}(?:-\d{1,5})?(?:번지)?(?=\s|,|\.|$|에|의|\))/g,/[가-힣A-Za-z0-9]{1,15}(?:아파트|빌라|맨션|오피스텔|빌리지)/g,/\d{1,4}\s?동\s?\d{1,4}\s?호/g,/(?<!\d)\d{1,4}동(?=\s)/g,/(?<!\d)\d{2,4}호(?![가-힣])/g];
-/* 한 문장 가리기 → {masked, map}. map: 'ㅇㅇ1'·'[날짜1]' → 원래 말 */
-function maskSentence(s,e,names){
-  const map={};let n=0,dn=0;
-  const tok=(x,d)=>{for(const k in map)if(map[k]===x)return k;const k=d?`[날짜${++dn}]`:`ㅇㅇ${++n}`;map[k]=x;return k};
-  let m=s;
-  if(S.addrs)for(const a of S.addrs)if(a&&a.length>=4&&m.includes(a))m=m.split(a).join(tok(a));
-  if(S.pids)for(const p of S.pids)if(p&&m.includes(p))m=m.split(p).join(tok(p));
-  if(S.school&&m.includes(S.school))m=m.split(S.school).join(tok(S.school));
-  const nm=[...names].filter(x=>x&&x.length>=2).sort((a,b)=>b.length-a.length);
-  for(const x of nm)m=m.replace(new RegExp(esc2(x),'g'),y=>tok(y));
-  /* 이름만 부른 경우(예: '하늘이는')도 가림 */
-  for(const x of nm)if(x.length>=3){const g=x.slice(1);if(g.length>=2)m=m.replace(new RegExp('(?<![가-힣])'+esc2(g),'g'),y=>tok(y))}
-  if(e&&e.hope){const h=String(e.hope).trim();if(h.length>=2&&m.includes(h))m=m.split(h).join(tok(h))}
-  m=m.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,x=>tok(x));
-  m=m.replace(/https?:\/\/\S+|www\.\S+/gi,x=>tok(x));
-  m=m.replace(/(?<![가-힣])[가-힣]{2,10}(?:초등|중|고등)학교/g,x=>tok(x));
-  /* 줄여 쓴 학교 이름(예: '○○중 축제', '○○여고 학생')도 가림 */
-  m=m.replace(/(?<![가-힣])([가-힣]{2,6})(여중|여고|중|고|초)(?=\s?(?:축제|체육대회|학생회|운동장|강당|교정|입학|졸업|진학|재학|전학|배정|대표|학생|선생님|교사|친구|동문|합창단|오케스트라|밴드|방송반|교지|교복|급식|도서관|에서|의\s|에\s))/g,(x,a,c)=>SCH_GEN.test(a)||SCH_VN.test(a)||(c==='고'&&/[하되있없었았였했겠르리보주오가서우추기이며고던려]$/.test(a))?x:tok(x));
-  m=m.replace(/(?:19|20)\d{2}\s?\.\s?\d{1,2}\s?\.\s?\d{1,2}\.?|(?:19|20)\d{2}년\s?\d{1,2}월\s?\d{1,2}일|(?<!\d)\d{1,2}월\s?\d{1,2}일/g,x=>tok(x,1));
-  m=m.replace(/\d(?:[\s\-.]?\d){5,}/g,x=>tok(x));
-  m=m.replace(/(?<!\d)\d{5}(?!\d)/g,x=>tok(x));
-  for(const re of ADDR_MASK)m=m.replace(re,x=>tok(x));
-  m=m.replace(/(?:서울|부산|대구|인천|광주|대전|울산|세종|경기도|강원|충청북|충청남|전라북|전라남|경상북|경상남|제주|충북|충남|전북|전남|경북|경남)(?:특별자치시|특별자치도|특별시|광역시|도)?(?=\s|에서|에|의|을|를|로|$)/g,x=>tok(x));
-  m=m.replace(/(?<![가-힣])[가-힣]{2,5}(?:시|군|구)(?=\s|에서|에|의|$)/g,x=>PLACE_EX.test(x)?x:tok(x));
-  m=m.replace(/(?<![가-힣])([가-힣]{2,4})(?=\s?(?:선생님|교사|교수|강사|작가|박사|선생|님|씨))/g,x=>/^(담임|교과|담당|보건|상담|영양|사서|원어민|체육|음악|미술|과학|수학|국어|영어|진로|학생|친구|모두|여러|우리|교장|교감|선생|교수|강사|작가|박사|부모|어머|아버|할머|할아버|형|누나|언니|오빠|동생)$/.test(x)?x:tok(x));
-  m=m.replace(/(?<![가-힣])(아버지|어머니|아빠|엄마|부모님|할머니|할아버지|형|누나|언니|오빠|동생|삼촌|이모|고모)(\s)([가-힣]{2,4})(?=(씨|님|와|과|의|가|이|는|은|을|를|에게|\s|$))/g,(x,a,b,c)=>/^(직장|직업|회사|친구|함께|같이|모두|덕분|영향|권유|도움)/.test(c)?x:a+b+tok(c));
-  m=m.replace(/(?<![가-힣])([가-힣]{2,4})(\s?학생)(?=[은는이가의을를과와도에]|\s)/g,(x,a,b)=>/^(모든|여러|다른|우리|같은|많은|해당|일부|전체|각|반|학급|친구|선배|후배)$/.test(a)?x:tok(a)+b);
-  m=m.replace(/\(([^()]{1,20})\)/g,(x,a)=>/^\s*(ㅇㅇ\d+|\[날짜\d+\])\s*$/.test(a)?x:'('+tok(a)+')');
-  m=m.replace(/(?<![가-힣])([가-힣A-Za-z0-9]{2,12})(\s?동아리)/g,(x,a,b)=>/^(자율|정규|교내|학교|우리|이번|여러|다른|같은|학생)$/.test(a)?x:tok(a)+b);
-  return {masked:m,map};
-}
-const unTok=(t,map)=>String(t).replace(/ㅇㅇ\d+|\[날짜\d+\]/g,k=>map[k]??k);
-/* 마지막 관문: 가리고 난 글에 개인정보·민감한 내용이 남아 있으면 이유를, 없으면 '' */
-function leakCheck(text){
-  const bare=String(text).replace(/ㅇㅇ\d+|\[날짜\d+\]/g,'');
-  if(S.pids)for(const p of S.pids)if(p&&bare.includes(p))return '학생개인번호';
-  if(S.addrs)for(const a of S.addrs)if(a&&a.length>=4&&bare.includes(a))return '주소';
-  if(/\d(?:[\s\-.]?\d){5,}/.test(bare))return '학생개인번호·전화번호';
-  if(/[가-힣0-9]{1,12}(?:대로|로|길)\s?\d{1,4}(?=\s|,|\.|$|번|에|의)|[가-힣]{1,8}(?:동|읍|면|리)\s?\d{1,5}(?:-\d{1,5})?(?:번지)?(?=\s|,|\.|$|에|의)|아파트|\d{1,4}\s?동\s?\d{1,4}\s?호/.test(bare))return '주소';
-  if(SENS.test(bare))return '민감한 내용(건강·상담·학교폭력·가정 형편·종교 등)';
-  if(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(bare))return '이메일';
-  for(const nm of new Set(allEntries().map(e=>e.name).filter(n=>n&&n.length>=2)))if(bare.includes(nm))return '학생 이름';
-  return '';
-}
-/* 보낼 문장 모으기. 서술형 영역만, 표만 있는 기록(_meta) 제외. 같은 문장은 한 번만 보내고 결과는 그 문장이 있는 모든 기록에 붙임 */
-function aiItems(scope){
-  const L=allEntries(),names=[...new Set(L.map(e=>e.name).filter(Boolean))],by=new Map();S.aiExcl=[];
-  for(const e of L){if(!(AREAS[e.area]||AREAS.etc).narr||e.area==='etc'||e._meta)continue;
-    if(scope==='flag'&&!(S.loc.get(e.id)||[]).length)continue;
-    for(const s of e.text.split(/(?<=[^\d\s][.!?])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>=4)){
-      const r=maskSentence(s,e,names);const sv=sensOf(s);if(sv){S.aiExcl.push({w:sv,masked:r.masked});continue}
-      const k=r.masked;if(by.has(k)){const it=by.get(k);if(it.orig===s){it.eids.push(e.id);continue}}
-      by.set(k+(by.has(k)?'\u0000'+e.id:''),{eids:[e.id],orig:s,masked:r.masked,map:r.map})}}
-  const items=[...by.values()];for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
-  return items;
-}
-function aiPrompt(batch){
-  const lv=$('#level').value==='고'?'고등학교':'중학교';
-  return `너는 한국 ${lv} 학교생활기록부를 오래 점검해 온 교사다. 아래 문장들은 여러 학생의 기록에서 뽑아 순서를 섞은 것이다. 'ㅇㅇ1', '[날짜1]'처럼 표시된 부분은 개인정보를 가린 것이니 그대로 두고 지적하지 않는다.
-
-각 문장에서 확실한 문제만 찾아라.
-- sp: 맞춤법 오류(오타, 겹말 포함. 예: '다시 재생'→'재생', '가장 최선'→'최선', '길이를 늘려'→'늘여')
-- ws: 띄어쓰기 오류
-- ex: 비문, 주어와 서술어 호응, 어색하거나 뜻이 모호한 표현
-- rule: 학교생활기록부 기재요령 위반(대회·수상, 공인어학시험·점수, 자격증·인증시험, 대학명, 기관명(유네스코·OECD·UN·IMF·통계청 등, 교육부·교육청 같은 교육관련기관은 허용), 상호명(구글·네이버·삼성·카카오·유튜브·오픈AI·마이크로소프트·패들렛 등), 강사명, 부모 직업, 사교육, 방과후학교, MOOC, 소논문, 과장 표현, 학생 글 인용, 영문 외 외국어(한자·일본어 등), '지필평가'(2026부터 '정기시험'), 생성형 AI가 쓴 글을 그대로 옮긴 흔적 등)
-명사형 종결(~함, ~임, ~됨)은 바른 문체이니 지적하지 않는다.${lv==='중학교'?' 중학교는 학교 축제명·학교 별칭을 써도 되므로 지적하지 않는다.':''} 문제가 없는 문장은 결과에 넣지 않는다.
-quote에는 문장에 그대로 있는 가장 짧은 구절을, fix에는 그 구절을 고친 말(빼야 하면 빈 문자열, 정할 수 없으면 null)을, why에는 한 문장 설명을 쓴다.
-
-[문장]
-${batch.map((x,i)=>`${i+1}. ${x.masked}`).join('\n')}
-
-출력은 JSON 하나만: {"results":[{"n":1,"k":"sp","quote":"","fix":"","why":""}]}`;
-}
-const askJSON=(p,signal)=>{if(!S.sample)return Promise.reject({code:'not_granted'});return S.sample.json(p,signal?{signal}:{})};
-const AI_ERR={not_granted:'AI 사용이 허용되지 않았습니다.',sampling_disabled:'이 계정에서는 AI를 쓸 수 없습니다.',rate_limited:'요청이 많습니다. 잠시 뒤 다시 해 주세요.',session_expired:'claude.ai에 다시 로그인해 주세요.',invalid_json:'AI 응답 형식이 맞지 않아 일부 문장을 건너뛰었습니다.',prompt_too_large:'보낼 내용이 너무 깁니다.',refused:'AI가 일부 문장 점검을 하지 않았습니다.',capability_disabled:'이 화면에서는 AI를 쓸 수 없습니다.',not_declared:'이 화면에서는 AI를 쓸 수 없습니다.',capability_removed:'이 화면에서는 AI를 쓸 수 없습니다.'};
-const AI_B=15;
-async function aiRun(items){
-  if(!S.sample){toast('이 화면에서는 AI를 쓸 수 없습니다.');return}
-  const lk=leakCheck(items.map(x=>x.masked).join('\n'));if(lk){toast(`${lk}로 보이는 값이 있어 보내지 않았습니다.`);return}
-  S.aiStop=false;$('#aiStop').hidden=false;$('#aiProg').hidden=false;$('#aiProg i').style.width='0%';$('#aiPrep').disabled=true;
-  let found=0,done=0,err='';
-  for(let i=0;i<items.length;i+=AI_B){if(S.aiStop)break;const b=items.slice(i,i+AI_B);
-    $('#aiStatus').textContent=`AI가 문장을 보는 중입니다… (${done}/${items.length}문장)`;
-    S.aiAbort=new AbortController();let val;
-    try{val=await askJSON(aiPrompt(b),S.aiAbort.signal)}
-    catch(e){const c=e&&e.code;if(c==='cancelled')break;err=AI_ERR[c]||'일시적인 오류로 일부 문장을 건너뛰었습니다.';
-      if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','rate_limited','session_expired'].includes(c))break;done+=b.length;continue}
-    for(const r of (val&&Array.isArray(val.results)?val.results:[])){const it=b[(+r.n||0)-1];if(!it)continue;
-      const q=unTok(String(r.quote||''),it.map).trim();if(!q||!it.orig.includes(q)||/ㅇㅇ\d|\[날짜\d/.test(q))continue;
-      const k=['sp','ws','ex','rule'].includes(r.k)?r.k:'ex';let fix=r.fix==null?null:unTok(String(r.fix),it.map);if(fix!=null&&/ㅇㅇ\d|\[날짜\d/.test(fix))fix=null;if(fix===q)continue;
-      for(const eid of it.eids){if((S.loc.get(eid)||[]).some(x=>x.quote===q))continue;const arr=S.ai.get(eid)||[];if(arr.some(x=>x.quote===q&&x.k===k))continue;
-        arr.push({k,sev:k==='rule'?'e':'w',quote:q,fix,why:String(r.why||'').slice(0,200)||'AI가 찾은 문제입니다.',ref:'AI 점검',src:'AI'});S.ai.set(eid,arr);found++}}
-    done+=b.length;$('#aiProg i').style.width=Math.round(done/items.length*100)+'%';render()}
-  S.aiAbort=null;$('#aiStop').hidden=true;$('#aiProg').hidden=true;$('#aiPrep').disabled=false;
-  const msg=S.aiStop?`중지했습니다. ${done}문장까지 보고 ${found}건을 찾았습니다.`:`AI 정밀 점검을 마쳤습니다. ${done}문장에서 ${found}건을 찾았습니다.`;
-  $('#aiStatus').textContent=msg+(err?' '+err:'');toast(msg);render();saveWork();
-}
-$('#aiPrep').addEventListener('click',()=>{
-  if(!S.sample){toast('이 화면에서는 AI를 쓸 수 없습니다. 기본 점검만 됩니다.');return}
-  const scope=(document.querySelector('input[name=aiScope]:checked')||{}).value||'flag';
-  const items=aiItems(scope),ex=S.aiExcl||[];
-  if(!items.length){toast(ex.length?`민감한 내용이 있는 ${ex.length}문장은 보내지 않아, 보낼 문장이 없습니다.`:'보낼 문장이 없습니다.');return}
-  const lk=leakCheck(items.map(x=>x.masked).join('\n'));if(lk){toast(`${lk}로 보이는 값이 남아 있어 보낼 수 없습니다. 원문을 확인해 주세요.`);return}
-  S.aiItems=items;
-  $('#aiSum').textContent=`${items.length}문장을 ${Math.ceil(items.length/AI_B)}번에 나눠 보냅니다.`;
-  $('#aiPrev').innerHTML=items.map(x=>`<li>${esc(x.masked)}</li>`).join('');
-  const ws=[...new Set(ex.map(x=>x.w.replace(/\s/g,'')))];
-  $('#aiExcl').innerHTML=ex.length?`<details><summary><b>${ex.length}</b>문장은 민감한 내용(${ws.slice(0,6).map(esc).join('·')}${ws.length>6?' 등':''})이 있어 <b>보내지 않습니다</b> (이 컴퓨터의 기본 점검만 적용)</summary><ol class="aiprev">${ex.map(x=>`<li>${esc(x.masked)}</li>`).join('')}</ol></details>`:'';
-  $('#aiAgree').checked=false;$('#aiSend').disabled=true;
-  const d=$('#aiDlg');try{d.showModal()}catch(_){d.setAttribute('open','')}
-});
-$('#aiAgree').addEventListener('change',ev=>{$('#aiSend').disabled=!ev.target.checked});
-$('#aiSend').addEventListener('click',()=>{const it=S.aiItems,ok=$('#aiAgree').checked;S.aiItems=null;$('#aiDlg').close();if(it&&ok)aiRun(it)});
-$('#aiCancel').addEventListener('click',()=>{S.aiItems=null;$('#aiDlg').close();toast('아무것도 보내지 않았습니다.')});
-$('#aiDlgClose').addEventListener('click',()=>{S.aiItems=null;$('#aiDlg').close()});
-$('#aiDlg').addEventListener('close',()=>{S.aiItems=null});
-$('#aiStop').addEventListener('click',()=>{S.aiStop=true;try{S.aiAbort&&S.aiAbort.abort()}catch(e){}});
-/* 비슷한 문장 만들기 – AI: 이름·번호·날짜 등을 가린 문장만, 미리 보고 확인한 뒤에만 보냄 */
-function simPrompt(m){
-  const lv=$('#level').value==='고'?'고등학교':'중학교';
-  return `너는 한국 ${lv} 학교생활기록부를 오래 써 온 교사다. 아래 문장은 여러 학생의 기록에 똑같이 들어간 공통 문장이다. 이름·학교·날짜 등은 'ㅇㅇ1', '[날짜1]'처럼 가려져 있다.
-뜻과 사실은 그대로 두고 낱말과 문장 짜임을 바꾼 문장을 서로 다르게 3개 만들어라.
-
-[규칙]
-- 원문에 없는 활동이나 사실을 지어내지 않는다.
-- 기재요령에 어긋난 부분(대회·수상, 공인어학시험·점수, 대학·기관·상호명, 부모 직업, 사교육, 과장 표현, 학생 글 인용)은 그 부분만 빼거나 일반 명칭으로 고치고, 나머지 뜻은 그대로 둔다.
-- 자연스러운 우리말 문장으로 쓴다.
-- 가려진 표시('ㅇㅇ1', '[날짜1]' 등)는 글자 그대로 둔다.
-- 모든 문장은 명사형(~함, ~임, ~됨 등)과 마침표로 끝낸다.
-- 과장·추측 표현, 대회·수상, 대학·기관·상호명, 영문, 가운데점(·)과 특수문자를 쓰지 않는다.
-- 원문 길이와 비슷하게 쓴다.
-
-[문장]
-${m}
-
-출력은 JSON 하나만: {"variants":["","",""]}`;
-}
-function simAiPrep(){
-  const src=$('#simIn').value.replace(/\s+/g,' ').trim();if(!src){toast('문장을 먼저 붙여 넣어 주세요.');return}
-  if(!S.sample){toast('이 화면에서는 AI를 쓸 수 없습니다. 규칙으로 만든 문장을 쓰세요.');return}
-  const sv=sensOf(src);if(sv){toast(`민감한 내용('${sv}')이 있어 AI로 보내지 않습니다.`);return}
-  const names=[...new Set(allEntries().map(e=>e.name).filter(Boolean))];
-  const r=maskSentence(src,{},names);const lk=leakCheck(r.masked);if(lk){toast(`${lk}로 보이는 값이 남아 있어 보낼 수 없습니다.`);return}
-  S.simAi=r;$('#simAiPrev').innerHTML=`<li>${esc(r.masked)}</li>`;$('#simAiAgree').checked=false;$('#simAiSend').disabled=true;$('#simAiBox').hidden=false;$('#simAiOut').innerHTML='';
-}
-async function simAiRun(){
-  const ok=$('#simAiAgree').checked;const r=S.simAi;S.simAi=null;$('#simAiBox').hidden=true;if(!r||!S.sample||!ok)return;
-  const lk=leakCheck(r.masked);if(lk){toast(`${lk}로 보이는 값이 있어 보내지 않았습니다.`);return}
-  $('#simAiOut').innerHTML='<p class="note">AI가 문장을 만드는 중입니다…</p>';
-  let val=null;try{val=await askJSON(simPrompt(r.masked))}catch(err){$('#simAiOut').innerHTML=`<p class="note">${esc(AI_ERR[err&&err.code]||'AI 응답을 받지 못했습니다. 잠시 뒤 다시 해 보세요.')}</p>`;return}
-  const vs=[...new Set((val&&Array.isArray(val.variants)?val.variants:[]).map(v=>unTok(String(v||'').trim(),r.map)).filter(v=>v&&!/ㅇㅇ\d|\[날짜\d/.test(v)))];
-  if(!vs.length){$('#simAiOut').innerHTML='<p class="note">쓸 만한 문장을 받지 못했습니다. 규칙으로 만든 문장을 쓰세요.</p>';return}
-  $('#simAiOut').innerHTML=`<div class="simg"><h3>AI가 만든 문장</h3><ol>${vs.map(t=>{const n=simIss(t);return `<li>${esc(t)}${n?`<small>점검기 지적 ${n}건 · 고쳐 쓰기</small>`:''} <button type="button" class="lnk" data-simc="${esc(t)}">복사</button></li>`}).join('')}</ol></div>`;
-}
-$('#simAi').addEventListener('click',simAiPrep);
-$('#simAiAgree').addEventListener('change',ev=>{$('#simAiSend').disabled=!ev.target.checked});
-$('#simAiSend').addEventListener('click',simAiRun);
-$('#simAiCancel').addEventListener('click',()=>{$('#simAiBox').hidden=true;S.simAi=null;toast('아무것도 보내지 않았습니다.')});
 /* ---------- 점검 범위 ---------- */
 $('#cats').innerHTML=Object.entries(TYPES).map(([k,n])=>`<label class="chk"><input type="checkbox" data-cat="${k}" checked><span class="dot k-${k}"></span>${n}</label>`).join('');
 $('#cats').addEventListener('change',ev=>{const k=ev.target.dataset.cat;if(!k)return;ev.target.checked?S.cats.add(k):S.cats.delete(k);runLocal()});
@@ -1854,7 +1634,7 @@ function simShow(){
     (r.out.length?`<div class="simg"><h3>뜻은 같고 표현을 바꾼 문장</h3><ol>${r.out.map(li).join('')}</ol></div>`:(r.fixed?'':'<p class="note">바꿀 만한 표현을 찾지 못했습니다.</p>'))+
     (r.add?`<div class="simg"><h3>덧붙일 문장 예</h3><p class="note" style="margin:0 0 2px">위 문장 뒤에 이 학생에게서 실제로 관찰한 내용을 한 문장 덧붙이세요. 아래는 참고 예입니다.</p><ol>${li(r.add)}</ol></div>`:'');
 }
-function openSim(s){$('#simIn').value=s||'';$('#simOut').innerHTML='';const b=document.getElementById('simAiBox');if(b){b.hidden=true;$('#simAiOut').innerHTML=''}const d=$('#simDlg');try{d.showModal()}catch(e){d.setAttribute('open','')}if(s)simShow()}
+function openSim(s){$('#simIn').value=s||'';$('#simOut').innerHTML='';const d=$('#simDlg');try{d.showModal()}catch(e){d.setAttribute('open','')}if(s)simShow()}
 $('#simBtn').addEventListener('click',()=>openSim(''));
 $('#simGo').addEventListener('click',simShow);
 $('#simClose').addEventListener('click',()=>$('#simDlg').close());
@@ -1906,12 +1686,6 @@ idbGet('work').then(w=>{if(!w||!Array.isArray(w.batches)||!w.batches.length||!S.
   S.batches=w.batches;S.seq=Math.max(S.seq,w.seq||0);S.rev=new Map(w.rev||[]);if(w.ai)S.ai=new Map(w.ai);S.isSample=false;$('#sampleFlag').hidden=true;renderBatches();runLocal();
   const d=new Date(w.at||Date.now());toast(`지난번에 올린 파일 ${w.batches.length}개를 그대로 불러왔습니다(${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 저장). 새 파일을 올리면 바뀝니다.`)});
 idbGet('booklet').then(b=>{if(b&&b.chunks){S.booklet=b;if(b.level)$('#level').value=b.level;showBooklet();runLocal()}});
-const initCaps=n=>{
-  if(window.claude&&typeof claude.use==='function'){
-    claude.use('sample').then(s=>{S.sample=s;if(!s){$('#aiPrep').disabled=true;$('#aiStatus').textContent='이 화면에서는 AI를 쓸 수 없습니다. 기본 점검만 됩니다.'}}).catch(()=>{$('#aiPrep').disabled=true});
-  }else if(n<40)setTimeout(()=>initCaps(n+1),250);
-};
-initCaps(0);
 }
 </script>
 </body></html>
