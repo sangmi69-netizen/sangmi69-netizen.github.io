@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <title>관찰 톡</title>
-<meta name="build-date" content="2026.12.03">
+<meta name="build-date" content="2026.12.12">
 <style>
 /* VOICE: 차분하고 실무적인 담임 교무수첩
    IDEA: 빨간 여백선이 그어진 교무수첩 한 쪽
@@ -257,7 +257,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
     <span class="pinwrap"><button class="btn sm lockbtn" id="pinBtn" aria-expanded="false" aria-controls="pinMenu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="pinLbl">암호 설정</span></button>
       <div class="pinmenu" id="pinMenu" hidden><h2>앱 잠금 암호 <span class="muted">(선택)</span></h2><p id="pinState"></p>
       <div class="row"><button class="btn sm pri" id="pinSet">암호 설정</button><button class="btn sm" id="pinChange">암호 변경</button><button class="btn sm" id="pinOff">암호 해제</button><button class="btn sm" id="pinNow">지금 잠그기</button></div>
-      <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><span class="hname">음악교사 이상미<span class="hupd">(<span id="hupd">2026.12.03</span>.업데이트)</span></span><span class="stats" id="stats"></span></div>
+      <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><span class="hname">음악교사 이상미<span class="hupd">(<span id="hupd">2026.12.12</span>.업데이트)</span></span><span class="stats" id="stats"></span></div>
   <nav id="nav"><a href="#write">기록하기</a><a href="#students">개인별 초안</a><a href="#drafts">학급별 초안</a><a href="#counsel">학부모 상담</a><a href="#result">관찰 결과표</a><a href="#roster">학급 명단</a><a href="#tel">학생 연락처</a><a href="#ptel">보호자 연락처</a></nav>
   <div class="note" id="note"></div>
 </div></header>
@@ -291,7 +291,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
         <div id="dGenNote" class="gsum" hidden></div>
         <div id="dPick" class="card" hidden style="margin:10px 0 0"><b>지울 문장을 고르세요</b> <span class="muted">추측·당부 표현이나 부정적 표현이 의심되는 문장은 미리 체크돼 있어요</span><div id="dPickList" style="margin-top:8px"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" id="dPickNo">취소</button><button class="btn sm pri" id="dPickGo">선택한 문장 지우기</button></div></div>
         <div id="dChk" class="dchk"></div>
-        <p class="muted" id="dGenInfo" style="font-size:12.5px;margin:8px 0 0">초안은 <b>이 학생의 수시 관찰 기록만으로</b> 만들고, 기록에 없는 사실은 지어내지 않아요. AI가 문장을 만들어 보내는 방식이 아니라, 이 기기에 저장된 기록만으로 문장을 짜 맞춥니다. 학부모 상담 기록은 초안에 쓰이지 않아요. <b>상호명·기관명(유튜브·구글·패들렛·유네스코 등)은 기재할 수 없어 ‘동영상 플랫폼’ 같은 일반 표현으로 바꾸어 넣고, 바꾼 곳은 위에 알려 드려요.</b> <b>최종 입력 전 학생의 실제 수행과의 일치 여부, 허위·과장 기재 여부, 기재요령 준수 여부를 교사가 직접 확인</b>해 주세요. 한글이나 엑셀·웹 화면에서 복사해 나이스에 붙여넣으면 글자가 정상적으로 출력되지 않을 수 있으니, <b>등록한 뒤에는 반드시 출력해서 확인</b>해 주세요.</p>
+        <p class="muted" id="dGenInfo" style="font-size:12.5px;margin:8px 0 0">초안은 <b>이 학생의 수시 관찰 기록만으로</b> 만들고, 기록에 없는 사실은 지어내지 않아요. AI가 문장을 만들어 보내는 방식이 아니라, 이 기기에 저장된 기록만으로 문장을 짜 맞춥니다. 학부모 상담 기록은 초안에 쓰이지 않아요. <b>고입 자기주도학습 전형에서는 행동특성 및 종합의견(8번) 내 중학교 3학년의 내용이 제외</b>되므로, 전형에는 1·2학년에 기재한 내용이 반영돼요. <b>상호명·기관명(유튜브·구글·패들렛·유네스코 등)은 기재할 수 없어 ‘동영상 플랫폼’ 같은 일반 표현으로 바꾸어 넣고, 바꾼 곳은 위에 알려 드려요.</b> <b>최종 입력 전 학생의 실제 수행과의 일치 여부, 허위·과장 기재 여부, 기재요령 준수 여부를 교사가 직접 확인</b>해 주세요. 한글이나 엑셀·웹 화면에서 복사해 나이스에 붙여넣으면 글자가 정상적으로 출력되지 않을 수 있으니, <b>등록한 뒤에는 반드시 출력해서 확인</b>해 주세요.</p>
       </div>
       <h2>기록 요약</h2><div class="bars" id="vBars"></div><h2 style="margin-top:24px">학부모 상담 <span class="muted" style="font:500 13px/1.4 inherit">교사 참고용 · 행발 초안에 쓰이지 않음</span></h2><ul class="recs" id="vCons"></ul>
     </div>
@@ -366,7 +366,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 
 <section id="s-drafts">
   <h2>행동특성 및 종합의견 — 반 전체 초안</h2>
-  <p class="muted">쌓인 관찰 기록만으로 나이스 서술형 문체의 초안을 만들어요. 문장은 기록에 있는 사실만으로 짜 맞추고, 기재 지침상 쓸 수 없는 내용(대회·수상·어학시험·부모 관련 등)은 노란 칩으로 알려 드려요. 상호명·기관명(유튜브·구글·패들렛·유네스코 등)은 기재할 수 없어 ‘동영상 플랫폼’ 같은 일반 표현으로 바꿔 넣고, 직접 쓴 글에서는 바꿔 쓸 말을 함께 보여 드려요. 지도가 필요했던 기록 뒤에 같은 영역의 좋은 기록이 있으면 ‘변화 문장’으로 이어 성장 과정을 함께 적어요.</p>
+  <p class="muted">쌓인 관찰 기록만으로 나이스 서술형 문체의 초안을 만들어요. 문장은 기록에 있는 사실만으로 짜 맞추고, 기재 지침상 쓸 수 없는 내용(대회·수상·어학시험·부모 관련 등)은 노란 칩으로 알려 드려요. 상호명·기관명(유튜브·구글·패들렛·유네스코 등)은 기재할 수 없어 ‘동영상 플랫폼’ 같은 일반 표현으로 바꿔 넣고, 직접 쓴 글에서는 바꿔 쓸 말을 함께 보여 드려요. 지도가 필요했던 기록 뒤에 같은 영역의 좋은 기록이 있으면 ‘변화 문장’으로 이어 성장 과정을 함께 적어요. <b>고입 자기주도학습 전형에서는 행동특성 및 종합의견(8번) 내 중학교 3학년의 내용이 제외</b>되므로, 전형에는 1·2학년에 기재한 내용이 반영돼요.</p>
   <div class="card">
     <div class="gopt">
       <label class="fld">기간<select id="gPer"><option value="year">이번 학년도</option><option value="s1">1학기</option><option value="s2">2학기</option></select></label>
