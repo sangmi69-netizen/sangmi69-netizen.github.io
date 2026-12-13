@@ -2061,7 +2061,7 @@ function gParaCands(t0){
   if(cc&&/^(?:맡은\s*(?:바|일)(?:에|을|를)?\s*)?최선을\s*다함$/.test(body)){
     var nn=N;
     {
-      if(!(GPWROLE.test(nn)||/청소|급식|당번/.test(nn)))return;
+      if(!(GPWROLE.test(nn)||/청소|급식|당번/.test(nn)))return C;
       add(nn+'에서 맡은 일을 성실히 해냄');
       add(nn+'에서 맡은 바를 다함');
       add(nn+' 역할을 맡아 제 몫을 다함');
@@ -2175,7 +2175,7 @@ function gSeedNum(k){
 function gParaWhole(s){
   var t=gPWnorm(s);
   if(!t||[...t].length<6)return gEndVar(s);
-  var C=gParaCands(t);
+  var C=gParaCands(t)||[];
   var big=C.filter(function(c){return gPWbig(t,c)});
   var small=C.filter(function(c){return !gPWbig(t,c)});
   /* 문장 전체를 바꾼 후보를 먼저 쓴다(어미만 바뀐 문장이 반복되던 지적을 피한다).
@@ -2408,6 +2408,43 @@ function gFixParticle(t){
     return o+' 활동에 참여함';
   });
   return s;
+}
+/* ── 메모투 문장에서 빠진 목적격 조사 보충 (2026-12-13 상미 님 피드백 IMG_1305) ──
+   "1인 1역 활동에서 학급 시간표 관리 맡아 …" → "… 학급 시간표 관리를 맡아 …"
+   목적어를 받는 타동사가 대상 명사 바로 뒤에 조사 없이 이어지면 을/를을 채운다.
+   부사(잘·열심히·성실히…) 뒤나 관용구(최선을 다함·힘을 쏟음·신경을 씀…) 뒤에는
+   붙이지 않는다 — 이미 자연스러운 말에 조사를 더하면 오히려 어색해진다. */
+var GPOL_NOUN=/(?:관리|역할|당번|도우미|업무|활동|일정|시간표|계획표|과제|숙제|준비물|규칙|약속|자리|교실|청소|정리|정돈|진행|발표|기록|의견|친구|급우|모둠|협동|배려|책임|질서|태도|습관|흥미|소질|재능|능력|자신감|집중력|노력|마음|모습|물건|악기|교재|화분|텃밭|환경|분리수거|사물함|게시판|안내|공지|소식|행사|동아리|회의|조회|연주|노래|그림|미술|체육|음악|실험|토론|수업|급식|독서|질문|설명|인사)(?:들)?$/;
+var GPOL_VERB=/^(?:맡아|맡고|맡으며|맡아서|맡았|맡음|도맡아|도맡고|도맡으며|수행|수행함|수행하며|수행해|수행하고|해내|해냄|해내며|해내고|해냈|챙기|챙김|챙겨|챙기며|챙기고|챙겼|지키|지킴|지켜|지키며|지키고|지켰|정리|정리함|정리해|정리하며|정리하고|정돈|정돈함|정돈해|정돈하며|안내|안내함|안내하여|안내하며|안내해|안내하고|준비|준비함|준비해|준비하며|준비하고|기르|기름|길러|기르며|다하|다함|다해|다하며|높이|높임|높여|높이며|발휘|발휘함|발휘해|발휘하며|나누|나눔|나눠|나누며|나누고|살피|살핌|살펴|살피며|살피고|이끌|이끎|이끌어|이끌며|이끌고|도와|도움|도와줌|도와주며|도와주고|확인|확인함|확인해|확인하며|확인하고|점검|점검함|점검해|점검하며|경청|경청함|경청하며|존중|존중함|존중하며|배려|배려함|배려하며|작성|작성함|작성해|작성하며|제출|제출함|제출해|제출하며|유지|유지함|유지해|유지하며|실천|실천함|실천해|실천하며|마무리|마무리함|마무리해|마무리하며|운영|운영함|운영해|운영하며|기록|기록함|기록해|기록하며|관리|관리함|관리해|관리하며|수합|수합함|모아|모음|모으며|전달|전달함|전달해|전달하며|공유|공유함|공유해)$/;
+/* 이미 조사가 붙은 말 뒤에는 목적격 조사를 더하지 않는다 */
+var GPOL_PART=/(?:을|를|이|가|은|는|에|에서|에게|한테|으로|로|와|과|도|만|의|께|께서|보다|부터|까지|처럼|마다|밖에|조차|마저|라고|이라는|라는)$/;
+var GPOL_ADV=/^(?:잘|열심히|성실히|성실하게|꾸준히|꾸준하게|꼼꼼히|꼼꼼하게|세심하게|미리|스스로|함께|서로|자주|항상|더욱|차분히|차분하게|정성껏|적극적으로|능동적으로|책임감\s*있게|책임\s*있게|묵묵히|깔끔하게|바르게|제대로|충실히|솔선하여|모범적으로)$/;
+/* 명사 꼴 그대로인 행위 명사 — 뒤에 명사가 이어지면 '과제 제출 기한'처럼 복합 명사이므로 건드리지 않는다 */
+var GPOL_NFORM=/^(?:관리|확인|점검|정리|정돈|준비|안내|운영|수행|발표|기록|작성|제출|유지|실천|마무리|전달|공유|수합|경청|존중|배려|설명|진행)$/;
+var GPOL_COMP=/(?:기한|담당|계획|일정|방법|내용|결과|여부|횟수|정도|시간|장소|대상|명단|목록|자료|서류|사항|경우|표)$/;
+function gPol(t){
+  var s=String(t||'');
+  if(!s)return s;
+  /* 흔히 붙여 쓴 낱말은 띄어 쓴다 — '학급활동' → '학급 활동' */
+  s=s.replace(/1인1역/g,'1인 1역').replace(/학급활동/g,'학급 활동').replace(/모둠활동/g,'모둠 활동')
+     .replace(/수업태도/g,'수업 태도').replace(/학급규칙/g,'학급 규칙').replace(/학교규칙/g,'학교 규칙')
+     .replace(/학급시간표/g,'학급 시간표').replace(/급식당번/g,'급식 당번').replace(/청소당번/g,'청소 당번');
+  var toks=s.split(' ');
+  /* 뒤에서부터 본다 — '학급 시간표 관리 맡아'에서 목적어의 중심말(관리)에만 붙이고,
+     앞 낱말(시간표)에 또 붙이지 않는다 */
+  for(var j=toks.length-1;j>=1;j--){
+    var v=toks[j].replace(/[.。…,"']+$/,'');
+    if(!v||!GPOL_VERB.test(v))continue;
+    var n=toks[j-1];
+    if(!n||!GPOL_NOUN.test(n))continue;
+    if(GPOL_PART.test(n))continue;            /* 이미 조사가 있다 */
+    if(j>=2&&GPOL_ADV.test(toks[j-2]))continue;  /* 부사 뒤에는 붙이지 않는다 */
+    /* '과제 제출 기한을'·'시간표 관리 담당'처럼 복합 명사 안의 낱말이면 그대로 둔다 */
+    var at2=toks[j+1]?toks[j+1].replace(/[.。…,"']+$/,''):'';
+    if(at2&&GPOL_NFORM.test(v)&&(GPOL_PART.test(at2)||GPOL_NOUN.test(at2)||GPOL_COMP.test(at2)))continue;
+    toks[j-1]=gObjJosa(n);
+  }
+  return toks.join(' ');
 }
 var GOBJNOUN=/^(?:뒷정리|정리|정리정돈|청소|과제|숙제|준비물|발표|인사|독서|노래|그림|운동|질문|의견|화분|텃밭|교실|자리|급식|물건|악기|일기|시간표|환경|학급\s*일)$/;
 var GADV1='(?:책임감\\s*있게|성실하게|성실히|꼼꼼하게|꼼꼼히|정성껏|열심히|차분하게|차분히|적극적으로|자신감\\s*있게|깔끔하게|깔끔히|단정하게|묵묵히)';
@@ -2646,7 +2683,8 @@ function gCore(recs,opt,useVet){
           var vet=(useVet||!gWordish(c))?gVetText(c):null;
           if(vet){
             if(o.noNeg&&neg){dropped.push({s:c,why:'지도·부정 기록'});continue}
-            vets.push({s:vet.s,c:vet.c,area:vet.area,tone:r.tone,neg:neg,date:String(r.date||''),src:c,srco:cRaw,kw:1,used:false});
+            var vs=gPol(vet.s),vc=vet.c?gPol(vet.c):gConnect(vs);
+            vets.push({s:vs,c:vc,area:vet.area,tone:r.tone,neg:neg,date:String(r.date||''),src:c,srco:cRaw,kw:1,used:false});
             vrec++;
             continue;
           }
@@ -2671,6 +2709,8 @@ function gCore(recs,opt,useVet){
            '…모습이 보임'·'…일이 있음'처럼 서술로 끝난 문장에 '이 있었으나'를 붙이면
            '보임이 있었으나'가 되므로 서술형 어미는 뺀다(2026-12-13). */
         var bareMemo=(String(s).replace(/[.。…]+$/,'')===String(c).replace(/[.。…]+$/,''))&&!/(?:었|았|였|하|되|있|없|보이|지키|챙기|해내|만들|하여)[가-힣]*(?:음|함|됨|임|봄)$/.test(c)&&!/(?:보임|있음|없음|모습|됨|함|음)$/.test(String(c).replace(/[.。…]+$/,'').trim());
+        /* 목적격 조사가 빠진 메모투 문장은 먼저 바로잡은 뒤 변주·길이 계산에 넣는다 */
+        s=gPol(s);
         items.push({s:(neg?s:gParaWhole(s)),area:gArea(s),tone:r.tone,neg:neg,date:String(r.date||''),c:c,srco:cRaw,used:false,bare:bareMemo,kws:gKws(s)});
       }
     }
@@ -2829,13 +2869,13 @@ function gCore(recs,opt,useVet){
      예전에는 3문장 이상이면 시드로 문장을 섞었는데, '학급 회장으로서 아침 조회를 이끌며…'가
      맨 끝으로 가는 것처럼 기록의 흐름과 상관없이 뒤엉켜 읽기가 어려웠다.
      학생별 표현 차이는 문장 선택(gPick)과 잊기(gWeave)에서 그대로 생긴다. */
-  var out=gNoRepeatEnd(gWeave(seq,o,false).replace(/\s+/g,' ').trim());
-  if(!gFitsTarget(out,target)){out=gNoRepeatEnd(gWeave(seq,o,true).replace(/\s+/g,' ').trim())}
+  var out=gPol(gNoRepeatEnd(gWeave(seq,o,false).replace(/\s+/g,' ').trim()));
+  if(!gFitsTarget(out,target)){out=gPol(gNoRepeatEnd(gWeave(seq,o,true).replace(/\s+/g,' ').trim()))}
   if(!gFitsTarget(out,target)){
     /* 그래도 넘치면 뒤쪽 문장부터 덜어낸다 */
     var sp=gSentSplit(out);
     while(sp.length>1&&!gFitsTarget(sp.join(' '),target))sp.pop();
-    out=sp.join(' ');
+    out=gPol(sp.join(' '));
   }
   var areas={};seq.forEach(function(e){areas[e.area]=(areas[e.area]||0)+1});
   var negLeft=seq.filter(function(e){return e.neg}).length;
@@ -3538,7 +3578,7 @@ function gInitOpts(){
 }
 gInitOpts();
 /* 테스트·점검용 공개 */
-window.S=S;window.GD={state:function(){return S},storeRef:function(){return store},check:function(t,no){return checkDraft(t,no||'')},nom:gNom,clean:gClean,area:gArea,build:gBuild,scan:gScan,sim:gSim,bytes:bytes,kw:gKwi,wordish:gWordish,wordunits:gWordUnits,kwfind:gKwFind,kwsent:gKwGroup,kwneg:gKwNegSent,vet:gVetText,connect:gConnect,connectv:gConnectV,endvar:gEndVar,parawhole:gParaWhole,cands:gParaCands,seed:gSeedSet,rnd:gRnd,pick:gPick,weave:gWeave,fixjosa:gFixJosa,typo:gTypoFix,pools:function(){return {vet:GVET,kw:GKW,tails:GKWT,kwv:GKWV}},bump:function(no){return gBumpGet(no)},altfind:gAltFind,althint:gAltHint,altsub:gAltSub,alts:function(){return GALTS},opts:function(){return {len:S.glen,tone:S.gtone,focus:S.gfocus,per:S.gper}}};
+window.S=S;window.GD={state:function(){return S},storeRef:function(){return store},check:function(t,no){return checkDraft(t,no||'')},nom:gNom,clean:gClean,area:gArea,build:gBuild,scan:gScan,sim:gSim,bytes:bytes,kw:gKwi,wordish:gWordish,wordunits:gWordUnits,kwfind:gKwFind,kwsent:gKwGroup,kwneg:gKwNegSent,vet:gVetText,connect:gConnect,connectv:gConnectV,endvar:gEndVar,parawhole:gParaWhole,cands:gParaCands,seed:gSeedSet,rnd:gRnd,pick:gPick,weave:gWeave,fixjosa:gFixJosa,pol:gPol,typo:gTypoFix,pools:function(){return {vet:GVET,kw:GKW,tails:GKWT,kwv:GKWV}},bump:function(no){return gBumpGet(no)},altfind:gAltFind,althint:gAltHint,altsub:gAltSub,alts:function(){return GALTS},opts:function(){return {len:S.glen,tone:S.gtone,focus:S.gfocus,per:S.gper}}};
 
 window.__mTick=function(){var t=document.getElementById('mText'),c=document.getElementById('mChk');if(!t||!c)return;var sc=gScan(t.value,'');c.className='dchk'+(t.value.trim()?' bad':'');c.innerHTML=t.value.trim()?('<b>기재 지침 자가점검</b> '+gChipsHTML(sc)+gNotesHTML(sc)):''};
 
