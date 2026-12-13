@@ -2029,11 +2029,13 @@ function gPWok(c){
   if(/있음이|보임이/.test(s))return false;
   return true;
 }
-/* 어미만 바뀐 문장이 아니라 앞부분까지 달라졌는지 (앞 8글자가 그대로면 어미 변주로 본다) */
+/* 어미만 바뀐 문장이 아니라 문장 전체가 달라졌는지 —
+   원문과 0.7 이상 비슷하면(중복으로 볼 만큼 같은 문장) 전체 변주로 세지 않는다 */
 function gPWbig(t,c){
-  var a=String(t||''),b=String(c||''),n=0,L=Math.min(a.length,b.length);
-  while(n<L&&a.charAt(n)===b.charAt(n))n++;
-  return n<L&&n<a.length-8;
+  var a=String(t||''),b=String(c||'');
+  if(!a||!b)return false;
+  if([...b].length<[...a].length*0.55)return false;
+  return gSim(a,b)<0.7;
 }
 function gParaCands(t0){
   var t=gPWnorm(t0),C=[];
@@ -2055,17 +2057,11 @@ function gParaCands(t0){
   gPWctxVars(ctx,act).forEach(function(cv){add(cv+' '+body)});
   /* ② '최선을 다함' 계열 — 맡은 일을 해내는 뜻을 문형째 바꾼다 */
   if(cc&&/^(?:맡은\s*(?:바|일)(?:에|을|를)?\s*)?최선을\s*다함$/.test(body)){
-    var Ns=[N];
-    if(/급식 당번/.test(N))Ns.push(N.replace(/급식 당번/,'급식 도우미'));
-    Ns.forEach(function(nn){
+    var nn=N;
+    {
       if(!(GPWROLE.test(nn)||/청소|급식|당번/.test(nn)))return;
-      var alt=nn!==N;
-      /* '~에서'가 붙는 문형 — 당번 이름 그대로 쓸 때만 */
-      if(!alt){
-        add(nn+'에서 맡은 일을 성실히 해냄');
-        add(nn+'에서 맡은 바를 다함');
-      }
-      /* 역할을 목적어로 받는 문형 — 같은 뜻의 다른 이름도 어울린다 */
+      add(nn+'에서 맡은 일을 성실히 해냄');
+      add(nn+'에서 맡은 바를 다함');
       add(nn+' 역할을 맡아 제 몫을 다함');
       add(nn+' 일을 묵묵히 해내며 성실한 모습을 보임');
       add('성실한 태도로 '+nn+' 일을 해냄');
@@ -2074,7 +2070,7 @@ function gParaCands(t0){
       add('학급의 '+nn+' 역할을 책임 있게 수행함');
       add(nn+'에 힘을 쏟아 맡은 일을 해냄');
       add('맡은 '+nn+' 일을 성실히 해내며 책임 있는 태도를 보임');
-    });
+    }
   }
   /* ③ [활동]을 [부사] 함 — '발표를 적극적으로 함'. 활동을 가리키는 목적어일 때만 */
   var GPWOBJACT=/(?:발표|질문|토론|모둠|활동|과제|독서|연주|악기|그림|미술|체육|음악|실험|노래|합창|봉사|토의)$/;
@@ -2179,7 +2175,13 @@ function gParaWhole(s){
   var small=C.filter(function(c){return !gPWbig(t,c)});
   /* 문장 전체를 바꾼 후보를 먼저 쓴다(어미만 바뀐 문장이 반복되던 지적을 피한다).
      후보를 학생 번호+변주 카운터만큼 돌려 골라, 같은 반 학생끼리 겹치지 않게 한다. */
-  var pool=big.length?big:small;
+  /* 문장 전체를 바꾼 후보를 앞에, 어미 쪽만 바꾼 후보를 뒤에 두고 돌려 쓴다.
+     같은 무리 안에서는 원문과 가장 많이 달라진 문장부터 놓아, 앞 번호 학생이
+     어미만 바뀐 문장을 받지 않게 한다. */
+  var simv=function(x){return gSim(t,x)};
+  big.sort(function(a,b){return simv(a)-simv(b)});
+  small.sort(function(a,b){return simv(a)-simv(b)});
+  var pool=big.concat(small);
   if(!pool.length)return gEndVar(s);
   var k=Math.abs(gSeedNum(1)+gSeedNum(3));
   return pool[k%pool.length];
