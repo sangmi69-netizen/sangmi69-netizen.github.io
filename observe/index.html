@@ -2252,6 +2252,8 @@ function gCore(recs,opt,useVet){
         var c=gClean(units[ui],o.name);
         if(!c)continue;
         /* 상호명·기관명은 기재할 수 없으므로 대체 표현으로 바꿔 문장을 살린다 */
+        /* 상호명 대체 표현으로 바꾸기 전의 원문 — 중복 판정은 원문끼리 견준다 */
+        var cRaw=c;
         var asub=gAltSub(c);
         if(asub.used.length){
           c=asub.t;
@@ -2269,7 +2271,7 @@ function gCore(recs,opt,useVet){
           var vet=(useVet||!gWordish(c))?gVetText(c):null;
           if(vet){
             if(o.noNeg&&neg){dropped.push({s:c,why:'지도·부정 기록'});continue}
-            vets.push({s:vet.s,c:vet.c,area:vet.area,tone:r.tone,neg:neg,date:String(r.date||''),src:c,kw:1,used:false});
+            vets.push({s:vet.s,c:vet.c,area:vet.area,tone:r.tone,neg:neg,date:String(r.date||''),src:c,srco:cRaw,kw:1,used:false});
             vrec++;
             continue;
           }
@@ -2294,7 +2296,7 @@ function gCore(recs,opt,useVet){
            '…모습이 보임'·'…일이 있음'처럼 서술로 끝난 문장에 '이 있었으나'를 붙이면
            '보임이 있었으나'가 되므로 서술형 어미는 뺀다(2026-12-13). */
         var bareMemo=(String(s).replace(/[.。…]+$/,'')===String(c).replace(/[.。…]+$/,''))&&!/(?:었|았|였|하|되|있|없|보이|지키|챙기|해내|만들|하여)[가-힣]*(?:음|함|됨|임|봄)$/.test(c)&&!/(?:보임|있음|없음|모습|됨|함|음)$/.test(String(c).replace(/[.。…]+$/,'').trim());
-        items.push({s:gEndVar(s),area:gArea(s),tone:r.tone,neg:neg,date:String(r.date||''),c:c,used:false,bare:bareMemo,kws:gKws(s)});
+        items.push({s:gEndVar(s),area:gArea(s),tone:r.tone,neg:neg,date:String(r.date||''),c:c,srco:cRaw,used:false,bare:bareMemo,kws:gKws(s)});
       }
     }
   }
@@ -2302,7 +2304,7 @@ function gCore(recs,opt,useVet){
   var keep=[];
   for(var ii=0;ii<items.length;ii++){
     var it=items[ii],dup=null;
-    for(var kk=0;kk<keep.length;kk++){if(gSim(keep[kk].s,it.s)>=0.7||gSameSrc(keep[kk].c,it.c)){dup=keep[kk];break}}
+    for(var kk=0;kk<keep.length;kk++){if(gSim(keep[kk].s,it.s)>=0.7||gSameSrc(keep[kk].srco||keep[kk].c,it.srco||it.c)){dup=keep[kk];break}}
     if(dup){dropped.push({s:it.s,why:'중복'});if(it.s.length>dup.s.length)dup.s=it.s;continue}
     keep.push(it);
   }
@@ -2317,8 +2319,8 @@ function gCore(recs,opt,useVet){
   var vkeep=[];
   for(var vk=0;vk<vets.length;vk++){
     var vv=vets[vk],vd=null;
-    for(var kx=0;kx<keep.length;kx++){if(gSim(keep[kx].s,vv.s)>=0.7||gSameSrc(keep[kx].c,vv.src)){vd=keep[kx];break}}
-    if(!vd)for(var vy=0;vy<vkeep.length;vy++){if(gSim(vkeep[vy].s,vv.s)>=0.7||gSameSrc(vkeep[vy].src,vv.src)){vd=vkeep[vy];break}}
+    for(var kx=0;kx<keep.length;kx++){if(gSim(keep[kx].s,vv.s)>=0.7||gSameSrc(keep[kx].srco||keep[kx].c,vv.srco||vv.src)){vd=keep[kx];break}}
+    if(!vd)for(var vy=0;vy<vkeep.length;vy++){if(gSim(vkeep[vy].s,vv.s)>=0.7||gSameSrc(vkeep[vy].srco||vkeep[vy].src,vv.srco||vv.src)){vd=vkeep[vy];break}}
     if(vd){dropped.push({s:vv.src||vv.s,why:'중복'});continue}
     vkeep.push(vv);
   }
