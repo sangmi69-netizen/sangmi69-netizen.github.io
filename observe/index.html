@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <title>관찰 톡</title>
-<meta name="build-date" content="2026.12.12">
+<meta name="build-date" content="2026.12.13">
 <style>
 /* VOICE: 차분하고 실무적인 담임 교무수첩
    IDEA: 빨간 여백선이 그어진 교무수첩 한 쪽
@@ -257,7 +257,7 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
     <span class="pinwrap"><button class="btn sm lockbtn" id="pinBtn" aria-expanded="false" aria-controls="pinMenu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="pinLbl">암호 설정</span></button>
       <div class="pinmenu" id="pinMenu" hidden><h2>앱 잠금 암호 <span class="muted">(선택)</span></h2><p id="pinState"></p>
       <div class="row"><button class="btn sm pri" id="pinSet">암호 설정</button><button class="btn sm" id="pinChange">암호 변경</button><button class="btn sm" id="pinOff">암호 해제</button><button class="btn sm" id="pinNow">지금 잠그기</button></div>
-      <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><span class="hname">음악교사 이상미<span class="hupd">(<span id="hupd">2026.12.12</span>.업데이트)</span></span><span class="stats" id="stats"></span></div>
+      <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><span class="hname">음악교사 이상미<span class="hupd">(<span id="hupd">2026.12.13</span>.업데이트)</span></span><span class="stats" id="stats"></span></div>
   <nav id="nav"><a href="#write">기록하기</a><a href="#students">개인별 초안</a><a href="#drafts">학급별 초안</a><a href="#counsel">학부모 상담</a><a href="#result">관찰 결과표</a><a href="#roster">학급 명단</a><a href="#tel">학생 연락처</a><a href="#ptel">보호자 연락처</a></nav>
   <div class="note" id="note"></div>
 </div></header>
@@ -1382,6 +1382,8 @@ function gWordish(s){
   if(t.split(/\s+/).length>3)return false;
   if(/[다요네죠까니]$/.test(t))return false;
   for(var i=0;i<GEND.length;i++)if(t.endsWith(GEND[i][0]))return false;
+  /* '변경된 시간표 관리'처럼 [대상]+[행위 명사]는 키워드가 아니라 명사구 문장으로 다룬다 */
+  if(gTailPhrase(t))return false;
   if(gJong(t.slice(-1))===16){
     if(/(함|됨|임)$/.test(t))return false;
     var tk=t.split(/\s+/);
@@ -1426,6 +1428,9 @@ function gKwi(c){
   var e=gKwFind(t);
   if(e)return {n:e.n||t,c:e.c,a:e.a,s:e.s,area:e.area||gArea(t),neg:e.neg?1:0,label:t};
   if(adv)return {n:t,c:'맡은 일을 '+adv+' 해내며',a:'맡은 일을 '+adv+' 해내는',s:'맡은 일을 '+adv+' 해내는 모습을 보임.',area:'인성·생활',neg:0,label:t};
+  /* '관리', '확인'처럼 대상 없이 행위 명사만 적힌 경우 */
+  if(/^(?:관리|확인|점검|정리|정돈|청소|준비|작성|제출|유지|실천|개선|향상|마무리)$/.test(t))
+    return {n:t,c:'맡은 일을 꼼꼼히 챙기며',a:'맡은 일을 꼼꼼히 챙기는',s:'맡은 일을 꼼꼼히 챙기는 모습을 보임.',area:gArea(t),neg:0,label:t};
   if(/기$/.test(last))return {n:t,c:t+'를 하며',a:t+'를 하는',s:t+'를 하는 모습을 보임.',area:gArea(t),neg:0,label:t};
   /* 사전에 없는 낱말도 '~와 관련한 활동에 참여하며' 같은 번역투 대신 교사가 쓰는
      서술로 풀어 쓴다(2026-12-01 상미 님 지시: "나아가. 이런 표현은 잘 안써. 어색해"). */
@@ -1454,7 +1459,10 @@ function gKwGroup(list){
     return one.a+' '+tl;
   }
   var ph=list.map(function(it,i){return i<list.length-1?gKwConn(it):it.a}).join(' ');
-  return ph+' '+gPick(tails,'kwt|'+area+'|'+ph);
+  var pt=gPick(tails,'kwt|'+area+'|'+ph);
+  /* 앞이 '…편인'이면 '편인 등 …'이 겹치지 않게 '편이며 …'로 이어 쓴다 */
+  if(/편인$/.test(ph)){ph=ph.replace(/편인$/,'편이며');pt=pt.replace(/^등\s*/,'');}
+  return ph+' '+pt;
 }
 /* 지도가 필요했던 키워드 → 교육적 서술 */
 function gKwNegSent(list){
@@ -1494,9 +1502,45 @@ function gNoPred(t){
   for(var i=0;i<GEND.length;i++)if(s.endsWith(GEND[i][0]))return false;
   return true;
 }
+/* ── 마침표로 끊긴 명사구 + 짧은 행위 명사 되붙이기 ──────────────────
+   2026-12-13 상미 님 피드백: '변경된 시간표. 관리'를 마침표에서 끊어
+   '변경된 시간표'와 '관리'로 나누면 '관리' 혼자 키워드로 풀려
+   "관리를 스스로 챙기는 등 바른 생활 태도를 보임"처럼 엉뚱한 문장이 되고,
+   '변경된 시간표는 …'가 따로 문장이 되어 같은 내용이 두 번 나왔다.
+   앞 조각이 서술어 없는 명사구이고 뒤 조각이 짧은 행위·상태 명사이면
+   한 구절('변경된 시간표 관리')로 이어 처리한다. */
+var GACTAIL=/^(?:관리|확인|점검|정리|정돈|준비|제작|발표|참여|작성|제출|유지|실천|개선|향상|마무리|청소|소독|환기|수거|배부|안내|홍보|공지|알림|운영|협조)$/;
+function gActTail(t){
+  var s=String(t||'').replace(/[.。…]+$/,'').trim();
+  if(!s||s.split(/\s+/).length>2||[...s].length>6)return '';
+  if(!GACTAIL.test(s))return '';
+  if(/못|어려|힘들|부족|소극|않|없|지적|갈등|다툼/.test(s))return '';
+  return s;
+}
+function gTailPhrase(t){
+  var s=String(t||'').replace(/[.。…]+$/,'').trim();
+  var tk=s.split(/\s+/);
+  if(tk.length<2||/[다요네죠까니]$/.test(s))return false;
+  return GACTAIL.test(tk[tk.length-1]);
+}
+function gJoinPhrases(ss){
+  /* 마침표 앞 조각이 '사물·일' 명사구이고 뒤 조각이 그 일을 다루는 행위 명사일 때만 잇는다.
+     '친구 배려. 발표'처럼 사람·마음에 관한 말 뒤에 다른 행위가 오면 합치지 않는다. */
+  var mergeTail=/^(?:관리|확인|점검|정리|정돈|준비|청소|제작)$/;
+  var notThing=/(?:친구|친구들|급우|교사|선생님|부모님|학생|배려|격려|감사|존중|우정|마음|인사)$/;
+  var out=[],i=0;
+  while(i<ss.length){
+    var a=String(ss[i]||'').replace(/\s+/g,' ').trim();
+    var b=i+1<ss.length?String(ss[i+1]||'').replace(/\s+/g,' ').trim():'';
+    var tl=b?gActTail(b):'';
+    if(a&&tl&&[...a].length<=16&&gNoPred(a)&&!notThing.test(a)&&mergeTail.test(tl)){out.push(a.replace(/[.。…]+$/,'')+' '+tl);i+=2;continue}
+    out.push(ss[i]);i++;
+  }
+  return out;
+}
 /* 거친 메모투인지 — 이때만 정제 문장으로 바꾼다(이미 완성된 문장은 그대로 둔다) */
 function gMemoish(t){
-  if(gWordish(t)||gNoPred(t))return true;
+  if(gWordish(t)||gNoPred(t)||gTailPhrase(t))return true;
   if(/(잘함|잘\s*함|해냄|해\s*냄|꼼꼼히\s*함|성실히\s*함|충실히\s*함|모범이\s*됨|모범임|좋아함|해옴|해\s*옴)$/.test(t))return true;
   /* '친구 사이 원만함', '수업 태도 좋음'처럼 상태만 적은 메모 */
   if(/(원만함|양호함|우수함|상태\s*좋음|태도\s*좋음|관계\s*좋음|뛰어남|모범적임)$/.test(t))return true;
@@ -1869,13 +1913,54 @@ var GADVN={'철저':'철저히','성실':'성실히','꼼꼼':'꼼꼼히','충�
 var GNOUNV=[
  {re:/(?:안내|전달|홍보|공지|알림|소식)$/,v:[function(o){return o+' 꼼꼼히 챙김.'},function(o){return o+' 빠짐없이 전함.'},function(o){return o+' 미리 살펴 알림.'}]},
  {re:/(?:시간표|일정|계획표|계획|준비물|준비)$/,v:[function(o){return o+' 꼼꼼히 확인함.'},function(o){return o+' 빠뜨리지 않고 챙김.'},function(o){return o+' 미리 살펴 챙김.'}]},
- {re:/(?:제작|만들기|작품|영상|영상물|콘텐츠|자료)$/,v:[function(o){return o+' 정성껏 완성함.'},function(o){return o+' 마무리까지 해냄.'},function(o){return o+' 책임 있게 마무리함.'}]},
+ {re:/(?:제작|만들기|작품|영상|영상물|콘텐츠|자료)$/,v:[function(o){return o+' 정성껏 완성함.'},function(o){return o+' 끝까지 성실히 마무리함.'},function(o){return o+' 책임 있게 완성함.'}]},
  {re:/(?:정리|정돈|청소|관리|위생|소독)$/,v:[function(o){return o+' 깔끔하게 마무리함.'},function(o){return o+' 스스로 챙김.'},function(o){return o+' 꼼꼼히 해냄.'}]},
  {re:/(?:활동|참여|봉사|체험|행사|동아리)$/,v:[function(o,s){return s+'에 힘씀.'},function(o,s){return s+'에 최선을 다함.'},function(o,s){return s+'에 꾸준히 참여함.'}]},
  {re:/(?:공부|학습|독서|과제|숙제|발표|수업|필기|노트)$/,v:[function(o){return o+' 성실히 해냄.'},function(o){return o+' 꾸준히 이어 감.'},function(o){return o+' 제 몫으로 해냄.'}]},
  {re:/(?:의견|생각|질문|발언|대화)$/,v:[function(o){return o+' 조리 있게 전함.'},function(o){return o+' 분명하게 표현함.'}]},
  {re:/(?:태도|자세|습관|마음|예절)$/,v:[function(o){return o+' 바르게 지님.'},function(o){return o+' 바르게 갖춤.'}]}
 ];
+/* '[대상] 관리·확인·정리'처럼 행위 명사로 끝난 구의 서술어
+   — '변경된 시간표 관리를 깔끔하게 마무리함'처럼 목적어와 서술어가 엉키지 않게 한다 */
+var GTGT={
+ '관리':['꼼꼼히 관리함.','스스로 관리함.','꾸준히 관리함.'],
+ '확인':['미리 확인함.','꼼꼼히 확인함.','빠뜨리지 않고 확인함.'],
+ '점검':['꼼꼼히 점검함.','미리 점검함.'],
+ '정리':['깔끔하게 정리함.','스스로 정리함.','꼼꼼히 정리함.'],
+ '정돈':['깔끔하게 정돈함.','스스로 정돈함.'],
+ '청소':['꼼꼼히 해냄.','성실히 해냄.'],
+ '소독':['꼼꼼히 해냄.','제때 해냄.'],
+ '환기':['제때 해냄.','꼼꼼히 챙김.'],
+ '수거':['제때 해냄.','꼼꼼히 챙김.'],
+ '배부':['빠짐없이 해냄.','제때 해냄.'],
+ '준비':['꼼꼼히 준비함.','미리 준비함.'],
+ '작성':['성실히 작성함.','정성껏 작성함.'],
+ '제출':['제때 제출함.','성실히 제출함.'],
+ '유지':['꾸준히 유지함.','스스로 유지함.'],
+ '실천':['꾸준히 실천함.','스스로 실천함.'],
+ '개선':['꾸준히 개선함.','스스로 고쳐 감.'],
+ '향상':['꾸준히 향상됨.','눈에 띄게 향상됨.'],
+ '마무리':['깔끔하게 마무리함.','끝까지 해냄.'],
+ '제작':['정성껏 완성함.','성실히 마무리함.','끝까지 완성함.'],
+ '발표':['성실히 해냄.','자신 있게 해냄.'],
+ '운영':['성실히 운영함.','꾸준히 운영함.']
+};
+function gActionPhrase(s){
+  var m=String(s||'').match(/^(.+?)\s*(관리|확인|점검|정리|정돈|청소|소독|환기|수거|배부|준비|작성|제출|유지|실천|개선|향상|마무리|제작|발표|참여|협조|운영)$/);
+  if(!m)return '';
+  var obj=m[1].replace(/(을|를|에)$/,'').trim(),act=m[2],key='act|'+s;
+  if(!obj)return '';
+  /* 시간표·일정·준비물 같은 대상은 '미리 확인하고 관리함'으로 자연스럽게 잇는다 */
+  if((act==='관리'||act==='확인'||act==='점검')&&/(시간표|일정|계획표|준비물|계획)$/.test(obj))
+    return gPick([
+      gObjJosa(obj)+' 미리 확인하고 스스로 관리함.',
+      gObjJosa(obj)+' 꼼꼼히 챙겨 관리함.',
+      gObjJosa(obj)+' 미리 살펴 관리함.'
+    ],key);
+  if(act==='참여')return obj+'에 참여함.';
+  if(act==='협조')return obj+'에 협조함.';
+  return gObjJosa(obj)+' '+gPick(GTGT[act],key);
+}
 /* 서술어 없이 적은 명사구 → 완결된 서술문 (사전에 없어도 어미는 반드시 ㅁ로 끝낸다) */
 function gNounSent(t){
   var s=String(t||'').replace(/[.。…]+$/,'').trim();
@@ -1893,6 +1978,10 @@ function gNounSent(t){
   if(/(복도|교실|급식실|도서관|운동장|화장실|계단|강당|실험실|음악실|체육관)$/.test(s))return s+'에서의 생활 예절을 잘 지킴.';
   /* 목적격 조사로 끝난 메모는 그대로 목적어로 살린다 */
   var body=/(을|를)$/.test(s)?s.replace(/(을|를)$/,''):s;
+  /* '[대상] 관리·확인·정리'는 행위 명사를 서술어로 풀어 쓴다
+     ('변경된 시간표 관리를 깔끔하게 마무리함' → '변경된 시간표를 미리 확인하고 스스로 관리함') */
+  var ap=gActionPhrase(s);
+  if(ap)return ap;
   var o=gObjJosa(body),key='noun|'+s;
   for(var i=0;i<GNOUNV.length;i++){
     if(!GNOUNV[i].re.test(body))continue;
@@ -1980,7 +2069,7 @@ function gVetText(c){
     var at=gEndsM(mv[2])?gAttrOf(mv[2]):'';
     if(at){var s3=gObjJosa(mv[1])+' 잘 '+at+' 모습을 보임.';return {s:s3,c:gConnect(s3),area:gArea(mv[1])}}
   }
-  if(gNoPred(t)){
+  if(gNoPred(t)||gTailPhrase(t)){
     var s2=gNounSent(t);
     return {s:s2,c:gConnect(s2),area:gArea(t)};
   }
@@ -2023,7 +2112,9 @@ function gGuideSent(s){
 /* 영역이 바뀔 때 쓰는 전환 표현 */
 /* 접속어는 담임교사가 행발에 실제로 쓰는 말만 쓴다 — '나아가'·'아울러'처럼
    문어체 접속어는 뺐다(2026-12-01 상미 님 지시: "나아가. 이런 표현은 잘 안써. 어색해"). */
-var GTRANS={'인성·생활':['또한','더불어','이와 함께','한편','이어서'],'교우관계':['또한','더불어','이와 함께','이어서','한편'],'학습·수업태도':['또한','더불어','이와 함께','이어서','한편'],'리더십·자치':['더불어','또한','이와 함께','이어서','한편'],'특기·진로·흥미':['특히','또한','더불어','이와 함께','이어서'],'정서·태도':['더불어','한편','또한','특히','이와 함께']};
+/* 주제가 바뀔 때 놓는 전환어 — 2026-12-13 상미 님 피드백: 서로 상관없는 주제 사이에
+   '이와 함께'가 기계적으로 붙으면 어색하므로 이 전환어는 쓰지 않는다. */
+var GTRANS={'인성·생활':['또한','더불어','이어서'],'교우관계':['또한','더불어','이어서'],'학습·수업태도':['또한','더불어','이어서'],'리더십·자치':['더불어','또한','이어서'],'특기·진로·흥미':['특히','또한','더불어','이어서'],'정서·태도':['더불어','또한','특히','이어서']};
 function gPlain(e){return !e.growth&&!e.neg&&!/으나|지만|한편|또한|아울러|특히|더불어|이와 함께/.test(e.text)}
 /* 같은 서술어로 끝나는 문장이 되풀이되지 않게 마지막 서술만 바꿔 쓴다.
    '…에 힘씀. …에 힘씀.'처럼 같은 종결이 잇따르면 글이 투박해진다(2026-12-01). */
@@ -2064,7 +2155,7 @@ function gNoRepeatEnd(t){
 }
 /* 문장 잇기 : 같은 영역의 이웃 문장을 연결어미로 잇고, 영역이 바뀌면 전환어를 놓는다 */
 function gWeave(seq,o,noMerge){
-  var warm=o.tone==='따뜻',maxT=warm?3:(o.tone==='간결'?1:3);
+  var maxT=o.tone==='간결'?0:2;
   var parts=[],prevArea='',tn=0,usedTW={};
   for(var i=0;i<seq.length;i++){
     var e=seq[i],txt=e.text;
@@ -2077,7 +2168,7 @@ function gWeave(seq,o,noMerge){
       }
     }
     /* 전환어를 아예 놓지 않고 담백하게 잇는 경우도 학생마다 섞는다 */
-    var skipTW=(parts.length&&!(warm&&tn===0)&&gRnd('tskip|'+i+'|'+e.area+'|'+e.text)%4===0);
+    var skipTW=(parts.length&&gRnd('tskip|'+i+'|'+e.area+'|'+e.text)%4===0);
     if(parts.length&&e.neg){
       /* 지도·부정 문장은 긍정 문장과 순접으로 잇지 않고 별도 문장으로 두되,
          앞이 긍정이면 자연스러운 전환어(다만·한편·때로는)로 이어 준다 */
@@ -2088,7 +2179,7 @@ function gWeave(seq,o,noMerge){
     }else if(parts.length&&e.area!==prevArea&&tn<maxT&&gPlain(e)&&!skipTW){
       var arr=GTRANS[e.area]||['또한'];
       var cand=arr.filter(function(w){return !usedTW[w]});
-      var tw=(warm&&tn===0)?'이와 함께':gPick(cand.length?cand:arr,'tr|'+i+'|'+e.area+'|'+e.text);
+      var tw=gPick(cand.length?cand:arr,'tr|'+i+'|'+e.area+'|'+e.text);
       usedTW[tw]=1;
       txt=tw+' '+txt;tn++;
     }
@@ -2120,7 +2211,7 @@ function gCore(recs,opt,useVet){
   var items=[],kws=[],dropped=[],vets=[],vrec=0,subMore=[];
   for(var ri=0;ri<rs.length;ri++){
     var r=rs[ri];
-    var sents=splitS(String(r.text||''));
+    var sents=gJoinPhrases(splitS(String(r.text||'')));
     for(var si=0;si<sents.length;si++){
       var units=gWordUnits(sents[si]);
       for(var ui=0;ui<units.length;ui++){
@@ -2164,7 +2255,9 @@ function gCore(recs,opt,useVet){
         /* 어미가 ㅁ로 끝나지 않으면(서술어 없는 명사구) 완결된 문장으로 고친다 */
         if(s&&!gEndsM(s))s=gNounSent(c);
         if(!s||[...s].length<4)continue;
-        items.push({s:gEndVar(s),area:gArea(s),tone:r.tone,neg:neg,date:String(r.date||''),c:c,used:false,kws:gKws(s)});
+        /* '친구와 말다툼.'처럼 서술 없이 명사만 적힌 기록인지 (엮어 쓰는 문장에서 활용) */
+        var bareMemo=(String(s).replace(/[.。…]+$/,'')===String(c).replace(/[.。…]+$/,''))&&!/(?:었|았|였|하|되|있|없|보이|지키|챙기|해내|만들|하여)[가-힣]*(?:음|함|됨|임)$/.test(c);
+        items.push({s:gEndVar(s),area:gArea(s),tone:r.tone,neg:neg,date:String(r.date||''),c:c,used:false,bare:bareMemo,kws:gKws(s)});
       }
     }
   }
@@ -2228,7 +2321,8 @@ function gCore(recs,opt,useVet){
         growth.push({
           s:n.s,area:n.area,neg:true,date:n.date,used:true,
           s2:after.s,date2:after.date,
-          text:n.s+' '+(gHasAfter(after.c)?'':'이후 ')+after.s+' '+(/모습을 보임\.?$/.test(after.s)?'변화가 뚜렷함.':'변화하는 모습을 보이며 성장함.')
+          /* '친구와 말다툼.'처럼 명사만 적힌 기록은 '…이 있었으나, 이후 …'로 이어 준다 */
+          text:(n.bare?n.s.replace(/[.。…]+$/,'')+'이 있었으나, ':n.s+' ')+(gHasAfter(after.c)?'':'이후 ')+after.s+' '+(/모습을 보임\.?$/.test(after.s)?'변화가 뚜렷함.':'변화하는 모습을 보이며 성장함.')
         });
       }
     }
@@ -2317,14 +2411,10 @@ function gCore(recs,opt,useVet){
     var d=GORDER.indexOf(a.area)-GORDER.indexOf(b.area);
     return d||String(a.date).localeCompare(String(b.date));
   });
-  /* 학생마다 문장 순서를 달리해, 기록이 비슷한 학생끼리 같은 글이 나오지 않게 한다.
-     (맨 앞 문장은 그대로 두고 뒤 문장만 학생 시드로 섞는다 — 영역 순서가 크게 흐트러지지 않게) */
-  if(seq.length>=3){
-    for(var pi=seq.length-1;pi>=2;pi--){
-      var pj=1+(gRnd('sh|'+pi+'|'+seq[pi].text+'|'+o.no)%pi);
-      var tmps=seq[pi];seq[pi]=seq[pj];seq[pj]=tmps;
-    }
-  }
+  /* 2026-12-13 상미 님 지시: 문장 순서는 영역 순서(GORDER)와 날짜 순서를 그대로 지킨다.
+     예전에는 3문장 이상이면 시드로 문장을 섞었는데, '학급 회장으로서 아침 조회를 이끌며…'가
+     맨 끝으로 가는 것처럼 기록의 흐름과 상관없이 뒤엉켜 읽기가 어려웠다.
+     학생별 표현 차이는 문장 선택(gPick)과 잊기(gWeave)에서 그대로 생긴다. */
   var out=gNoRepeatEnd(gWeave(seq,o,false).replace(/\s+/g,' ').trim());
   if(!gFitsTarget(out,target)){out=gNoRepeatEnd(gWeave(seq,o,true).replace(/\s+/g,' ').trim())}
   if(!gFitsTarget(out,target)){
