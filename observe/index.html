@@ -1824,6 +1824,18 @@ var GVARADV={'성실히':'성실하게','성실하게':'성실히','꼼꼼히':'
 var GADJATTR={'성실함':'성실한','정직함':'정직한','친절함':'친절한','따뜻함':'따뜻한','차분함':'차분한','씩씩함':'씩씩한','활발함':'활발한','명랑함':'명랑한','당당함':'당당한','깔끔함':'깔끔한','꼼꼼함':'꼼꼼한','부지런함':'부지런한','온순함':'온순한','순수함':'순수한','솔직함':'솔직한','단정함':'단정한','조용함':'조용한','얌전함':'얌전한','온화함':'온화한','상냥함':'상냥한','다정함':'다정한','의젓함':'의젓한','반듯함':'반듯한','훌륭함':'훌륭한','용감함':'용감한','든든함':'든든한','믿음직함':'믿음직한','밝음':'밝은','좋음':'좋은','많음':'많은','바름':'바른','높음':'높은','낮음':'낮은','작음':'작은','큼':'큰','굳음':'굳은','곧음':'곧은','앎':'아는','삶':'사는'};
 /* ㅁ로 끝나지만 서술어가 아닌 말 — 관형형으로 풀면 어색해지므로 건드리지 않는다 */
 var GATTRNO={웃음:1,걸음:1,도움:1,다짐:1,마침:1,이름:1,마음:1,'마음씨':1,기쁨:1,슬픔:1,아픔:1,고움:1,졸음:1,숨:1,잠:1,꿈:1,봄:1,여름:1,가을:1,겨울:1,밤:1,낮:1,힘:1,맛:1,멋:1,옷:1,집:1,꽃:1,빛:1,'그림':1,'소리':1,'모습':1,'태도':1,'기분':1,'생각':1,'고음':1,'저음':1,'중음':1,'박자':1,'음정':1,'보임':1,'돋보임':1,'보여 줌':1,'지님':1};
+/* '~았/었음'의 관형형 — 확실한 꼴만 만든다('제출한·준·본'), 갈래가 갈리는 꼴은 비운다 */
+function gPastAttr(s1){
+  var base;
+  if(/했$/.test(s1))base=s1.slice(0,-1)+'하';
+  else if(/[았었]$/.test(s1))base=s1.slice(0,-1);
+  else return null;
+  if(!base||base==='있'||base==='없')return '';
+  var last=base.slice(-1),j=gJong(last);
+  if(j===0)return base.slice(0,-1)+gSetJ(last,4);   /* 주었→준, 보았→본 */
+  if(j===8)return '';                               /* 만들었/들었 — 갈래가 갈려 만들지 않는다 */
+  return base+'은';                                 /* 먹었→먹은, 좋았→좋은 */
+}
 /* ㅁ로 끝난 서술어 한 낱말 → 관형형 ('지킴'→'지키는', '해냄'→'해내는', '읽음'→'읽는') */
 function gAttrTail(w){
   var t=String(w||'').replace(/[.。…]+$/,'').trim();
@@ -1833,8 +1845,14 @@ function gAttrTail(w){
   if(gJong(last)!==16)return '';
   if(last==='음'){                     /* '읽음'·'있음' → '읽는'·'있는' */
     var s1=t.slice(0,-1);
-    return /[가-힣]$/.test(s1)?s1+'는':'';
+    if(!/[가-힣]$/.test(s1))return '';
+    /* '제출했음'을 '제출했는'으로 풀면 어색하다 — 과거형은 '제출한·읽은'으로 */
+    var pa=gPastAttr(s1);
+    if(pa!==null)return pa;
+    if(/[ㄹ]$/.test(s1.slice(-1))&&gJong(s1.slice(-1))===8)return '';  /* 들음·살림 갈래 — 만들지 않는다 */
+    return s1+'는';
   }
+  if(/적임$/.test(t))return t.slice(0,-1)+'인';   /* '안정적임'→'안정적인' */
   var st=t.slice(0,-1)+gSetJ(last,0);  /* '지킴'→'지키', '해냄'→'해내', '만듦'→'만드' */
   if(/으$/.test(st))return st.slice(0,-1)+'은';
   if(/프$/.test(st))return '';         /* '슬픔' 같은 ㅡ 불규칙은 건드리지 않는다 */
@@ -1924,6 +1942,247 @@ function gEndVar(s){
     if(atF)return pick([t].concat(frames(PF,atF)));
   }
   return t;
+}
+/* ── 문장 전체 변주 (2026-12-13 상미 님 피드백) ────────────────────────
+   "비슷한 문장 만들기에서 마지막 글자 몇 개만 바뀌었네. 문장 전체를 비슷한 문장으로"
+   gEndVar는 서술어 어미만 바꾸어 '청소와 급식 당번에서 …'처럼 앞부분이 그대로 남았다.
+   gParaWhole은 문장을 [상황어]+[서술부]로 나누어 ①상황어의 낱말·조사 ②서술부의 문형
+   ③부사의 자리(문두 관형구)를 함께 바꾼 문장 후보를 만들고, 학생 시드에 맞게 고른다.
+   뜻과 사실 범위는 그대로 두고(허위·과장·추측 없음), 문법이 어색한 후보는 버린다. */
+function gPWnorm(s){
+  return String(s||'').replace(/[.。…]+$/,'').replace(/\s+/g,' ').trim()
+    .replace(/맡은바/g,'맡은 바').replace(/최선을다함/g,'최선을 다함').replace(/최선을다해/g,'최선을 다해')
+    .replace(/1인1역/g,'1인 1역');
+}
+/* 문장 앞부분(상황어)과 서술부를 나눈다 — '청소와 급식 당번에서 / 맡은 바 최선을 다함' */
+function gPWsplit(t){
+  var toks=String(t||'').split(' ');
+  if(toks.length<3)return null;
+  for(var n=1;n<=Math.min(4,toks.length-2);n++){
+    var pre=toks.slice(0,n).join(' ');
+    if([...pre].length<2)continue;
+    if(!/(에서|에게서|한테서|에게|한테|으로|중|에)$/.test(pre))continue;
+    return {ctx:pre,body:toks.slice(n).join(' ')};
+  }
+  return null;
+}
+/* 상황어의 낱말·조사 — 같은 뜻으로 쓸 수 있는 형태만 */
+function gPWctx(ctx){
+  var m=String(ctx||'').match(/^(.*?)(에서|에게서|한테서|에게|한테|으로|중|에)$/);
+  if(!m)return null;
+  var n=m[1].trim(),p=m[2];
+  if(!n||n.split(' ').length>4)return null;
+  return {n:n,p:p};
+}
+var GPWROLE=/(?:당번|역할|1인\s*1역|반장|부반장|조장|모둠장|위원|부장|서기|도우미)$/;
+var GPWACT=/(?:청소|급식|모둠|발표|독서|봉사|체험|행사|동아리|회의|조회|정리|연주|악기|그림|미술|체육|음악|실험|토론|활동|수업|시간|과제|준비|일)$/;
+var GPWADV={'성실히':'성실하게','성실하게':'성실히','꼼꼼히':'꼼꼼하게','꼼꼼하게':'세심하게','적극적으로':'능동적으로',
+  '꾸준히':'꾸준하게','열심히':'성실히','차분히':'차분하게','차분하게':'차분히','정성껏':'정성을 다해',
+  '책임감 있게':'책임 있게','책임 있게':'책임감 있게','구석구석':'꼼꼼하게',
+  '분명하게':'분명히','분명히':'분명하게','또렷하게':'또렷이','바르게':'바르게'};
+var GPWATTR={'성실히':'성실한 태도로','성실하게':'성실한 태도로','꼼꼼히':'꼼꼼한 태도로','꼼꼼하게':'꼼꼼한 태도로',
+  '적극적으로':'적극적인 자세로','능동적으로':'능동적인 자세로','꾸준히':'꾸준한 모습으로','꾸준하게':'꾸준한 모습으로',
+  '차분히':'차분한 태도로','차분하게':'차분한 태도로','정성껏':'정성을 다해','책임감 있게':'책임감 있는 태도로',
+  '책임 있게':'책임감 있는 태도로','열심히':'열심히','구석구석':'구석구석',
+  '분명하게':'분명한 태도로','분명히':'분명한 태도로','또렷하게':'또렷한 태도로','바르게':'바른 태도로'};
+var GPWANTE={'관리':'관리함','확인':'확인함','점검':'점검함','정리':'정리함','정돈':'정돈함','청소':'해냄','준비':'준비함',
+  '작성':'작성함','제출':'제출함','유지':'유지함','실천':'실천함','마무리':'마무리함','운영':'운영함','수행':'수행함'};
+/* ㅁ 종결이 아닌 활용형 어간을 ㅁ 종결로 — '지키'→'지킴', '듣'→'들음', '돕'→'도움', '살'→'삶' */
+var GPWIRR={'듣':['들','음'],'싣':['실','음'],'붓':['부','음'],'잇':['이','음'],'젓':['저','음'],'긋':['그','음'],
+  '깨닫':['깨달','음'],'돕':['도','움'],'굽':['구','움'],'눕':['누','움'],'줍':['주','움']};
+function gMform(st){
+  var s=String(st||'').replace(/\s+$/,'');
+  if(!s||!/([가-힣])$/.test(s))return '';
+  if(/(?:려|러|어|여|아|자|냐|까|다|요|네|죠|오|세)$/.test(s))return '';   /* '하려'·'하자' 같은 꼴은 ㅁ 종결로 바꾸지 않는다 */
+  var hit='';
+  for(var k in GPWIRR){if(s.endsWith(k)&&k.length>hit.length)hit=k}
+  if(hit)return s.slice(0,-hit.length)+GPWIRR[hit][0]+GPWIRR[hit][1];
+  var last=s.slice(-1),j=gJong(last);
+  if(last==='하')return s.slice(0,-1)+'함';
+  if(j===8)return s.slice(0,-1)+gSetJ(last,10);   /* ㄹ 받침 → ㄻ : 살→삶, 만들→만듦 */
+  if(j===27)return /(?:그렇|이렇|저렇|어떻|아무렇)$/.test(s)?s.slice(0,-1)+gSetJ(last,16):s+'음';  /* 그렇→그럼, 좋→좋음 */
+  if(j===0)return s.slice(0,-1)+gSetJ(last,16);   /* 모음 어간 → ㅁ : 지키→지킴 */
+  return s+'음';                                   /* 받침 어간 → ~음 : 읽→읽음 */
+}
+/* 상황어를 바꿔 쓴 형태 — 뒤에 서술부를 그대로 붙여도 되는 것만 */
+function gPWctxVars(ctx,act){
+  var L=[ctx];
+  var c=gPWctx(ctx);
+  if(!c)return L;
+  var n=c.n,p=c.p;
+  if(/청소/.test(n)&&!/교실/.test(n))L.push(n.replace(/청소/,'교실 청소')+p);
+  if(/모둠 활동/.test(n))L.push(n.replace(/모둠 활동/,'모둠별 활동')+p);
+  if(p==='에서'&&act&&!/활동$/.test(n))L.push(n+' 활동에서');
+  if(p==='에서'&&/활동|수업|시간/.test(n))L.push(n+' 중');
+  if(p==='에'&&/^(?:수업 시간|수업|쉬는 시간|점심시간|점심 시간|아침 조회|조회 시간|정리 시간|활동 시간|모둠 활동)$/.test(n.trim()))L.push(n+' 중');
+  return L;
+}
+/* 후보 문장 문법 검사 — 같은 낱말·조사가 겹치거나 어색한 꼴은 버린다 */
+function gPWok(c){
+  var s=String(c||'').replace(/\s+/g,' ').trim();
+  if(!s||[...s].length<6)return false;
+  if(!gEndsM(s))return false;
+  if(/임함|함함|음음|냄냄|다함함|하는\s+하는/.test(s))return false;
+  if(/([가-힣]{2,})\s+\1(?:\s|$|[.])/.test(s))return false;          /* '교실 교실', '활동 활동' */
+  if(/(?:을|를|이|가|은|는|와|과)\s+(?:을|를|이|가|은|는|와|과)/.test(s))return false;
+  if(/모습을?\s+보이는?\s+모습|태도를?\s+보이는?\s+태도|모습이?\s+돋보이는?\s+모습/.test(s))return false;
+  if(/있음이|보임이/.test(s))return false;
+  return true;
+}
+/* 어미만 바뀐 문장이 아니라 앞부분까지 달라졌는지 (앞 8글자가 그대로면 어미 변주로 본다) */
+function gPWbig(t,c){
+  var a=String(t||''),b=String(c||''),n=0,L=Math.min(a.length,b.length);
+  while(n<L&&a.charAt(n)===b.charAt(n))n++;
+  return n<L&&n<a.length-8;
+}
+function gParaCands(t0){
+  var t=gPWnorm(t0),C=[];
+  var add=function(c){
+    if(!c)return;
+    c=String(c).replace(/\s+/g,' ').trim().replace(/[.。…]+$/,'');
+    if(!c)return;
+    c+='.';
+    if(c===t+'.')return;
+    if(!gPWok(c))return;
+    if(C.indexOf(c)>=0)return;
+    C.push(c);
+  };
+  var sp=gPWsplit(t),ctx=sp?sp.ctx:'',body=sp?sp.body:t;
+  var cc=ctx?gPWctx(ctx):null;
+  var N=cc?cc.n:'',role=!!cc&&GPWROLE.test(N),act=!!cc&&(role||GPWACT.test(N));
+  var ADVS=Object.keys(GPWADV).map(function(x){return x.replace(/ /g,'\\s+')}).join('|');
+  /* ① 상황어만 바꿔 쓴 문장 — '수업 시간에'→'수업 중', '청소'→'교실 청소', '에서'→'활동에서' */
+  gPWctxVars(ctx,act).forEach(function(cv){add(cv+' '+body)});
+  /* ② '최선을 다함' 계열 — 맡은 일을 해내는 뜻을 문형째 바꾼다 */
+  if(cc&&/^(?:맡은\s*(?:바|일)(?:에|을|를)?\s*)?최선을\s*다함$/.test(body)){
+    var Ns=[N];
+    if(/급식 당번/.test(N))Ns.push(N.replace(/급식 당번/,'급식 도우미'));
+    Ns.forEach(function(nn){
+      if(!(GPWROLE.test(nn)||/청소|급식|당번/.test(nn)))return;
+      var alt=nn!==N;
+      /* '~에서'가 붙는 문형 — 당번 이름 그대로 쓸 때만 */
+      if(!alt){
+        add(nn+'에서 맡은 일을 성실히 해냄');
+        add(nn+'에서 맡은 바를 다함');
+      }
+      /* 역할을 목적어로 받는 문형 — 같은 뜻의 다른 이름도 어울린다 */
+      add(nn+' 역할을 맡아 제 몫을 다함');
+      add(nn+' 일을 묵묵히 해내며 성실한 모습을 보임');
+      add('성실한 태도로 '+nn+' 일을 해냄');
+      add('주어진 '+nn+' 역할을 책임감 있게 마무리하는 편임');
+      add(nn+' 활동에 성실한 태도로 임함');
+      add('학급의 '+nn+' 역할을 책임 있게 수행함');
+      add(nn+'에 힘을 쏟아 맡은 일을 해냄');
+      add('맡은 '+nn+' 일을 성실히 해내며 책임 있는 태도를 보임');
+    });
+  }
+  /* ③ [활동]을 [부사] 함 — '발표를 적극적으로 함'. 활동을 가리키는 목적어일 때만 */
+  var GPWOBJACT=/(?:발표|질문|토론|모둠|활동|과제|독서|연주|악기|그림|미술|체육|음악|실험|노래|합창|봉사|토의)$/;
+  var mB=body.match(new RegExp('^(.+?)(?:을|를)\\s+('+ADVS+')\\s+([가-힣]+)$'));
+  if(mB&&GPWOBJACT.test(mB[1].replace(/(을|를)$/,'').trim())){
+    var obj=mB[1].replace(/(을|를)$/,'').trim(),adv=mB[2].replace(/\s+/g,' '),verb=mB[3];
+    var o=obj,adv2=GPWADV[adv]||adv,at=GPWATTR[adv]||adv;
+    var rest=[
+      at+' '+o+'에 임함',
+      o+'에 '+adv+' 임함',
+      gObjJosa(o)+' '+adv2+' 해냄'
+    ];
+    rest.forEach(function(r){add(r)});
+    if(/발표|토론|토의|질문|독서|연주|악기|미술|체육|음악|노래|합창|봉사|모둠|과제/.test(o)){
+      add(at+' '+o+' 활동에 참여함');
+      add(o+' 활동에 '+adv+' 참여함');
+    }
+    if(/발표|질문|의견|발언/.test(o))add(o+'에 '+adv+' 나서는 편임');
+    if(ctx){
+      var cN=ctx.replace(/에$/,'');
+      add(ctx+' '+o+'에 '+adv+' 임함');
+      add(cN+' '+rest[0]);
+      if(/발표|토론|토의|질문|독서|연주|악기|미술|체육|음악|노래|합창|봉사|모둠|과제/.test(o))add(at+' '+cN+' '+o+' 활동에 참여함');
+    }
+  }
+  /* ④ [대상] 관리·확인·정리를 [부사] 함 — '학급 시간표 관리를 꼼꼼히 함' */
+  var mC=body.match(new RegExp('^(.+?)(관리|확인|점검|정리|정돈|청소|준비|작성|제출|유지|실천|마무리|운영|수행)(?:을|를)?\\s+('+ADVS+')\\s+([가-힣]+)$'));
+  if(mC){
+    var on=mC[1].trim(),ac=mC[2],ad=mC[3].replace(/\s+/g,' '),av=GPWANTE[ac]||'해냄';
+    var at2=GPWATTR[ad]||ad,ad2=GPWADV[ad]||ad,act=on+' '+ac;
+    add(gObjJosa(on)+' '+ad2+' '+av);
+    add(at2+' '+gObjJosa(on)+' '+av);
+    add(act+'를 '+ad+' 해냄');
+    add(act+'를 '+ad+' 해내는 편임');
+    add(at2+' '+act+'를 해냄');
+    if(/관리|확인|점검|준비/.test(ac))add(gObjJosa(on)+' '+ad+' 챙겨 '+av);
+    if(/관리|확인|점검/.test(ac))add(gObjJosa(on)+' 미리 살펴 '+ad+' '+av);
+    if(ctx)add(ctx+' '+gObjJosa(on)+' '+ad2+' '+av);
+  }
+  /* ⑤ 부사를 문두 관형구로 옮긴 문장 — '학급 규칙을 성실히 지킴'→'성실한 태도로 학급 규칙을 지킴' */
+  var mD=body.match(new RegExp('^(.+?)\\s+('+ADVS+')\\s+([가-힣]+)$'));
+  if(mD&&mD[3]!=='함'){
+    var pre=mD[1],adv3=mD[2].replace(/\s+/g,' '),v3=mD[3],at3=GPWATTR[adv3]||adv3,ad3=GPWADV[adv3]||adv3;
+    add(at3+' '+pre+' '+v3);
+    add(ad3+' '+pre+' '+v3);
+    if(ctx)add(at3+' '+ctx+' '+pre+' '+v3);
+    if(ctx)add(ctx+' '+at3+' '+pre+' '+v3);
+  }
+  /* ⑥ 두 절의 순서를 바꾼 문장 — '의견을 잘 듣고 협력함'→'협력하며 의견을 잘 들음' */
+  var mE=body.match(/^(.+?)(하고|하며|고|며)\s+(.+)$/);
+  if(mE&&!/(에게|한테)$/.test(ctx)&&[...mE[1]].length>=3&&[...mE[1]].indexOf(' ')>=0&&[...mE[3]].length>=3){
+    var c1=mE[1],conn=mE[2],c2=mE[3];
+    /* '확인하고'의 '하'까지 붙여야 '확인함'이 된다 */
+    if(conn==='하고'||conn==='하며')c1=c1+'하';
+    var cv=gConnectV(c2);
+    var tail=gMform(c1);
+    if(cv&&tail){
+      add((ctx?ctx+' ':'')+cv+' '+tail);
+      if(/며$/.test(cv)){
+        var cg=/으며$/.test(cv)?cv.replace(/으며$/,'고'):cv.replace(/며$/,'고');
+        add((ctx?ctx+' ':'')+cg+' '+tail);
+      }
+    }
+    var cf=tail?gConnectV(tail):'';
+    if(cf)add((ctx?ctx+' ':'')+cf+' '+c2);
+  }
+  /* ⑦ 장소에서의 예절 — '급식실에서 질서를 지킴'→'급식실의 질서를 지킴' */
+  if(cc&&/^(?:급식실|교실|복도|운동장|도서관|화장실|계단|강당|음악실|체육관|급식실)$/.test(N)
+     &&/^(?:질서|규칙|예절|약속|안전)/.test(body)){
+    add(N+'의 '+body);
+  }
+  /* ⑦ [사람]에게 [성질]함 — '친구에게 친절함'을 '친절한 태도로 친구를 대함'으로 */
+  var mP=t.match(/^(.*?)(?:에게|한테)\s*([가-힣]{2,}함)$/);
+  if(mP&&GADJATTR[mP[2]]){
+    var who=mP[1].trim(),adj=GADJATTR[mP[2]];
+    if(who&&[...who].length<=12){
+      add(adj+' 태도로 '+gObjJosa(who)+' 대함');
+      add(adj+' 마음으로 '+gObjJosa(who)+' 대함');
+      add(adj.replace(/한$/,'하게')+' '+gObjJosa(who)+' 대함');
+    }
+  }
+  /* ⑧ 서술어 동의 표현 — 뜻이 같은 말만 */
+  var VT={'경청함':['귀 기울여 들음','잘 들음'],'챙김':['확인함'],'지킴':['실천함'],'수행함':['해냄'],
+    '협력함':['함께 힘을 모음'],'모음':['모아 냄'],'정리함':['정돈함'],'도와줌':['도움을 줌']};
+  var mz=t.match(/([가-힣]+)$/);
+  if(mz&&VT[mz[1]])VT[mz[1]].forEach(function(vv){
+    add(t.slice(0,t.length-mz[1].length)+vv);
+    if(mD&&mD[3]===mz[1])add((GPWATTR[mD[2].replace(/\s+/g,' ')]||mD[2])+' '+mD[1]+' '+vv);
+  });
+  return C;
+}
+/* 학생 번호·변주 카운터는 시드 문자열에 있다 — 후보를 고를 때 이 값을 돌려 쓴다 */
+function gSeedNum(k){
+  var v=parseInt(String(GSEED).split('|')[k],10);
+  return isNaN(v)?0:v;
+}
+function gParaWhole(s){
+  var t=gPWnorm(s);
+  if(!t||[...t].length<6)return gEndVar(s);
+  var C=gParaCands(t);
+  var big=C.filter(function(c){return gPWbig(t,c)});
+  var small=C.filter(function(c){return !gPWbig(t,c)});
+  /* 문장 전체를 바꾼 후보를 먼저 쓴다(어미만 바뀐 문장이 반복되던 지적을 피한다).
+     후보를 학생 번호+변주 카운터만큼 돌려 골라, 같은 반 학생끼리 겹치지 않게 한다. */
+  var pool=big.length?big:small;
+  if(!pool.length)return gEndVar(s);
+  var k=Math.abs(gSeedNum(1)+gSeedNum(3));
+  return pool[k%pool.length];
 }
 /* 영역별 마무리(꼬리) 표현 — 키워드를 한 문장으로 묶을 때 학생마다 다르게 쓴다 */
 var GKWT={
@@ -2024,6 +2283,9 @@ function gAttrOf(v){
   if(t.endsWith('음')&&t.length>1)stem=t.slice(0,-1);
   else if(gJong(last)===16)stem=t.slice(0,-1)+gSetJ(last,0);
   else return '';
+  /* 과거형은 '노력했는'이 아니라 '노력한'·'읽은'으로 (2026-12-13) */
+  var pa=gPastAttr(stem);
+  if(pa!==null)return pa;
   return stem+'는';
 }
 /* '철저·성실·꼼꼼'처럼 부사로 풀리는 말 */
@@ -2121,6 +2383,9 @@ function gFixParticle(t){
   var s=String(t||'');
   s=s.replace(/([가-힣]{1,})\s+(보임|있음|없음)$/,function(m,o,v){
     if(/(을|를|이|가|은|는|에|의|도|만|과|와|로)$/.test(o))return m;
+    /* '…하고 자리에 앉아 있음'처럼 긴 서술문 끝에 주격 조사를 붙이면
+       '앉아가 있음'이 되므로, 짧은 명사구일 때만 보충한다(2026-12-13) */
+    if(o.split(' ').length>2||/(아|어|여|지|고|며|서|니|면|고서)$/.test(o))return m;
     return gSubjJosa(o)+' '+v;
   });
   s=s.replace(/([가-힣]{2,})\s+도움$/,function(m,o){
@@ -2399,7 +2664,7 @@ function gCore(recs,opt,useVet){
            '…모습이 보임'·'…일이 있음'처럼 서술로 끝난 문장에 '이 있었으나'를 붙이면
            '보임이 있었으나'가 되므로 서술형 어미는 뺀다(2026-12-13). */
         var bareMemo=(String(s).replace(/[.。…]+$/,'')===String(c).replace(/[.。…]+$/,''))&&!/(?:었|았|였|하|되|있|없|보이|지키|챙기|해내|만들|하여)[가-힣]*(?:음|함|됨|임|봄)$/.test(c)&&!/(?:보임|있음|없음|모습|됨|함|음)$/.test(String(c).replace(/[.。…]+$/,'').trim());
-        items.push({s:(neg?s:gEndVar(s)),area:gArea(s),tone:r.tone,neg:neg,date:String(r.date||''),c:c,srco:cRaw,used:false,bare:bareMemo,kws:gKws(s)});
+        items.push({s:(neg?s:gParaWhole(s)),area:gArea(s),tone:r.tone,neg:neg,date:String(r.date||''),c:c,srco:cRaw,used:false,bare:bareMemo,kws:gKws(s)});
       }
     }
   }
@@ -3257,7 +3522,7 @@ function gInitOpts(){
 }
 gInitOpts();
 /* 테스트·점검용 공개 */
-window.S=S;window.GD={state:function(){return S},storeRef:function(){return store},check:function(t,no){return checkDraft(t,no||'')},nom:gNom,clean:gClean,area:gArea,build:gBuild,scan:gScan,sim:gSim,bytes:bytes,kw:gKwi,wordish:gWordish,wordunits:gWordUnits,kwfind:gKwFind,kwsent:gKwGroup,kwneg:gKwNegSent,vet:gVetText,connect:gConnect,connectv:gConnectV,endvar:gEndVar,seed:gSeedSet,rnd:gRnd,pick:gPick,weave:gWeave,fixjosa:gFixJosa,typo:gTypoFix,pools:function(){return {vet:GVET,kw:GKW,tails:GKWT,kwv:GKWV}},bump:function(no){return gBumpGet(no)},altfind:gAltFind,althint:gAltHint,altsub:gAltSub,alts:function(){return GALTS},opts:function(){return {len:S.glen,tone:S.gtone,focus:S.gfocus,per:S.gper}}};
+window.S=S;window.GD={state:function(){return S},storeRef:function(){return store},check:function(t,no){return checkDraft(t,no||'')},nom:gNom,clean:gClean,area:gArea,build:gBuild,scan:gScan,sim:gSim,bytes:bytes,kw:gKwi,wordish:gWordish,wordunits:gWordUnits,kwfind:gKwFind,kwsent:gKwGroup,kwneg:gKwNegSent,vet:gVetText,connect:gConnect,connectv:gConnectV,endvar:gEndVar,parawhole:gParaWhole,cands:gParaCands,seed:gSeedSet,rnd:gRnd,pick:gPick,weave:gWeave,fixjosa:gFixJosa,typo:gTypoFix,pools:function(){return {vet:GVET,kw:GKW,tails:GKWT,kwv:GKWV}},bump:function(no){return gBumpGet(no)},altfind:gAltFind,althint:gAltHint,altsub:gAltSub,alts:function(){return GALTS},opts:function(){return {len:S.glen,tone:S.gtone,focus:S.gfocus,per:S.gper}}};
 
 window.__mTick=function(){var t=document.getElementById('mText'),c=document.getElementById('mChk');if(!t||!c)return;var sc=gScan(t.value,'');c.className='dchk'+(t.value.trim()?' bad':'');c.innerHTML=t.value.trim()?('<b>기재 지침 자가점검</b> '+gChipsHTML(sc)+gNotesHTML(sc)):''};
 
