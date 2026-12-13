@@ -3239,12 +3239,21 @@ async function gMakeOne(no,quiet,opt){
   /* 한 번 누를 때마다 변주 카운터를 올려 다른 표현이 나오게 한다 */
   var bump=(opt.bump!=null)?opt.bump:gBumpNext(no);
   var res=gBuild(rs,{no:no,name:nameOf(no),len:S.glen,tone:S.gtone,focus:S.gfocus,noNeg:S.noNeg,bump:bump});
-  /* 전체 학생 초안: 같은 반에 같은 문장이 겹치면 다시 골라 서로 다르게 만든다 */
-  if(opt.used&&res.text){
-    for(var k=1;k<40&&opt.used[res.text];k++){
+  /* 같은 반에 같은 문장이 겹치면 다시 골라 서로 다르게 만든다.
+     전체 학생 초안뿐 아니라 한 학생만 다시 만들 때도 다른 학생 초안과 겹치지 않게 한다. */
+  if(res.text){
+    var used=opt.used;
+    if(!used){
+      used={};
+      Object.keys(S.drafts||{}).forEach(function(k){
+        var t=String(S.drafts[k]||'').trim();
+        if(t&&String(k)!==String(no))used[t]=1;
+      });
+    }
+    for(var k=1;k<40&&used[String(res.text).trim()];k++){
       res=gBuild(rs,{no:no,name:nameOf(no),len:S.glen,tone:S.gtone,focus:S.gfocus,noNeg:S.noNeg,bump:bump+k});
     }
-    if(res.text)opt.used[res.text]=1;
+    used[String(res.text).trim()]=1;
   }
   if(!res.text.trim()){toast('기재 지침으로 뺀 문장이 많아 남는 내용이 없어요. 기록을 더 쌓아 주세요');return null}
   gPutDraft(no,res.text,{total:res.total,used:res.used,changed:res.changed,negs:res.negs,negc:res.negNoChange||0,kw:{total:res.kwTotal,used:res.kwUsed},at:Date.now()});
