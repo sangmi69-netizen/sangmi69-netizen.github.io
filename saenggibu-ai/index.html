@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>생활기록부 점검기</title>
+<title>생활기록부 점검기 – AI 정밀점검용</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -101,6 +101,7 @@ mark[class]{text-decoration-color:var(--k);background:color-mix(in srgb,var(--k)
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .dlk{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;margin-top:10px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink)!important;background:var(--bg)}.dlk span{font-size:14px;font-weight:600}.dlk small{grid-column:1;font-size:12px;opacity:.7}.dlk i{grid-row:1/span 2;grid-column:2;font-style:normal;font-size:16px;opacity:.8}.dlk:hover{border-color:currentColor}.dlk:focus-visible{outline:3px solid var(--acc,#1f5fa8);outline-offset:2px}
 .dlk-alt{margin:6px 0 0;font-size:13px;color:var(--mute)}.dlk-alt .cpy{min-height:30px;padding:2px 10px;font-size:13px;margin:0 2px;vertical-align:baseline}
+.simg{margin:12px 0 0}.simg h3{font-size:15px;margin:0 0 4px}.simg ol{margin:0;padding-left:20px}.simg li{margin:4px 0}.simg li small{color:var(--k-rule);margin-left:4px}.simai{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}.simai h3{font-size:16px;margin:0 0 4px}
 .acts button{min-height:36px;font-size:14px}
 .empty{padding:40px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
@@ -120,6 +121,11 @@ mark[class]{text-decoration-color:var(--k);background:color-mix(in srgb,var(--k)
 .byline{margin:2px 0 12px;font-size:14px;font-weight:500;color:var(--mute);letter-spacing:.02em}
 .top button{flex:none;border-color:var(--acc);color:var(--acc);font-weight:700}
 .top button:hover{background:var(--acc);color:#fff}
+.aibox{border-top:1px solid var(--line);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:8px}
+.aih{font-size:16px;margin:0;display:flex;gap:8px;align-items:center}
+.aiexcl details{margin:8px 0;padding:8px 12px;border-radius:8px;background:light-dark(#fdf3e3,#3a2e18);font-size:14px}.aiexcl summary{cursor:pointer}
+.aiprev{margin:10px 0;padding-left:44px;max-height:52vh;overflow:auto;font-size:14px;line-height:1.7;background:var(--panel);border-radius:8px;padding-top:8px;padding-bottom:8px}
+.aiprev li{margin:2px 0}
 .edition{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;font-size:15px}
 .badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
 .badge.safe{background:light-dark(#e3f4e8,#173622);color:light-dark(#17703a,#7fdc9f)}
@@ -169,7 +175,7 @@ dialog.help.wide{width:min(780px,100vw)}
 .isbnT td a{font-weight:700;color:var(--acc,#1f5fa8)}.isbnT td small{display:block;color:var(--mute)}
 .isbnT tr.ok td:first-child{box-shadow:inset 3px 0 0 light-dark(#17703a,#6fd394)}.isbnT tr.no td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .isbnT input{width:150px;font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-.isbnT .act{white-space:nowrap}.isbnT .act button{font-size:13px;padding:4px 9px;margin:2px}
+.isbnT .reg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.isbnT .reg input{width:auto;flex:1 1 180px;font-size:13px;padding:4px 7px}.isbnT .reg .diff{font-style:normal;font-size:12.5px;font-weight:700;color:var(--red);align-self:center}.isbnT .act{white-space:nowrap}.isbnT .act button{font-size:13px;padding:4px 9px;margin:2px}
 .isbnT .act button[data-st=ok][aria-pressed=true]{background:#1D6F42;border-color:#1D6F42;color:#fff}
 .isbnT .act button[data-st=no][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .isbnT small .sub{font-weight:400;color:var(--mute)}.isbnT small .lnk{font-size:inherit;color:var(--mute)}
@@ -190,8 +196,8 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
 <section class="band"><div class="wrap">
   <div class="hero">
   <div class="top"><h1>생활기록부 <span>점검기</span> <small class="lvl">(중학교용)</small></h1><button id="helpBtn" aria-haspopup="dialog">사용 설명서</button></div>
-  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.10.</span> 업데이트)</p>
-  <p class="edition"><b>외부 전송 없음</b><span class="badge safe">학생정보와 특기사항은 이 브라우저 안에서만 점검</span></p>
+  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.14.</span> 업데이트)</p>
+  <p class="edition"><b>AI 정밀점검용</b><span class="badge danger">AI 사용 · 가명 처리 후 문장 단위 전송</span><a href="https://claude.ai/artifact/V1N7zejhGU84jcKfvBqk9D" style="font-size:14px;color:var(--acc);font-weight:700">학생정보와 특기사항을 외부로 보내지 않는 교내용 열기</a></p>
   <p class="lead">나이스에서 영역별로 출력한 파일을 올리면, 탑재한 학교생활기록부 기재 길라잡이와 맞춰 보고 기재 불가 사항·맞춤법·띄어쓰기·중복·글자수를 학생별로 짚어 줍니다.</p>
   <p class="notice">2026 중학교 학교생활기록부 기재요령 기준 참고용 도구입니다. 최종 확인은 기재요령과 학교 방침에 따라 직접 해 주세요.</p>
   </div>
@@ -236,12 +242,22 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
 
     <div class="card">
       <h2><span class="num">3</span>점검</h2>
-      <p class="st"><b class="ok">모든 점검은 이 컴퓨터 안에서만 실행됩니다.</b> 학생정보와 특기사항은 외부로 전송되지 않습니다.</p>
+      <p class="st"><b class="ok">기본 점검은 이 컴퓨터 안에서만 실행됩니다.</b> 특기사항은 아래 AI 정밀 점검에서 '보내기'를 눌렀을 때만 가린 뒤 전송됩니다.</p>
       <div class="cats" id="cats"></div>
       <button class="pri" id="run">다시 점검</button>
       <button id="exBtn" style="margin-top:8px;width:100%">영역별 좋은 문장 예시 보기</button>
       <button id="simBtn" style="margin-top:8px;width:100%">비슷한 문장 만들기</button>
       <p class="st" id="runStatus">파일을 올리면 바로 점검합니다.</p>
+      <div class="aibox" id="aiBox">
+        <h3 class="aih">AI 정밀 점검 <span class="badge danger">외부 전송</span></h3>
+        <p class="note">맞춤법·비문·주어·서술어 호응을 AI가 한 문장씩 봅니다. 보내기 전에 이름·학교명·날짜·동아리명·희망 직업·지명·사람 이름을 'ㅇㅇ'으로 가리고, 여러 학생의 문장을 뒤섞어 번호 없이 보냅니다. <b>질병·상담·학교폭력·가정 형편·종교 같은 민감한 내용이 든 문장은 아예 보내지 않습니다.</b></p>
+        <label class="chk"><input type="radio" name="aiScope" value="flag" checked>기본 점검에서 문제가 나온 기록의 문장만</label>
+        <label class="chk"><input type="radio" name="aiScope" value="all">모든 기록의 문장</label>
+        <button id="aiPrep">보낼 내용 미리 보기</button>
+        <div class="prog" id="aiProg" hidden><i></i></div>
+        <p class="st" id="aiStatus"></p>
+        <button id="aiStop" hidden>중지</button>
+      </div>
     </div>
   </div>
 
@@ -287,7 +303,7 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
 <dialog class="help" id="help" aria-labelledby="helpTitle">
  <div class="hd"><h2 id="helpTitle">사용 설명서</h2><button id="helpClose">닫기</button></div>
  <div class="bd">
-  <p>나이스에서 항목별로 출력한 파일을 올리면 학교생활기록부 기재 길라잡이에 어긋나는 내용, 맞춤법·띄어쓰기, 표현, 중복, 글자수를 학생별로 짚어 주고 학교 점검표 양식으로 정리해 줍니다. 모든 처리는 이 컴퓨터 안에서만 이루어집니다.</p>
+  <p>나이스에서 항목별로 출력한 파일을 올리면 학교생활기록부 기재 길라잡이에 어긋나는 내용, 맞춤법·띄어쓰기, 표현, 중복, 글자수를 학생별로 짚어 주고 학교 점검표 양식으로 정리해 줍니다. 기본 점검은 이 컴퓨터 안에서만 이루어지고, AI 정밀 점검은 선생님이 확인한 뒤에만 가린 문장을 보냅니다.</p>
 
   <h3><span class="num">1</span>학교생활기록부 기재 길라잡이 탑재 (해마다 한 번)</h3>
   <ul>
@@ -312,7 +328,7 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
 
   <h3><span class="num">3</span>점검</h3>
   <ul>
-   <li>파일을 올리는 즉시 점검합니다. <b>모든 점검은 이 컴퓨터 안에서만</b> 실행됩니다.</li>
+   <li>파일을 올리는 즉시 기본 점검을 합니다. <b>기본 점검은 이 컴퓨터 안에서만</b> 실행됩니다.</li>
    <li><b>지침위반</b>: 기재 불가 낱말(공인어학시험, 대회·수상, 대학·기관명, 부모 직업, 학원, 자격증 등), 과장 표현(최고의, 완벽한 등), 추측·전망 표현(것 같음, 기대됨 등), 학생 글을 그대로 옮긴 듯한 문장(나는·저는, 긴 따옴표), 활동 나열식 문장, 특수문자</li>
    <li><b>맞춤법</b>: 자주 틀리는 낱말과 외래어 표기(리더쉽→리더십, 컨텐츠→콘텐츠 등) 약 160개, 나이스 맞춤법 검사에서 나오는 겹말(다시 재생→재생, 가장 최선→최선, 함께 동참→동참 등)과 헷갈리는 말(길이를 늘려→늘여, 참여률→참여율, 활기를 띄고→띠고 등)</li>
    <li><b>띄어쓰기</b>: 의존명사(수·것·때·데·적·줄) 등 약 50개 낱말과 '~을 통해·~에 대한' 등 붙여 쓴 말, 꾸미는 말 뒤 붙여쓰기, 문장부호 앞뒤 공백</li>
@@ -323,6 +339,7 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
     <li><b>중복</b>: 한 학생 안에서 되풀이된 문장, 여러 학생에게 같은 문장, 학생 간 거의 같은 기록</li>
    <li><b>글자수 초과</b>: 나이스와 같은 바이트 기준으로 최대 글자수를 넘었거나 거의 닿은 기록</li>
    <li>3단계에서 유형별로 점검을 켜고 끌 수 있습니다.</li>
+   <li><b>AI 정밀 점검</b>(이 판에만 있음): 기본 점검으로 잡기 어려운 오타, 비문, 주어·서술어 호응을 AI가 문장마다 봅니다. 기본 점검에서 문제가 나온 기록만 보내거나 모든 기록을 보낼 수 있고, 결과는 '출처 AI'로 표시됩니다.</li>
    <li>지적에 근거가 되는 길라잡이 쪽수가 있으면 함께 표시되고, <b>길라잡이 보기</b>를 누르면 그 쪽의 문장을 바로 볼 수 있습니다.</li>
   </ul>
 
@@ -348,12 +365,21 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
   <h3><span class="num">6</span>글자수 기준</h3>
   <div class="box">나이스와 같은 <b>바이트</b> 기준으로 셉니다. 한글 1자 3바이트, 공백·숫자·영문 1바이트, 줄바꿈 2바이트이며 500자 = 1,500바이트입니다. 2026학년도는 진로활동 500자, 행동특성 및 종합의견 300자로 줄었습니다. 영역 옆 칸에서 한도를 바꿀 수 있습니다.</div>
 
-  <h3><span class="num">7</span>개인정보·보안</h3>
+  <h3><span class="num">7</span>개인정보·보안 (AI 정밀점검용)</h3>
   <div class="box warnbox">
    <ul>
-    <li><b>파일 읽기와 모든 점검은 이 컴퓨터의 브라우저 안에서만</b> 처리됩니다. 학생 내용은 어디로도 전송되지 않습니다. 올린 파일은 다음에 이어서 볼 수 있도록 <b>이 브라우저 안에만</b> 저장되며(학생개인번호·주소는 저장하지 않음), 새 파일을 올리거나 '올린 파일 모두 지우기'를 누르면 지워집니다.</li>
-    <li>이 페이지를 공유받은 사람도 내가 올린 파일과 점검 결과는 볼 수 없습니다.</li>
-    <li>이 프로그램은 생성형 AI를 쓰지 않습니다. 규칙과 사전으로 점검하므로, 문맥을 따져야 하는 비문은 놓칠 수 있습니다. 최종 판단은 선생님이 해 주세요.</li>
+    <li><b>파일 읽기와 기본 점검은 이 컴퓨터 안에서만</b> 처리됩니다.</li>
+    <li><b>AI 정밀 점검</b>은 '보낼 내용 미리 보기' → 확인 → '보내기'를 눌러야만 실행됩니다. 누르지 않으면 아무것도 전송되지 않습니다.</li>
+    <li>AI로 보내는 것은 <b>서술형 특기사항(창의적체험활동, 세부능력및특기사항, 자유학기활동, 행동특성 및 종합의견)</b>뿐입니다. 학년반이력, 인적·학적사항(주소 등), 출결, 수상, 학교폭력, 봉사, 독서 기록은 보내지 않습니다.</li>
+    <li>보내는 것은 <b>문장 단위로 쪼개 여러 학생 것을 뒤섞은 글</b>이며, 학생 번호·이름·학번은 붙지 않습니다. 어느 문장이 누구 것인지는 이 컴퓨터만 압니다.</li>
+    <li><b>민감한 내용이 든 문장은 보내지 않습니다.</b> 건강·질병·장애, 상담(Wee 클래스 등), 학교폭력·징계, 가정 형편(이혼·한부모·수급 등), 종교, 비행(흡연·음주 등)과 관련된 낱말이 있는 문장은 보낼 목록에서 자동으로 빠지고, 미리 보기 창에 '보내지 않는 문장'으로 따로 표시됩니다. 이런 문장도 이 컴퓨터 안의 기본 점검은 그대로 받습니다. 예방 교육(학교폭력 예방교육 등)을 받았다는 문장은 보냅니다.</li>
+    <li><b>올린 파일은 이 브라우저 안에만 저장됩니다.</b> 다음에 이어서 볼 수 있도록 남겨 두며(학생개인번호·주소는 저장하지 않음, 외부로 보내지 않음), 새 파일을 올리거나 '올린 파일 모두 지우기'를 누르면 지워집니다.</li>
+    <li><b>학생 주소는 절대 보내지 않습니다.</b> 출력물의 '주소'·'거주지' 칸과 주소처럼 생긴 칸은 파일을 읽자마자 지우고, 문장 속 주소(시·도·구, 도로명·번지, 아파트 동·호수 등)도 모두 가립니다. 보내기 직전에 다시 검사해 주소가 하나라도 남아 있으면 전송을 멈춥니다.</li>
+    <li><b>학생개인번호는 절대 보내지 않습니다.</b> 출력물의 '학생개인번호' 칸과 6자리 이상 숫자만 있는 칸은 파일을 읽자마자 지우고, 문장 속 6자리 이상 숫자도 모두 가립니다. 보내기 직전에 다시 검사해 하나라도 남아 있으면 전송을 멈춥니다.</li>
+    <li>보내기 전에 학생 이름, 학교명, 날짜, 동아리명, 희망 직업, 지명, 다른 사람 이름을 'ㅇㅇ'으로 가립니다. 결과는 이 컴퓨터에서 원래 말로 되돌려 보여 줍니다.</li>
+    <li>가린 뒤에도 문장 내용은 Claude 운영사(Anthropic) 서버로 전송됩니다. Claude 개인정보 설정에서 '모델 개선에 사용'을 끄면 학습에 쓰이지 않습니다. 사용 전에 교육청·학교 지침을 확인해 주세요.</li>
+    <li><b>비슷한 문장 만들기의 'AI로 만들기'</b>도 같습니다. 붙여 넣은 문장에서 이름·날짜 등을 가린 뒤 보낼 내용을 보여 주고, 확인해야만 보냅니다. 민감한 내용이 있으면 보내지 않습니다. '만들기' 버튼은 이 컴퓨터 안에서만 바꿉니다.</li>
+   <li>동료에게는 학생정보와 특기사항을 외부로 보내지 않는 <a href="https://claude.ai/artifact/V1N7zejhGU84jcKfvBqk9D">교내용</a>을 공유하세요.</li>
    </ul>
   </div>
 
@@ -364,7 +390,9 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
 
   <h3>독서활동 도서 확인 (ISBN)</h3>
   <ul>
-   <li>독서활동상황은 도서명(저자) 형식만 점검하고, 책 제목 속 낱말(예: '나는')은 학생 1인칭이나 평가어로 보지 않습니다.</li>
+   <li>독서활동상황은 도서명(저자) 형식을 점검하고, 책 제목 속 낱말(예: '나는')은 학생 1인칭이나 평가어로 보지 않습니다.</li>
+   <li>독서활동상황에서 더 보는 것: 책과 책 사이 쉼표 띄어쓰기('(저자),도서명'), 괄호 앞 빈칸, 오타로 보이는 저자 이름(캐빈, 죤 등)과 붙어 있는 외국인 이름, 같은 책인데 학생마다 저자·제목이 다르게 적힌 경우, 한 학생의 여러 과목에 같은 책이 있는 경우(서로 다른 증빙이면 가능). 도서명·저자는 <b>ISBN에 등재된 그대로</b>(띄어쓰기·기호·부호 포함) 써야 하므로, 맞춤법이나 외래어 표기법으로 고치라고 하지 않습니다. <b>ISBN 검색</b> 창에 등재 표기를 붙여 넣으면 그 표기와 다른 기록을 '지침위반'으로 짚고 바로 고칠 수 있습니다.</li>
+   <li>나이스 엑셀 표를 복사해 '붙여넣어 점검하기'에 넣어도 번호·성명·과목·학기·도서 칸을 알아서 나눠 읽습니다.</li>
    <li><b>점검표 만들기</b> 옆 <b>ISBN 검색</b>을 누르면 학생들 기록의 도서가 한 목록으로 모입니다. 창 위쪽의 <b>ISBN 서지정보 사이트 열기</b>로 연 탭을 따로 작은 창으로 끌어내 옆에 두면, 점검기를 띄워 둔 채 확인할 수 있습니다.</li>
    <li>도서명을 누르면 책명이 복사됩니다. 옆 창 검색칸에 붙여넣고(Ctrl+V) Enter를 누르면 결과 목록에 ISBN 번호가 바로 나옵니다.</li>
    <li>ISBN이 있으면 <b>등재 확인</b>(또는 ISBN 붙여넣기), 없으면 <b>미등재</b>를 누르세요. 미등재 도서는 점검표에 '지침위반'으로 들어갑니다.</li>
@@ -392,6 +420,17 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
  <div class="bd"><form id="bkForm" class="row" style="margin-top:12px"><input type="search" id="bkQ" placeholder="찾을 낱말 (예: 자격증, 대회, 행동특성)" aria-label="길라잡이 검색어"><button class="pri" style="flex:0 0 auto">찾기</button></form>
  <p class="note" id="bkInfo"></p><ul class="bkres" id="bkRes"></ul></div>
 </dialog>
+<dialog class="help" id="aiDlg" aria-labelledby="aiDlgT">
+ <div class="hd"><h2 id="aiDlgT">AI로 보낼 내용 확인</h2><button id="aiDlgClose">닫기</button></div>
+ <div class="bd">
+  <p id="aiSum"></p>
+  <p class="note">아래 문장이 이 순서 그대로, 학생 번호·이름 없이 Claude 운영사(Anthropic) 서버로 전송됩니다. 'ㅇㅇ1', 'ㅇㅇ2'…와 '[날짜1]'은 가린 부분입니다. 가려지지 않은 개인정보가 보이면 보내지 말고 원문을 고친 뒤 다시 미리 보세요.</p>
+  <ol class="aiprev" id="aiPrev"></ol>
+  <div class="aiexcl" id="aiExcl"></div>
+  <label class="chk"><input type="checkbox" id="aiAgree">위 문장이 외부로 전송된다는 것을 확인했습니다.</label>
+  <div class="acts"><button id="aiCancel">보내지 않기</button><button class="pri" id="aiSend" disabled>보내기</button></div>
+ </div>
+</dialog>
 <dialog class="help wide" id="isbnDlg" aria-labelledby="isbnDlgT">
  <div class="hd"><h2 id="isbnDlgT">ISBN 검색 · 독서활동 도서 확인</h2><button id="isbnClose">닫기</button></div>
  <div class="bd">
@@ -402,6 +441,7 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
    <li>위 <b>ISBN 서지정보 사이트 열기</b>를 누르면 새 탭이 열립니다. 그 탭을 마우스로 잡아 브라우저 밖으로 끌어내면 따로 창이 됩니다. 창을 작게 줄여 오른쪽에 두세요. <small>(Windows 키 + →: 오른쪽 절반에 붙이기 · 점검기 창은 Windows 키 + ←: 왼쪽 절반) 처음 한 번만 하면 됩니다.</small></li>
    <li>아래 목록이나 독서 카드에서 <b>도서명을 누르면 책명이 복사</b>됩니다. 옆 창 위쪽 검색칸에 붙여넣고(Ctrl+V) Enter를 누르면 결과 목록에 <b>ISBN 번호가 바로</b> 나옵니다.</li>
    <li>책명·저자가 같은 책이 있으면 <b>등재 확인</b>(또는 ISBN 붙여넣기), 없으면 <b>미등재</b>를 누릅니다. 미등재 도서는 점검표에 '지침위반'으로 들어갑니다.</li>
+   <li>도서명·저자는 <b>ISBN에 등재된 그대로</b>(띄어쓰기·기호·부호 포함) 씁니다. 학생 기록과 조금이라도 다르면 책 아래 <b>등재 도서명·등재 저자</b> 칸에 ISBN 서지정보의 표기를 그대로 붙여 넣으세요. 그 책을 적은 모든 학생 기록에 '등재 표기와 다름'이 나오고, <b>적용</b>을 누르면 등재 표기대로 바뀝니다.</li>
   </ol>
   <p class="note">복사되는 것은 책명뿐이고, 점검기는 어떤 사이트로도 자동으로 보내지 않습니다. 오래된 책은 ISBN 서지정보에 없을 수 있으니 목록의 <b>소장자료 검색</b>으로 한 번 더 확인하세요.</p></div>
   <p class="st" id="isbnInfo"></p>
@@ -420,11 +460,23 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
 <dialog class="help wide" id="simDlg" aria-labelledby="simDlgT">
  <div class="hd"><h2 id="simDlgT">비슷한 문장 만들기</h2><button id="simClose">닫기</button></div>
  <div class="bd">
-  <p class="note">여러 학생에게 똑같이 들어간 문장을 붙여 넣으면, 뜻은 같고 표현이 다른 문장을 만들어 줍니다. <b>이 컴퓨터 안의 규칙으로만 바꾸며, 붙여 넣은 문장은 어디로도 보내지 않습니다.</b></p>
+  <p class="note">여러 학생에게 똑같이 들어간 문장을 붙여 넣으면, 뜻은 같고 표현이 다른 문장을 만들어 줍니다. <b>'만들기'는 이 컴퓨터 안의 규칙으로만 바꾸며, 붙여 넣은 문장을 어디로도 보내지 않습니다.</b> 아래 'AI로 만들기'는 확인을 거쳐야만 보냅니다.</p>
   <textarea id="simIn" placeholder="예) 보건교육 시간에 건강의 의미를 신체적, 정신적, 사회적 측면에서 이해함."></textarea>
   <div class="acts"><button class="pri" id="simGo">만들기</button></div>
   <div id="simOut"></div>
   <p class="note"><b>낱말만 바꾼 문장은 '학생 간 같은 문장'(기재요령 p.121~122) 문제를 완전히 풀지 못합니다.</b> 만든 문장 뒤에 이 학생에게서 실제로 관찰한 행동이나 결과를 한 문장 덧붙이세요.</p>
+  <div class="simai">
+   <h3>AI로 자연스럽게 만들기</h3>
+   <p class="note">규칙으로 만든 문장이 어색하면 AI에게 맡길 수 있습니다. 누르면 먼저 보낼 내용을 보여 드리고, 확인해야 보냅니다. 민감한 내용(건강·상담·학교폭력·가정 형편·종교 등)이 있는 문장은 보내지 않습니다.</p>
+   <button id="simAi">AI로 만들기 (보낼 내용 먼저 확인)</button>
+   <div id="simAiBox" hidden>
+    <p class="note">아래 문장이 학생 번호·이름 없이 Claude 운영사(Anthropic) 서버로 전송됩니다. 'ㅇㅇ1'과 '[날짜1]'은 가린 부분입니다. 가려지지 않은 개인정보가 보이면 보내지 마세요.</p>
+    <ol class="aiprev" id="simAiPrev"></ol>
+    <label class="chk"><input type="checkbox" id="simAiAgree">위 문장이 외부로 전송된다는 것을 확인했습니다.</label>
+    <div class="acts"><button id="simAiCancel">보내지 않기</button><button class="pri" id="simAiSend" disabled>보내기</button></div>
+   </div>
+   <div id="simAiOut"></div>
+  </div>
  </div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -619,9 +671,21 @@ const contOf=(L,no,name,subj)=>L&&(no||name)&&L.no===no&&L.name===name&&(!subj||
 const PRIV_H=/성별|생년|주민|개인번호|고유번호|주소|거주|전화|연락|휴대|보호자|가족|이메일|메일|사진|^부$|^모$|성명|이름/;
 const TITLE=/^(학교생활기록부.*|행동특성및종합의견|세부능력및특기사항(\(.*\))?|교과학습발달상황|창의적체험활동상황|자유학기활동상황|봉사활동실적|봉사활동상황|독서활동상황|수상경력|출결상황|학적사항|인적사항|인적[·ㆍ･]?학적사항|학년반이력|학교폭력조치상황(관리)?)$/;
 const isTitle=x=>{if(!x||x.length>60)return false;const z=x.replace(/\s/g,'');return TITLE.test(z)||/^[가-힣](\s+[가-힣]){2,}$/.test(x.trim())};
+/* 엑셀에서 복사해 붙여 넣은 표(칸이 탭으로 나뉨): 머리글(번호·성명)이 중간 쪽에만 있으면 맨 위로 올리고, 독서활동은 머리글이 없어도 칸 모양으로 읽음 */
+function pasteRows(t,ar){const lines=t.replace(/\r/g,'').split('\n');if(lines.filter(l=>(l.match(/\t/g)||[]).length>=3).length<2)return null;
+  let rows=lines.map(l=>l.split('\t').map(x=>x.trim()));const nz=x=>x.replace(/\s/g,'');
+  const isH=r=>r.some(x=>/^성명$/.test(nz(x)))&&r.some(x=>/^(번호|반\/번호)$/.test(nz(x)));
+  const isD=r=>/^\d{1,3}$/.test(r[0]||'')&&/^[가-힣]{2,5}$/.test(r[1]||'');
+  let h=rows.findIndex(isH);
+  if(h>0&&rows.slice(0,h).some(isD))rows=[rows[h],...rows];
+  else if(h<0&&ar==='read'){const d=rows.find(r=>isD(r)&&r.some((x,k)=>k>=2&&/\([^()]+\)/.test(x)));if(!d)return null;
+    const hd=d.map(()=>'');hd[0]='번호';hd[1]='성명';const bk=d.findIndex((x,k)=>k>=2&&/\([^()]+\)/.test(x));hd[bk]='독서활동상황';
+    const sj=d.findIndex((x,k)=>k>=2&&k<bk&&/[가-힣]/.test(x));if(sj>=0)hd[sj]='과목또는영역';const sm=d.findIndex((x,k)=>k>=2&&k<bk&&/^[12]$/.test(x));if(sm>=0)hd[sm]='학기';rows=[hd,...rows]}
+  else if(h<0)return null;
+  const en=entriesFromRows(rows,false,ar);return en.length?en:null}
 function entriesFromRows(rows,chang,ar){
   /* len: 서술형이 아닌 영역(출결·인적·학적·수상·봉사 등)은 짧은 기록도 모두 읽음. rowRec: 봉사·수상은 한 줄이 실적 하나 */
-  const len=!!ar&&!(AREAS[ar]||AREAS.etc).narr,rowRec=ar==='vol'||ar==='award';
+  const len=!!ar&&!(AREAS[ar]||AREAS.etc).narr,rowRec=ar==='vol'||ar==='award'||ar==='read';
   const out=[];let g='',c='',cur=null,curArea=null,cont=false,cols=null,lastSubj='';
   for(const r of rows){
     const U=r.map(x=>String(x??''));let li0=0;U.forEach((x,k)=>{if(x.trim().length>U[li0].trim().length)li0=k});const sSp=/^\s/.test(U[li0]),eSp=/\s$/.test(U[li0]);
@@ -631,7 +695,7 @@ function entriesFromRows(rows,chang,ar){
     raw.forEach((x,k)=>{if(x&&isTplCell(x))raw[k]=''});
     if(raw.some(Boolean)&&raw.filter(Boolean).every(x=>META_CELL.test(x)))continue;
     const cells=raw.filter(Boolean);if(!cells.length)continue;
-    {const nr=raw.map(x=>x.replace(/\s/g,''));const iNo=(i=>i>=0?i:nr.findIndex(x=>/^반\/번호$/.test(x)))(nr.indexOf('번호')),iNm=nr.findIndex(x=>x==='성명'||x==='이름'||x==='학생명');if(iNo>=0&&iNm>=0&&cells.every(x=>x.length<20||isTitle(x))){cols={no:iNo,name:iNm,g:nr.indexOf('학년'),c:nr.indexOf('반'),text:(i=>i>=0?i:nr.findIndex(x=>len&&/^((봉사)?활동내용|수상명|조치사항)$/.test(x)))(nr.findIndex(x=>/특기사항|세부능력|^내용$/.test(x))),area:nr.findIndex(x=>/^영역(구분)?$/.test(x)),subj:nr.findIndex(x=>/^과목(명)?$/.test(x)),pid:nr.findIndex(x=>/개인번호|주민|고유번호/.test(x)),addr:nr.findIndex(x=>/주소|거주지/.test(x)),org:nr.findIndex(x=>/^수여기관/.test(x)),date:nr.findIndex(x=>/^(시작일|일자|일자또는기간|봉사일자|활동일자)$/.test(x)),end:nr.findIndex(x=>/^종료일$/.test(x)),hdr:nr};continue}}
+    {const nr=raw.map(x=>x.replace(/\s/g,''));const iNo=(i=>i>=0?i:nr.findIndex(x=>/^반\/번호$/.test(x)))(nr.indexOf('번호')),iNm=nr.findIndex(x=>x==='성명'||x==='이름'||x==='학생명');if(iNo>=0&&iNm>=0&&cells.every(x=>x.length<20||isTitle(x))){cols={no:iNo,name:iNm,g:nr.indexOf('학년'),c:nr.indexOf('반'),text:(i=>i>=0?i:nr.findIndex(x=>len&&/^((봉사)?활동내용|수상명|조치사항)$/.test(x)))(nr.findIndex(x=>/특기사항|세부능력|^내용$|^독서활동(상황)?$/.test(x))),area:nr.findIndex(x=>/^영역(구분)?$/.test(x)),subj:nr.findIndex(x=>/^과목(명|또는영역)?$/.test(x)),sem:nr.findIndex(x=>/^학기$/.test(x)),pid:nr.findIndex(x=>/개인번호|주민|고유번호/.test(x)),addr:nr.findIndex(x=>/주소|거주지/.test(x)),org:nr.findIndex(x=>/^수여기관/.test(x)),date:nr.findIndex(x=>/^(시작일|일자|일자또는기간|봉사일자|활동일자)$/.test(x)),end:nr.findIndex(x=>/^종료일$/.test(x)),hdr:nr};continue}}
     if(cols&&cols.addr>=0&&raw[cols.addr]){(S.addrs||(S.addrs=new Set())).add(raw[cols.addr]);raw[cols.addr]='';cells.splice(0,cells.length,...raw.filter(Boolean));if(!cells.length)continue}
     if(cols&&cols.pid>=0&&raw[cols.pid]){(S.pids||(S.pids=new Set())).add(raw[cols.pid]);raw[cols.pid]='';cells.splice(0,cells.length,...raw.filter(Boolean));if(!cells.length)continue}
     /* 출력물의 제목·영역 이름 칸(예: '행 동 특 성  및  종 합 의 견')은 학생 기록이 아니므로 뺌 */
@@ -674,6 +738,8 @@ function entriesFromRows(rows,chang,ar){
       if(ar==='award'&&content&&cols.org>=0&&raw[cols.org])content+=' · 수여기관 '+raw[cols.org].trim();if(id.g)g=id.g;if(id.c)c=id.c;
       let subj=cols.subj>=0?(raw[cols.subj]||''):(cols.area>=0?(raw[cols.area]||''):'');
       /* 봉사활동 실적: 실적마다 날짜(기간)를 함께 보여 줌 */
+      /* 독서활동: 과목 옆에 학기를 붙여 줄마다 구분(예: 국어 1학기) */
+      if(ar==='read'&&subj&&cols.sem>=0&&/^[12]$/.test((raw[cols.sem]||'').trim()))subj+=' '+raw[cols.sem].trim()+'학기';
       if(ar==='vol'&&cols.date>=0&&raw[cols.date]){const d0=raw[cols.date],d1=cols.end>=0?raw[cols.end]:'';subj=d0+(d1&&d1!==d0?' ~ '+d1:'')}
       if(no||name){if(subj)lastSubj=subj;else subj=lastSubj}
       /* 출결·인적·학적 등(서술형이 아닌 영역): 특기사항이 비어 있어도 학생을 목록에 올림(표의 다른 칸만 보여 주고 문장 점검은 하지 않음) */
@@ -834,6 +900,27 @@ const ISB_KEY='sgb-isbn-v1';
 const ISB=(()=>{try{return new Map(Object.entries(JSON.parse(localStorage.getItem(ISB_KEY)||'{}')))}catch(e){return new Map()}})();
 function saveIsb(){try{localStorage.setItem(ISB_KEY,JSON.stringify(Object.fromEntries(ISB)))}catch(e){}}
 function parseBook(b){const m=b.match(/^([^(].*?)\s*\(([^()]+)\)$/);return m&&m[1].trim()?{t:m[1].trim(),a:m[2].trim()}:null}
+/* 독서활동: 저자명 점검. 외래어 인명 표기(캐빈→케빈 등)와 외국인 이름 붙여쓰기. 출판사 표기가 다를 수 있어 '확인' */
+const NAME_FIX=[['캐빈','케빈'],['죤','존'],['챨스','찰스'],['찰즈','찰스'],['리챠드','리처드'],['제임즈','제임스'],['죠지','조지'],['죠셉','조셉'],['쥴리아','줄리아'],['쟈크','자크'],['엘리자베쓰','엘리자베스'],['데이비트','데이비드']];
+const GIVEN2=/^(마이클|케빈|제임스|데이비드|로버트|윌리엄|리처드|조지|토머스|찰스|크리스토퍼|대니얼|피터|스티븐|스티브|케네스|앤드루|에릭|게리|키스|메리|엘리자베스|제인|세라|사라|에린|앨런|헨리|프랭크|조지프|에드워드|브라이언|스콧|매슈|매튜|조너선|올리버|해리|빅터|알렉스|알렉산더|레베카|캐서린|에밀리|줄리아|로라|린다|수전|낸시|캐럴|샬럿|루시|그레이스|클레어|로이스|마크|유발|아이작|앤디|제프|데이브|루이스|아서|케이트|엠마|레이|맥스)([가-힣]{2,})$/;
+const GIVEN1=/^(존|폴|빌|톰|잭|닉|칼|짐|벤|샘|켄)([가-힣]{3,})$/;
+const AU_GROUP=/(연구실|연구소|연구회|위원회|편집부|편집팀|협회|학회|재단|센터|멘토|출판|모임|클럽|스튜디오|기획|교사회|교사모임)$/;
+function authorIssues(a,add){for(const raw of String(a||'').split(/\s*[,，]\s*/)){const p=raw.replace(/\s*외$/,'').trim();if(!p)continue;
+  for(const [w,r] of NAME_FIX)if(new RegExp('^'+w+'(?=\\s|[가-힣]{2,}$)').test(p)){add('sp','w',p,null,`저자 이름 '${w}'${jong(w.slice(-1))?'이':'가'} 흔히 쓰는 표기('${r}')와 다릅니다. 오타일 수 있으니 ISBN에 등재된 저자명과 같은지 확인하세요. 등재 표기와 같으면 그대로 두세요.`,'ISBN 서지정보','저자명');break}
+  if(/^[가-힣]{4,}$/.test(p)&&!AU_GROUP.test(p)){const m=p.match(GIVEN2)||p.match(GIVEN1);if(m)add('ws','w',p,null,`외국인 저자 이름이 붙어 있습니다('${m[1]} ${m[2]}'처럼 띄어 쓰는 경우가 많음). ISBN에 등재된 저자명과 같은지 확인하세요. 등재 표기와 같으면 그대로 두세요.`,'ISBN 서지정보','저자명')}}}
+/* 독서활동: 학생 간·과목 간 비교(같은 책의 저자·제목 표기가 다르면 확인, 같은 학생의 여러 과목에 같은 책이면 증빙 확인) */
+function crossBooks(list){const rd=list.filter(e=>e.area==='read');if(!rd.length)return;
+  const nt=x=>x.replace(/[\s:：·ㆍ\-–—,.!?'"‘’“”]/g,''),push=(e,o)=>{const L=S.loc.get(e.id);if(L&&!L.some(q=>q.k===o.k&&q.quote===o.quote&&q.why===o.why))L.push(o)};
+  const byT=new Map();for(const e of rd)for(const b of splitBooks(e.text||'')){const p=parseBook(b);if(!p)continue;const k=nt(p.t);if(!k)continue;if(!byT.has(k))byT.set(k,[]);byT.get(k).push({e,b,p})}
+  for(const arr of byT.values()){if(arr.length<2||arr.some(x=>{const r=ISB.get(bookKey(x.p.t,x.p.a));return r&&(r.rt||r.ra)}))continue;
+    const au=[...new Set(arr.map(x=>x.p.a))],auN=new Set(au.map(x=>x.replace(/\s/g,'')));
+    if(auN.size>1&&S.cats.has('rule'))for(const x of arr)push(x.e,{k:'rule',sev:'w',quote:x.b.slice(0,60),fix:null,why:`같은 책 '${x.p.t}'의 저자가 기록마다 다르게 적혀 있습니다(${au.join(' / ')}). 책 표지·서지정보(ISBN 검색)로 확인해 하나로 맞추세요.`,ref:'기재요령 p.113~114',kw:'저자명',src:'기본'});
+    else if(au.length>1&&S.cats.has('ws'))for(const x of arr)push(x.e,{k:'ws',sev:'w',quote:x.p.a,fix:null,why:`같은 책 '${x.p.t}'의 저자 이름 띄어쓰기가 기록마다 다릅니다(${au.join(' / ')}). 책 표지·서지정보의 표기로 맞추세요.`,ref:'외래어 표기법',kw:'저자명',src:'기본'});
+    const ts=[...new Set(arr.map(x=>x.p.t))];
+    if(ts.length>1&&S.cats.has('ws'))for(const x of arr)push(x.e,{k:'ws',sev:'w',quote:x.p.t,fix:null,why:`같은 책 제목이 기록마다 다르게 적혀 있습니다(${ts.join(' / ')}). 책 표지·서지정보와 같은 표기로 맞추세요.`,ref:'기재요령 p.113~114',kw:'도서명',src:'기본'})}
+  if(S.cats.has('dup')){const byS=new Map();for(const e of rd){const sk=[e.grade,e.cls,e.no,e.name].join('|');for(const b of splitBooks(e.text||'')){const p=parseBook(b);if(!p)continue;const k=sk+'|'+nt(p.t)+'|'+p.a.replace(/\s/g,'');if(!byS.has(k))byS.set(k,[]);byS.get(k).push({e,b})}}
+    for(const arr of byS.values()){if(new Set(arr.map(x=>x.e.id)).size<2)continue;const subs=[...new Set(arr.map(x=>x.e.subject||''))].filter(Boolean);
+      for(const x of arr)push(x.e,{k:'dup',sev:'w',quote:x.b.slice(0,60),fix:null,why:`같은 책이 이 학생의 다른 기록${subs.length?`(${subs.join(', ')})`:''}에도 있습니다. 서로 다른 독서 증빙자료를 낸 경우에만 중복 입력할 수 있으니 증빙자료를 확인하세요.`,ref:'2026 기재요령 p.114',kw:'',src:'기본'})}}}
 const bookKey=(t,a)=>norm(t)+'|'+norm(a||'');
 const nlUrl=q=>'https://www.nl.go.kr/NL/contents/search.do?srchTarget=total&lnbCategory='+encodeURIComponent('도서')+'&pageNum=1&pageSize=10&kwd='+encodeURIComponent(q);
 /* 국립중앙도서관 확인은 선생님이 옆에 띄워 둔 창에서: 도서명을 누르면 책명만 복사 (자동 전송 없음) */
@@ -871,6 +958,16 @@ function localCheck(e){
       const pb=parseBook(b);if(pb&&ISB.get(bookKey(pb.t,pb.a))?.s==='no')add('rule','e',b.slice(0,60),null,'ISBN 등재 도서로 확인되지 않았습니다(ISBN 검색 창에서 미등재로 표시). 독서활동상황에는 ISBN이 있는 도서만 도서명(저자)으로 입력합니다. 도서명·저자를 바로잡거나 삭제하세요.','기재요령 p.113~114','ISBN');
       const k=b.replace(/\s/g,'');if(seenB.has(k))add('dup','w',b.slice(0,40),null,'같은 책이 이 학생 기록에 두 번 들어 있습니다. 2026학년도부터는 서로 다른 독서 증빙자료를 낸 경우 중복 입력할 수 있으니 증빙자료를 확인하세요.','2026 기재요령 p.114','');seenB.add(k);
     }
+    /* 책과 책 사이 쉼표 띄어쓰기, '도서명 (저자)'처럼 괄호 앞 빈칸 */
+    {let z;const R1=/(\S{0,4}\)),(?=\S)(\S{0,3})/g;while((z=R1.exec(t)))add('ws','e',z[0],z[1]+', '+z[2],"책과 책 사이는 쉼표 뒤를 한 칸 띄어 씁니다. 예: 도서명(저자), 도서명(저자)",'기재요령 p.113~114');
+     const R2=/(\S{0,4}\))\s+,\s*(\S{0,3})/g;while((z=R2.exec(t)))add('ws','e',z[0],z[1]+', '+z[2],"쉼표는 앞말에 붙여 씁니다. 예: 도서명(저자), 도서명(저자)",'기재요령 p.113~114')}
+    for(const b of books){const pb=parseBook(b);if(!pb)continue;
+      {const m=b.match(/(\S{1,6})\s+(\([^()]+\))$/);if(m)add('ws','w',m[0],m[1]+m[2],"'도서명(저자)' 형식이라 괄호 앞을 띄우지 않습니다.",'기재요령 p.113~114')}
+      const rg=ISB.get(bookKey(pb.t,pb.a));
+      /* ISBN 등재 표기(선생님이 ISBN 검색 창에 붙여 넣은 그대로)와 띄어쓰기·기호·부호까지 같아야 함 */
+      if(rg&&rg.rt&&pb.t!==rg.rt)add('rule','e',pb.t,rg.rt,`ISBN에 등재된 도서명과 다릅니다. 등재 표기: '${rg.rt}'. 띄어쓰기·기호·부호까지 등재된 그대로 씁니다.`,'ISBN 서지정보','ISBN 표기');
+      if(rg&&rg.ra&&pb.a!==rg.ra)add('rule','e','('+pb.a+')','('+rg.ra+')',`ISBN에 등재된 저자명과 다릅니다. 등재 표기: '${rg.ra}'. 띄어쓰기·기호·부호까지 등재된 그대로 씁니다.`,'ISBN 서지정보','ISBN 표기');
+      if(!(rg&&rg.s==='ok'))authorIssues(pb.a,add);}
     const RP=/과학동아|수학동아|어린이동아|어린이과학동아|내셔널\s?지오그래픽|(월간|주간|계간)\s?[가-힣A-Za-z]{2,}|매거진|[가-힣]{2,}신문/g;let v;
     while((v=RP.exec(t)))add('rule','w',v[0],null,'정기간행물(ISSN 등재)은 기재할 수 없습니다. ISBN에 등재된 도서인지 확인하세요.','기재요령 p.114','정기간행물');
     return out.filter(x=>S.cats.has(x.k));
@@ -931,6 +1028,7 @@ function localCheck(e){
   {const RM=/[가-힣A-Za-z0-9]*[·ㆍ･‧∙・][가-힣A-Za-z0-9]*/g;let d;while((d=RM.exec(t))){if(/^(자율[·ㆍ･‧∙・]자치(활동)?|기술[·ㆍ･‧∙・]가정(과)?)$/.test(d[0]))continue;add('rule','e',d[0],d[0].replace(/[·ㆍ･‧∙・]/g,', '),'가운데점(·)은 특수문자이므로 서술형 항목에 쓰지 않습니다. 쉼표(,)나 \'및\'으로 바꾸세요.','기재요령 p.28','특수문자')}}
   if(A.narr){const RE10=/(^|[.]\s)(\d{1,2}[.)]|[가-하][.)]|[(]\d[)])\s/g;while((m=RE10.exec(t)))add('rule','w',m[2],null,'서술형 항목에는 번호 등 문단 구분 기호를 넣지 않습니다.','기재요령 p.28','특수문자');}
   const RE11=/[A-Za-z][A-Za-z\-]*/g;while((m=RE11.exec(t))){if(EN_OK.test(m[0])||m[0].length<2)continue;if(RULES[0].re.test(m[0])){RULES[0].re.lastIndex=0;continue}RULES[0].re.lastIndex=0;add('ex','w',m[0],null,'한글로 입력하는 것이 원칙입니다. 부득이한 영문(일반화된 명사·도서명·단위 등)인지 확인하세요.','기재요령 p.28','영문')}
+  {const RB=/[‘'『「《]([^’'』」》\n]{1,60})\(([^()\n]{2,60})\)[’'』」》]/g;let z;while((z=RB.exec(t)))authorIssues(z[2],add)}
   const ss=sentences(t).map(x=>x.replace(/^(?:\((?:[^()\n]|\([^()\n]*\)){1,60}\)\s*)+/,'')).filter(Boolean);
   if(A.narr)for(const s of ss){const mm=s.match(/([가-힣]{1,3})다[.]?$/);if(mm&&!/(함|임|음)$/.test(s)){const end=s.slice(-Math.min(s.length,8));const fx=end.replace(/하였다\.?$/,'하였음.').replace(/했다\.?$/,'했음.').replace(/한다\.?$/,'함.').replace(/이다\.?$/,'임.').replace(/있다\.?$/,'있음.').replace(/없다\.?$/,'없음.').replace(/보였다\.?$/,'보임.').replace(/였다\.?$/,'였음.');add('ex','w',end,fx!==end?fx:null,'서술형 문장은 명사형 어미(~함, ~임 등)로 끝맺습니다.','기재요령 p.30','명사형')}}
   if(A.narr&&t.length&&!/[.)]$/.test(t.trim())){const tt=t.trim(),W=tt.split(/\s+/).length;let q=tt;for(let k=1;k<=W;k++){const mm=tt.match(new RegExp('(?:\\S+\\s+){'+(k-1)+'}\\S+$'));if(mm&&mm[0].length>=3&&t.indexOf(mm[0])===t.lastIndexOf(mm[0])){q=mm[0];break}}add('ex','w',q,q+'.','마지막 문장에 마침표가 없습니다.','')}
@@ -1044,7 +1142,7 @@ function gradeCheck(){
       if(e.name&&e._g){const k=e.name+'|'+e._g,o=stu.get(k);if(o&&o._c&&e._c&&o._c!==e._c)push(e,`같은 ${e._g}학년의 반이 ${o._c}반과 ${e._c}반으로 다르게 적혀 있습니다.`);else if(!o)stu.set(k,e)}
     }}
 }
-function runLocal(){S.loc.clear();const L=allEntries();L.forEach(e=>S.loc.set(e.id,localCheck(e)));if(S.cats.has('dup'))crossDup(L);missingAreas();missingSubjects();gradeCheck();
+function runLocal(){S.loc.clear();const L=allEntries();L.forEach(e=>S.loc.set(e.id,localCheck(e)));if(S.cats.has('dup'))crossDup(L);crossBooks(L);missingAreas();missingSubjects();gradeCheck();
   for(const e of L)for(const x of S.loc.get(e.id)){if(x.alt)continue;try{const a=altFor(x,e.text,e);if(a.length)x.alt=a}catch(_){}}
   for(const e of L)for(const x of S.loc.get(e.id))if(x.kw&&!x.bp){const r=bookRef(x.kw);if(r)x.bp=r}
   for(const [id,t] of S.rev)for(const x of S.loc.get(id)||[])if(x.quote&&x.fix!=null&&(!t.includes(x.quote)||(x.fix&&x.fix.includes(x.quote)&&t.includes(x.fix))))x.done=true;
@@ -1302,6 +1400,21 @@ const simIss2=(t,e)=>{try{return localCheck({id:'rv',text:t,area:(e&&e.area)||'j
 function altFor(x,t,e){
   const A=[],w=x.why||'',q=x.quote||'';
   if(x.src&&x.src!=='기본')return A;
+  /* 독서활동상황: 문장이 아니라 '도서명(저자)' 목록이므로 지적마다 맞는 안내만 보여 줌 */
+  if(e&&e.area==='read'){const g=v=>A.push({t:v,g:1}),kw=x.kw||'';
+    if(x.fix!=null&&x.fix!=='')A.push({t:`'${q}' → '${x.fix}'`,g:0});
+    if(kw==='ISBN 표기')g('[적용]을 누르면 ISBN에 등재된 표기(띄어쓰기·기호·부호 포함)대로 바뀝니다. 같은 책을 적은 다른 학생 기록도 함께 고치세요.');
+    else if(kw==='저자명'&&x.k==='rule'){g('ISBN 검색 창에서 이 책을 찾아 등재된 저자명을 확인하기');g("ISBN 검색 창의 '등재 저자' 칸에 등재 표기를 붙여 넣으면, 다르게 적은 기록마다 [적용]으로 바로 고칠 수 있음")}
+    else if(kw==='저자명'){g('ISBN 서지정보에서 저자명을 확인해, 등재 표기와 같으면 그대로 두기');g("다르면 ISBN 검색 창의 '등재 저자' 칸에 등재 표기를 붙여 넣고 [적용]으로 고치기")}
+    else if(kw==='도서명'){g('ISBN 서지정보에서 도서명을 확인해 등재 표기(띄어쓰기·기호·부호 포함)와 같게 맞추기');g("ISBN 검색 창의 '등재 도서명' 칸에 붙여 넣으면 [적용]으로 바로 고칠 수 있음")}
+    else if(kw==='도서명(저자)'){g("'도서명(저자)' 형식으로만 쓰기. 예: 아몬드(손원평), 홍길동전(허균)");g('독서 소감이나 독서 성향을 적은 문장은 빼기')}
+    else if(kw==='ISBN'){g('ISBN에 등재된 같은 책(다른 출판사·개정판 포함)이 있는지 다시 찾아보기');g('ISBN에 없는 책이면 독서활동상황에서 빼기')}
+    else if(kw==='정기간행물'){g('잡지·신문 같은 정기간행물은 빼기');g('ISBN이 있는 단행본이면 그 책의 도서명(저자)으로 바꾸기')}
+    else if(x.k==='dup'){g('과목마다 서로 다른 독서 증빙자료(독서기록장·독서 포트폴리오·독서로)가 있는지 확인하기');g('증빙자료가 하나뿐이면 한 과목에만 남기기')}
+    else if(x.k==='ws'&&/쉼표/.test(w))g('책과 책 사이는 쉼표 뒤를 한 칸 띄우기. 예: 아몬드(손원평), 홍길동전(허균)');
+    else if(x.k==='ws'&&/괄호/.test(w))g('도서명과 괄호를 붙여 쓰기. 예: 아몬드(손원평)');
+    else g('ISBN 서지정보에 등재된 도서명(저자)과 같게 맞추기');
+    return A}
   /* 1순위: 원래 문장을 지침에 맞게 고친 문장(뜻은 그대로) */
   const RV=reviseCard(x,t,e);if(RV)A.push(RV);
   const gen=s=>A.push({t:s,g:1}),spec=(a,b)=>{if(!RV)A.push({t:`'${a}' → '${b}'`,g:0})};
@@ -1436,7 +1549,7 @@ $('#recFile').addEventListener('change',async ev=>{
   if(old)setTimeout(()=>toast(`${ok.length===1?ok[0][0]:ok.length+'개 파일'}을(를) 올렸습니다. 이전에 올린 파일 ${old}개는 자동으로 지웠습니다.`),50);
   if(sw.length)setTimeout(()=>toast(`출력물 제목에 맞춰 영역을 바꿔 읽었습니다: ${sw.join(', ')}`),old?2600:2400);
 });
-$('#pasteAdd').addEventListener('click',()=>{const t=$('#paste').value;const ch=$('#area').value==='chang';let en=entriesFromText(t,ch,2);if(ch)en=splitEntries(en);if(!en.length){toast('기록을 찾지 못했습니다. 학생마다 빈 줄로 나눠 주세요.');return}addBatch('붙여넣기',en);$('#paste').value=''});
+$('#pasteAdd').addEventListener('click',()=>{const t=$('#paste').value;const ch=$('#area').value==='chang';let en=(!ch&&pasteRows(t,$('#area').value))||entriesFromText(t,ch,2);if(ch)en=splitEntries(en);if(!en.length){toast('기록을 찾지 못했습니다. 학생마다 빈 줄로 나눠 주세요.');return}addBatch('붙여넣기',en);$('#paste').value=''});
 $('#clearAll').addEventListener('click',()=>{S.batches=[];S.rev.clear();S.ai.clear();S.loc.clear();renderBatches();runLocal();idbDel('work');toast('올린 파일을 이 브라우저에서 모두 지웠습니다.')});
 $('#batches').addEventListener('click',ev=>{const id=ev.target.dataset.rm;if(!id)return;S.batches=S.batches.filter(b=>b.id!==id);renderBatches();runLocal()});
 $('#run').addEventListener('click',()=>{runLocal();const n=allEntries().reduce((s,e)=>s+issuesOf(e).length,0);$('#runStatus').textContent=`점검을 마쳤습니다. ${n}건을 찾았습니다.`});
@@ -1566,6 +1679,177 @@ async function copySel(){const rows=selRows();if(!rows)return false;const {text,
 document.addEventListener('keydown',ev=>{if($('#sheetPanel').hidden||!SEL.a)return;const t=ev.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
   if(ev.key==='Escape'){SEL.a=SEL.b=null;paintSel();return}
   if((ev.ctrlKey||ev.metaKey)&&(ev.key==='c'||ev.key==='C')){const s=getSelection();if(s&&String(s).trim())return;ev.preventDefault();const rows=selRows();copySel().then(ok=>toast(ok?`고른 ${rows.length}줄을 표로 복사했습니다.`:'복사하지 못했습니다.'))}});
+/* ======================= AI 정밀 점검 (이 판에만 있음) =======================
+   보내는 것: 서술형 특기사항 문장만. 이름·학교명·날짜·주소·번호·동아리명·희망 직업·지명·사람 이름을 가린 뒤,
+   여러 학생 문장을 섞어 번호 없이 보냄. 미리 보기 → 확인란 → '보내기'를 눌러야만 보냄. 민감한 문장은 보내지 않음. */
+const SENS=new RegExp(['질병(?!\\s?예방)','질환(?!\\s?예방)','병명','입원','퇴원','수술','투병','투약','복용','우울(증|감)','불안\\s?장애','공황','ADHD','주의력\\s?결핍','과잉\\s?행동','자폐','틱\\s?장애','발달\\s?장애','지적\\s?장애','장애\\s?(학생|등급|판정|진단)','특수\\s?교육\\s?대상','특수\\s?학급','정신과','진료','심리\\s?치료','상담\\s?치료','약을\\s?먹','자해(?!\\s?예방)','자살(?!\\s?예방)','극단적\\s?선택','섭식\\s?장애','거식','폭식','임신','출산','백혈병','뇌전증','간질','당뇨',
+ 'Wee\\s?(클래스|센터)','위\\s?(클래스|센터)','심리\\s?상담','정서\\s?[·ㆍ]?\\s?행동','관심군','위기\\s?학생','상담을\\s?받','상담\\s?받',
+ '학교\\s?폭력(?!\\s?(예방|교육|근절|추방))','학폭','가해\\s?(학생|사실|행위)','피해\\s?학생','따돌림(?!\\s?(예방|근절))','괴롭힘(?!\\s?(예방|근절))','폭행','징계','선도\\s?위원회','교권\\s?침해','출석\\s?정지','퇴학','전학\\s?조치','특별\\s?교육\\s?이수',
+ '이혼','별거','한부모','조손','기초\\s?생활','수급자','차상위','저소득','다문화\\s?가정','탈북','북한\\s?이탈','새터민','보육원','위탁\\s?가정','그룹홈','가정\\s?폭력','학대','방임','돌아가','사망','장례','가정\\s?형편','형편이\\s?어려',
+ '교회','성당','사찰','기독교','불교','천주교','이슬람','종교',
+ '소년원','보호\\s?관찰','범죄','절도','경찰\\s?조사','흡연(?!\\s?(예방|교육))','음주(?!\\s?(예방|교육))'].join('|'));
+const sensOf=s=>{const m=s.match(SENS);return m?m[0]:''};
+const esc2=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const PLACE_EX=/(연구|탐구|도구|친구|요구|입구|출구|가구|기구|장군|국군|아군|표시|제시|동시|당시|수시|감시|무시|지시|전시|개시|고시|게시|착시|역시|혹시|일시|잠시|항시|즉시|임시|직시|중시|경시|암시|명시|교시|강구|추구|창구|전구|문구|운구|시시|모시|여시|감수|교구|소구|용구|완구|광구|매시|정시|평시|상시)$/;
+const ADDR_MASK=[/[가-힣0-9]{1,12}(?:대로|로|길)\s?\d{1,4}(?:-\d{1,4})?(?:번길\s?\d{1,4})?(?=\s|,|\.|$|번|에|의|\))/g,/[가-힣]{1,8}(?:동|읍|면|리)\s?\d{1,5}(?:-\d{1,5})?(?:번지)?(?=\s|,|\.|$|에|의|\))/g,/[가-힣A-Za-z0-9]{1,15}(?:아파트|빌라|맨션|오피스텔|빌리지)/g,/\d{1,4}\s?동\s?\d{1,4}\s?호/g,/(?<!\d)\d{1,4}동(?=\s)/g,/(?<!\d)\d{2,4}호(?![가-힣])/g];
+/* 한 문장 가리기 → {masked, map}. map: 'ㅇㅇ1'·'[날짜1]' → 원래 말 */
+function maskSentence(s,e,names){
+  const map={};let n=0,dn=0;
+  const tok=(x,d)=>{for(const k in map)if(map[k]===x)return k;const k=d?`[날짜${++dn}]`:`ㅇㅇ${++n}`;map[k]=x;return k};
+  let m=s;
+  if(S.addrs)for(const a of S.addrs)if(a&&a.length>=4&&m.includes(a))m=m.split(a).join(tok(a));
+  if(S.pids)for(const p of S.pids)if(p&&m.includes(p))m=m.split(p).join(tok(p));
+  if(S.school&&m.includes(S.school))m=m.split(S.school).join(tok(S.school));
+  const nm=[...names].filter(x=>x&&x.length>=2).sort((a,b)=>b.length-a.length);
+  for(const x of nm)m=m.replace(new RegExp(esc2(x),'g'),y=>tok(y));
+  /* 이름만 부른 경우(예: '하늘이는')도 가림 */
+  for(const x of nm)if(x.length>=3){const g=x.slice(1);if(g.length>=2)m=m.replace(new RegExp('(?<![가-힣])'+esc2(g),'g'),y=>tok(y))}
+  if(e&&e.hope){const h=String(e.hope).trim();if(h.length>=2&&m.includes(h))m=m.split(h).join(tok(h))}
+  m=m.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,x=>tok(x));
+  m=m.replace(/https?:\/\/\S+|www\.\S+/gi,x=>tok(x));
+  m=m.replace(/(?<![가-힣])[가-힣]{2,10}(?:초등|중|고등)학교/g,x=>tok(x));
+  /* 줄여 쓴 학교 이름(예: '○○중 축제', '○○여고 학생')도 가림 */
+  m=m.replace(/(?<![가-힣])([가-힣]{2,6})(여중|여고|중|고|초)(?=\s?(?:축제|체육대회|학생회|운동장|강당|교정|입학|졸업|진학|재학|전학|배정|대표|학생|선생님|교사|친구|동문|합창단|오케스트라|밴드|방송반|교지|교복|급식|도서관|에서|의\s|에\s))/g,(x,a,c)=>SCH_GEN.test(a)||SCH_VN.test(a)||(c==='고'&&/[하되있없었았였했겠르리보주오가서우추기이며고던려]$/.test(a))?x:tok(x));
+  m=m.replace(/(?:19|20)\d{2}\s?\.\s?\d{1,2}\s?\.\s?\d{1,2}\.?|(?:19|20)\d{2}년\s?\d{1,2}월\s?\d{1,2}일|(?<!\d)\d{1,2}월\s?\d{1,2}일/g,x=>tok(x,1));
+  m=m.replace(/\d(?:[\s\-.]?\d){5,}/g,x=>tok(x));
+  m=m.replace(/(?<!\d)\d{5}(?!\d)/g,x=>tok(x));
+  for(const re of ADDR_MASK)m=m.replace(re,x=>tok(x));
+  m=m.replace(/(?:서울|부산|대구|인천|광주|대전|울산|세종|경기도|강원|충청북|충청남|전라북|전라남|경상북|경상남|제주|충북|충남|전북|전남|경북|경남)(?:특별자치시|특별자치도|특별시|광역시|도)?(?=\s|에서|에|의|을|를|로|$)/g,x=>tok(x));
+  m=m.replace(/(?<![가-힣])[가-힣]{2,5}(?:시|군|구)(?=\s|에서|에|의|$)/g,x=>PLACE_EX.test(x)?x:tok(x));
+  m=m.replace(/(?<![가-힣])([가-힣]{2,4})(?=\s?(?:선생님|교사|교수|강사|작가|박사|선생|님|씨))/g,x=>/^(담임|교과|담당|보건|상담|영양|사서|원어민|체육|음악|미술|과학|수학|국어|영어|진로|학생|친구|모두|여러|우리|교장|교감|선생|교수|강사|작가|박사|부모|어머|아버|할머|할아버|형|누나|언니|오빠|동생)$/.test(x)?x:tok(x));
+  m=m.replace(/(?<![가-힣])(아버지|어머니|아빠|엄마|부모님|할머니|할아버지|형|누나|언니|오빠|동생|삼촌|이모|고모)(\s)([가-힣]{2,4})(?=(씨|님|와|과|의|가|이|는|은|을|를|에게|\s|$))/g,(x,a,b,c)=>/^(직장|직업|회사|친구|함께|같이|모두|덕분|영향|권유|도움)/.test(c)?x:a+b+tok(c));
+  m=m.replace(/(?<![가-힣])([가-힣]{2,4})(\s?학생)(?=[은는이가의을를과와도에]|\s)/g,(x,a,b)=>/^(모든|여러|다른|우리|같은|많은|해당|일부|전체|각|반|학급|친구|선배|후배)$/.test(a)?x:tok(a)+b);
+  m=m.replace(/\(([^()]{1,20})\)/g,(x,a)=>/^\s*(ㅇㅇ\d+|\[날짜\d+\])\s*$/.test(a)?x:'('+tok(a)+')');
+  m=m.replace(/(?<![가-힣])([가-힣A-Za-z0-9]{2,12})(\s?동아리)/g,(x,a,b)=>/^(자율|정규|교내|학교|우리|이번|여러|다른|같은|학생)$/.test(a)?x:tok(a)+b);
+  return {masked:m,map};
+}
+const unTok=(t,map)=>String(t).replace(/ㅇㅇ\d+|\[날짜\d+\]/g,k=>map[k]??k);
+/* 마지막 관문: 가리고 난 글에 개인정보·민감한 내용이 남아 있으면 이유를, 없으면 '' */
+function leakCheck(text){
+  const bare=String(text).replace(/ㅇㅇ\d+|\[날짜\d+\]/g,'');
+  if(S.pids)for(const p of S.pids)if(p&&bare.includes(p))return '학생개인번호';
+  if(S.addrs)for(const a of S.addrs)if(a&&a.length>=4&&bare.includes(a))return '주소';
+  if(/\d(?:[\s\-.]?\d){5,}/.test(bare))return '학생개인번호·전화번호';
+  if(/[가-힣0-9]{1,12}(?:대로|로|길)\s?\d{1,4}(?=\s|,|\.|$|번|에|의)|[가-힣]{1,8}(?:동|읍|면|리)\s?\d{1,5}(?:-\d{1,5})?(?:번지)?(?=\s|,|\.|$|에|의)|아파트|\d{1,4}\s?동\s?\d{1,4}\s?호/.test(bare))return '주소';
+  if(SENS.test(bare))return '민감한 내용(건강·상담·학교폭력·가정 형편·종교 등)';
+  if(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(bare))return '이메일';
+  for(const nm of new Set(allEntries().map(e=>e.name).filter(n=>n&&n.length>=2)))if(bare.includes(nm))return '학생 이름';
+  return '';
+}
+/* 보낼 문장 모으기. 서술형 영역만, 표만 있는 기록(_meta) 제외. 같은 문장은 한 번만 보내고 결과는 그 문장이 있는 모든 기록에 붙임 */
+function aiItems(scope){
+  const L=allEntries(),names=[...new Set(L.map(e=>e.name).filter(Boolean))],by=new Map();S.aiExcl=[];
+  for(const e of L){if(!(AREAS[e.area]||AREAS.etc).narr||e.area==='etc'||e._meta)continue;
+    if(scope==='flag'&&!(S.loc.get(e.id)||[]).length)continue;
+    for(const s of e.text.split(/(?<=[^\d\s][.!?])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>=4)){
+      const r=maskSentence(s,e,names);const sv=sensOf(s);if(sv){S.aiExcl.push({w:sv,masked:r.masked});continue}
+      const k=r.masked;if(by.has(k)){const it=by.get(k);if(it.orig===s){it.eids.push(e.id);continue}}
+      by.set(k+(by.has(k)?'\u0000'+e.id:''),{eids:[e.id],orig:s,masked:r.masked,map:r.map})}}
+  const items=[...by.values()];for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+  return items;
+}
+function aiPrompt(batch){
+  const lv=$('#level').value==='고'?'고등학교':'중학교';
+  return `너는 한국 ${lv} 학교생활기록부를 오래 점검해 온 교사다. 아래 문장들은 여러 학생의 기록에서 뽑아 순서를 섞은 것이다. 'ㅇㅇ1', '[날짜1]'처럼 표시된 부분은 개인정보를 가린 것이니 그대로 두고 지적하지 않는다.
+
+각 문장에서 확실한 문제만 찾아라.
+- sp: 맞춤법 오류(오타, 겹말 포함. 예: '다시 재생'→'재생', '가장 최선'→'최선', '길이를 늘려'→'늘여')
+- ws: 띄어쓰기 오류
+- ex: 비문, 주어와 서술어 호응, 어색하거나 뜻이 모호한 표현
+- rule: 학교생활기록부 기재요령 위반(대회·수상, 공인어학시험·점수, 자격증·인증시험, 대학명, 기관명(유네스코·OECD·UN·IMF·통계청 등, 교육부·교육청 같은 교육관련기관은 허용), 상호명(구글·네이버·삼성·카카오·유튜브·오픈AI·마이크로소프트·패들렛 등), 강사명, 부모 직업, 사교육, 방과후학교, MOOC, 소논문, 과장 표현, 학생 글 인용, 영문 외 외국어(한자·일본어 등), '지필평가'(2026부터 '정기시험'), 생성형 AI가 쓴 글을 그대로 옮긴 흔적 등)
+명사형 종결(~함, ~임, ~됨)은 바른 문체이니 지적하지 않는다.${lv==='중학교'?' 중학교는 학교 축제명·학교 별칭을 써도 되므로 지적하지 않는다.':''} 문제가 없는 문장은 결과에 넣지 않는다.
+quote에는 문장에 그대로 있는 가장 짧은 구절을, fix에는 그 구절을 고친 말(빼야 하면 빈 문자열, 정할 수 없으면 null)을, why에는 한 문장 설명을 쓴다.
+
+[문장]
+${batch.map((x,i)=>`${i+1}. ${x.masked}`).join('\n')}
+
+출력은 JSON 하나만: {"results":[{"n":1,"k":"sp","quote":"","fix":"","why":""}]}`;
+}
+const askJSON=(p,signal)=>{if(!S.sample)return Promise.reject({code:'not_granted'});return S.sample.json(p,signal?{signal}:{})};
+const AI_ERR={not_granted:'AI 사용이 허용되지 않았습니다.',sampling_disabled:'이 계정에서는 AI를 쓸 수 없습니다.',rate_limited:'요청이 많습니다. 잠시 뒤 다시 해 주세요.',session_expired:'claude.ai에 다시 로그인해 주세요.',invalid_json:'AI 응답 형식이 맞지 않아 일부 문장을 건너뛰었습니다.',prompt_too_large:'보낼 내용이 너무 깁니다.',refused:'AI가 일부 문장 점검을 하지 않았습니다.',capability_disabled:'이 화면에서는 AI를 쓸 수 없습니다.',not_declared:'이 화면에서는 AI를 쓸 수 없습니다.',capability_removed:'이 화면에서는 AI를 쓸 수 없습니다.'};
+const AI_B=15;
+async function aiRun(items){
+  if(!S.sample){toast('이 화면에서는 AI를 쓸 수 없습니다.');return}
+  const lk=leakCheck(items.map(x=>x.masked).join('\n'));if(lk){toast(`${lk}로 보이는 값이 있어 보내지 않았습니다.`);return}
+  S.aiStop=false;$('#aiStop').hidden=false;$('#aiProg').hidden=false;$('#aiProg i').style.width='0%';$('#aiPrep').disabled=true;
+  let found=0,done=0,err='';
+  for(let i=0;i<items.length;i+=AI_B){if(S.aiStop)break;const b=items.slice(i,i+AI_B);
+    $('#aiStatus').textContent=`AI가 문장을 보는 중입니다… (${done}/${items.length}문장)`;
+    S.aiAbort=new AbortController();let val;
+    try{val=await askJSON(aiPrompt(b),S.aiAbort.signal)}
+    catch(e){const c=e&&e.code;if(c==='cancelled')break;err=AI_ERR[c]||'일시적인 오류로 일부 문장을 건너뛰었습니다.';
+      if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','rate_limited','session_expired'].includes(c))break;done+=b.length;continue}
+    for(const r of (val&&Array.isArray(val.results)?val.results:[])){const it=b[(+r.n||0)-1];if(!it)continue;
+      const q=unTok(String(r.quote||''),it.map).trim();if(!q||!it.orig.includes(q)||/ㅇㅇ\d|\[날짜\d/.test(q))continue;
+      const k=['sp','ws','ex','rule'].includes(r.k)?r.k:'ex';let fix=r.fix==null?null:unTok(String(r.fix),it.map);if(fix!=null&&/ㅇㅇ\d|\[날짜\d/.test(fix))fix=null;if(fix===q)continue;
+      for(const eid of it.eids){if((S.loc.get(eid)||[]).some(x=>x.quote===q))continue;const arr=S.ai.get(eid)||[];if(arr.some(x=>x.quote===q&&x.k===k))continue;
+        arr.push({k,sev:k==='rule'?'e':'w',quote:q,fix,why:String(r.why||'').slice(0,200)||'AI가 찾은 문제입니다.',ref:'AI 점검',src:'AI'});S.ai.set(eid,arr);found++}}
+    done+=b.length;$('#aiProg i').style.width=Math.round(done/items.length*100)+'%';render()}
+  S.aiAbort=null;$('#aiStop').hidden=true;$('#aiProg').hidden=true;$('#aiPrep').disabled=false;
+  const msg=S.aiStop?`중지했습니다. ${done}문장까지 보고 ${found}건을 찾았습니다.`:`AI 정밀 점검을 마쳤습니다. ${done}문장에서 ${found}건을 찾았습니다.`;
+  $('#aiStatus').textContent=msg+(err?' '+err:'');toast(msg);render();saveWork();
+}
+$('#aiPrep').addEventListener('click',()=>{
+  if(!S.sample){toast('이 화면에서는 AI를 쓸 수 없습니다. 기본 점검만 됩니다.');return}
+  const scope=(document.querySelector('input[name=aiScope]:checked')||{}).value||'flag';
+  const items=aiItems(scope),ex=S.aiExcl||[];
+  if(!items.length){toast(ex.length?`민감한 내용이 있는 ${ex.length}문장은 보내지 않아, 보낼 문장이 없습니다.`:'보낼 문장이 없습니다.');return}
+  const lk=leakCheck(items.map(x=>x.masked).join('\n'));if(lk){toast(`${lk}로 보이는 값이 남아 있어 보낼 수 없습니다. 원문을 확인해 주세요.`);return}
+  S.aiItems=items;
+  $('#aiSum').textContent=`${items.length}문장을 ${Math.ceil(items.length/AI_B)}번에 나눠 보냅니다.`;
+  $('#aiPrev').innerHTML=items.map(x=>`<li>${esc(x.masked)}</li>`).join('');
+  const ws=[...new Set(ex.map(x=>x.w.replace(/\s/g,'')))];
+  $('#aiExcl').innerHTML=ex.length?`<details><summary><b>${ex.length}</b>문장은 민감한 내용(${ws.slice(0,6).map(esc).join('·')}${ws.length>6?' 등':''})이 있어 <b>보내지 않습니다</b> (이 컴퓨터의 기본 점검만 적용)</summary><ol class="aiprev">${ex.map(x=>`<li>${esc(x.masked)}</li>`).join('')}</ol></details>`:'';
+  $('#aiAgree').checked=false;$('#aiSend').disabled=true;
+  const d=$('#aiDlg');try{d.showModal()}catch(_){d.setAttribute('open','')}
+});
+$('#aiAgree').addEventListener('change',ev=>{$('#aiSend').disabled=!ev.target.checked});
+$('#aiSend').addEventListener('click',()=>{const it=S.aiItems,ok=$('#aiAgree').checked;S.aiItems=null;$('#aiDlg').close();if(it&&ok)aiRun(it)});
+$('#aiCancel').addEventListener('click',()=>{S.aiItems=null;$('#aiDlg').close();toast('아무것도 보내지 않았습니다.')});
+$('#aiDlgClose').addEventListener('click',()=>{S.aiItems=null;$('#aiDlg').close()});
+$('#aiDlg').addEventListener('close',()=>{S.aiItems=null});
+$('#aiStop').addEventListener('click',()=>{S.aiStop=true;try{S.aiAbort&&S.aiAbort.abort()}catch(e){}});
+/* 비슷한 문장 만들기 – AI: 이름·번호·날짜 등을 가린 문장만, 미리 보고 확인한 뒤에만 보냄 */
+function simPrompt(m){
+  const lv=$('#level').value==='고'?'고등학교':'중학교';
+  return `너는 한국 ${lv} 학교생활기록부를 오래 써 온 교사다. 아래 문장은 여러 학생의 기록에 똑같이 들어간 공통 문장이다. 이름·학교·날짜 등은 'ㅇㅇ1', '[날짜1]'처럼 가려져 있다.
+뜻과 사실은 그대로 두고 낱말과 문장 짜임을 바꾼 문장을 서로 다르게 3개 만들어라.
+
+[규칙]
+- 원문에 없는 활동이나 사실을 지어내지 않는다.
+- 기재요령에 어긋난 부분(대회·수상, 공인어학시험·점수, 대학·기관·상호명, 부모 직업, 사교육, 과장 표현, 학생 글 인용)은 그 부분만 빼거나 일반 명칭으로 고치고, 나머지 뜻은 그대로 둔다.
+- 자연스러운 우리말 문장으로 쓴다.
+- 가려진 표시('ㅇㅇ1', '[날짜1]' 등)는 글자 그대로 둔다.
+- 모든 문장은 명사형(~함, ~임, ~됨 등)과 마침표로 끝낸다.
+- 과장·추측 표현, 대회·수상, 대학·기관·상호명, 영문, 가운데점(·)과 특수문자를 쓰지 않는다.
+- 원문 길이와 비슷하게 쓴다.
+
+[문장]
+${m}
+
+출력은 JSON 하나만: {"variants":["","",""]}`;
+}
+function simAiPrep(){
+  const src=$('#simIn').value.replace(/\s+/g,' ').trim();if(!src){toast('문장을 먼저 붙여 넣어 주세요.');return}
+  if(!S.sample){toast('이 화면에서는 AI를 쓸 수 없습니다. 규칙으로 만든 문장을 쓰세요.');return}
+  const sv=sensOf(src);if(sv){toast(`민감한 내용('${sv}')이 있어 AI로 보내지 않습니다.`);return}
+  const names=[...new Set(allEntries().map(e=>e.name).filter(Boolean))];
+  const r=maskSentence(src,{},names);const lk=leakCheck(r.masked);if(lk){toast(`${lk}로 보이는 값이 남아 있어 보낼 수 없습니다.`);return}
+  S.simAi=r;$('#simAiPrev').innerHTML=`<li>${esc(r.masked)}</li>`;$('#simAiAgree').checked=false;$('#simAiSend').disabled=true;$('#simAiBox').hidden=false;$('#simAiOut').innerHTML='';
+}
+async function simAiRun(){
+  const ok=$('#simAiAgree').checked;const r=S.simAi;S.simAi=null;$('#simAiBox').hidden=true;if(!r||!S.sample||!ok)return;
+  const lk=leakCheck(r.masked);if(lk){toast(`${lk}로 보이는 값이 있어 보내지 않았습니다.`);return}
+  $('#simAiOut').innerHTML='<p class="note">AI가 문장을 만드는 중입니다…</p>';
+  let val=null;try{val=await askJSON(simPrompt(r.masked))}catch(err){$('#simAiOut').innerHTML=`<p class="note">${esc(AI_ERR[err&&err.code]||'AI 응답을 받지 못했습니다. 잠시 뒤 다시 해 보세요.')}</p>`;return}
+  const vs=[...new Set((val&&Array.isArray(val.variants)?val.variants:[]).map(v=>unTok(String(v||'').trim(),r.map)).filter(v=>v&&!/ㅇㅇ\d|\[날짜\d/.test(v)))];
+  if(!vs.length){$('#simAiOut').innerHTML='<p class="note">쓸 만한 문장을 받지 못했습니다. 규칙으로 만든 문장을 쓰세요.</p>';return}
+  $('#simAiOut').innerHTML=`<div class="simg"><h3>AI가 만든 문장</h3><ol>${vs.map(t=>{const n=simIss(t);return `<li>${esc(t)}${n?`<small>점검기 지적 ${n}건 · 고쳐 쓰기</small>`:''} <button type="button" class="lnk" data-simc="${esc(t)}">복사</button></li>`}).join('')}</ol></div>`;
+}
+$('#simAi').addEventListener('click',simAiPrep);
+$('#simAiAgree').addEventListener('change',ev=>{$('#simAiSend').disabled=!ev.target.checked});
+$('#simAiSend').addEventListener('click',simAiRun);
+$('#simAiCancel').addEventListener('click',()=>{$('#simAiBox').hidden=true;S.simAi=null;toast('아무것도 보내지 않았습니다.')});
 /* ---------- 점검 범위 ---------- */
 $('#cats').innerHTML=Object.entries(TYPES).map(([k,n])=>`<label class="chk"><input type="checkbox" data-cat="${k}" checked><span class="dot k-${k}"></span>${n}</label>`).join('');
 $('#cats').addEventListener('change',ev=>{const k=ev.target.dataset.cat;if(!k)return;ev.target.checked?S.cats.add(k):S.cats.delete(k);runLocal()});
@@ -1634,7 +1918,7 @@ function simShow(){
     (r.out.length?`<div class="simg"><h3>뜻은 같고 표현을 바꾼 문장</h3><ol>${r.out.map(li).join('')}</ol></div>`:(r.fixed?'':'<p class="note">바꿀 만한 표현을 찾지 못했습니다.</p>'))+
     (r.add?`<div class="simg"><h3>덧붙일 문장 예</h3><p class="note" style="margin:0 0 2px">위 문장 뒤에 이 학생에게서 실제로 관찰한 내용을 한 문장 덧붙이세요. 아래는 참고 예입니다.</p><ol>${li(r.add)}</ol></div>`:'');
 }
-function openSim(s){$('#simIn').value=s||'';$('#simOut').innerHTML='';const d=$('#simDlg');try{d.showModal()}catch(e){d.setAttribute('open','')}if(s)simShow()}
+function openSim(s){$('#simIn').value=s||'';$('#simOut').innerHTML='';const b=document.getElementById('simAiBox');if(b){b.hidden=true;$('#simAiOut').innerHTML=''}const d=$('#simDlg');try{d.showModal()}catch(e){d.setAttribute('open','')}if(s)simShow()}
 $('#simBtn').addEventListener('click',()=>openSim(''));
 $('#simGo').addEventListener('click',simShow);
 $('#simClose').addEventListener('click',()=>$('#simDlg').close());
@@ -1651,7 +1935,7 @@ function renderIsbn(){
   const L=isbnBooks(),todo=$('#isbnTodo').checked;let ok=0,no=0;L.forEach(b=>{const s=ISB.get(b.k)?.s;if(s==='ok')ok++;else if(s==='no')no++});
   $('#isbnInfo').innerHTML=L.length?`도서 <b>${L.length}</b>권 · 등재 확인 <b class="ok">${ok}</b> · 미등재 <b style="color:var(--red)">${no}</b> · 남은 도서 <b>${L.length-ok-no}</b>`:'올린 독서활동상황 기록이 없습니다. 2단계에서 독서활동상황 출력물을 올리면 도서 목록이 만들어집니다.';
   const V=todo?L.filter(b=>!ISB.get(b.k)?.s):L;
-  $('#isbnBody').innerHTML=V.map(b=>{const st=ISB.get(b.k)||{};return `<tr class="${st.s||''}" data-k="${esc(b.k)}"><td><button type="button" class="bk" data-bt="${esc(b.t)}" title="누르면 책명이 복사됩니다">${esc(b.t)}</button><small>${esc(b.a)} · <a href="${esc(nlUrl(b.t+' '+b.a))}" rel="noopener noreferrer" data-nl="1" class="sub">소장자료 검색</a></small></td><td title="${esc([...b.who].filter(Boolean).join(', '))}">${b.who.size}명</td><td><input class="isbnIn" inputmode="numeric" placeholder="978…" value="${esc(st.isbn||'')}" aria-label="${esc(b.t)} ISBN"></td><td class="act"><button data-st="ok" aria-pressed="${st.s==='ok'}">등재 확인</button><button data-st="no" aria-pressed="${st.s==='no'}">미등재</button></td></tr>`}).join('')
+  $('#isbnBody').innerHTML=V.map(b=>{const st=ISB.get(b.k)||{};return `<tr class="${st.s||''}" data-k="${esc(b.k)}"><td><button type="button" class="bk" data-bt="${esc(b.t)}" title="누르면 책명이 복사됩니다">${esc(b.t)}</button><small>${esc(b.a)} · <a href="${esc(nlUrl(b.t+' '+b.a))}" rel="noopener noreferrer" data-nl="1" class="sub">소장자료 검색</a></small><div class="reg"><input class="regT" placeholder="등재 도서명(ISBN 표기 그대로)" value="${esc(st.rt||'')}" aria-label="${esc(b.t)} 등재 도서명"><input class="regA" placeholder="등재 저자(ISBN 표기 그대로)" value="${esc(st.ra||'')}" aria-label="${esc(b.t)} 등재 저자">${(st.rt&&st.rt!==b.t)||(st.ra&&st.ra!==b.a)?'<em class="diff">기록과 다름 → 점검표에 표시</em>':''}</div></td><td title="${esc([...b.who].filter(Boolean).join(', '))}">${b.who.size}명</td><td><input class="isbnIn" inputmode="numeric" placeholder="978…" value="${esc(st.isbn||'')}" aria-label="${esc(b.t)} ISBN"></td><td class="act"><button data-st="ok" aria-pressed="${st.s==='ok'}">등재 확인</button><button data-st="no" aria-pressed="${st.s==='no'}">미등재</button></td></tr>`}).join('')
     ||`<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--mute)">${L.length?'모든 도서를 확인했습니다.':'도서가 없습니다.'}</td></tr>`;
 }
 function openIsbn(){const d=$('#isbnDlg');renderIsbn();try{d.showModal()}catch(e){d.setAttribute('open','')}}
@@ -1662,10 +1946,11 @@ $('#isbnDlg').addEventListener('click',ev=>{if(ev.target.id==='isbnDlg')$('#isbn
 $('#isbnTodo').addEventListener('change',renderIsbn);
 $('#isbnBody').addEventListener('click',ev=>{const b=ev.target.closest('button[data-st]');if(!b)return;const k=b.closest('tr').dataset.k,cur=ISB.get(k)||{};
   if(cur.s===b.dataset.st)ISB.delete(k);else ISB.set(k,{...cur,s:b.dataset.st});isbnChanged()});
-$('#isbnBody').addEventListener('change',ev=>{const i=ev.target.closest('.isbnIn');if(!i)return;const k=i.closest('tr').dataset.k,v=i.value.trim(),cur=ISB.get(k)||{};
+$('#isbnBody').addEventListener('change',ev=>{const r=ev.target.closest('.regT,.regA');if(r){const k=r.closest('tr').dataset.k,cur={...(ISB.get(k)||{})},f=r.classList.contains('regT')?'rt':'ra',v=r.value.trim();if(v)cur[f]=v;else delete cur[f];if(cur.rt||cur.ra)cur.s='ok';cur.s||cur.isbn||cur.rt||cur.ra?ISB.set(k,cur):ISB.delete(k);isbnChanged();if(v)toast('ISBN 등재 표기를 저장했습니다. 기록과 다르면 점검표에 나옵니다.');return}
+  const i=ev.target.closest('.isbnIn');if(!i)return;const k=i.closest('tr').dataset.k,v=i.value.trim(),cur=ISB.get(k)||{};
   if(!v){if(cur.isbn){delete cur.isbn;cur.s?ISB.set(k,cur):ISB.delete(k);isbnChanged()}return}
   const d=isbnOk(v);if(!d){toast('ISBN 숫자가 맞지 않습니다. 978·979로 시작하는 13자리(또는 10자리)인지 확인해 주세요.');i.focus();return}
-  ISB.set(k,{s:'ok',isbn:d});toast(`ISBN ${d}: 숫자가 맞아 등재 확인으로 표시했습니다.`);isbnChanged()});
+  ISB.set(k,{...cur,s:'ok',isbn:d});toast(`ISBN ${d}: 숫자가 맞아 등재 확인으로 표시했습니다.`);isbnChanged()});
 $('#isbnReset').addEventListener('click',()=>{if(!ISB.size){toast('지울 표시가 없습니다.');return}ISB.clear();isbnChanged();toast('도서 확인 표시를 모두 지웠습니다.')});
 
 /* ---------- 사용 설명서 ---------- */
@@ -1686,6 +1971,12 @@ idbGet('work').then(w=>{if(!w||!Array.isArray(w.batches)||!w.batches.length||!S.
   S.batches=w.batches;S.seq=Math.max(S.seq,w.seq||0);S.rev=new Map(w.rev||[]);if(w.ai)S.ai=new Map(w.ai);S.isSample=false;$('#sampleFlag').hidden=true;renderBatches();runLocal();
   const d=new Date(w.at||Date.now());toast(`지난번에 올린 파일 ${w.batches.length}개를 그대로 불러왔습니다(${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 저장). 새 파일을 올리면 바뀝니다.`)});
 idbGet('booklet').then(b=>{if(b&&b.chunks){S.booklet=b;if(b.level)$('#level').value=b.level;showBooklet();runLocal()}});
+const initCaps=n=>{
+  if(window.claude&&typeof claude.use==='function'){
+    claude.use('sample').then(s=>{S.sample=s;if(!s){$('#aiPrep').disabled=true;$('#aiStatus').textContent='이 화면에서는 AI를 쓸 수 없습니다. 기본 점검만 됩니다.'}}).catch(()=>{$('#aiPrep').disabled=true});
+  }else if(n<40)setTimeout(()=>initCaps(n+1),250);
+};
+initCaps(0);
 }
 </script>
 </body></html>
