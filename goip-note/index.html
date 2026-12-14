@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[나의 고입 노트] 자기주도학습전형 및 고등학교 입학전형</title>
+<meta name="claude:search" content="중학교 1학년부터 고등학교 입학을 준비하는 학생용 입력형 포트폴리오 앱입니다. 사용 설명서, 3년 로드맵 체크리스트, 자기주도학습 과정 기록, 인성 활동 기록, 창체·독서 기록, 외고·국제고 영어 성취도 환산 계산, 글자 수 세기와 금지 표현 점검이 되는 자기소개서 초안, 면접 연습을 한곳에서 합니다. 고입 진로 워크북, 자기주도학습전형 준비 노트와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1230);--ink:light-dark(#141a33,#eef0fb);--soft:light-dark(#5a6180,#a9b0d3);--line:light-dark(#dfe3f0,#2a3263);--card:light-dark(#ffffff,#151c45);--main:#2346d6;--mainink:#fff;--sun:#ffd23f;--hot:#ff5a4e;--tint:light-dark(#eef2ff,#1b2458)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--main);color:var(--mainink);padding:28px 0 22px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+header h1{font-size:clamp(34px,7vw,56px)}
+header p{margin:8px 0 0;opacity:.9;max-width:60ch}
+header .by{text-align:right;font-size:14px;opacity:.85;margin-top:8px}
+.guideBtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--sun);color:#141a33;font-weight:700;text-decoration:none}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.who input,.who select{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:9px 12px;color:#fff;min-height:44px}
+.who input::placeholder{color:rgba(255,255,255,.7)}
+.who select option{color:#141a33}
+.ring{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--sun) calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
+.ring div{width:100px;height:100px;border-radius:50%;background:var(--main);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-family:Jua;font-size:30px;font-weight:400}
+.ring small{font-size:13px;opacity:.85}
+@media(max-width:560px){.hero{grid-template-columns:1fr}.ring{width:110px;height:110px}.ring div{width:84px;height:84px}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px 16px;max-width:1100px;margin:0 auto}
+nav a{flex:none;text-decoration:none;color:var(--soft);padding:10px 14px;border-radius:999px;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--main);color:#fff}
+</style>
+<header>
+  <div class="wrap hero">
+    <div>
+      <h1><span style="display:block;font-size:.5em;margin-bottom:8px;opacity:.9">[나의 고입 노트]</span><span style="display:block;color:var(--sun);font-size:.62em;line-height:1.25">자기주도학습전형 및 고등학교 입학전형</span></h1>
+      <div class="by">(창일중학교 이상미 · 2026. 12. 12. 업데이트)</div>
+      <p>중1부터 차근차근. 자기주도학습전형은 학원 스펙이 아니라 <b>내가 스스로 해 온 과정</b>과 <b>인성</b>을 봅니다. 오늘 한 일을 여기에 적어 두면 중3 때 자기소개서와 면접의 재료가 됩니다.</p>
+      <div class="who">
+        <input data-k="profile.name" placeholder="이름(별명)" aria-label="이름">
+        <select data-k="profile.grade" aria-label="학년"><option value="1">중학교 1학년</option><option value="2">중학교 2학년</option><option value="3">중학교 3학년</option></select>
+        <a class="guideBtn" href="#guide">사용 설명서</a>
+      </div>
+    </div>
+    <div class="ring" id="ring" style="--p:0"><div><span><b id="pct">0%</b><br><small>로드맵 완료</small></span></div></div>
+  </div>
+</header>
+<nav><div class="scroll" id="tabs"></div></nav>
+
+<style>
+main{padding:24px 0 60px}
+section.v{display:none}section.v.on{display:block}
+.v>h2{font-size:clamp(26px,4.5vw,36px);margin-bottom:6px}
+.lead{color:var(--soft);margin:0 0 20px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+label.f{display:block;font-size:14px;font-weight:500;color:var(--soft);margin:10px 0 4px}
+.in,textarea.in,select.in{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea.in{min-height:84px;resize:vertical;line-height:1.6}
+.btn{background:var(--main);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.del{background:transparent;color:var(--hot);border:1px solid var(--hot);font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--tint);font-weight:500}
+.note{background:var(--tint);border-radius:12px;padding:12px 14px;font-size:15px;margin:12px 0}
+.note b{color:var(--main)}
+:root[data-theme=dark] .note b{color:var(--sun)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .note b{color:var(--sun)}}
+.empty{color:var(--soft);text-align:center;padding:26px;border:2px dashed var(--line);border-radius:16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;font-size:15px}
+.tags input{width:18px;height:18px;accent-color:var(--main)}
+.rec-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rec-h h3{font-size:20px}
+</style>
+<main class="wrap" id="views">
+
+<section class="v" id="v-guide">
+  <h2>사용 설명서</h2>
+  <p class="lead">처음 쓰는 친구는 아래 순서대로 따라 해 보세요. 한 번에 다 채우지 않아도 괜찮아요. 학기마다 조금씩 쌓는 노트예요.</p>
+  <style>
+  .howto{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+  .howto li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .howto li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-family:Jua;font-size:22px}
+  .howto b{display:block;font-size:17px;margin-bottom:2px}
+  .howto a{color:var(--main);font-weight:700}
+  .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:18px}
+  .tips div{background:var(--tint);border-radius:14px;padding:14px}
+  .tips h3{font-size:19px;margin-bottom:6px}
+  .tips ul{margin:0;padding-left:18px;font-size:15px}
+  </style>
+  <ol class="howto">
+    <li><div><b>이름과 학년 정하기</b>맨 위에 이름(별명)을 쓰고 지금 학년을 고르세요. 로드맵에서 내 학년 칸이 파란 테두리로 표시돼요.</div></li>
+    <li><div><b>로드맵 체크하기</b><a href="#home">로드맵</a>에서 학년별 할 일을 하나씩 끝낼 때마다 체크해요. 위쪽 원 그래프가 채워져요.</div></li>
+    <li><div><b>고교 유형 알아보기</b><a href="#types">고교 유형</a>에서 학교마다 어떻게 뽑는지 읽고, 관심 있는 유형에 ‘관심 있어요’를 체크해요.</div></li>
+    <li><div><b>꿈과 끼 적기</b><a href="#dream">꿈과 끼</a>에 좋아하는 것, 관심 분야, 꿈, 계기를 적어요. 학기마다 다시 열어 고쳐도 돼요.</div></li>
+    <li><div><b>활동이 끝날 때마다 기록하기</b><a href="#sdl">자기주도학습</a>, <a href="#char">인성 활동</a>, <a href="#act">창체·독서</a> 탭에서 ‘+ 새 기록’을 눌러 적어요. 칸에 쓰면 바로 저장돼요. 지우려면 ‘삭제’를 두 번 눌러요.</div></li>
+    <li><div><b>성적·출결 확인하기</b><a href="#grade">성적·출결</a>에 2·3학년 학기별 성취도(A~E)를 고르고, 미인정 결석 일수와 가중치를 넣으면 외고·국제고 1단계 예상 점수가 자동으로 계산돼요. 출결은 1학년부터 관리해요.</div></li>
+    <li><div><b>자기소개서 초안 써 보기</b><a href="#essay">자기소개서</a>에 써 보면 글자 수(띄어쓰기 제외)를 세고, 쓰면 안 되는 표현을 찾아 알려 줘요.</div></li>
+    <li><div><b>면접 연습하기</b><a href="#iv">면접 연습</a> 질문에 내 경험으로 답을 적고, 소리 내어 말해 보세요.</div></li>
+    <li><div><b>학기 말마다 백업하기</b><a href="#backup">저장·백업</a>에서 ‘백업 코드 복사’를 눌러 메모장이나 메신저 ‘나에게 보내기’에 붙여 두세요.</div></li>
+  </ol>
+  <div class="tips">
+    <div><h3>저장은 어떻게 되나요?</h3><ul><li>지금 쓰는 휴대폰·컴퓨터의 브라우저에 자동 저장돼요.</li><li>다른 기기에서는 내용이 보이지 않아요. 백업 코드로 옮기세요.</li><li>브라우저 기록을 지우면 사라질 수 있어요.</li></ul></div>
+    <div><h3>꼭 지켜요</h3><ul><li>자기소개서는 반드시 내가 직접, 사실대로 써요.</li><li>점수·등수, 대회 수상, 어학시험, 자격증은 쓰지 않아요.</li><li>학원·대학 이름, 부모님 직업도 쓰지 않아요.</li></ul></div>
+    <div><h3>이렇게 쓰면 좋아요</h3><ul><li>언제, 무엇을, 어떻게 했고, 무엇을 배웠는지 적어요.</li><li>잘한 일보다 바꾸고 노력한 과정을 적어요.</li><li>짧아도 괜찮아요. 꾸준히 쓰는 게 중요해요.</li></ul></div>
+  </div>
+</section>
+
+<section class="v" id="v-home">
+  <h2>3년 로드맵</h2>
+  <p class="lead">학년별로 할 일을 하나씩 체크해요. 지금 학년의 칸부터 시작하면 됩니다.</p>
+  <style>
+  .years{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+  .yr{border-radius:18px;padding:18px;border:1px solid var(--line);background:var(--card)}
+  .yr.now{border:2px solid var(--main);box-shadow:0 0 0 4px var(--tint)}
+  .yr h3{font-size:24px;display:flex;justify-content:space-between;align-items:baseline}
+  .yr h3 small{font-family:"Noto Sans KR";font-size:14px;color:var(--soft)}
+  .yr p{color:var(--soft);font-size:14px;margin:4px 0 10px}
+  .chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+  .chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--main)}
+  .chk.done span{text-decoration:line-through;color:var(--soft)}
+  .bar{height:8px;border-radius:9px;background:var(--tint);overflow:hidden;margin-bottom:6px}
+  .bar i{display:block;height:100%;background:var(--main)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:18px}
+  .stat{background:var(--tint);border-radius:14px;padding:14px}
+  .stat b{font-family:Jua;font-size:32px;font-weight:400;display:block;line-height:1}
+  .stat span{font-size:14px;color:var(--soft)}
+  </style>
+  <div class="years" id="years"></div>
+  <div class="stats" id="stats"></div>
+  <div class="note">자기주도학습이란 <b>스스로 목표를 세우고 → 계획하고 → 실행한 뒤 → 결과를 평가</b>하는 과정이에요. 이 앱의 기록 칸도 모두 이 순서로 되어 있어요.</div>
+</section>
+
+<section class="v" id="v-types">
+  <h2>고등학교 유형별 선발 방법</h2>
+  <p class="lead">2027학년도 자기주도학습전형 매뉴얼(서울) 기준이에요. 해마다 바뀔 수 있으니 지원할 때는 꼭 그 학교의 입학전형요강을 확인하세요.</p>
+  <style>
+  .ty h3{font-size:22px;margin-bottom:4px}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .step{flex:1 1 140px;background:var(--tint);border-radius:12px;padding:10px 12px;font-size:14px}
+  .step b{display:block;font-size:15px}
+  .ty ul{margin:8px 0 0;padding-left:20px;font-size:15px}
+  .ty .like{margin-top:12px}
+  .sc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;margin-top:8px}
+  .sc div{background:var(--tint);border-radius:8px;padding:6px 0}
+  .sc b{display:block;font-family:Jua;font-weight:400;font-size:20px}
+  </style>
+  <div class="grid2" id="typeCards"></div>
+</section>
+
+<section class="v" id="v-dream">
+  <h2>나의 꿈과 끼</h2>
+  <p class="lead">정답은 없어요. 지금 생각을 적고, 학기마다 다시 열어 고쳐 보세요. 바뀌는 것도 성장의 기록입니다.</p>
+  <div class="grid2">
+    <div class="card">
+      <label class="f" for="d1">내가 좋아하는 것·잘하는 것 (끼)</label>
+      <textarea class="in" id="d1" data-k="profile.strength" placeholder="예: 친구에게 설명해 주는 걸 좋아한다, 그림으로 정리하는 걸 잘한다"></textarea>
+      <label class="f" for="d2">관심 있는 분야 3가지</label>
+      <input class="in" id="d2" data-k="profile.field" placeholder="예: 환경, 외국 문화, 프로그래밍">
+      <label class="f" for="d3">지금 꿈꾸는 직업·진로</label>
+      <input class="in" id="d3" data-k="profile.dream" placeholder="예: 국제기구에서 일하는 환경 전문가">
+    </div>
+    <div class="card">
+      <label class="f" for="d4">그 꿈을 갖게 된 계기</label>
+      <textarea class="in" id="d4" data-k="profile.why" placeholder="언제, 어떤 경험으로 관심이 생겼나요?"></textarea>
+      <label class="f" for="d5">고등학교에서 해 보고 싶은 활동</label>
+      <textarea class="in" id="d5" data-k="profile.hsplan" placeholder="동아리, 프로젝트, 과목 등"></textarea>
+      <label class="f" for="d6">고등학교 졸업 후 진로 계획</label>
+      <textarea class="in" id="d6" data-k="profile.after" placeholder="대학 전공, 하고 싶은 일 (구체적인 대학 이름은 자소서에 쓰면 감점!)"></textarea>
+    </div>
+  </div>
+  <div class="card">
+    <label class="f">관심 있는 고등학교 유형 (여러 개 가능)</label>
+    <div class="tags" id="likeTags"></div>
+    <label class="f" for="d7">관심 학교와 그 이유 (학교 특성과 연결해서)</label>
+    <textarea class="in" id="d7" data-k="profile.school" placeholder="학교 홈페이지·고입정보포털에서 교육과정, 동아리, 특색 프로그램을 찾아보고 적어요."></textarea>
+  </div>
+</section>
+
+<section class="v" id="v-sdl">
+  <div class="rec-h"><h2>자기주도학습 기록</h2><button class="btn" data-add="sdl">+ 새 기록</button></div>
+  <p class="lead">공부·프로젝트·독서 계획 무엇이든 좋아요. 목표 → 계획 → 실행 → 평가 순서로 적으면 자소서의 ‘자기주도학습 과정’이 됩니다. 점수나 등수 대신 <b>무엇을 어떻게 바꿨는지</b>를 적으세요.</p>
+  <div id="list-sdl"></div>
+</section>
+
+<section class="v" id="v-char">
+  <div class="rec-h"><h2>인성 활동 기록</h2><button class="btn" data-add="char">+ 새 기록</button></div>
+  <p class="lead">핵심 인성 요소: 배려, 나눔, 협력, 타인 존중, 규칙 준수. 봉사·체험·학급 활동에서 내가 한 행동과 배운 점을 적어요.</p>
+  <div id="list-char"></div>
+</section>
+
+<section class="v" id="v-act">
+  <div class="rec-h"><h2>창체·독서 기록</h2><button class="btn" data-add="act">+ 새 기록</button></div>
+  <p class="lead">동아리, 진로활동, 자율·자치, 봉사, 독서, 자유학기 활동. 학교생활기록부에 남는 활동이 면접 질문의 출발점이에요.</p>
+  <div id="list-act"></div>
+</section>
+
+<section class="v" id="v-grade">
+  <h2>성취도·출결 관리</h2>
+  <p class="lead">외고·국제고 1단계는 <b>중2·3학년 영어 성취도(160점) + 출결 감점</b>으로 정원의 1.5배수를 뽑고, 2단계는 <b>1단계 성적 160점 + 면접 40점</b>으로 최종 합격자를 정해요. 출결은 1~3학년 모두 봅니다. 이 계산은 연습용이에요.</p>
+  <style>
+  table.g{width:100%;border-collapse:collapse}
+  table.g th,table.g td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+  table.g th:first-child,table.g td:first-child{text-align:start}
+  table.g select{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 6px}
+  .big{font-family:Jua;font-size:clamp(44px,9vw,64px);line-height:1;color:var(--main)}
+  :root[data-theme=dark] .big{color:var(--sun)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:var(--sun)}}
+  .sbars{margin-top:12px}
+  .sbar{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+  .sbar div{height:14px;background:var(--tint);border-radius:9px;overflow:hidden}
+  .sbar i{display:block;height:100%;background:var(--main)}
+  .att{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+  .att div{background:var(--tint);border-radius:14px;padding:12px 14px}
+  .att span{display:block;font-size:14px;color:var(--soft)}
+  .att b{font-family:Jua;font-weight:400;font-size:34px;line-height:1.1}
+  .att small{font-size:15px;color:var(--soft);margin-left:4px}
+  #attPt.minus{color:var(--hot)}
+  </style>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="font-size:20px">학기별 성취도 입력</h3>
+      <div class="scroll"><table class="g" id="gTable"></table></div>
+      <label class="f" for="free">자유학기제를 운영한 학기 (2·3학년 중)</label>
+      <select class="in" id="free" data-k="free"><option value="">해당 없음</option><option value="2-1">2학년 1학기</option><option value="2-2">2학년 2학기</option></select>
+      <p style="font-size:14px;color:var(--soft)">자유학기제를 운영한 학기는 자유학기제를 운영하지 않은 학기 성적으로 대신해요. 매뉴얼 예시: 2-1 자유학기 → 2-2 성적 사용. 2-2가 자유학기라면 앱은 3-1 성적으로 계산하니, 대신할 학기는 지원 학교 요강에서 꼭 확인하세요.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:20px">외고·국제고 1단계 영어 환산</h3>
+      <div class="big"><span id="enScore">0</span><small style="font-size:22px"> / 160</small></div>
+      <div class="sbars" id="sbars"></div>
+      <div class="sc" aria-label="성취도별 점수"><div><b>A</b>40</div><div><b>B</b>36</div><div><b>C</b>32</div><div><b>D</b>28</div><div><b>E</b>24</div></div>
+      <label class="f" for="abs">미인정 결석 일수 (1~3학년 합계)</label>
+      <input class="in" id="abs" type="number" min="0" inputmode="numeric" data-k="absent">
+      <label class="f" for="wt">가중치 (지원 학교 입학전형요강 확인, 비워 두면 1)</label>
+      <input class="in" id="wt" type="number" min="0" step="0.1" inputmode="decimal" placeholder="1" data-k="weight">
+      <div class="att"><div><span>출결 점수</span><b id="attPt">0</b></div><div><span>외고·국제고 1단계 예상</span><b id="total">0</b><small>/ 160</small></div></div>
+      <p id="absMsg" style="font-size:15px"></p>
+      <div class="note">동점이면 <b>3-2 국어 → 3-2 사회 → 3-1 국어 → 3-1 사회 → 2-2 국어 → 2-2 사회 → 2-1 국어 → 2-1 사회</b> 순서로 성취도를 봐요. (사회가 없으면 역사) 그래서 국어·사회도 입력해 두면 좋아요.<br>서울 방식 자사고는 교과 성적을 보지 않고 추첨·면접으로 뽑습니다. 하나고·예체중점학급은 반영 과목과 비율을 학교가 정하니 요강을 확인하세요.</div>
+    </div>
+  </div>
+</section>
+
+<section class="v" id="v-essay">
+  <h2>자기소개서 초안</h2>
+  <p class="lead">중3 때 갑자기 쓰기는 어려워요. 학년마다 한 번씩 써 보고 고쳐 가세요. 반드시 <b>본인이 직접</b> 쓰고, 사실만 씁니다. 대리 작성·표절은 입학 후에도 취소될 수 있어요.</p>
+  <style>
+  .count{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+  .count b{font-family:Jua;font-weight:400;font-size:28px}
+  .count .over{color:var(--hot)}
+  #essay{min-height:340px}
+  .warn{border-left:4px solid var(--hot);padding:8px 12px;margin:8px 0;background:var(--tint);border-radius:0 10px 10px 0;font-size:15px}
+  .warn.mid{border-color:#f0a020}.warn.low{border-color:var(--soft)}
+  .warn mark{background:var(--sun);color:#141a33;border-radius:4px;padding:0 3px}
+  .src li{margin:4px 0;font-size:15px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{border:0;background:transparent;padding:10px 12px;min-height:44px;font-size:14px}
+  .seg button.on{background:var(--main);color:#fff}
+  </style>
+  <div class="grid2">
+    <div class="card" style="grid-column:1/-1">
+      <div class="count">
+        <div class="seg" id="lim"><button data-l="1500">외고·국제고·하나고·예체 1,500자</button><button data-l="1200">서울 방식 자사고 1,200자</button></div>
+        <div>띄어쓰기 제외 <b id="cnt">0</b> / <span id="limv">1500</span>자</div>
+      </div>
+      <div class="note" style="margin-top:0"><b>① 꿈과 끼:</b> 스스로 학습 계획을 세우고 실천한 과정과 느낀 점, 학교 특성과 연결한 지원 동기, 입학 후 활동 계획, 졸업 후 진로 계획<br><b>② 인성:</b> 배려·나눔·협력·타인 존중·규칙 준수가 드러나는 경험과 배우고 느낀 점</div>
+      <textarea class="in" id="essay" data-k="essay" placeholder="내 기록 탭에 쓴 경험 중 가장 나다운 것 1~2개를 골라 구체적으로 써 보세요."></textarea>
+    </div>
+    <div class="card">
+      <h3 style="font-size:20px">금지 표현 점검</h3>
+      <div id="checks"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:20px">내 기록에서 소재 찾기</h3>
+      <ul class="src" id="srcs"></ul>
+    </div>
+  </div>
+  <details class="card"><summary style="cursor:pointer;font-weight:700;min-height:28px">자기소개서에 쓰면 안 되는 것 전체 보기</summary>
+    <p><b style="color:var(--hot)">0점 처리</b>: 공인어학시험(TOEIC, TOEFL, TEPS, HSK, JLPT, 한자능력검정 등) 성적, 교내·외 대회 성적·수상, 교외상(표창·감사장), 인증시험 성적, 자격증, 교과 점수·석차, 영재교육원 교육·수료. 돌려 말해도 0점, 참여 사실만 써도 10~20% 감점.</p>
+    <p><b style="color:#d98a00">10~20% 감점</b>: 논문·도서 출간·특허 등, 어학연수·해외 봉사 등 해외 활동, 부모·친척의 직업·직장·직위·소득 암시, 장학생·장학금, 특정 대학·기관·상호·강사 이름, 이름·출신 중학교 등 나를 알 수 있는 내용.</p>
+    <p style="font-size:14px;color:var(--soft)">잘못된 예: “○○지검 검사장이신 아버지를 따라…”, “○○방송반(학교명 암시)에서…”, “영어 100점으로 전교 1등”.</p>
+  </details>
+</section>
+
+<section class="v" id="v-iv">
+  <h2>면접 연습</h2>
+  <p class="lead">면접은 학교생활기록부와 자기소개서를 바탕으로 <b>자기주도학습 영역 + 인성 영역</b>을 물어요. 교과 지식을 묻는 질문은 금지되어 있으니, 내 경험을 내 말로 설명하는 연습이 핵심입니다.</p>
+  <style>
+  .q{border-top:1px solid var(--line);padding:14px 0}
+  .q:first-of-type{border-top:0}
+  .q p{margin:0 0 6px;font-weight:700}
+  .q small{font-size:14px;color:var(--soft);font-weight:400}
+  </style>
+  <div class="grid2">
+    <div class="card"><h3 style="font-size:22px">자기주도학습 (꿈과 끼)</h3><div id="iv-a"></div></div>
+    <div class="card"><h3 style="font-size:22px">인성</h3><div id="iv-b"></div></div>
+  </div>
+</section>
+
+<section class="v" id="v-backup">
+  <h2>저장과 백업</h2>
+  <p class="lead">입력한 내용은 지금 쓰는 기기의 브라우저에 자동 저장돼요. 다른 기기로 옮기거나 선생님께 보여 드릴 때는 아래 백업 코드를 복사해 두세요.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="font-size:20px">내 기록 전체 글로 보기</h3>
+      <p style="font-size:14px;color:var(--soft)">메모장이나 문서에 붙여 넣어 출력할 수 있어요.</p>
+      <div class="row"><button class="btn" id="copyTxt">전체 내용 복사</button><span id="copyMsg" style="font-size:14px"></span></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:20px">백업 코드</h3>
+      <textarea class="in" id="bk" placeholder="여기에 백업 코드를 붙여 넣고 ‘불러오기’를 누르세요."></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="bkCopy">백업 코드 복사</button><button class="btn ghost" id="bkLoad">불러오기</button><button class="btn del" id="reset">모두 지우기</button></div>
+      <p id="bkMsg" style="font-size:14px"></p>
+    </div>
+  </div>
+  <div class="note">학교 고입 정보: 고입정보포털 <a href="http://www.hischool.go.kr">hischool.go.kr</a>, 서울특별시교육청 <a href="https://www.sen.go.kr">sen.go.kr</a> → 교육정보 → 진학안내</div>
+</section>
+
+</main>
+
+<script>
+{
+const KEY='goip-note-v1';
+const TERMS=['1-1','1-2','2-1','2-2','3-1','3-2'];
+const termName=t=>t?`${t[0]}학년 ${t[2]}학기`:'';
+const TABS=[['guide','사용 설명서'],['home','로드맵'],['types','고교 유형'],['dream','꿈과 끼'],['sdl','자기주도학습'],['char','인성 활동'],['act','창체·독서'],['grade','성적·출결'],['essay','자기소개서'],['iv','면접 연습'],['backup','저장·백업']];
+const ROAD=[
+ {y:1,t:'중학교 1학년',s:'탐색의 해 · 성적보다 습관',items:['진로·적성 검사를 해 보고 결과를 ‘꿈과 끼’에 적기','관심 분야 3가지 정하기','동아리 하나를 정해 1년 꾸준히 활동하기','학습 플래너로 목표-계획-실행-평가 습관 만들기','자기주도학습 기록 2개 이상 남기기','배려·협력 경험을 인성 활동에 기록하기','읽은 책과 느낀 점 기록 시작하기','미인정 결석·지각·조퇴·결과 0 지키기 (외고·국제고는 1~3학년 출결 모두 반영)','고입정보포털에서 고등학교 유형 둘러보기']},
+ {y:2,t:'중학교 2학년',s:'심화의 해 · 성적 반영 시작',items:['영어 성취도 관리 시작 (외고·국제고는 2·3학년 영어 반영, 국어·사회는 동점자 처리에 사용)','진로활동을 관심 분야와 연결해 깊이 있게 하기','관심 고등학교 2~3곳의 교육과정·특색 찾아보기','인성 활동 기록 3개 이상','자기소개서 첫 초안 써 보기','면접 질문 5개에 답을 적어 보기']},
+ {y:3,t:'중학교 3학년',s:'정리의 해 · 지원 준비',items:['지원 학교의 입학전형요강 확인하기','자기소개서 완성하고 금지 표현 점검하기','면접 연습: 내 기록으로 말하기 연습','3학년 2학기까지 성취도·출결 관리','담임·진로진학 선생님과 원서 상담하기']}
+];
+const TYPES=[
+ {id:'fl',n:'외국어고 · 국제고',lim:'1,500자',steps:[['1단계','영어 성취도(2·3학년) 160점 + 출결 감점 → 정원의 1.5배수'],['2단계','1단계 성적 160점 + 면접 40점']],pts:['사회통합전형: 외고 정원의 20%, 서울국제고 40%','영어는 원점수 없이 성취도(A~E)만 반영','면접 = 자기주도학습 영역 + 인성 영역'],sc:true},
+ {id:'se',n:'서울 방식 자율형사립고',lim:'1,200자',steps:[['지원율 100% 이하','지원자 전원 합격'],['100% 초과~120% 이하','추첨 (면접 생략)'],['120% 초과~150% 이하','면접 (추첨 생략)'],['150% 초과','정원의 1.5배수 추첨 후 면접']],pts:['교과 성적은 반영하지 않음 (학생부 교과학습발달상황 제외)','사회통합전형 정원의 20%','학교별 입학전형요강에 따라 면접 없이 추첨만으로 선발 가능','서울 소재 중학교 졸업예정자 (경남·제주·세종 일부 지원 가능)']},
+ {id:'hn',n:'서울 이외 방식 자사고 (하나고)',lim:'1,500자',steps:[['1단계','교과성적 + 출결 감점 → 정원의 1.5~2배수'],['2단계','1단계 성적 + 서류·면접 + 체력검사(감점)']],pts:['반영 과목·학년, 출결 가중치는 교육감 승인을 받아 학교가 정함 (성취도 활용)','사회통합전형 정원의 20%']},
+ {id:'ar',n:'예술·체육중점학급 일반고',lim:'1,500자',steps:[['1단계','해당 교과 성적 + 출결 + 자기소개서'],['2단계','1단계 성적 + 면접']],pts:['대원여고·영신여고(음악), 송곡여고(미술), 송곡고(체육)','사회통합전형 정원의 10%']},
+ {id:'gen',n:'일반고 (후기)',lim:'—',steps:[['선발','이 매뉴얼의 대상이 아니에요']],pts:['일반고 지원·배정 방법은 서울특별시 고등학교 입학전형 기본계획에서 확인하세요','그래도 기록은 고교 생활과 대입의 바탕이 됩니다']}
+];
+const REC={
+ sdl:[['when','시기','term'],['title','과목·주제','in','예: 영어 단어 공부, 과학 탐구 보고서'],['goal','① 목표 — 무엇을 얼마나?','ta','예: 한 달 동안 매일 단어 20개를 문장으로 익히기'],['plan','② 계획 — 어떻게?','ta','시간, 방법, 점검 방법'],['do','③ 실행 — 실제로 한 일과 어려웠던 점','ta','계획을 바꾼 이유도 좋아요'],['eval','④ 평가 — 결과와 스스로 돌아보기','ta','점수·등수 말고, 무엇이 달라졌나요?'],['next','느낀 점과 다음 목표','ta','']],
+ char:[['when','시기','term'],['tags','인성 요소','tags'],['title','활동 이름','in','예: 학급 도우미, 모둠 과제, 교내 봉사'],['do','내가 한 행동','ta','상황 → 내가 한 일'],['learn','배우고 느낀 점','ta','생각이나 태도가 어떻게 바뀌었나요?']],
+ act:[['when','시기','term'],['kind','종류','sel',['동아리','진로활동','자율·자치','봉사','독서','자유학기']],['title','활동·책 제목','in',''],['content','활동 내용 / 책 내용','ta',''],['link','내 진로·관심과의 연결','ta','이 활동으로 새로 궁금해진 것, 하고 싶어진 것']]
+};
+const TAGS=['배려','나눔','협력','타인 존중','규칙 준수'];
+const IVA=['스스로 세운 학습 목표와 계획을 하나 소개해 보세요.','계획대로 되지 않았을 때 어떻게 했나요?','가장 기억에 남는 동아리·진로 활동과 그 이유는?','우리 학교에 관심을 갖게 된 동기는 무엇인가요?','입학하면 꿈과 끼를 살리기 위해 무엇을 하고 싶나요?','고등학교 졸업 후 진로 계획을 말해 보세요.'];
+const IVB=['친구들과 협력해서 문제를 해결한 경험이 있나요?','의견이 달라 갈등이 생겼을 때 어떻게 했나요?','다른 사람을 배려하거나 나눈 경험을 말해 보세요.','규칙을 지키는 것이 어려웠던 순간과 그때의 선택은?','인성 활동을 통해 내가 달라진 점은 무엇인가요?'];
+const PT={A:40,B:36,C:32,D:28,E:24};
+const SUBJ=[['en','영어'],['ko','국어'],['so','사회(역사)']];
+const GT=['2-1','2-2','3-1','3-2'];
+const CHECKS=[
+ [0,'0점 위험 · 어학시험',/TOEIC|토익|TOEFL|토플|TEPS|텝스|HSK|JLPT|JPT|DELF|DALF|DELE|TORFL|한자\s*능력|한자\s*급수|한자\s*검정|상무한검/gi],
+ [0,'0점 위험 · 대회·수상 (참여 사실만 써도 감점)',/경시\s*대회|대회|수상|입상|상장|표창|감사장|공로상|금상|은상|동상|대상 수상|최우수상|우수상|장려상/g],
+ [0,'0점 위험 · 성적·석차·순위',/\d+\s*위(?![가-힣])|전교\s*\d+\s*등|반\s*\d+\s*등|\d+\s*등급|\d+\s*점|1등|만점|석차|백점/g],
+ [0,'0점 위험 · 자격증·인증·영재원',/자격증|인증\s*시험|급\s*취득|영재\s*교육원|영재원|영재\s*학급/g],
+ [1,'감점 위험 · 해외 활동',/어학\s*연수|해외|유학|외국에서/g],
+ [1,'감점 위험 · 논문·출간·특허·장학',/논문|출간|책을\s*냈|특허|실용신안|장학/g],
+ [1,'감점 위험 · 기관·학원·대학 이름',/학원|과외|[가-힣A-Za-z]+대학교|[가-힣]+대학(?![생원])|강사님/g],
+ [1,'감점 위험 · 학교 이름(인적 사항)',/[가-힣]{2,}중학교|[가-힣]{2,}중\s(?=학생|에서)/g],
+ [2,'확인 필요 · 부모님 직업·지위',/아버지|어머니|아빠|엄마|부모님|삼촌|이모|고모|골프|승마|검사장|판사|변호사|국회의원|대표이사|의사이신|교수이신/g]
+];
+
+let S=load();
+function blank(){return{profile:{grade:'1'},road:{},likes:[],sdl:[],char:[],act:[],grades:{},free:'',absent:'',weight:'',essay:'',limit:1500,iv:{}}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d)return Object.assign(blank(),d)}catch(e){}return blank()}
+let tmr;function flush(){clearTimeout(tmr);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){clearTimeout(tmr);tmr=setTimeout(flush,250)}
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const getP=p=>p.split('.').reduce((o,k)=>o==null?undefined:o[k],S);
+function setP(p,v){const ks=p.split('.');let o=S;ks.slice(0,-1).forEach(k=>{if(o[k]==null)o[k]={};o=o[k]});o[ks.at(-1)]=v}
+
+/* tabs */
+$('tabs').innerHTML=TABS.map(([id,n])=>`<a href="#${id}" data-t="${id}">${n}</a>`).join('');
+function route(){const h=location.hash.slice(1);const id=TABS.some(t=>t[0]===h)?h:'home';
+ document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+id));
+ document.querySelectorAll('#tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.t===id);if(a.dataset.t===id)a.scrollIntoView({block:'nearest',inline:'center'})});
+ if(id==='essay')renderEssay();}
+addEventListener('hashchange',()=>{route();scrollTo(0,document.querySelector('header').offsetHeight)});
+
+/* bind simple fields */
+function fillBound(root=document){root.querySelectorAll('[data-k]').forEach(el=>{const v=getP(el.dataset.k);el.value=v??(el.tagName==='SELECT'?el.options[0].value:'')})}
+
+/* roadmap */
+function renderRoad(){
+ const g=S.profile.grade||'1';let tot=0,done=0;
+ $('years').innerHTML=ROAD.map(y=>{const its=y.items.map((it,i)=>{const k=y.y+'-'+i,c=!!S.road[k];tot++;if(c)done++;return`<label class="chk ${c?'done':''}"><input type="checkbox" data-r="${k}" ${c?'checked':''}><span>${it}</span></label>`}).join('');
+  const dn=y.items.filter((_,i)=>S.road[y.y+'-'+i]).length;
+  return`<div class="yr ${String(y.y)===g?'now':''}"><h3>${y.t}<small>${dn}/${y.items.length}</small></h3><p>${y.s}</p><div class="bar"><i style="width:${dn/y.items.length*100}%"></i></div>${its}</div>`}).join('');
+ const p=Math.round(done/tot*100);$('ring').style.setProperty('--p',p);$('pct').textContent=p+'%';
+ const n=k=>S[k].filter(r=>Object.entries(r).some(([f,v])=>f!=='when'&&f!=='kind'&&(Array.isArray(v)?v.length:String(v??'').trim()))).length;
+ $('stats').innerHTML=[[n('sdl'),'자기주도학습 기록'],[n('char'),'인성 활동 기록'],[n('act'),'창체·독서 기록'],[Object.values(S.iv).filter(v=>v&&v.trim()).length,'면접 답변']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+}
+
+/* types */
+function renderTypes(){
+ $('typeCards').innerHTML=TYPES.map(t=>`<div class="card ty"><h3>${t.n}</h3><span class="pill">자기소개서 ${t.lim}</span>
+ <div class="steps">${t.steps.map(s=>`<div class="step"><b>${s[0]}</b>${s[1]}</div>`).join('')}</div>
+ <ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>
+ <label class="chk like"><input type="checkbox" data-like="${t.id}" ${S.likes.includes(t.id)?'checked':''}><span>관심 있어요</span></label></div>`).join('');
+ $('likeTags').innerHTML=TYPES.map(t=>`<label><input type="checkbox" data-like="${t.id}" ${S.likes.includes(t.id)?'checked':''}>${t.n}</label>`).join('');
+}
+
+/* records */
+function field(key,i,f,r){const [k,lab,type,opt]=f;const p=`${key}.${i}.${k}`,v=r[k]??'',id=`f-${key}-${i}-${k}`;
+ if(type==='term')return`<label class="f" for="${id}">${lab}</label><select class="in" id="${id}" data-k="${p}"><option value="">선택</option>${TERMS.map(t=>`<option value="${t}" ${v===t?'selected':''}>${termName(t)}</option>`).join('')}</select>`;
+ if(type==='sel')return`<label class="f" for="${id}">${lab}</label><select class="in" id="${id}" data-k="${p}">${opt.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>`;
+ if(type==='tags'){const a=Array.isArray(v)?v:[];return`<label class="f">${lab}</label><div class="tags">${TAGS.map(t=>`<label><input type="checkbox" data-tag="${key}.${i}" value="${t}" ${a.includes(t)?'checked':''}>${t}</label>`).join('')}</div>`}
+ if(type==='ta')return`<label class="f" for="${id}">${lab}</label><textarea class="in" id="${id}" data-k="${p}" placeholder="${esc(opt||'')}">${esc(v)}</textarea>`;
+ return`<label class="f" for="${id}">${lab}</label><input class="in" id="${id}" data-k="${p}" value="${esc(v)}" placeholder="${esc(opt||'')}">`;}
+function renderList(key){
+ const L=S[key],F=REC[key];
+ $('list-'+key).innerHTML=L.length?`<div class="grid2">${L.map((r,i)=>`<div class="card">
+  <div class="rec-h"><span class="pill">${esc(termName(r.when))||'시기 미정'}</span><button class="btn del" data-del="${key}.${i}">삭제</button></div>
+  ${F.map(f=>field(key,i,f,r)).join('')}</div>`).join('')}</div>`:`<div class="empty">아직 기록이 없어요. <b>+ 새 기록</b>을 눌러 첫 기록을 남겨 보세요.</div>`;
+}
+
+/* grades */
+function renderGradeTable(){
+ $('gTable').innerHTML=`<thead><tr><th>과목</th>${GT.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${SUBJ.map(([k,n])=>`<tr><td>${n}</td>${GT.map(t=>{const v=(S.grades[t]||{})[k]||'';return`<td><select aria-label="${termName(t)} ${n}" data-g="${t}.${k}"><option value="">-</option>${'ABCDE'.split('').map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}</select></td>`}).join('')}</tr>`).join('')}</tbody>`;
+}
+function calcGrade(){
+ let sum=0;const rows=GT.map((t,i)=>{let src=t;if(S.free===t)src=GT[i+1];const g=(S.grades[src]||{}).en;const pt=PT[g]||0;sum+=pt;return[t,src!==t?`${termName(t)} (→${src})`:termName(t),pt,g]});
+ $('enScore').textContent=sum;
+ $('sbars').innerHTML=rows.map(([t,n,pt,g])=>`<div class="sbar"><span>${n.replace('학년 ','-').replace('학기','')}</span><div><i style="width:${pt/40*100}%"></i></div><b>${g?pt:'-'}</b></div>`).join('');
+ const a=Math.max(0,+S.absent||0),w=S.weight===''||S.weight==null||isNaN(parseFloat(S.weight))?1:Math.max(0,parseFloat(S.weight));
+ const ap=-(Math.round(a*w*100)/100);
+ $('attPt').textContent=ap===0?'0':String(ap);$('attPt').className=ap<0?'minus':'';
+ $('total').textContent=Math.round((sum+ap)*100)/100;
+ $('absMsg').innerHTML=a?`출결 점수 = −(미인정 결석 ${a}일 × 가중치 ${w}) = ${ap}점. <b style="color:var(--hot)">더 늘지 않게 관리해요!</b><br><small style="color:var(--soft)">가중치는 학교마다 달라요. 지원할 학교의 입학전형요강에서 확인해 넣으세요.</small>`:'미인정 결석 0일 — 감점 없음. 계속 지켜요!';
+}
+
+/* essay */
+function renderEssay(){
+ const t=S.essay||'',n=t.replace(/\s/g,'').length,lim=+S.limit||1500;
+ $('cnt').textContent=n.toLocaleString();$('cnt').className=n>lim?'over':'';$('limv').textContent=lim.toLocaleString();
+ document.querySelectorAll('#lim button').forEach(b=>b.classList.toggle('on',+b.dataset.l===lim));
+ const out=[];CHECKS.forEach(([lv,lab,re])=>{const m=[...new Set((t.match(re)||[]).map(s=>s.trim()))];if(m.length)out.push(`<div class="warn ${['','mid','low'][lv]}"><b>${lab}</b><br>${m.slice(0,8).map(x=>`<mark>${esc(x)}</mark>`).join(' ')}</div>`)});
+ $('checks').innerHTML=t.trim()?(out.join('')||'<p>걸리는 표현이 없어요. 그래도 마지막에 선생님과 한 번 더 확인하세요.</p>')+'<p style="font-size:13px;color:var(--soft)">자동 점검은 참고용이에요. 문맥에 따라 괜찮은 표현도 표시될 수 있고, 학교 이름이 드러나는 동아리 이름(예: ○○방송반)처럼 자동으로 못 찾는 것도 있어요.</p>':'<p style="color:var(--soft)">초안을 쓰면 여기에서 점검 결과가 보여요.</p>';
+ const srcs=[...S.sdl.map(r=>['자기주도',r]),...S.char.map(r=>['인성',r]),...S.act.map(r=>[r.kind||'창체',r])].filter(([,r])=>r.title);
+ $('srcs').innerHTML=srcs.length?srcs.map(([k,r])=>`<li><span class="pill">${esc(k)}</span> ${esc(r.title)} <small style="color:var(--soft)">${esc(termName(r.when))}</small></li>`).join(''):'<li style="list-style:none;color:var(--soft)">기록 탭에 활동을 적으면 여기에 소재 목록이 생겨요.</li>';
+}
+
+/* interview */
+function renderIV(){const q=(arr,p)=>arr.map((x,i)=>`<div class="q"><p>Q. ${x}</p><textarea class="in" aria-label="${esc(x)}" data-k="iv.${p}${i}" placeholder="내 경험(언제·무엇을·어떻게·배운 점)으로 답해 보세요."></textarea></div>`).join('');
+ $('iv-a').innerHTML=q(IVA,'a');$('iv-b').innerHTML=q(IVB,'b');}
+
+/* full text export */
+function asText(){const P=S.profile,L=[];L.push(`[나의 고입 노트] 자기주도학습전형 및 고등학교 입학전형 (창일중학교 이상미 · 2026. 12. 12. 업데이트)\n이름: ${P.name||''}`);
+ L.push('\n■ 꿈과 끼',`끼: ${P.strength||''}`,`관심 분야: ${P.field||''}`,`꿈: ${P.dream||''}`,`계기: ${P.why||''}`,`고교 활동 계획: ${P.hsplan||''}`,`졸업 후 진로: ${P.after||''}`,`관심 학교: ${P.school||''}`);
+ [['sdl','자기주도학습 기록'],['char','인성 활동 기록'],['act','창체·독서 기록']].forEach(([k,n])=>{L.push(`\n■ ${n}`);S[k].forEach(r=>{L.push(`- [${termName(r.when)}] ${r.title||''}`);REC[k].forEach(([f,lab,ty])=>{if(f!=='when'&&f!=='title'&&r[f]&&(ty!=='tags'||r[f].length))L.push(`  ${lab}: ${Array.isArray(r[f])?r[f].join(', '):r[f]}`)})})});
+ L.push('\n■ 자기소개서 초안',S.essay||'');
+ L.push('\n■ 면접 답변');[...IVA.map((q,i)=>[q,S.iv['a'+i]]),...IVB.map((q,i)=>[q,S.iv['b'+i]])].forEach(([q,a])=>{if(a)L.push(`Q. ${q}\nA. ${a}`)});
+ return L.join('\n');}
+async function copy(txt,msgEl){try{await navigator.clipboard.writeText(txt);msgEl.textContent='복사했어요!'}catch(e){$('bk').value=txt;$('bk').select();msgEl.textContent='자동 복사가 막혀 있어요. 아래 칸의 내용을 직접 복사하세요.'}}
+
+/* events */
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.k){setP(el.dataset.k,el.value);save();
+  if(el.dataset.k==='essay')renderEssay();
+  if(['free','absent','weight'].includes(el.dataset.k))calcGrade();
+  if(/^(iv|sdl|char|act)\./.test(el.dataset.k))renderRoad();
+  if(/\.when$/.test(el.dataset.k)){const pill=el.closest('.card').querySelector('.pill');pill.textContent=termName(el.value)||'시기 미정'}}
+ if(el.dataset.g){const [t,k]=el.dataset.g.split('.');(S.grades[t]=S.grades[t]||{})[k]=el.value;save();calcGrade()}});
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.k==='profile.grade')renderRoad();
+ if(el.dataset.r){S.road[el.dataset.r]=el.checked;save();renderRoad()}
+ if(el.dataset.like){const id=el.dataset.like;S.likes=el.checked?[...new Set([...S.likes,id])]:S.likes.filter(x=>x!==id);save();renderTypes()}
+ if(el.dataset.tag){const [k,i]=el.dataset.tag.split('.');const r=S[k][i];const a=new Set(r.tags||[]);el.checked?a.add(el.value):a.delete(el.value);r.tags=[...a];save();renderRoad()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.add){const k=b.dataset.add;const g=S.profile.grade||'1';S[k].unshift({when:g+'-'+(new Date().getMonth()>=7||new Date().getMonth()<2?2:1),kind:k==='act'?'동아리':undefined});save();renderList(k);renderRoad();const f=document.querySelector(`#list-${k} .card input, #list-${k} .card textarea`);f&&f.focus()}
+ if(b.dataset.del){if(b.dataset.sure){const [k,i]=b.dataset.del.split('.');S[k].splice(+i,1);save();renderList(k);renderRoad()}else{b.dataset.sure=1;b.textContent='정말 삭제?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='삭제'}},3000)}}
+ if(b.dataset.l){S.limit=+b.dataset.l;save();renderEssay()}
+ if(b.id==='copyTxt')copy(asText(),$('copyMsg'));
+ if(b.id==='bkCopy')copy(JSON.stringify(S),$('bkMsg'));
+ if(b.id==='bkLoad'){try{const d=JSON.parse($('bk').value);if(typeof d!=='object'||!d)throw 0;S=Object.assign(blank(),d);save();renderAll();$('bkMsg').textContent='불러왔어요!'}catch(err){$('bkMsg').textContent='백업 코드가 올바르지 않아요.'}}
+ if(b.id==='reset'){if(b.dataset.sure){S=blank();save();renderAll();$('bkMsg').textContent='모두 지웠어요.';delete b.dataset.sure;b.textContent='모두 지우기'}else{b.dataset.sure=1;b.textContent='정말 모두 지울까요? 한 번 더';setTimeout(()=>{delete b.dataset.sure;b.textContent='모두 지우기'},4000)}}
+});
+
+function renderAll(){renderTypes();renderIV();['sdl','char','act'].forEach(renderList);renderGradeTable();fillBound();renderRoad();calcGrade();renderEssay()}
+renderAll();route();
+}
+</script>
+</body>
+</html>
