@@ -53,7 +53,7 @@ nav a.on{background:var(--main);color:#fff}
   <div class="wrap hero">
     <div>
       <h1><span style="display:block;font-size:.5em;margin-bottom:8px;opacity:.9">[나의 고입 노트]</span><span style="display:block;color:var(--sun);font-size:.62em;line-height:1.25">자기주도학습전형 및 고등학교 입학전형</span></h1>
-      <div class="by">(2026. 12. 12. 업데이트)</div>
+      <div class="by">(2026. 12. 15. 업데이트)</div>
       <p>중1부터 차근차근. 자기주도학습전형은 학원 스펙이 아니라 <b>내가 스스로 해 온 과정</b>과 <b>인성</b>을 봅니다. 오늘 한 일을 여기에 적어 두면 중3 때 자기소개서와 면접의 재료가 됩니다.</p>
       <div class="who">
         <input data-k="profile.name" placeholder="이름(별명)" aria-label="이름">
@@ -466,7 +466,7 @@ function renderIV(){const q=(arr,p)=>arr.map((x,i)=>`<div class="q"><p>Q. ${x}</
  $('iv-a').innerHTML=q(IVA,'a');$('iv-b').innerHTML=q(IVB,'b');}
 
 /* full text export */
-function asText(){const P=S.profile,L=[];L.push(`[나의 고입 노트] 자기주도학습전형 및 고등학교 입학전형 (2026. 12. 12. 업데이트)\n이름: ${P.name||''}`);
+function asText(){const P=S.profile,L=[];L.push(`[나의 고입 노트] 자기주도학습전형 및 고등학교 입학전형 (2026. 12. 15. 업데이트)\n이름: ${P.name||''}`);
  L.push('\n■ 꿈과 끼',`끼: ${P.strength||''}`,`관심 분야: ${P.field||''}`,`꿈: ${P.dream||''}`,`계기: ${P.why||''}`,`고교 활동 계획: ${P.hsplan||''}`,`졸업 후 진로: ${P.after||''}`,`관심 학교: ${P.school||''}`);
  [['sdl','자기주도학습 기록'],['char','인성 활동 기록'],['act','창체·독서 기록']].forEach(([k,n])=>{L.push(`\n■ ${n}`);S[k].forEach(r=>{L.push(`- [${termName(r.when)}] ${r.title||''}`);REC[k].forEach(([f,lab,ty])=>{if(f!=='when'&&f!=='title'&&r[f]&&(ty!=='tags'||r[f].length))L.push(`  ${lab}: ${Array.isArray(r[f])?r[f].join(', '):r[f]}`)})})});
  L.push('\n■ 자기소개서 초안',S.essay||'');
