@@ -29,7 +29,12 @@ header{background:var(--main);color:var(--mainink);padding:28px 0 22px}
 header h1{font-size:clamp(34px,7vw,56px)}
 header p{margin:8px 0 0;opacity:.9;max-width:60ch}
 header .by{text-align:right;font-size:14px;opacity:.85;margin-top:8px}
-.guideBtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--sun);color:#141a33;font-weight:700;text-decoration:none}
+header .hinfo{font-size:15px;font-weight:700;align-self:center;line-height:1.5}
+header .hinfo a{color:var(--sun);font-weight:700}
+.note.info{font-size:16px;font-weight:700;color:var(--ink)}
+.note.info a{color:var(--main);font-weight:700}
+:root[data-theme=dark] .note.info a{color:var(--sun)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .note.info a{color:var(--sun)}}
 .who{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .who input,.who select{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:9px 12px;color:#fff;min-height:44px}
 .who input::placeholder{color:rgba(255,255,255,.7)}
@@ -53,7 +58,7 @@ nav a.on{background:var(--main);color:#fff}
       <div class="who">
         <input data-k="profile.name" placeholder="이름(별명)" aria-label="이름">
         <select data-k="profile.grade" aria-label="학년"><option value="1">중학교 1학년</option><option value="2">중학교 2학년</option><option value="3">중학교 3학년</option></select>
-        <a class="guideBtn" href="#guide">사용 설명서</a>
+        <span class="hinfo">학교 고입 정보: 고입정보포털 <a href="http://www.hischool.go.kr">hischool.go.kr</a>, 서울특별시교육청 <a href="https://www.sen.go.kr">sen.go.kr</a> → 교육정보 → 진학안내</span>
       </div>
     </div>
     <div class="ring" id="ring" style="--p:0"><div><span><b id="pct">0%</b><br><small>로드맵 완료</small></span></div></div>
@@ -328,7 +333,7 @@ textarea.in{min-height:84px;resize:vertical;line-height:1.6}
       <p id="bkMsg" style="font-size:14px"></p>
     </div>
   </div>
-  <div class="note">학교 고입 정보: 고입정보포털 <a href="http://www.hischool.go.kr">hischool.go.kr</a>, 서울특별시교육청 <a href="https://www.sen.go.kr">sen.go.kr</a> → 교육정보 → 진학안내</div>
+  <div class="note info">학교 고입 정보: 고입정보포털 <a href="http://www.hischool.go.kr">hischool.go.kr</a>, 서울특별시교육청 <a href="https://www.sen.go.kr">sen.go.kr</a> → 교육정보 → 진학안내</div>
 </section>
 
 </main>
