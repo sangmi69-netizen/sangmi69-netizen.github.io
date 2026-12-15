@@ -190,7 +190,7 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
 <section class="band"><div class="wrap">
   <div class="hero">
   <div class="top"><h1>생활기록부 <span>점검기</span> <small class="lvl">(중학교용)</small></h1><button id="helpBtn" aria-haspopup="dialog">사용 설명서</button></div>
-  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.14.</span> 업데이트)</p>
+  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.15.</span> 업데이트)</p>
   <p class="edition"><b>외부 전송 없음</b><span class="badge safe">학생정보와 특기사항은 이 브라우저 안에서만 점검</span></p>
   <p class="lead">나이스에서 영역별로 출력한 파일을 올리면, 탑재한 학교생활기록부 기재 길라잡이와 맞춰 보고 기재 불가 사항·맞춤법·띄어쓰기·중복·글자수를 학생별로 짚어 줍니다.</p>
   <p class="notice">2026 중학교 학교생활기록부 기재요령 기준 참고용 도구입니다. 최종 확인은 기재요령과 학교 방침에 따라 직접 해 주세요.</p>
@@ -313,7 +313,7 @@ button.bk.on{background:light-dark(#fff3c4,#4a3d0c);border-radius:3px}
   <h3><span class="num">3</span>점검</h3>
   <ul>
    <li>파일을 올리는 즉시 점검합니다. <b>모든 점검은 이 컴퓨터 안에서만</b> 실행됩니다.</li>
-   <li><b>지침위반</b>: 기재 불가 낱말(공인어학시험, 대회·수상, 대학·기관명, 부모 직업, 학원, 자격증 등), 과장 표현(최고의, 완벽한 등), 추측·전망 표현(것 같음, 기대됨 등), 학생 글을 그대로 옮긴 듯한 문장(나는·저는, 긴 따옴표), 활동 나열식 문장, 특수문자</li>
+   <li><b>지침위반</b>: 기재 불가 낱말(공인어학시험, 대회·수상, 대학·기관명, 부모 직업, 학원, 자격증 등), 과장 표현(최고의, 완벽한 등), 추측·전망 표현(것 같음, 기대됨 등), 학생 글을 그대로 옮긴 듯한 문장(나는·저는, 긴 따옴표), 활동 나열식 문장, 특수문자 서술형 특기사항의 괄호 '( )'는 쓰지 않고 문장으로 풀어 쓰도록 짚습니다(나이스가 붙이는 반명·동아리명, 독서활동상황의 '도서명(저자)', 봉사 실적의 '(학교)'는 제외).</li>
    <li><b>맞춤법</b>: 자주 틀리는 낱말과 외래어 표기(리더쉽→리더십, 컨텐츠→콘텐츠 등) 약 160개, 나이스 맞춤법 검사에서 나오는 겹말(다시 재생→재생, 가장 최선→최선, 함께 동참→동참 등)과 헷갈리는 말(길이를 늘려→늘여, 참여률→참여율, 활기를 띄고→띠고 등)</li>
    <li><b>띄어쓰기</b>: 의존명사(수·것·때·데·적·줄) 등 약 50개 낱말과 '~을 통해·~에 대한' 등 붙여 쓴 말, 꾸미는 말 뒤 붙여쓰기, 문장부호 앞뒤 공백</li>
    <li><b>표현</b>: 명사형 종결(~함), 날짜 형식(2026.03.03.), 같은 낱말 연속, 조사 겹침, 괄호 짝, 너무 긴 문장, 같은 서술어·평가 표현 반복, 영문 사용, 번역 투</li>
@@ -624,14 +624,14 @@ const TITLE=/^(학교생활기록부.*|행동특성및종합의견|세부능력�
 const isTitle=x=>{if(!x||x.length>60)return false;const z=x.replace(/\s/g,'');return TITLE.test(z)||/^[가-힣](\s+[가-힣]){2,}$/.test(x.trim())};
 /* 엑셀에서 복사해 붙여 넣은 표(칸이 탭으로 나뉨): 머리글(번호·성명)이 중간 쪽에만 있으면 맨 위로 올리고, 독서활동은 머리글이 없어도 칸 모양으로 읽음 */
 function pasteRows(t,ar){const lines=t.replace(/\r/g,'').split('\n');if(lines.filter(l=>(l.match(/\t/g)||[]).length>=3).length<2)return null;
-  let rows=lines.map(l=>l.split('\t').map(x=>x.trim()));const nz=x=>x.replace(/\s/g,'');
+  const rawRows=lines.map(l=>l.split('\t'));let rows=rawRows.map(r=>r.map(x=>x.trim()));const nz=x=>x.replace(/\s/g,'');
   const isH=r=>r.some(x=>/^성명$/.test(nz(x)))&&r.some(x=>/^(번호|반\/번호)$/.test(nz(x)));
   const isD=r=>/^\d{1,3}$/.test(r[0]||'')&&/^[가-힣]{2,5}$/.test(r[1]||'');
   let h=rows.findIndex(isH);
-  if(h>0&&rows.slice(0,h).some(isD))rows=[rows[h],...rows];
+  if(h>0&&rows.slice(0,h).some(isD))rows=[rows[h],...rawRows];else if(h>=0)rows=rawRows;
   else if(h<0&&ar==='read'){const d=rows.find(r=>isD(r)&&r.some((x,k)=>k>=2&&/\([^()]+\)/.test(x)));if(!d)return null;
     const hd=d.map(()=>'');hd[0]='번호';hd[1]='성명';const bk=d.findIndex((x,k)=>k>=2&&/\([^()]+\)/.test(x));hd[bk]='독서활동상황';
-    const sj=d.findIndex((x,k)=>k>=2&&k<bk&&/[가-힣]/.test(x));if(sj>=0)hd[sj]='과목또는영역';const sm=d.findIndex((x,k)=>k>=2&&k<bk&&/^[12]$/.test(x));if(sm>=0)hd[sm]='학기';rows=[hd,...rows]}
+    const sj=d.findIndex((x,k)=>k>=2&&k<bk&&/[가-힣]/.test(x));if(sj>=0)hd[sj]='과목또는영역';const sm=d.findIndex((x,k)=>k>=2&&k<bk&&/^[12]$/.test(x));if(sm>=0)hd[sm]='학기';rows=[hd,...rawRows]}
   else if(h<0)return null;
   const en=entriesFromRows(rows,false,ar);return en.length?en:null}
 function entriesFromRows(rows,chang,ar){
@@ -641,6 +641,8 @@ function entriesFromRows(rows,chang,ar){
   for(const r of rows){
     const U=r.map(x=>String(x??''));let li0=0;U.forEach((x,k)=>{if(x.trim().length>U[li0].trim().length)li0=k});const sSp=/^\s/.test(U[li0]),eSp=/\s$/.test(U[li0]);
     const raw=r.map(x=>String(x??'').trim().replace(/^(\d+)\.0$/,'$1'));
+    /* 글 칸 맨 앞·맨 끝의 빈칸(나이스에 그대로 들어감): 잘라 내기 전에 기록 */
+    const cI=cols&&cols.text>=0?cols.text:li0,lsp=/^[ \t\u3000\u00a0]+\S/.test(U[cI]||''),tsp=/\S[ \t\u3000\u00a0]+$/.test(U[cI]||'');
     raw.forEach((x,k)=>{if(/^[\d\-\s]+$/.test(x)&&x.replace(/\D/g,'').length>=6){(S.pids||(S.pids=new Set())).add(x);raw[k]=''}else if(isAddrCell(x)){(S.addrs||(S.addrs=new Set())).add(x);raw[k]=''}});
     if(raw.some(x=>NANUM_ROW.test(x))){const gm=raw.join(' ').match(/(\d)\s*학년\s*(\d{1,2})\s*반/);if(gm){g=gm[1];c=gm[2]}continue}
     raw.forEach((x,k)=>{if(x&&isTplCell(x))raw[k]=''});
@@ -698,9 +700,9 @@ function entriesFromRows(rows,chang,ar){
       if(!content)continue;
       const app=L=>{if(L._meta){L.text=content;L._meta=false}else L.text+=(L.eSp||sSp?' ':'')+content;L.eSp=eSp};
       /* 쪽이 바뀌며 과목 이름이 잘려 찍힌 경우(예: '진로와 직' / '업')는 같은 과목으로 보고 글을 이어 붙임 */
-      if(!no&&!name&&out.length){const L=out[out.length-1];if((rowRec&&!L._meta)||(subj&&L.subject&&subj!==L.subject&&!L.subject.replace(/\s/g,'').endsWith(subj.replace(/\s/g,'')))){out.push({no:L.no,name:L.name,subject:subj||L.subject,text:content,grade:L.grade,cls:L.cls,eSp});continue}app(L);continue}
+      if(!no&&!name&&out.length){const L=out[out.length-1];if((rowRec&&!L._meta)||(subj&&L.subject&&subj!==L.subject&&!L.subject.replace(/\s/g,'').endsWith(subj.replace(/\s/g,'')))){out.push({no:L.no,name:L.name,subject:subj||L.subject,text:content,lsp,tsp,grade:L.grade,cls:L.cls,eSp});continue}app(L);continue}
       {const L=out[out.length-1];if((!rowRec&&contOf(L,no,name,subj))||(L&&L._meta&&(no||name)&&L.no===no&&L.name===name)){app(L);if(!L.subject&&subj)L.subject=subj;continue}}
-      out.push({no,name,subject:subj,text:content,grade:g,cls:c,eSp});continue;
+      out.push({no,name,subject:subj,text:content,lsp,tsp,grade:g,cls:c,eSp});continue;
     }
     let ci=0;cells.forEach((x,k)=>{if(x.length>cells[ci].length)ci=k});
     const content=cells[ci];
@@ -708,13 +710,13 @@ function entriesFromRows(rows,chang,ar){
     if(content===name||content===no)continue;
     const subj=cells.find((x,k)=>k<ci&&x!==no&&x!==name&&x.length<=20&&/[가-힣]/.test(x)&&!HEAD.test(x))||'';
     /* 자유학기: 같은 학생의 다음 영역(주제선택→진로탐색 등) 줄은 번호·성명 없이 나옴 → 영역별로 따로 점검(나이스 한도도 영역별) */
-    if(!no&&!name&&out.length&&/^(주제선택|진로탐색|예술[·ㆍ･]?체육|동아리)활동$/.test(subj.replace(/\s/g,''))){const L=out[out.length-1];if(L.subject!==subj){out.push({no:L.no,name:L.name,subject:subj,text:content,grade:L.grade,cls:L.cls,eSp});continue}}
+    if(!no&&!name&&out.length&&/^(주제선택|진로탐색|예술[·ㆍ･]?체육|동아리)활동$/.test(subj.replace(/\s/g,''))){const L=out[out.length-1];if(L.subject!==subj){out.push({no:L.no,name:L.name,subject:subj,text:content,lsp,tsp,grade:L.grade,cls:L.cls,eSp});continue}}
     /* 번호·성명이 없는 줄의 글이 숫자뿐이면(예: 학년도 '2026') 앞 학생 글에 붙이지 않음 */
-    if(!no&&!name&&out.length){if(!/[가-힣]{2}/.test(content))continue;const L=out[out.length-1];L.text+=(L.eSp||sSp?' ':'')+content;L.eSp=eSp;continue}
+    if(!no&&!name&&out.length){if(!/[가-힣]{2}/.test(content))continue;const L=out[out.length-1];L.text+=(L.eSp||sSp?' ':'')+content;L.eSp=eSp;L.tsp=tsp;continue}
     /* 다음 쪽으로 이어지는 같은 학생(·같은 과목)의 기록: 나이스는 쪽이 바뀌면 번호·성명을 다시 찍음 */
-    {const L=out[out.length-1];if(contOf(L,no,name,subj)||(L&&(no||name)&&L.no===no&&L.name===name&&subj&&subj===L.subject&&/^(주제선택|진로탐색|예술[·ㆍ･]?체육|동아리)활동$/.test(subj.replace(/\s/g,'')))){L.text+=(L.eSp||sSp?' ':'')+content;L.eSp=eSp;if(!L.subject&&subj)L.subject=subj;continue}}
+    {const L=out[out.length-1];if(contOf(L,no,name,subj)||(L&&(no||name)&&L.no===no&&L.name===name&&subj&&subj===L.subject&&/^(주제선택|진로탐색|예술[·ㆍ･]?체육|동아리)활동$/.test(subj.replace(/\s/g,'')))){L.text+=(L.eSp||sSp?' ':'')+content;L.eSp=eSp;L.tsp=tsp;if(!L.subject&&subj)L.subject=subj;continue}}
     if(content.length<(len?1:10))continue;
-    out.push({no,name,subject:subj,text:content,grade:g,cls:c,eSp});
+    out.push({no,name,subject:subj,text:content,lsp,tsp,grade:g,cls:c,eSp});
   }
   return out;
 }
@@ -886,6 +888,8 @@ function isbnOk(s){const d=String(s).replace(/[\s-]/g,'').toUpperCase();
 /* 학적 기록(입학·전입·졸업 등)은 나이스가 만드는 기록이라 문장 점검을 하지 않음 */
 const HAKJ=/^(?:\(?\d{4}\.\s?\d{1,2}\.\s?\d{1,2}\.?\)?\s*)?(?:\S{0,20}(?:중학교|초등학교|학교)(?:에서|으로|로)?\s*)?(?:제?\s?\d\s?학년\s*)?(?:입학|졸업|전입학?|전출|편입학?|재입학|재취학|진급|조기진급|유예|면제|자퇴|퇴학|정원\s?외\s?관리|휴학|복학)(?:함|됨|하였음)?\.?$/;
 const isHakjeok=t=>{const ls=t.split(/\n+|(?<=\.)\s+(?=\d{4}\.)/).map(x=>x.trim()).filter(Boolean);return ls.length>0&&ls.every(l=>HAKJ.test(l))};
+/* 자판 오타(ㅏ→ㅑ, ㅓ→ㅕ, ㅗ→ㅛ, ㅜ→ㅠ, ㅐ→ㅒ, ㅔ→ㅖ 등): 우리말에 거의 쓰지 않는 글자 → 바른 글자. 길라잡이 본문 빈도로 고름 */
+const TYPO_MAP={"갸":"가","갼":"간","걈":"감","걑":"같","겻":"것","굥":"공","귝":"국","걕":"객","꺄":"까","뀨":"꾸","꼐":"께","녛":"넣","냬":"내","댜":"다","댠":"단","댤":"달","댬":"담","댱":"당","됴":"도","됵":"독","둉":"동","댸":"대","뎨":"데","땨":"따","뚀":"또","떄":"때","룍":"록","럐":"래","먀":"마","먄":"만","먈":"말","먕":"망","먖":"맞","묙":"목","뮨":"문","뮬":"물","먜":"매","뱌":"바","뱐":"반","뱓":"받","뱔":"발","뱡":"방","볌":"범","볍":"법","뵤":"보","뵥":"복","뵨":"본","뵹":"봉","뷴":"분","뷸":"불","븉":"붙","뱨":"배","뺴":"빼","샥":"삭","샨":"산","셕":"석","셩":"성","슌":"순","섁":"색","섕":"생","얂":"않","엾":"없","윰":"움","쟉":"작","쟙":"잡","쟝":"장","젹":"적","젼":"전","졀":"절","졈":"점","졉":"접","졍":"정","죨":"졸","죵":"종","쥰":"준","즁":"중","쟤":"재","졔":"제","쬭":"쪽","챨":"찰","챰":"참","챵":"창","챶":"찾","쳥":"청","츌":"출","챽":"책","쳬":"체","캰":"칸","탸":"타","탹":"탁","턈":"탐","툐":"토","툥":"통","톔":"템","퍄":"파","퍈":"판","푝":"폭","햐":"하","햑":"학","햔":"한","햘":"할","햠":"함","햡":"합","휸":"훈","햬":"해","헀":"했","헁":"행","됬":"됐"},TYPO_RE=new RegExp('['+Object.keys(TYPO_MAP).join('')+']'),TYPO_HIGH='걑꼐녛됬떄먖븉뺴얂엾챶햐햑햔햘햠햡헀';
 /* 한 학생 기록 안의 동아리별 단락: '(동아리명)'으로 시작하는 단락마다 따로 봄(반복 표현·같은 서술어·되풀이 문장 검사용) */
 function clubSegs(t){const re=/(^|\n|[.]\s)\s*(\((?:[^()\n]|\([^()\n]*\)){1,60}\))(?=\s)/g,cut=[];let m;
   while((m=re.exec(t))){const h=m[2];if(m[1]&&m[1]!=='\n'&&!/클럽|동아리|:|[반부단팀]\)$/.test(h))continue;cut.push(m.index+m[1].length)}
@@ -898,6 +902,7 @@ function localCheck(e){
    const RM=/(?<=[.!?]\s)((?:\((?:[^()\n]|\([^()\n]*\)){1,60}\)[ \t]*)+)(?=\S)/g;while((z=RM.exec(t)))if(/\(\d+(?:\.\d+)?\s?시간\)|클럽|동아리|:|[반부단팀][A-Za-z0-9]?\)/.test(z[1]))HS.push([z.index,z.index+z[1].length])}
   const onlyInHdr=q=>{if(!q||!HS.length)return false;let i=t.indexOf(q);if(i<0)return false;while(i>=0){if(!HS.some(([a,b])=>i>=a&&i+q.length<=b))return false;i=t.indexOf(q,i+1)}return true};
   const add=(k,sev,quote,fix,why,ref,kw)=>{if(kw!=='동아리명'&&kw!=='자율동아리'&&onlyInHdr(quote))return;const key=k+'|'+quote;if(quote&&seen.has(key))return;if(quote&&(k==='ws'||k==='sp')&&out.some(o=>(o.k==='ws'||o.k==='sp')&&o.quote&&(o.quote.includes(quote)||quote.includes(o.quote))))return;seen.add(key);out.push({k,sev,quote,fix,why,ref:ref||'',kw:kw||'',src:'기본'})};
+  if(e.lsp)add('ws','e','␣'+t.slice(0,10),null,"맨 앞에 빈칸이 있습니다. 나이스에 빈칸까지 그대로 들어가니 첫 글자 앞의 빈칸을 지우세요.",'기재요령(입력 유의)','앞뒤 빈칸');
   const A=AREAS[e.area]||AREAS.etc,skip=A.skip||[];
   /* 학년반이력·인적·학적사항은 나이스가 만드는 기록: 문장 점검을 하지 않음(인적·학적은 해외 수학 기간·외국학교명 지침만 확인) */
   if(e.area==='grade')return out;
@@ -938,6 +943,17 @@ function localCheck(e){
     if(WSTART.test(a)){const i=spotWord(t,a);if(i<0)continue;const first=t.indexOf(a)===i;add('sp','e',first?a:t[i-1]+a,first?b:t[i-1]+b,`'${a}'은(는) '${b}'(으)로 써야 맞습니다.`,'한글 맞춤법');continue}
     if(t.includes(a))add('sp','e',a,b,`'${a}'은(는) '${b}'(으)로 써야 맞습니다.`,'한글 맞춤법')}
   for(const [a,b] of SPACE){if(t.includes(a))add('ws','e',a,b,`'${b}'로 띄어 씁니다.`,'한글 맞춤법')}
+  /* 낱말 가운데 끼어든 숫자·영문자 오타: '종0류와'(종류와). 제1차·중1·3학년2반·시즌2를처럼 숫자가 제구실을 하는 경우는 뺌 */
+  {const RW=/[가-힣A-Za-z0-9]+/g,PRE=/(제|초|중|고|학년|중학교|고등학교|국어|수학|영어|사회|과학|음악|미술|체육|정보|기술|가정|도덕|역사|한문|진로|시즌|레벨|파트|단계|챕터|버전|회차|코로나|만)$/,
+    POST=/^(을|를|이|가|은|는|과|와|의|에|에서|에게|으로|로|도|만|까지|부터|처럼|보다|이나|나|이며|이고|이다|번째|학년|반|번|차|차시|회|기|학기|단원|장|절|쪽|면|시|분|초|월|일|년|개|명|권|곡|편|위|등|점|급|단계|교시|시간|주|박|층|호|부|조|팀|모둠|인|세|살|가지|과목|강|곳|대|종|형|군|동|관|구역|코스|세트|라운드|단|라인|타입|등급|차원|배|퍼센트|킬로|미터|그램|리터|도|선|색|권역|구|칸|줄|마디|소절|박자|음|옥타브|도막|세기)/;
+   let d;while((d=RW.exec(t))){const w=d[0];if(!/[가-힣][0-9A-Za-z][가-힣]/.test(w))continue;
+    const m=w.match(/^(.*?[가-힣])([0-9A-Za-z])([가-힣].*)$/);if(!m)continue;const pre=m[1].match(/[가-힣]+$/)[0],post=m[3].match(/^[가-힣]+/)[0];
+    if(/[0-9A-Za-z]/.test(m[1].slice(-2,-1))||/^[0-9A-Za-z]/.test(m[3].slice(1,2)))continue;
+    if(PRE.test(pre)||POST.test(post))continue;
+    const fx=m[1]+m[3];add('sp',/\d/.test(m[2])?'e':'w',w,fx,`낱말 가운데 '${m[2]}'${/\d/.test(m[2])?'(숫자)':'(영문자)'}가 끼어 있어 오타로 보입니다(→ '${fx}').`,'한글 맞춤법','오타')}}
+  /* 자판 오타: '햐여'(하여)처럼 우리말에 거의 쓰지 않는 글자가 든 낱말 */
+  {const RW=/[가-힣]+/g;let d;while((d=RW.exec(t))){const w=d[0];if(!TYPO_RE.test(w))continue;const fx=w.replace(/[가-힣]/g,ch=>TYPO_MAP[ch]||ch),bad=[...new Set([...w].filter(ch=>TYPO_MAP[ch]))];
+    add('sp',bad.some(ch=>TYPO_HIGH.includes(ch))?'e':'w',w,fx,`'${bad.join("', '")}'${jong(bad[bad.length-1])?'은':'는'} 우리말에 거의 쓰지 않는 글자라 자판 오타로 보입니다(→ '${fx}'). 사람 이름·외래어라면 그대로 두세요.`,'한글 맞춤법','오타')}}
   /* 나이스 맞춤법 검사에서 나오는 겹말·헷갈리는 말 */
   {const GM=[
     [/(?<![가-힣])(?:또\s?)?다시\s?(재(?:생|개|발견|발표|발|확인|검토|시작|도전|구성|정리|해석|편집|녹음|녹화|조정|설정|배치|배열|활용|사용|제작|작성|수정|점검|입력|평가|조명|탄생|시도|측정|실험|연주|촬영|방문|출발|정비|현|연|가공|학습|정의|창조|창작|연습|도입|등장|결합|조합|분류|순환|건))/g,1,'e'],
@@ -977,6 +993,18 @@ function localCheck(e){
   const RE8=/[가-힣][.,][가-힣]/g;while((m=RE8.exec(t)))add('ws','w',m[0],m[0][0]+m[0][1]+' '+m[0][2],'문장부호 뒤에는 한 칸 띄어 씁니다.','');
   const RE9=/[★☆※♥♡→←↑↓•◆◇■□▶▷○●◎①②③④⑤⑥⑦⑧⑨~#@^]|[\u{1F300}-\u{1FAFF}]/gu;while((m=RE9.exec(t)))add('rule','w',m[0],null,'서술형 항목에는 특수문자·문단 구분 기호 입력을 지양합니다.','기재요령 p.28','특수문자');
   {const RM=/[가-힣A-Za-z0-9]*[·ㆍ･‧∙・][가-힣A-Za-z0-9]*/g;let d;while((d=RM.exec(t))){if(/^(자율[·ㆍ･‧∙・]자치(활동)?|기술[·ㆍ･‧∙・]가정(과)?)$/.test(d[0]))continue;add('rule','e',d[0],d[0].replace(/[·ㆍ･‧∙・]/g,', '),'가운데점(·)은 특수문자이므로 서술형 항목에 쓰지 않습니다. 쉼표(,)나 \'및\'으로 바꾸세요.','기재요령 p.28','특수문자')}}
+  /* 괄호 '( )': 서술형 특기사항은 괄호 없이 문장으로(기재요령 p.28 특수문자 지양). 나이스가 붙이는 반명·동아리명은 뺌 */
+  if(A.narr){const RP=/(\S{0,6}?)([(（][^()（）\n]{0,60}[)）]|[\[［][^\[\]［］\n]{0,60}[\]］]|〔[^〔〕\n]{0,60}〕|【[^【】\n]{0,60}】)/g;let z;const used=[];
+    while((z=RP.exec(t))){const at=z.index+z[1].length,g=z[2],inner=g.slice(1,-1).trim();used.push([at,at+g.length]);if(/^\(\d\)$/.test(g))continue;
+      /* 영재교육 이수 내용은 기재요령 형식대로 '○○ 영역(120시간) 110시간을 이수함'(길라잡이 9-⑥) */
+      if(/^[(（]\s*\d+(?:\.\d+)?\s*시간\s*[)）]$/.test(g)&&/영역\s*$/.test(t.slice(Math.max(0,at-8),at))&&/영재\s*(교육원|학급|학교)/.test(t.slice(Math.max(0,at-80),at)))continue;
+      const qs=TS.find(([a,b])=>at>a&&at+g.length<b),qe=TS.find(([a,b])=>b===at);
+      if(qs){const span=t.slice(qs[0],qs[1]),m=span.match(/^([‘'"“『「《])(.+?)\s*[(（]([^()（）]+)[)）]\s*([’'"”』」》])$/);add('rule','e',span,m?`${m[3].trim()}의 ${m[1]}${m[2]}${m[4]}`:null,"특기사항은 괄호를 쓰지 않고 문장으로 씁니다. 책은 '저자의 ‘도서명’'처럼 풀어 쓰세요.",'기재요령 p.28','특수문자');continue}
+      if(qe){const tt=t.slice(qe[0],qe[1]);add('rule','e',tt+g,`${inner}의 ${tt}`,"특기사항은 괄호를 쓰지 않고 문장으로 씁니다. 책은 '저자의 ‘도서명’'처럼 풀어 쓰세요.",'기재요령 p.28','특수문자');continue}
+      if(z[1]&&/^[A-Za-z0-9][A-Za-z0-9 .&\-]*$/.test(inner)){add('rule','e',z[1]+g,z[1],"특기사항은 괄호를 쓰지 않고 문장으로 씁니다. 영문 약어를 괄호로 덧붙이지 말고 한 가지로만 쓰세요.",'기재요령 p.28','특수문자');continue}
+      if(z[1]&&inner&&!/\s/.test(inner)&&inner.length<=8){add('rule','e',z[1]+g,z[1],`특기사항은 괄호를 쓰지 않고 문장으로 씁니다. 괄호 안 '${inner}'가 꼭 필요하면 문장으로 풀어 쓰고, 아니면 빼세요.`,'기재요령 p.28','특수문자');continue}
+      add('rule','e',z[1]+g,null,"특기사항은 괄호를 쓰지 않고 문장으로 씁니다. 괄호 안 내용을 문장으로 풀어 쓰거나 빼세요.",'기재요령 p.28','특수문자')}
+    for(let i=0;i<t.length;i++)if('()（）[]［］〔〕【】'.includes(t[i])&&!used.some(([a,b])=>i>=a&&i<b)&&!HS.some(([a,b])=>i>=a&&i<b))add('rule','e',t.slice(Math.max(0,i-4),i+5).trim(),null,"짝이 맞지 않는 괄호가 있습니다. 특기사항은 괄호를 쓰지 않고 문장으로 씁니다.",'기재요령 p.28','특수문자')}
   if(A.narr){const RE10=/(^|[.]\s)(\d{1,2}[.)]|[가-하][.)]|[(]\d[)])\s/g;while((m=RE10.exec(t)))add('rule','w',m[2],null,'서술형 항목에는 번호 등 문단 구분 기호를 넣지 않습니다.','기재요령 p.28','특수문자');}
   const RE11=/[A-Za-z][A-Za-z\-]*/g;while((m=RE11.exec(t))){if(EN_OK.test(m[0])||m[0].length<2)continue;if(RULES[0].re.test(m[0])){RULES[0].re.lastIndex=0;continue}RULES[0].re.lastIndex=0;add('ex','w',m[0],null,'한글로 입력하는 것이 원칙입니다. 부득이한 영문(일반화된 명사·도서명·단위 등)인지 확인하세요.','기재요령 p.28','영문')}
   {const RB=/[‘'『「《]([^’'』」》\n]{1,60})\(([^()\n]{2,60})\)[’'』」》]/g;let z;while((z=RB.exec(t)))authorIssues(z[2],add)}
@@ -1146,7 +1174,7 @@ const RULE_ALT={
  '기부':["단순 기부 문장은 빼기(예: '성금을 기부함' → 삭제)"],
  '청소년단체':["활동 내용을 빼고 단체명만 쓰기(예: '○○스카우트 단원으로 야영 활동에 참여함' → '○○스카우트')"],
  '자율탐구':["실적(소요시간·참여 인원·연구 주제)을 빼고 학생의 역할을 쓰기(예: '소요시간 10시간, 참여 인원 4명' → '탐구 과정에서 자료 분석을 맡아 결과를 그래프로 정리함')"],
- '특수문자':["기호를 빼고 문장으로 잇기(예: '※ 실험 결과 정리' → '실험 결과를 정리함', '① 조사 ② 발표' → '조사한 뒤 발표함')"],
+ '특수문자':["기호를 빼고 문장으로 잇기(예: '※ 실험 결과 정리' → '실험 결과를 정리함', '① 조사 ② 발표' → '조사한 뒤 발표함')","괄호는 풀어 쓰기(예: '합창(소프라노)을 맡음' → '합창에서 소프라노 파트를 맡음', '캠페인(3주)' → '3주 동안 캠페인을 진행함')"],
  '임원':[],'자율동아리':["'(과학탐구반: 자율동아리) 생활 속 과학 원리를 탐구하는 동아리'처럼 동아리명과 30자 이내 소개만 쓰기"],
  '도서명':["도서명을 빼고 '관련 도서'로 쓰기(예: '「○○」를 읽고 감상문을 씀' → '관련 도서를 읽고 감상문을 씀')"],
  '대학명':["구체적인 대학명을 빼고 일반 명칭으로 쓰기(예: '○○대학교 교수의 특강을 들음' → '대학 교수의 특강을 들음')"],
@@ -1366,6 +1394,10 @@ function altFor(x,t,e){
     else if(x.k==='ws'&&/괄호/.test(w))g('도서명과 괄호를 붙여 쓰기. 예: 아몬드(손원평)');
     else g('ISBN 서지정보에 등재된 도서명(저자)과 같게 맞추기');
     return A}
+  /* 괄호: 문장으로 풀어 쓰는 예 */
+  if(x.kw==='특수문자'&&/[()（）\[\]［］〔〕【】]/.test(q)){if(x.fix!=null&&x.fix!=='')A.push({t:`'${q}' → '${x.fix}'`,g:0});
+    A.push({t:"괄호 없이 문장으로 풀어 쓰기: '합창(소프라노)을 맡음' → '합창에서 소프라노 파트를 맡음', '캠페인(3주)을 진행함' → '3주 동안 캠페인을 진행함'",g:1});
+    if(/[‘'"“『「《]/.test(q))A.push({t:"책은 '저자의 ‘도서명’'처럼 쓰기: ‘코스모스(칼 세이건)’ → 칼 세이건의 ‘코스모스’",g:1});return A}
   /* 1순위: 원래 문장을 지침에 맞게 고친 문장(뜻은 그대로) */
   const RV=reviseCard(x,t,e);if(RV)A.push(RV);
   const gen=s=>A.push({t:s,g:1}),spec=(a,b)=>{if(!RV)A.push({t:`'${a}' → '${b}'`,g:0})};
