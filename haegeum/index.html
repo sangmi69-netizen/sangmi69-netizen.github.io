@@ -461,7 +461,7 @@
 
       <h3>표기 · 음계 · 조율</h3>
       <ul>
-        <li>표기: <b>율명</b>(황·태·중·임·남) / <b>계명</b>(도레미) / <b>음이름</b>(D4)</li>
+        <li>표기: <b>율명</b>(황·태·고·임·남) / <b>계명</b>(도레미) / <b>음이름</b>(D4)</li>
         <li>음계: <b>평조 5음</b> / <b>7음계</b> / <b>반음계</b></li>
         <li>조율: 중현 G3·유현 D4 또는 중현 D4·유현 A4</li>
       </ul>
@@ -531,8 +531,8 @@ var TUNINGS = [
 
 var SCALES = [
   { id:"pyeongjo", label:"평조 5음", rows:8,
-    steps:[0,2,5,7,9],
-    names:["황","태","중","임","남"],
+    steps:[0,2,4,7,9],
+    names:["황","태","고","임","남"],
     sol:["도","레","미","솔","라"] },
   { id:"chil", label:"7음계", rows:8,
     steps:[0,2,4,5,7,9,11],
@@ -617,7 +617,7 @@ function midiAtY(y, s){
   return ROWS[s][i].midi + (ROWS[s][i + 1].midi - ROWS[s][i].midi) * t;
 }
 function labelText(d){
-  var oct = d.wrap > 0 ? "\u2032" : "";
+  var oct = d.wrap > 0 ? (d.wrap === 1 ? "\u2032" : "\u2033") : "";
   if(S.label === "sol") return d.sol + oct;
   if(S.label === "name") return d.note;
   return d.yul + oct;
@@ -1744,7 +1744,7 @@ var menuBtn = document.getElementById("menuBtn");
 var menuEl = document.getElementById("menu");
 
 var MENU_DEF = [
-  { key:"label", title:"표기", items:[["yul","율명  황·태·중·임·남"],["sol","계명  도레미"],["name","음이름  D4"]] },
+  { key:"label", title:"표기", items:[["yul","율명  황·태·고·임·남"],["sol","계명  도레미"],["name","음이름  D4"]] },
   { key:"scale", title:"음계", items:[["pyeongjo","평조 5음"],["chil","7음계"],["ban","반음계 12음"]] },
   { key:"tuning", title:"조율 (두 줄 = 완전5도)", items:[["0","중현 G3 · 유현 D4"],["1","중현 D4 · 유현 A4"]] },
   { key:"mode", title:"연주 방식", items:[["touch","터치 즉시 연주"],["bow","활 긋기 (드래그)"]] }
@@ -2152,7 +2152,7 @@ window.__hg = {
     return {x:+r.x.toFixed(1), y:+r.y.toFixed(1), w:+r.width.toFixed(1), h:+r.height.toFixed(1)};
   },
   audit: audit,
-  version: "1.2"
+  version: "1.3"
 };
 
 /* ══════════════════════════════════════════════════════════
