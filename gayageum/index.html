@@ -752,7 +752,7 @@ function buildModel(W, H){
   var spac = spacingAt(labelX);
   /* 세로 화면(90° 회전)에서는 줄 간격이 좁아 라벨이 겹치므로 한 줄 걸러 안쪽으로 엇갈려 배치 */
   var stagger = (LAY.rot && spac < 12);
-  var fs = stagger ? clamp(spac * 0.90, 6.0, 12) : clamp(spac * 0.74, 6.9, 15);
+  var fs = stagger ? clamp(spac * 0.82, 5.6, 12) : clamp(spac * 0.74, 6.9, 15);
   ST.fs = fs;
   for(var li = 0; li < 12; li++){
     var lr = rows[li];
