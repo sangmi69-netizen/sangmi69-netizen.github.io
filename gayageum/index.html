@@ -737,12 +737,12 @@ function buildModel(W, H){
   lg("nutRidge", "0", "0", "1", "0", [[0, "#d8ab70"], [40, "#a2743f"], [100, "#5e3b1c"]]);
   rg("pegG", "38%", "34%", "65%", [[0, "#ffe9b8"], [55, "#c39a54"], [100, "#6f4f20"]]);
   lg("brgG", "0", "0", "1", "1", isSanjo
-    ? [[0, "#e7b97c"], [34, "#c8874c"], [70, "#94552b"], [100, "#552e15"]]
-    : [[0, "#e9c48d"], [32, "#c8985b"], [68, "#96622f"], [100, "#5a3618"]]);
+    ? [[0, "#e2b073"], [30, "#bd7c41"], [66, "#854720"], [100, "#44210c"]]
+    : [[0, "#dfb47c"], [30, "#b67f44"], [66, "#7e4c22"], [100, "#3f210e"]]);
   lg("boneG", "0", "0", "1", "0", [[0, "#fff8e6"], [40, "#f0e2c2"], [76, "#cbb389"], [100, "#9c8052"]]);
   lg("matG", "0", "0", "0", "1", [[0, "#84201b"], [50, "#641514"], [100, "#430d0e"]]);
   lg("maroonG", "0", "0", "0", "1", [[0, "#86503c"], [28, "#683428"], [64, "#471f18"], [100, "#2a110d"]]);
-  lg("ebonyG", "0.1", "0", "0.9", "1", [[0, "#3a322c"], [42, "#241f1b"], [100, "#100d0c"]]);
+  lg("ebonyG", "0.1", "0", "0.9", "1", [[0, "#3b2d23"], [42, "#251c16"], [100, "#0f0b09"]]);
   lg("frameG", "0", "0", "1", "1", [[0, "#f2e0b8"], [48, "#d9c191"], [100, "#a58758"]]);
   lg("redTassel", "0", "0", "0", "1", [[0, "#ee4032"], [35, "#c9221c"], [72, "#98120f"], [100, "#5f0908"]]);
   lg("wineTassel", "0", "0", "0", "1", [[0, "#7a2c40"], [38, "#591b2b"], [75, "#3b111d"], [100, "#220912"]]);
@@ -801,7 +801,7 @@ function buildModel(W, H){
   }, gBoard);
 
   /* 나뭇결 결선 — 길게 흐르는 짙은/밝은 결 */
-  var streakDark = isSanjo ? ["#4d3c22", "#5e4a2c", "#3e3222"] : ["#3a1b0c", "#4a2411", "#2c1308"];
+  var streakDark = isSanjo ? ["#4d3c22", "#5e4a2c", "#3e3222"] : ["#4a2512", "#5a2f18", "#3a1c0d"];
   var streakLight = isSanjo ? "#fff4d6" : "#e8b072";
   var nS = isSanjo ? 80 : 64;
   for(var gi = 0; gi < nS; gi++){
@@ -870,10 +870,10 @@ function buildModel(W, H){
       fill: "rgba(18,8,2,.42)", filter: "url(#softSh)"
     }, g);
     /* 뭉치 윤곽 */
-    var pts = [], n = 10, i;
+    var pts = [], n = 18, i;
     for(i = 0; i < n; i++){
       var a = i / n * Math.PI * 2;
-      var rr = 0.84 + r() * 0.28;
+      var rr = 0.88 + r() * 0.20;
       pts.push([cx0 + Math.cos(a) * rx * rr, cy0 + Math.sin(a) * ry * rr]);
     }
     var d = "M " + f((pts[0][0] + pts[n - 1][0]) / 2) + " " + f((pts[0][1] + pts[n - 1][1]) / 2);
@@ -891,7 +891,7 @@ function buildModel(W, H){
     var gg = el("g", { "clip-path": "url(#" + cid + ")" }, g);
     el("path", { d: d, fill: pal.base }, gg);
     /* 꼬여 묶인 실가닥 — 굵고 어두운 가닥과 가는 밝은 가닥 */
-    var ns = 30;
+    var ns = 36;
     for(i = 0; i < ns; i++){
       var x0 = cx0 + (r() - 0.5) * rx * 1.5;
       var y0 = cy0 + (r() - 0.5) * ry * 1.5;
@@ -901,24 +901,24 @@ function buildModel(W, H){
       var y1 = y0 + Math.sin(ang) * len * 0.75;
       var mx = (x0 + x1) / 2 + (r() - 0.5) * s * 0.9;
       var my = (y0 + y1) / 2 + (r() - 0.5) * ry * 0.7;
-      var sw = Math.max(1.0, s * (0.10 + r() * 0.17));
+      var sw = Math.max(1.0, s * (0.09 + r() * 0.16));
       var pick = r();
-      var col = pick < 0.52 ? pal.dark : (pick < 0.86 ? pal.mid : pal.light);
+      var col = pick < 0.44 ? pal.dark : (pick < 0.80 ? pal.mid : pal.light);
       el("path", {
         d: "M " + f(x0) + " " + f(y0) + " Q " + f(mx) + " " + f(my) + " " + f(x1) + " " + f(y1),
         fill: "none", stroke: col, "stroke-width": f(sw), "stroke-linecap": "round",
-        "stroke-opacity": (0.62 + r() * 0.34).toFixed(2)
+        "stroke-opacity": (0.66 + r() * 0.32).toFixed(2)
       }, gg);
     }
-    for(i = 0; i < 12; i++){
+    for(i = 0; i < 18; i++){
       var hx0 = cx0 + (r() - 0.5) * rx * 1.4;
       var hy0 = cy0 + (r() - 0.5) * ry * 1.4;
       var hl = rx * (0.25 + r() * 0.45);
       var ha = (r() - 0.5) * 1.4;
       el("path", {
         d: "M " + f(hx0) + " " + f(hy0) + " q " + f(Math.cos(ha) * hl * 0.5) + " " + f(Math.sin(ha) * hl * 0.5 - s * 0.08) + " " + f(Math.cos(ha) * hl) + " " + f(Math.sin(ha) * hl * 0.7),
-        fill: "none", stroke: pal.light, "stroke-width": f(Math.max(0.5, s * 0.035)),
-        "stroke-linecap": "round", "stroke-opacity": (isSanjo ? ".34" : ".30")
+        fill: "none", stroke: pal.light, "stroke-width": f(Math.max(0.5, s * 0.040)),
+        "stroke-linecap": "round", "stroke-opacity": (isSanjo ? ".46" : ".36")
       }, gg);
     }
     el("path", { d: d, fill: "none", stroke: pal.edge, "stroke-width": f(Math.max(0.8, s * 0.055)) }, g);
@@ -944,7 +944,7 @@ function buildModel(W, H){
     drawBundle(gTail, s * 2.55, cy - bh * 0.070, s * 2.10, bh * 0.245, bundlePal, 5511);
   } else {
     /* 정악: 양이두(羊耳頭) — 양의 귀처럼 위아래로 뻗어 안쪽으로 파인 목조 장식 */
-    var earExt = Math.min(bh * 0.085, s * 1.55);
+    var earExt = Math.min(bh * 0.095, s * 1.65);
     var earPath = function(sign){
       var yEdge = sign < 0 ? top : bot;
       var yOut = yEdge + sign * earExt;
@@ -993,12 +993,12 @@ function buildModel(W, H){
 
   if(isSanjo){
     /* 목(neck)과 머리통 사이의 턱 그늘 */
-    el("line", { x1: f(hx), y1: f(yTH + s * 0.1), x2: f(hx), y2: f(yBH - s * 0.1), stroke: "rgba(24,10,3,.55)", "stroke-width": f(Math.max(1.2, s * 0.13)), "stroke-linecap": "round" }, gHead);
+    el("line", { x1: f(hx), y1: f(yTH + s * 0.1), x2: f(hx), y2: f(yBH - s * 0.1), stroke: "rgba(24,10,3,.42)", "stroke-width": f(Math.max(1.0, s * 0.10)), "stroke-linecap": "round" }, gHead);
     el("line", { x1: f(hx + s * 0.10), y1: f(yTH + s * 0.2), x2: f(hx + s * 0.10), y2: f(yBH - s * 0.2), stroke: "rgba(255,236,205,.30)", "stroke-width": f(Math.max(0.6, s * 0.05)), "stroke-linecap": "round" }, gHead);
 
     /* 상감 장식판(흑단/자단) */
-    var panelX0 = hx + s * 0.82, panelX1 = W - s * 1.00;
-    var panelHH = hwHead * 0.66;
+    var panelX0 = hx + s * 0.92, panelX1 = W - s * 1.08;
+    var panelHH = hwHead * 0.63;
     var panelArc = panelHH * 0.16;
     function panelPath(xa, xb, hh, ar, r){
       return "M " + f(xa + r) + " " + f(cy - hh) +
@@ -1086,17 +1086,17 @@ function buildModel(W, H){
   var bx1 = W * (isSanjo ? 0.585 : 0.625);
   ST.bridge = [];
   var jr = rng(7788);
-  var bridgeBase = isSanjo ? 0.86 : 1.0;
+  var bridgeBase = isSanjo ? 1.00 : 1.12;
   function bridgePath(u){
-    return "M " + f(-0.085 * u) + " " + f(-0.72 * u) +
-      " Q " + f(0) + " " + f(-0.84 * u) + " " + f(0.085 * u) + " " + f(-0.72 * u) +
-      " L " + f(0.10 * u) + " " + f(-0.22 * u) +
-      " Q " + f(0.13 * u) + " " + f(-0.03 * u) + " " + f(0.30 * u) + " " + f(0.02 * u) +
-      " Q " + f(0.47 * u) + " " + f(0.10 * u) + " " + f(0.45 * u) + " " + f(0.25 * u) +
-      " Q " + f(0.41 * u) + " " + f(0.43 * u) + " " + f(0.20 * u) + " " + f(0.46 * u) +
-      " Q " + f(-0.20 * u) + " " + f(0.52 * u) + " " + f(-0.50 * u) + " " + f(0.45 * u) +
-      " Q " + f(-0.70 * u) + " " + f(0.32 * u) + " " + f(-0.52 * u) + " " + f(0.16 * u) +
-      " Q " + f(-0.32 * u) + " " + f(0.03 * u) + " " + f(-0.11 * u) + " " + f(-0.01 * u) + " Z";
+    return "M " + f(-0.095 * u) + " " + f(-0.80 * u) +
+      " Q " + f(0) + " " + f(-0.93 * u) + " " + f(0.095 * u) + " " + f(-0.80 * u) +
+      " L " + f(0.115 * u) + " " + f(-0.24 * u) +
+      " Q " + f(0.15 * u) + " " + f(-0.03 * u) + " " + f(0.33 * u) + " " + f(0.03 * u) +
+      " Q " + f(0.54 * u) + " " + f(0.12 * u) + " " + f(0.52 * u) + " " + f(0.29 * u) +
+      " Q " + f(0.47 * u) + " " + f(0.49 * u) + " " + f(0.23 * u) + " " + f(0.52 * u) +
+      " Q " + f(-0.22 * u) + " " + f(0.59 * u) + " " + f(-0.56 * u) + " " + f(0.51 * u) +
+      " Q " + f(-0.80 * u) + " " + f(0.37 * u) + " " + f(-0.60 * u) + " " + f(0.19 * u) +
+      " Q " + f(-0.36 * u) + " " + f(0.04 * u) + " " + f(-0.125 * u) + " " + f(-0.01 * u) + " Z";
   }
   for(var bi = 0; bi < 12; bi++){
     var bxp = bx0 + (bx1 - bx0) * (bi / 11) + (jr() - 0.5) * s * 0.16;
@@ -1109,45 +1109,49 @@ function buildModel(W, H){
     var tr = "translate(" + f(bxp) + "," + f(byy) + ") rotate(" + f(rot) + ")";
     /* 바닥 그림자 */
     el("ellipse", {
-      cx: f(bxp - s * 0.12), cy: f(byy + s * 0.44), rx: f(s * 0.68 * bridgeBase * sc), ry: f(s * 0.20 * sc),
-      fill: "rgba(18,7,2,.46)", filter: "url(#softSh)"
+      cx: f(bxp - s * 0.14), cy: f(byy + s * 0.52), rx: f(s * 0.78 * bridgeBase * sc), ry: f(s * 0.24 * sc),
+      fill: "rgba(18,7,2,.52)", filter: "url(#softSh)"
     }, gBridge);
-    el("path", { d: dBr, transform: "translate(" + f(bxp + s * 0.06) + "," + f(byy + s * 0.08) + ") rotate(" + f(rot) + ")", fill: "rgba(16,6,2,.42)" }, gBridge);
+    el("path", { d: dBr, transform: "translate(" + f(bxp + s * 0.07) + "," + f(byy + s * 0.10) + ") rotate(" + f(rot) + ")", fill: "rgba(16,6,2,.46)" }, gBridge);
     var gg = el("g", { transform: tr }, gBridge);
-    el("path", { d: dBr, fill: "url(#brgG)", stroke: "#3a2210", "stroke-width": f(Math.max(0.5, s * 0.032)), "stroke-linejoin": "round" }, gg);
+    el("path", { d: dBr, fill: "url(#brgG)", stroke: "#2f1a0a", "stroke-width": f(Math.max(0.55, s * 0.040)), "stroke-linejoin": "round" }, gg);
     /* 목(neck)의 마디 홈 — 기러기 목처럼 세 마디 */
     for(var k = 0; k < 3; k++){
-      var ry2 = -0.66 * u + k * 0.145 * u;
+      var ry2 = -0.735 * u + k * 0.165 * u;
       el("path", {
-        d: "M " + f(-0.088 * u) + " " + f(ry2) + " Q 0 " + f(ry2 + 0.035 * u) + " " + f(0.088 * u) + " " + f(ry2),
-        fill: "none", stroke: "rgba(46,22,6,.72)", "stroke-width": f(Math.max(0.45, s * 0.050)), "stroke-linecap": "round"
+        d: "M " + f(-0.100 * u) + " " + f(ry2) + " Q 0 " + f(ry2 + 0.045 * u) + " " + f(0.100 * u) + " " + f(ry2),
+        fill: "none", stroke: "rgba(42,20,6,.78)", "stroke-width": f(Math.max(0.5, s * 0.060)), "stroke-linecap": "round"
       }, gg);
       el("path", {
-        d: "M " + f(-0.080 * u) + " " + f(ry2 - 0.050 * u) + " Q 0 " + f(ry2 - 0.015 * u) + " " + f(0.080 * u) + " " + f(ry2 - 0.050 * u),
-        fill: "none", stroke: "rgba(255,232,196,.46)", "stroke-width": f(Math.max(0.32, s * 0.024)), "stroke-linecap": "round"
+        d: "M " + f(-0.090 * u) + " " + f(ry2 - 0.060 * u) + " Q 0 " + f(ry2 - 0.018 * u) + " " + f(0.090 * u) + " " + f(ry2 - 0.060 * u),
+        fill: "none", stroke: "rgba(255,232,196,.50)", "stroke-width": f(Math.max(0.36, s * 0.028)), "stroke-linecap": "round"
       }, gg);
     }
     /* 왼쪽 빛 · 오른쪽 그늘 */
     el("path", {
-      d: "M " + f(-0.070 * u) + " " + f(-0.70 * u) + " L " + f(-0.085 * u) + " " + f(-0.06 * u) +
-         " Q " + f(-0.34 * u) + " " + f(0.03 * u) + " " + f(-0.52 * u) + " " + f(0.18 * u) +
-         " Q " + f(-0.66 * u) + " " + f(0.30 * u) + " " + f(-0.50 * u) + " " + f(0.42 * u),
-      fill: "none", stroke: "rgba(255,244,218,.55)", "stroke-width": f(Math.max(0.4, s * 0.030)), "stroke-linecap": "round"
+      d: "M " + f(-0.078 * u) + " " + f(-0.78 * u) + " L " + f(-0.095 * u) + " " + f(-0.08 * u) +
+         " Q " + f(-0.38 * u) + " " + f(0.04 * u) + " " + f(-0.60 * u) + " " + f(0.20 * u) +
+         " Q " + f(-0.76 * u) + " " + f(0.35 * u) + " " + f(-0.56 * u) + " " + f(0.48 * u),
+      fill: "none", stroke: "rgba(255,244,218,.58)", "stroke-width": f(Math.max(0.45, s * 0.034)), "stroke-linecap": "round"
     }, gg);
     el("path", {
-      d: "M " + f(0.088 * u) + " " + f(-0.68 * u) + " L " + f(0.10 * u) + " " + f(-0.22 * u) +
-         " Q " + f(0.13 * u) + " " + f(-0.03 * u) + " " + f(0.30 * u) + " " + f(0.02 * u) +
-         " Q " + f(0.47 * u) + " " + f(0.10 * u) + " " + f(0.45 * u) + " " + f(0.25 * u) +
-         " Q " + f(0.41 * u) + " " + f(0.43 * u) + " " + f(0.20 * u) + " " + f(0.46 * u),
-      fill: "none", stroke: "rgba(38,20,6,.42)", "stroke-width": f(Math.max(0.4, s * 0.030)), "stroke-linecap": "round"
+      d: "M " + f(0.098 * u) + " " + f(-0.76 * u) + " L " + f(0.115 * u) + " " + f(-0.24 * u) +
+         " Q " + f(0.15 * u) + " " + f(-0.03 * u) + " " + f(0.33 * u) + " " + f(0.03 * u) +
+         " Q " + f(0.54 * u) + " " + f(0.12 * u) + " " + f(0.52 * u) + " " + f(0.29 * u) +
+         " Q " + f(0.47 * u) + " " + f(0.49 * u) + " " + f(0.23 * u) + " " + f(0.52 * u),
+      fill: "none", stroke: "rgba(38,20,6,.46)", "stroke-width": f(Math.max(0.45, s * 0.034)), "stroke-linecap": "round"
     }, gg);
     /* 발 부분 나뭇결 */
     el("path", {
-      d: "M " + f(-0.40 * u) + " " + f(0.24 * u) + " Q " + f(-0.15 * u) + " " + f(0.30 * u) + " " + f(0.16 * u) + " " + f(0.28 * u),
-      fill: "none", stroke: "rgba(60,30,10,.30)", "stroke-width": f(Math.max(0.35, s * 0.026)), "stroke-linecap": "round"
+      d: "M " + f(-0.46 * u) + " " + f(0.27 * u) + " Q " + f(-0.17 * u) + " " + f(0.34 * u) + " " + f(0.18 * u) + " " + f(0.32 * u),
+      fill: "none", stroke: "rgba(60,30,10,.32)", "stroke-width": f(Math.max(0.4, s * 0.030)), "stroke-linecap": "round"
+    }, gg);
+    el("path", {
+      d: "M " + f(-0.40 * u) + " " + f(0.40 * u) + " Q " + f(-0.12 * u) + " " + f(0.46 * u) + " " + f(0.18 * u) + " " + f(0.42 * u),
+      fill: "none", stroke: "rgba(60,30,10,.22)", "stroke-width": f(Math.max(0.35, s * 0.024)), "stroke-linecap": "round"
     }, gg);
     /* 줄이 얹히는 홈 */
-    el("ellipse", { cx: 0, cy: f(-0.005 * u), rx: f(0.095 * u), ry: f(0.045 * u), fill: "rgba(34,16,5,.55)" }, gg);
+    el("ellipse", { cx: 0, cy: f(-0.005 * u), rx: f(0.105 * u), ry: f(0.050 * u), fill: "rgba(34,16,5,.60)" }, gg);
   }
 
   /* ══════ 명주실 12줄 ══════ */
@@ -1213,7 +1217,7 @@ function buildModel(W, H){
   var room = Math.max(8, H - bot);
   var yT = bot + Math.min(room * 0.34, s * 0.9);
   var avail = Math.max(8, H - yT - 4);
-  var tLen = Math.min(s * 3.3, (avail - s * 0.16) / 0.94);
+  var tLen = Math.min(s * 3.9, (avail - s * 0.16) / 0.94);
   if(tLen < s * 0.6) tLen = Math.max(2, avail * 0.7);
 
   function drawTassel(g, x0, y0, x1, y1, len, pal, strandN){
@@ -1249,18 +1253,19 @@ function buildModel(W, H){
     el("rect", { x: f(x1 - w0 - s * 0.02), y: f(by0 - s * 0.05), width: f((w0 + s * 0.02) * 2), height: f(s * 0.11), rx: f(s * 0.04), fill: pal.band }, g);
   }
 
+  var lastB = ST.bridge[11], prevB = ST.bridge[10];
   if(isSanjo){
     /* 산조: 작은 자줏빛·밤색 매듭 술 */
-    var txS = bx0 + (bx1 - bx0) * 0.60 + s * 1.15;
-    drawTassel(gTassel, bx0 + (bx1 - bx0) * 0.57, yOf(9) + s * 0.10, txS, yT, tLen * 0.95, {
+    var txS = lastB + s * 1.30;
+    drawTassel(gTassel, lastB - s * 0.05, yOf(11) + s * 0.10, txS, yT, tLen * 0.92, {
       cord:"#441726", head:"#4a1523", edge:"#1c060d",
       body:"url(#wineTassel)", band:"#d2ab52", bead:"#c9a24a",
       strandA:"#b06f80", strandB:"#1e070e"
     }, 7);
   } else {
     /* 정악: 안족 아래 선명한 붉은 술 */
-    var txJ = bx0 + (bx1 - bx0) * 0.62 + s * 1.35;
-    drawTassel(gTassel, bx0 + (bx1 - bx0) * 0.55, yOf(9) + s * 0.10, txJ, yT, tLen, {
+    var txJ = lastB + s * 1.55;
+    drawTassel(gTassel, lastB - s * 0.05, yOf(11) + s * 0.10, txJ, yT, tLen, {
       cord:"#c0201c", head:"#a81716", edge:"#4a0707",
       body:"url(#redTassel)", band:"#e8c25e", bead:"#d8b04a",
       strandA:"#ff927c", strandB:"#5a0908"
