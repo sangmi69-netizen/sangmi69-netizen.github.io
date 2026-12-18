@@ -1290,6 +1290,12 @@ function buildModel(W, H){
     jRope(-0.10, 0.30, 0.60, 1.70, -26, s*1.1, true);
   }
 
+  if(isSanjo){
+    drawSanjoTail(gTail);
+  } else {
+    drawJeongakTail(gTail);
+  }
+
   /* ══════ 머리 — 현침 · 돌괘 · (산조) 상감 장식판 ══════ */
   var gHead = el("g", null, root);
 
