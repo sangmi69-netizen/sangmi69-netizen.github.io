@@ -57,7 +57,27 @@
   #ui{
     position:absolute;right:0;top:0;z-index:20;
     padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 0;
-    display:flex;align-items:flex-start;gap:6px;
+    display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+  }
+  #chips{display:flex;align-items:flex-start;gap:6px}
+  #zoomBox{
+    display:flex;align-items:center;gap:2px;padding:2px 4px;border-radius:999px;
+    background:linear-gradient(180deg, rgba(88,58,28,.92), rgba(52,33,16,.92));
+    border:1px solid rgba(246,217,162,.34);
+    box-shadow:0 4px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  #zoomBox button{
+    width:28px;height:24px;border:0;border-radius:999px;background:transparent;color:#f3e7d2;
+    font:inherit;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;
+    display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;
+  }
+  #zoomBox button:active{background:rgba(246,217,162,.16)}
+  #zoomBox button:disabled{opacity:.3}
+  #zoomVal{
+    min-width:42px;text-align:center;font-size:11px;font-weight:700;color:#ffdda4;cursor:pointer;
+    font-variant-numeric:tabular-nums;line-height:1;
   }
   .chip{
     font:inherit;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:#f3e7d2;
@@ -78,7 +98,7 @@
     border:1px solid rgba(246,217,162,.28);
     box-shadow:0 18px 44px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.07);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    right:calc(10px + env(safe-area-inset-right));top:calc(48px + env(safe-area-inset-top));
+    right:calc(10px + env(safe-area-inset-right));top:calc(82px + env(safe-area-inset-top));
   }
   #pop.open{display:block}
   #pop .h{font-size:10px;letter-spacing:.16em;color:#b3956d;font-weight:800;padding:5px 10px 7px}
@@ -163,10 +183,17 @@
   <div id="badge"><span>음악교사 이상미</span></div>
 
   <div id="ui">
-    <button id="tuneBtn" class="chip" aria-haspopup="true" aria-expanded="false">조율 <b id="tuneNow">산조</b></button>
-    <button id="labelBtn" class="chip" aria-haspopup="true" aria-expanded="false">표시 <b id="labelNow">번호</b></button>
-    <button id="fsBtn" class="chip icon" title="전체화면" aria-label="전체화면">⛶</button>
-    <button id="helpBtn" class="chip icon" title="사용설명서" aria-label="사용설명서">?</button>
+    <div id="chips">
+      <button id="tuneBtn" class="chip" aria-haspopup="true" aria-expanded="false">조율 <b id="tuneNow">산조</b></button>
+      <button id="labelBtn" class="chip" aria-haspopup="true" aria-expanded="false">표시 <b id="labelNow">번호</b></button>
+      <button id="fsBtn" class="chip icon" title="전체화면" aria-label="전체화면">⛶</button>
+      <button id="helpBtn" class="chip icon" title="사용설명서" aria-label="사용설명서">?</button>
+    </div>
+    <div id="zoomBox" role="group" aria-label="가야금 크기">
+      <button id="zoomOut" aria-label="가야금 작게">−</button>
+      <span id="zoomVal" role="button" tabindex="0" title="눌러서 100%로">100%</span>
+      <button id="zoomIn" aria-label="가야금 크게">+</button>
+    </div>
   </div>
 
   <div id="pop" role="dialog"><div class="h" id="popHead">조율</div><div id="popList"></div></div>
@@ -190,7 +217,7 @@
         <div class="row"><div class="k">농현</div><div class="v"><b>안족(기러기발) 왼쪽</b>을 누르면 음이 떨립니다. 줄을 뜯은 채 <b>흔들어도</b> 농현이 걸려요. 왼쪽으로 더 밀면 음이 올라갑니다(최대 온음).</div></div>
         <div class="row"><div class="k">조율</div><div class="v">오른쪽 위 <b>조율</b>에서 <em>산조 가야금</em>(실음 G2–D5), <em>정악 평조</em>, <em>정악 계면조</em>를 고를 수 있어요. 고르면 악기 모습도 <em>산조 가야금</em>(날씬한 몸통·검은 부들·상감 장식판)과 <em>정악 가야금</em>(넓은 통몸통·양이두·붉은 술)으로 바뀝니다.</div></div>
         <div class="row"><div class="k">표시</div><div class="v">줄에 <b>번호(1–12현)</b>, <b>율명·구음</b>, <b>계이름(도레미)</b>, <b>음이름(C D E)</b>, <b>줄이름(산조 기보음)</b>을 바꿔 붙일 수 있어요.</div></div>
-        <div class="row"><div class="k">전체화면</div><div class="v">오른쪽 위 <b>⛶</b>를 누르면 화면 가득 연주 화면으로 바뀝니다.</div></div>
+        <div class="row"><div class="k">전체화면</div><div class="v">오른쪽 위 <b>⛶</b>를 누르면 화면 가득 연주 화면으로 바뀝니다. 그 아래 <b>− 100% +</b>로 가야금을 작게(70%) 또는 크게(150%) 볼 수 있고, <b>100%</b>를 누르면 원래 크기로 돌아옵니다.</div></div>
         <div class="row"><div class="k">키보드</div><div class="v">PC에서는 <b>1 2 3 … 0 - =</b> 열두 키로 1현부터 12현까지 뜯을 수 있어요.</div></div>
         <div class="note">
           소리는 <b>첫 터치</b>에 켜집니다. 무음이면 아이폰 옆면의 <b>무음 스위치</b>를 확인해 주세요.<br>
@@ -278,10 +305,34 @@ var ST = {
   tune:"sanjo",
   label:"num",
   W:0, H:0, s:0, yTop:0,
+  zoom:1,
   str:[],
   bridge:[],
   geo:null
 };
+
+/* ── 가야금 크기 조절 (70~150%) ── */
+var ZMIN = 0.7, ZMAX = 1.5, ZSTEP = 0.1, ZOOM_KEY = "gaya_zoom";
+function clampZoom(z){ if(!isFinite(z)) z = 1; return Math.max(ZMIN, Math.min(ZMAX, Math.round(z * 10) / 10)); }
+(function(){
+  var v = NaN;
+  try{ v = parseFloat(localStorage.getItem(ZOOM_KEY)); }catch(e){}
+  ST.zoom = clampZoom(v);
+})();
+function zoomUI(){
+  var zv = document.getElementById("zoomVal"), zo = document.getElementById("zoomOut"), zi = document.getElementById("zoomIn");
+  if(zv) zv.textContent = Math.round(ST.zoom * 100) + "%";
+  if(zo) zo.disabled = (ST.zoom <= ZMIN + 1e-6);
+  if(zi) zi.disabled = (ST.zoom >= ZMAX - 1e-6);
+}
+function setZoom(z, save){
+  releaseAll();
+  ST.zoom = clampZoom(z);
+  layout();
+  zoomUI();
+  if(save){ try{ localStorage.setItem(ZOOM_KEY, String(ST.zoom)); }catch(e){} }
+  if(save) toast(ST.zoom === 1 ? "원래 크기 100%" : "가야금 크기 " + Math.round(ST.zoom * 100) + "%");
+}
 
 function buildStrings(){
   var T = TUN[ST.tune];
@@ -1667,13 +1718,16 @@ function layout(){
   }
 
   LAY.rot = rot;
+  var z = clampZoom(ST.zoom);
   svg.setAttribute("viewBox", "0 0 " + boxW + " " + boxH);
   svg.style.width = boxW + "px";
   svg.style.height = boxH + "px";
   svg.style.left = ((vw - boxW) / 2) + "px";
   svg.style.top = (topPad + (availH - boxH) / 2) + "px";
 
-  root.setAttribute("transform", rot ? "translate(0," + modelW + ") rotate(-90)" : "");
+  root.setAttribute("transform",
+    (rot ? "translate(0," + modelW + ") rotate(-90) " : "") +
+    "translate(" + (modelW / 2).toFixed(2) + " " + (modelH / 2).toFixed(2) + ") scale(" + z.toFixed(4) + ") translate(" + (-modelW / 2).toFixed(2) + " " + (-modelH / 2).toFixed(2) + ")");
 
   buildModel(modelW, modelH);
 
@@ -1841,6 +1895,18 @@ window.addEventListener("keydown", function(e){
   if(v){ engageNong(v, 5, 5.0); }
   setTimeout(function(){ releaseVoice(v); }, 900);
 });
+
+/* 크기 조절 단추 */
+(function(){
+  var zo = document.getElementById("zoomOut"), zi = document.getElementById("zoomIn"), zv = document.getElementById("zoomVal");
+  if(zi) zi.addEventListener("click", function(e){ e.stopPropagation(); setZoom(ST.zoom + ZSTEP, true); });
+  if(zo) zo.addEventListener("click", function(e){ e.stopPropagation(); setZoom(ST.zoom - ZSTEP, true); });
+  if(zv){
+    zv.addEventListener("click", function(){ setZoom(1, true); });
+    zv.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); setZoom(1, true); } });
+  }
+  zoomUI();
+})();
 
 /* ══════════════════════════════════════════════════════════════
    8. 시작
