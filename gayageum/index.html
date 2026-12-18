@@ -1162,16 +1162,16 @@ function buildModel(W, H){
 
     var ropeW = s * 1.06;
     function ropeLoop(ox, oy, rx, ry, rot, phase, bright){
-      var lx = bx + ox*s, ly = by + oy*s;
+      var lx = bx + ox*s, ly = by + oy*s, RX = rx*s, RY = ry*s;
       var loopG = el("g", { transform:"rotate(" + f(rot) + " " + f(lx) + " " + f(ly) + ")" }, gTail);
       var top_col = bright ? "#553036" : "#3f2128";
-      el("ellipse", { cx:f(lx + s*0.06), cy:f(ly + s*0.10), rx:f(rx), ry:f(ry), fill:"none", stroke:"rgba(8,4,4,.55)", "stroke-width":f(ropeW + s*0.10) }, loopG);
-      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(rx), ry:f(ry), fill:"none", stroke: top_col, "stroke-width":f(ropeW) }, loopG);
-      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(rx), ry:f(ry), fill:"none", stroke: bright ? "#8d575b" : "#724348", "stroke-width":f(ropeW*0.60),
+      el("ellipse", { cx:f(lx + s*0.06), cy:f(ly + s*0.10), rx:f(RX), ry:f(RY), fill:"none", stroke:"rgba(8,4,4,.55)", "stroke-width":f(ropeW + s*0.10) }, loopG);
+      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(RX), ry:f(RY), fill:"none", stroke: top_col, "stroke-width":f(ropeW) }, loopG);
+      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(RX), ry:f(RY), fill:"none", stroke: bright ? "#8d575b" : "#724348", "stroke-width":f(ropeW*0.60),
                       "stroke-dasharray": f(s*0.30) + " " + f(s*0.34), "stroke-dashoffset": f(phase), "stroke-opacity":".60" }, loopG);
-      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(rx), ry:f(ry), fill:"none", stroke:"#1d0c11", "stroke-width":f(ropeW*0.64),
+      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(RX), ry:f(RY), fill:"none", stroke:"#1d0c11", "stroke-width":f(ropeW*0.64),
                       "stroke-dasharray": f(s*0.20) + " " + f(s*0.44), "stroke-dashoffset": f(phase + s*0.30), "stroke-opacity":".60" }, loopG);
-      el("ellipse", { cx:f(lx - ropeW*0.24), cy:f(ly - ropeW*0.22), rx:f(rx), ry:f(ry), fill:"none", stroke:"rgba(190,140,140,.18)", "stroke-width":f(ropeW*0.12) }, loopG);
+      el("ellipse", { cx:f(lx - ropeW*0.24), cy:f(ly - ropeW*0.22), rx:f(RX), ry:f(RY), fill:"none", stroke:"rgba(190,140,140,.18)", "stroke-width":f(ropeW*0.12) }, loopG);
     }
     ropeLoop(0.00, 0.00, 2.12, 5.55, -8, s*0.2, false);
     ropeLoop(0.05, 0.10, 2.02, 5.15, 8, s*0.8, false);
@@ -1265,15 +1265,15 @@ function buildModel(W, H){
     }
     var jrW = s * 1.00;
     function jRope(ox, oy, rx, ry, rot, phase, bright){
-      var lx = jx + ox*s, ly = jy + oy*s;
+      var lx = jx + ox*s, ly = jy + oy*s, RX = rx*s, RY = ry*s;
       var lg2 = el("g", { transform:"rotate(" + f(rot) + " " + f(lx) + " " + f(ly) + ")" }, gTail);
-      el("ellipse", { cx:f(lx + s*0.06), cy:f(ly + s*0.10), rx:f(rx), ry:f(ry), fill:"none", stroke:"rgba(8,4,4,.55)", "stroke-width":f(jrW + s*0.10) }, lg2);
-      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(rx), ry:f(ry), fill:"none", stroke: bright ? "#5d3438" : "#48282d", "stroke-width":f(jrW) }, lg2);
-      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(rx), ry:f(ry), fill:"none", stroke: bright ? "#905b5e" : "#74474c", "stroke-width":f(jrW*0.60),
+      el("ellipse", { cx:f(lx + s*0.06), cy:f(ly + s*0.10), rx:f(RX), ry:f(RY), fill:"none", stroke:"rgba(8,4,4,.55)", "stroke-width":f(jrW + s*0.10) }, lg2);
+      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(RX), ry:f(RY), fill:"none", stroke: bright ? "#5d3438" : "#48282d", "stroke-width":f(jrW) }, lg2);
+      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(RX), ry:f(RY), fill:"none", stroke: bright ? "#905b5e" : "#74474c", "stroke-width":f(jrW*0.60),
                       "stroke-dasharray": f(s*0.29) + " " + f(s*0.33), "stroke-dashoffset": f(phase), "stroke-opacity":".6" }, lg2);
-      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(rx), ry:f(ry), fill:"none", stroke:"#200e12", "stroke-width":f(jrW*0.64),
+      el("ellipse", { cx:f(lx), cy:f(ly), rx:f(RX), ry:f(RY), fill:"none", stroke:"#200e12", "stroke-width":f(jrW*0.64),
                       "stroke-dasharray": f(s*0.20) + " " + f(s*0.42), "stroke-dashoffset": f(phase + s*0.29), "stroke-opacity":".6" }, lg2);
-      el("ellipse", { cx:f(lx - jrW*0.24), cy:f(ly - jrW*0.22), rx:f(rx), ry:f(ry), fill:"none", stroke:"rgba(200,150,150,.18)", "stroke-width":f(jrW*0.12) }, lg2);
+      el("ellipse", { cx:f(lx - jrW*0.24), cy:f(ly - jrW*0.22), rx:f(RX), ry:f(RY), fill:"none", stroke:"rgba(200,150,150,.18)", "stroke-width":f(jrW*0.12) }, lg2);
     }
     jRope(0.00, 0.00, 1.30, 5.05, -10, s*0.1, false);
     jRope(0.08, 0.10, 1.25, 4.60, 12, s*0.7, false);
@@ -1373,10 +1373,9 @@ function buildModel(W, H){
     /* 초승달 — 위쪽으로 뿔이 열린 둥근 초승달 */
     var moonY = cy + pHH * 0.56;
     el("path", {
-      d: "M " + f(colX - s*0.86) + " " + f(moonY - s*0.26) +
-         " Q " + f(colX) + " " + f(moonY + s*0.98) + " " + f(colX + s*0.86) + " " + f(moonY - s*0.26) +
-         " Q " + f(colX + s*0.46) + " " + f(moonY + s*0.42) + " " + f(colX) + " " + f(moonY + s*0.42) +
-         " Q " + f(colX - s*0.46) + " " + f(moonY + s*0.42) + " " + f(colX - s*0.86) + " " + f(moonY - s*0.26) + " Z",
+      d: "M " + f(colX - s*0.88) + " " + f(moonY - s*0.34) +
+         " Q " + f(colX) + " " + f(moonY + s*1.42) + " " + f(colX + s*0.88) + " " + f(moonY - s*0.34) +
+         " Q " + f(colX) + " " + f(moonY + s*0.50) + " " + f(colX - s*0.88) + " " + f(moonY - s*0.34) + " Z",
       fill: "url(#moonG)", stroke: "#6a5a3c", "stroke-width": f(Math.max(0.32, s*0.028))
     }, gHead);
   }
