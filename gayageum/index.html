@@ -734,7 +734,7 @@ function buildModel(W, H){
 
   /* 현침 막대 · 돌괘 · 안족 */
   lg("nutG", "0", "0", "1", "0", [[0, "#9a6f40"], [34, "#6b4524"], [72, "#432913"], [100, "#2a180b"]]);
-  lg("nutRidge", "0", "0", "1", "0", [[0, "#d8ab70"], [40, "#a2743f"], [100, "#5e3b1c"]]);
+  lg("nutRidge", "0", "0", "1", "0", [[0, "#eac07e"], [45, "#bb854a"], [100, "#6b4422"]]);
   rg("pegG", "38%", "34%", "65%", [[0, "#ffe9b8"], [55, "#c39a54"], [100, "#6f4f20"]]);
   lg("brgG", "0", "0", "1", "1", isSanjo
     ? [[0, "#e2b073"], [30, "#bd7c41"], [66, "#854720"], [100, "#44210c"]]
@@ -921,6 +921,19 @@ function buildModel(W, H){
         "stroke-linecap": "round", "stroke-opacity": (isSanjo ? ".46" : ".36")
       }, gg);
     }
+    /* 굵게 감긴 실고리 — 꼬여 묶인 부들의 입체감 */
+    for(i = 0; i < 10; i++){
+      var la = (r() - 0.5) * 2.4;
+      var sx0 = cx0 + (r() - 0.5) * rx * 1.1, sy0 = cy0 + (r() - 0.5) * ry * 0.8;
+      var ll = rx * (0.55 + r() * 0.5);
+      var ddx = Math.cos(la) * ll, ddy = Math.sin(la) * ll * 0.8;
+      el("path", {
+        d: "M " + f(sx0) + " " + f(sy0) + " Q " + f(sx0 + ddx * 0.5 - ddy * 0.45) + " " + f(sy0 + ddy * 0.5 + ddx * 0.30) + " " + f(sx0 + ddx) + " " + f(sy0 + ddy),
+        fill: "none", stroke: (i % 3 === 0 ? pal.light : (i % 3 === 1 ? pal.mid : pal.dark)),
+        "stroke-width": f(Math.max(1.0, s * (0.13 + r() * 0.12))), "stroke-linecap": "round",
+        "stroke-opacity": (i % 3 === 0 ? ".58" : ".92")
+      }, gg);
+    }
     el("path", { d: d, fill: "none", stroke: pal.edge, "stroke-width": f(Math.max(0.8, s * 0.055)) }, g);
 
     /* 묶어 매듭지은 실 끝 두 가닥 */
@@ -944,7 +957,7 @@ function buildModel(W, H){
     drawBundle(gTail, s * 2.55, cy - bh * 0.070, s * 2.10, bh * 0.245, bundlePal, 5511);
   } else {
     /* 정악: 양이두(羊耳頭) — 양의 귀처럼 위아래로 뻗어 안쪽으로 파인 목조 장식 */
-    var earExt = Math.min(bh * 0.095, s * 1.65);
+    var earExt = Math.min(bh * 0.115, s * 1.85);
     var earPath = function(sign){
       var yEdge = sign < 0 ? top : bot;
       var yOut = yEdge + sign * earExt;
@@ -959,6 +972,9 @@ function buildModel(W, H){
     };
     el("path", { d: earPath(-1), fill: "url(#maroonG)", stroke: "#200c08", "stroke-width": f(Math.max(0.7, s * 0.045)), "stroke-linejoin": "round" }, gTail);
     el("path", { d: earPath(1),  fill: "url(#maroonG)", stroke: "#200c08", "stroke-width": f(Math.max(0.7, s * 0.045)), "stroke-linejoin": "round" }, gTail);
+    /* 귀 안쪽 파임선 */
+    el("path", { d: "M " + f(s * 0.70) + " " + f(top - earExt * 0.60) + " Q " + f(s * 0.96) + " " + f(top - earExt * 0.34) + " " + f(s * 1.35) + " " + f(top + bh * 0.004), fill: "none", stroke: "rgba(24,8,4,.42)", "stroke-width": f(Math.max(0.5, s * 0.045)), "stroke-linecap": "round" }, gTail);
+    el("path", { d: "M " + f(s * 0.70) + " " + f(bot + earExt * 0.60) + " Q " + f(s * 0.96) + " " + f(bot + earExt * 0.34) + " " + f(s * 1.35) + " " + f(bot - bh * 0.004), fill: "none", stroke: "rgba(24,8,4,.42)", "stroke-width": f(Math.max(0.5, s * 0.045)), "stroke-linecap": "round" }, gTail);
     /* 귀 안쪽 파임과 하이라이트 */
     el("path", { d: "M " + f(s * 0.32) + " " + f(top - earExt * 0.72) + " Q " + f(s * 0.72) + " " + f(top - earExt * 0.30) + " " + f(s * 1.42) + " " + f(top + bh * 0.005), fill: "none", stroke: "rgba(255,205,160,.34)", "stroke-width": f(Math.max(0.6, s * 0.05)), "stroke-linecap": "round" }, gTail);
     el("path", { d: "M " + f(s * 0.32) + " " + f(bot + earExt * 0.72) + " Q " + f(s * 0.72) + " " + f(bot + earExt * 0.30) + " " + f(s * 1.42) + " " + f(bot - bh * 0.005), fill: "none", stroke: "rgba(255,205,160,.26)", "stroke-width": f(Math.max(0.6, s * 0.05)), "stroke-linecap": "round" }, gTail);
@@ -1067,10 +1083,10 @@ function buildModel(W, H){
     /* 정악: 넓은 끝단의 돌괘(줄을 감아 고정하는 나무못) */
     for(var pi = 0; pi < 12; pi++){
       var pyy = yOf(pi);
-      el("circle", { cx: f(pegX + s * 0.05), cy: f(pyy + s * 0.06), r: f(Math.max(1.8, s * 0.165)), fill: "rgba(0,0,0,.42)" }, gHead);
-      el("circle", { cx: f(pegX), cy: f(pyy), r: f(Math.max(1.7, s * 0.150)), fill: "url(#pegG)", stroke: "#2a1708", "stroke-width": f(Math.max(0.3, s * 0.022)) }, gHead);
-      el("circle", { cx: f(pegX), cy: f(pyy), r: f(Math.max(1.0, s * 0.070)), fill: "rgba(60,36,12,.55)" }, gHead);
-      el("circle", { cx: f(pegX - s * 0.045), cy: f(pyy - s * 0.045), r: f(Math.max(0.45, s * 0.032)), fill: "rgba(255,248,226,.62)" }, gHead);
+      el("circle", { cx: f(pegX + s * 0.06), cy: f(pyy + s * 0.07), r: f(Math.max(2.0, s * 0.19)), fill: "rgba(0,0,0,.42)" }, gHead);
+      el("circle", { cx: f(pegX), cy: f(pyy), r: f(Math.max(1.9, s * 0.175)), fill: "url(#pegG)", stroke: "#2a1708", "stroke-width": f(Math.max(0.35, s * 0.025)) }, gHead);
+      el("circle", { cx: f(pegX), cy: f(pyy), r: f(Math.max(1.1, s * 0.080)), fill: "rgba(60,36,12,.55)" }, gHead);
+      el("circle", { cx: f(pegX - s * 0.050), cy: f(pyy - s * 0.050), r: f(Math.max(0.5, s * 0.036)), fill: "rgba(255,248,226,.65)" }, gHead);
     }
   } else {
     /* 산조: 장식판 바로 앞 작은 줄고정 못(놋쇠) */
@@ -1086,17 +1102,17 @@ function buildModel(W, H){
   var bx1 = W * (isSanjo ? 0.585 : 0.625);
   ST.bridge = [];
   var jr = rng(7788);
-  var bridgeBase = isSanjo ? 1.00 : 1.12;
+  var bridgeBase = isSanjo ? 0.90 : 1.00;
   function bridgePath(u){
-    return "M " + f(-0.095 * u) + " " + f(-0.80 * u) +
-      " Q " + f(0) + " " + f(-0.93 * u) + " " + f(0.095 * u) + " " + f(-0.80 * u) +
-      " L " + f(0.115 * u) + " " + f(-0.24 * u) +
-      " Q " + f(0.15 * u) + " " + f(-0.03 * u) + " " + f(0.33 * u) + " " + f(0.03 * u) +
-      " Q " + f(0.54 * u) + " " + f(0.12 * u) + " " + f(0.52 * u) + " " + f(0.29 * u) +
-      " Q " + f(0.47 * u) + " " + f(0.49 * u) + " " + f(0.23 * u) + " " + f(0.52 * u) +
-      " Q " + f(-0.22 * u) + " " + f(0.59 * u) + " " + f(-0.56 * u) + " " + f(0.51 * u) +
-      " Q " + f(-0.80 * u) + " " + f(0.37 * u) + " " + f(-0.60 * u) + " " + f(0.19 * u) +
-      " Q " + f(-0.36 * u) + " " + f(0.04 * u) + " " + f(-0.125 * u) + " " + f(-0.01 * u) + " Z";
+    return "M " + f(-0.095 * u) + " " + f(-0.82 * u) +
+      " Q " + f(0) + " " + f(-0.95 * u) + " " + f(0.095 * u) + " " + f(-0.82 * u) +
+      " L " + f(0.125 * u) + " " + f(-0.30 * u) +
+      " Q " + f(0.16 * u) + " " + f(-0.05 * u) + " " + f(0.42 * u) + " " + f(0.04 * u) +
+      " Q " + f(0.62 * u) + " " + f(0.16 * u) + " " + f(0.56 * u) + " " + f(0.42 * u) +
+      " Q " + f(0.48 * u) + " " + f(0.68 * u) + " " + f(0.18 * u) + " " + f(0.70 * u) +
+      " Q " + f(-0.30 * u) + " " + f(0.78 * u) + " " + f(-0.64 * u) + " " + f(0.64 * u) +
+      " Q " + f(-0.88 * u) + " " + f(0.46 * u) + " " + f(-0.64 * u) + " " + f(0.22 * u) +
+      " Q " + f(-0.36 * u) + " " + f(0.06 * u) + " " + f(-0.135 * u) + " " + f(-0.06 * u) + " Z";
   }
   for(var bi = 0; bi < 12; bi++){
     var bxp = bx0 + (bx1 - bx0) * (bi / 11) + (jr() - 0.5) * s * 0.16;
@@ -1109,7 +1125,7 @@ function buildModel(W, H){
     var tr = "translate(" + f(bxp) + "," + f(byy) + ") rotate(" + f(rot) + ")";
     /* 바닥 그림자 */
     el("ellipse", {
-      cx: f(bxp - s * 0.14), cy: f(byy + s * 0.52), rx: f(s * 0.78 * bridgeBase * sc), ry: f(s * 0.24 * sc),
+      cx: f(bxp - s * 0.16), cy: f(byy + s * 0.66), rx: f(s * 0.85 * bridgeBase * sc), ry: f(s * 0.26 * sc),
       fill: "rgba(18,7,2,.52)", filter: "url(#softSh)"
     }, gBridge);
     el("path", { d: dBr, transform: "translate(" + f(bxp + s * 0.07) + "," + f(byy + s * 0.10) + ") rotate(" + f(rot) + ")", fill: "rgba(16,6,2,.46)" }, gBridge);
@@ -1117,7 +1133,7 @@ function buildModel(W, H){
     el("path", { d: dBr, fill: "url(#brgG)", stroke: "#2f1a0a", "stroke-width": f(Math.max(0.55, s * 0.040)), "stroke-linejoin": "round" }, gg);
     /* 목(neck)의 마디 홈 — 기러기 목처럼 세 마디 */
     for(var k = 0; k < 3; k++){
-      var ry2 = -0.735 * u + k * 0.165 * u;
+      var ry2 = -0.70 * u + k * 0.14 * u;
       el("path", {
         d: "M " + f(-0.100 * u) + " " + f(ry2) + " Q 0 " + f(ry2 + 0.045 * u) + " " + f(0.100 * u) + " " + f(ry2),
         fill: "none", stroke: "rgba(42,20,6,.78)", "stroke-width": f(Math.max(0.5, s * 0.060)), "stroke-linecap": "round"
@@ -1129,26 +1145,26 @@ function buildModel(W, H){
     }
     /* 왼쪽 빛 · 오른쪽 그늘 */
     el("path", {
-      d: "M " + f(-0.078 * u) + " " + f(-0.78 * u) + " L " + f(-0.095 * u) + " " + f(-0.08 * u) +
-         " Q " + f(-0.38 * u) + " " + f(0.04 * u) + " " + f(-0.60 * u) + " " + f(0.20 * u) +
-         " Q " + f(-0.76 * u) + " " + f(0.35 * u) + " " + f(-0.56 * u) + " " + f(0.48 * u),
+      d: "M " + f(-0.078 * u) + " " + f(-0.80 * u) + " L " + f(-0.095 * u) + " " + f(-0.30 * u) +
+         " Q " + f(-0.38 * u) + " " + f(0.04 * u) + " " + f(-0.64 * u) + " " + f(0.24 * u) +
+         " Q " + f(-0.82 * u) + " " + f(0.44 * u) + " " + f(-0.62 * u) + " " + f(0.60 * u),
       fill: "none", stroke: "rgba(255,244,218,.58)", "stroke-width": f(Math.max(0.45, s * 0.034)), "stroke-linecap": "round"
     }, gg);
     el("path", {
-      d: "M " + f(0.098 * u) + " " + f(-0.76 * u) + " L " + f(0.115 * u) + " " + f(-0.24 * u) +
-         " Q " + f(0.15 * u) + " " + f(-0.03 * u) + " " + f(0.33 * u) + " " + f(0.03 * u) +
-         " Q " + f(0.54 * u) + " " + f(0.12 * u) + " " + f(0.52 * u) + " " + f(0.29 * u) +
-         " Q " + f(0.47 * u) + " " + f(0.49 * u) + " " + f(0.23 * u) + " " + f(0.52 * u),
+      d: "M " + f(0.098 * u) + " " + f(-0.78 * u) + " L " + f(0.125 * u) + " " + f(-0.30 * u) +
+         " Q " + f(0.16 * u) + " " + f(-0.05 * u) + " " + f(0.42 * u) + " " + f(0.04 * u) +
+         " Q " + f(0.62 * u) + " " + f(0.16 * u) + " " + f(0.56 * u) + " " + f(0.42 * u) +
+         " Q " + f(0.48 * u) + " " + f(0.68 * u) + " " + f(0.18 * u) + " " + f(0.70 * u),
       fill: "none", stroke: "rgba(38,20,6,.46)", "stroke-width": f(Math.max(0.45, s * 0.034)), "stroke-linecap": "round"
     }, gg);
     /* 발 부분 나뭇결 */
     el("path", {
-      d: "M " + f(-0.46 * u) + " " + f(0.27 * u) + " Q " + f(-0.17 * u) + " " + f(0.34 * u) + " " + f(0.18 * u) + " " + f(0.32 * u),
-      fill: "none", stroke: "rgba(60,30,10,.32)", "stroke-width": f(Math.max(0.4, s * 0.030)), "stroke-linecap": "round"
+      d: "M " + f(-0.52 * u) + " " + f(0.34 * u) + " Q " + f(-0.20 * u) + " " + f(0.44 * u) + " " + f(0.22 * u) + " " + f(0.42 * u),
+      fill: "none", stroke: "rgba(60,30,10,.34)", "stroke-width": f(Math.max(0.4, s * 0.030)), "stroke-linecap": "round"
     }, gg);
     el("path", {
-      d: "M " + f(-0.40 * u) + " " + f(0.40 * u) + " Q " + f(-0.12 * u) + " " + f(0.46 * u) + " " + f(0.18 * u) + " " + f(0.42 * u),
-      fill: "none", stroke: "rgba(60,30,10,.22)", "stroke-width": f(Math.max(0.35, s * 0.024)), "stroke-linecap": "round"
+      d: "M " + f(-0.46 * u) + " " + f(0.50 * u) + " Q " + f(-0.14 * u) + " " + f(0.58 * u) + " " + f(0.18 * u) + " " + f(0.54 * u),
+      fill: "none", stroke: "rgba(60,30,10,.24)", "stroke-width": f(Math.max(0.35, s * 0.024)), "stroke-linecap": "round"
     }, gg);
     /* 줄이 얹히는 홈 */
     el("ellipse", { cx: 0, cy: f(-0.005 * u), rx: f(0.105 * u), ry: f(0.050 * u), fill: "rgba(34,16,5,.60)" }, gg);
