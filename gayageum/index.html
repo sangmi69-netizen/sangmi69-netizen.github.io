@@ -596,7 +596,7 @@ var svg = document.getElementById("gaya");
 var root = document.getElementById("root");
 var LAY = { rx:0, ry:0, rot:0 };
 
-var IMG_VER = "20261218b";
+var IMG_VER = "20261218c";
 var XLINK_NS = "http://www.w3.org/1999/xlink";
 
 /* 두 사진 모두 뜯는 쪽(현침)이 오른쪽, 부들이 왼쪽.
@@ -622,20 +622,21 @@ var GEO = {
     ]
   },
   jeongak: {
-    file: "jeongak.png", w: 851, h: 181, xL: 148, xR: 775,
+    /* 2배 고해상도(1702×362) — 좌표는 기존 851×181 좌표계의 정확히 2배 */
+    file: "jeongak.png", w: 1702, h: 362, xL: 296, xR: 1550,
     rows: [
-      [148, 33, 257.25, 29.42, 775, 43],
-      [148, 45, 283.75, 42.11, 775, 51.5],
-      [148, 57, 319.25, 52.65, 775, 60.5],
-      [148, 67, 327.5, 63.87, 775, 70],
-      [148, 77, 395.5, 75.99, 775, 79],
-      [148, 87, 448.5, 87.98, 775, 88],
-      [148, 97, 491.75, 99.25, 775, 98],
-      [148, 107, 503.25, 109.58, 775, 107.5],
-      [148, 116, 555.5, 121.32, 775, 116.5],
-      [148, 125, 571.5, 132.34, 775, 125.5],
-      [148, 136, 586.5, 143.25, 775, 134.5],
-      [148, 149, 605.5, 151.0, 775, 143.5]
+      [296, 66, 514.5, 58.84, 1550, 86],
+      [296, 90, 567.5, 84.22, 1550, 103],
+      [296, 114, 638.5, 105.3, 1550, 121],
+      [296, 134, 655.0, 127.74, 1550, 140],
+      [296, 154, 791.0, 151.98, 1550, 158],
+      [296, 174, 897.0, 175.96, 1550, 176],
+      [296, 194, 983.5, 198.5, 1550, 196],
+      [296, 214, 1006.5, 219.16, 1550, 215],
+      [296, 232, 1111.0, 242.64, 1550, 233],
+      [296, 250, 1143.0, 264.68, 1550, 251],
+      [296, 272, 1173.0, 286.5, 1550, 269],
+      [296, 298, 1211.0, 302.0, 1550, 287]
     ]
   }
 };
@@ -727,6 +728,35 @@ function buildModel(W, H){
   ST.s = spacingAt((ST.xS0 + ST.xS1) / 2);   /* 가운데(뜯는 구역) 평균 줄 간격 */
   ST.yTop = yMin;
 
+  /* ── 정악 가야금: 12현 명주실 줄 보강 ──
+     정악 사진은 원본 세로 해상도가 낮아 줄이 흐릿하므로, 1~12현 A–B–C 경로 위에
+     은은한 그림자선 + 밝은 상아빛 명주실선을 겹쳐 그려 산조처럼 또렷하게 보이게 한다. */
+  if(!isSanjo){
+    var gSilk = el("g", { "pointer-events":"none" }, root);
+    var spS = ST.s;
+    var wThread = Math.max(1.05, spS * 0.085);
+    var wShadow = Math.max(1.7, spS * 0.17);
+    var dySh = Math.max(0.55, spS * 0.075);
+    var dSilk = [];
+    for(var ki = 0; ki < 12; ki++){
+      var sr = rows[ki];
+      dSilk.push("M " + sr.A[0].toFixed(1) + " " + sr.A[1].toFixed(2) +
+                 " L " + sr.B[0].toFixed(1) + " " + sr.B[1].toFixed(2) +
+                 " L " + sr.C[0].toFixed(1) + " " + sr.C[1].toFixed(2));
+    }
+    for(var ks = 0; ks < 12; ks++){
+      el("path", { d:dSilk[ks], fill:"none", stroke:"#1a0c05", "stroke-opacity":"0.40",
+          "stroke-width":f(wShadow), "stroke-linecap":"round", "stroke-linejoin":"round",
+          transform:"translate(0," + dySh.toFixed(2) + ")" }, gSilk);
+    }
+    for(var kt = 0; kt < 12; kt++){
+      el("path", { d:dSilk[kt], fill:"none", stroke:"#f5e7c9", "stroke-opacity":"0.80",
+          "stroke-width":f(wThread), "stroke-linecap":"round", "stroke-linejoin":"round" }, gSilk);
+      el("path", { d:dSilk[kt], fill:"none", stroke:"#fffaf0", "stroke-opacity":"0.45",
+          "stroke-width":f(Math.max(0.6, wThread * 0.42)), "stroke-linecap":"round", "stroke-linejoin":"round" }, gSilk);
+    }
+  }
+
   /* ── 줄 진동 하이라이트 (사진 위에 겹치는 발광 오버레이) ── */
   var gStr = el("g", { "pointer-events":"none" }, root);
   var spMid = ST.s;
@@ -746,7 +776,7 @@ function buildModel(W, H){
 
   /* ── 줄 라벨: 오른쪽 현침 안쪽, 줄 옆에 ── */
   var gLab = el("g", null, root);
-  var labelImgX = G.xR - (isSanjo ? 15 : 13);
+  var labelImgX = G.xR - (isSanjo ? 15 : 26);   /* 정악은 2배 해상도 좌표계라 13×2 */
   var labelX = ox + k * labelImgX;
   ST.labelX = labelX;
   var spac = spacingAt(labelX);
