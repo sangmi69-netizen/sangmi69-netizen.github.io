@@ -957,17 +957,17 @@ function buildModel(W, H){
     drawBundle(gTail, s * 2.55, cy - bh * 0.070, s * 2.10, bh * 0.245, bundlePal, 5511);
   } else {
     /* 정악: 양이두(羊耳頭) — 양의 귀처럼 위아래로 뻗어 안쪽으로 파인 목조 장식 */
-    var earExt = Math.min(bh * 0.115, s * 1.85);
+    var earExt = Math.min(bh * 0.13, s * 2.1);
     var earPath = function(sign){
       var yEdge = sign < 0 ? top : bot;
       var yOut = yEdge + sign * earExt;
-      var xA = s * 0.12, xB = s * 1.68;
+      var xA = s * 0.08, xB = s * 1.78;
       return "M " + f(xA) + " " + f(yEdge - sign * bh * 0.02) +
-        " C " + f(xA - s * 0.32) + " " + f(yEdge + sign * earExt * 0.62) +
-        " " + f(xA + s * 0.05) + " " + f(yOut) +
-        " " + f(xA + s * 0.58) + " " + f(yOut) +
-        " C " + f(xA + s * 1.10) + " " + f(yOut) +
-        " " + f(xB + s * 0.34) + " " + f(yEdge + sign * earExt * 0.58) +
+        " C " + f(xA - s * 0.55) + " " + f(yEdge + sign * earExt * 0.40) +
+        " " + f(xA - s * 0.30) + " " + f(yOut) +
+        " " + f(xA + s * 0.50) + " " + f(yOut) +
+        " C " + f(xA + s * 1.25) + " " + f(yOut) +
+        " " + f(xB + s * 0.25) + " " + f(yEdge + sign * earExt * 0.48) +
         " " + f(xB) + " " + f(yEdge - sign * bh * 0.02) + " Z";
     };
     el("path", { d: earPath(-1), fill: "url(#maroonG)", stroke: "#200c08", "stroke-width": f(Math.max(0.7, s * 0.045)), "stroke-linejoin": "round" }, gTail);
@@ -980,8 +980,8 @@ function buildModel(W, H){
     el("path", { d: "M " + f(s * 0.32) + " " + f(bot + earExt * 0.72) + " Q " + f(s * 0.72) + " " + f(bot + earExt * 0.30) + " " + f(s * 1.42) + " " + f(bot - bh * 0.005), fill: "none", stroke: "rgba(255,205,160,.26)", "stroke-width": f(Math.max(0.6, s * 0.05)), "stroke-linecap": "round" }, gTail);
     /* 양이두 몸통 블록 */
     el("rect", {
-      x: f(s * 0.02), y: f(top + bh * 0.012), width: f(s * 2.05), height: f(bh * 0.976),
-      rx: f(s * 0.34), fill: "url(#maroonG)", stroke: "#200c08", "stroke-width": f(Math.max(0.7, s * 0.045))
+      x: f(s * 0.02), y: f(top + bh * 0.030), width: f(s * 1.96), height: f(bh * 0.940),
+      rx: f(s * 0.42), fill: "url(#maroonG)", stroke: "#200c08", "stroke-width": f(Math.max(0.7, s * 0.045))
     }, gTail);
     /* 목재 결 · 조각선 */
     for(var yi2 = 0; yi2 < 5; yi2++){
