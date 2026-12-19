@@ -36,7 +36,7 @@
   }
   #stage{position:absolute;inset:0;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none}
   #stage, #stage *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  #gaya{position:absolute;display:block;overflow:visible;touch-action:none}
+  #gaya{position:absolute;display:block;overflow:visible;touch-action:none;transform-origin:50% 50%}
   /* 이동 모드에서는 가야금을 GPU 합성 레이어로 올려 손가락을 1:1로 따라오게 */
   #stage.moving #gaya{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
   #gaya text{pointer-events:none}
@@ -282,7 +282,7 @@
         <div class="row"><div class="k">농현</div><div class="v"><b>안족(기러기발) 왼쪽</b>(세로 화면에서는 안족 아래)을 누르면 음이 떨립니다. 이미 울리는 줄을 누르면 <b>새로 뜯지 않고</b> 그 소리에 바로 농현이 걸리고, 누른 채 <b>흔들면</b> 떨림이 더 깊어져요. <b>부들 쪽으로 밀면</b> 음이 올라갑니다(최대 온음, 손을 떼면 제 음으로). <b>안족 왼쪽을 누른 채</b> 오른쪽을 뜯어도 농현이 걸립니다 — 두 손으로 연주해 보세요.</div></div>
         <div class="row"><div class="k">조율</div><div class="v">오른쪽 위 <b>조율</b>에서 <em>산조 가야금</em>(실음 G2–D5), <em>정악 평조</em>, <em>정악 계면조</em>를 고를 수 있어요. 고르면 악기 모습도 실물 사진 그대로 바뀝니다 — <em>산조 가야금</em>(자개 상감 장식판·오동나무 몸통·자주밤색 부들·색동 노리개)과 <em>정악 가야금</em>(꽃무늬 양이두·넓은 통몸통·붉은 매듭 고리). 두 사진 모두 뜯는 쪽인 <b>현침이 오른쪽</b>, 부들이 왼쪽이고, <b>맨 위가 1현(가장 낮은 음)</b>·<b>맨 아래가 12현(가장 높은 음)</b>입니다(산조 사진은 원본을 좌우·상하 반전(180°)해 맞췄습니다).</div></div>
         <div class="row"><div class="k">표시</div><div class="v">줄에 <b>번호(1–12현)</b>, <b>율명·구음</b>, <b>계이름(도레미)</b>, <b>음이름(C D E)</b>, <b>줄이름(산조 기보음)</b>을 바꿔 붙일 수 있어요.</div></div>
-        <div class="row"><div class="k">크기·이동</div><div class="v">오른쪽 위 <b>− 100% +</b>로 가야금을 작게(70%) 또는 크게(300%) 볼 수 있고, <b>100%</b>를 누르면 원래 크기·가운데 위치로 돌아옵니다. 크게 한 뒤 <b>이동</b>을 누르고 손가락으로 끌면 원하는 연주 부분만 화면에 맞춰 놓을 수 있어요. <b>완료</b>를 누르면 그 자리에 그대로 고정되어 연주로 돌아갑니다. 확대·이동한 뒤 <b>↺ 초기화</b>를 누르면 한 번에 처음 화면(100%·가운데·연주 모드)으로 돌아옵니다(처음 상태일 때는 흐리게 꺼져 있어요).</div></div>
+        <div class="row"><div class="k">크기·이동</div><div class="v">오른쪽 위 <b>− 100% +</b>로 가야금을 작게(70%) 또는 크게(300%) 볼 수 있고, <b>100%</b>를 누르면 원래 크기·가운데 위치로 돌아옵니다. <b>이동</b>을 누르면 한 손가락으로 끌어 옮기고, 두 손가락으로 벌리거나 오므려 확대·축소(70~300%)할 수 있어요(두 손가락으로 함께 옮기면 그 위치도 따라 움직입니다). 원하는 연주 부분만 화면에 맞춰 놓고 <b>완료</b>를 누르면 그 자리에 그대로 고정되어 연주로 돌아갑니다. 확대·이동한 뒤 <b>↺ 초기화</b>를 누르면 한 번에 처음 화면(100%·가운데·연주 모드)으로 돌아옵니다(처음 상태일 때는 흐리게 꺼져 있어요).</div></div>
         <div class="row"><div class="k">전체화면</div><div class="v">오른쪽 위 <b>⛶</b>를 누르면 화면 가득 연주 화면으로 바뀝니다.</div></div>
         <div class="row"><div class="k">키보드</div><div class="v">PC에서는 <b>1 2 3 … 0 - =</b> 열두 키로 1현부터 12현까지 연주할 수 있어요(고정한 주법, 자동이면 뜯기).</div></div>
         <div class="note">
@@ -467,7 +467,6 @@ function saveView(){
 function resetView(){
   releaseAll();
   ST.zoom = 1; ST.panX = 0; ST.panY = 0; ST.move = false;
-  PANDRAG = null;
   var stg = document.getElementById("stage"); if(stg) stg.classList.remove("dragging");
   layout(); zoomUI(); saveView();
   toast("원래 크기 100% · 가운데");
@@ -475,7 +474,7 @@ function resetView(){
 function setZoom(z, save){
   releaseAll();
   ST.zoom = clampZoom(z);
-  if(ST.zoom === 1){ ST.panX = 0; ST.panY = 0; if(ST.move) ST.move = false; PANDRAG = null; }
+  if(ST.zoom === 1){ ST.panX = 0; ST.panY = 0; if(ST.move) ST.move = false; }
   layout(); zoomUI();
   if(save) saveView();
   if(save) toast(ST.zoom === 1 ? "원래 크기 100% · 가운데" : "가야금 크기 " + Math.round(ST.zoom * 100) + "%");
@@ -484,10 +483,9 @@ function setMove(on){
   releaseAll();
   if(typeof closePop === "function") closePop();
   ST.move = !!on;
-  PANDRAG = null;
   var stg = document.getElementById("stage"); if(stg) stg.classList.remove("dragging");
   zoomUI();
-  if(ST.move) toast(ST.zoom <= 1.005 ? "끌어서 옮겨 보세요 · + 로 크게도 돼요" : "손가락으로 가야금을 끌어 옮겨 보세요");
+  if(ST.move) toast("한 손가락 이동 · 두 손가락 확대·축소");
   else { saveView(); toast("위치 고정 · 연주 모드"); }
 }
 
@@ -1493,7 +1491,7 @@ function flash(x, y, vel, tech){
    5. 터치 · 포인터
    ══════════════════════════════════════════════════════════════ */
 var PTR = {};
-var PANDRAG = null;
+var MVG = null;   /* 이동 모드 제스처: 한 손가락 드래그 · 두 손가락 핀치(확대·축소 + 가운데점 이동) */
 var _svgPt = null;
 
 /* ── 주법 자동: 누른 뒤 이 시간(ms) 안에 손가락이 밀거나 다른 줄로 넘어가면 '뜯기',
@@ -1537,17 +1535,9 @@ function nearestStringAt(p){
 function onDown(ev){
   if(ev.pointerType === "mouse" && ev.button !== 0) return;
   if(ST.move){
-    /* ── 이동 모드: 손가락으로 가야금을 자유롭게 끌어 옮긴다(줄은 뜯지 않는다) ── */
+    /* ── 이동 모드: 손가락으로 가야금을 자유롭게 끌어 옮기고, 두 손가락으로 확대·축소한다(줄은 뜯지 않는다) ── */
     if(ev.cancelable) ev.preventDefault();
-    if(!PANDRAG){
-      PANDRAG = { id: ev.pointerId === undefined ? 0 : ev.pointerId,
-                  x0: ev.clientX, y0: ev.clientY, px0: ST.panX, py0: ST.panY,
-                  dx:0, dy:0, tx:0, ty:0, nx:ST.panX, ny:ST.panY, raf:0, lim:panBounds() };
-      var stg0 = document.getElementById("stage");
-      if(stg0) stg0.classList.add("dragging");
-      /* 손가락이 가야금 밖으로 나가거나 흔들려도 드래그가 끊기지 않게 포인터 캡처 */
-      try{ if(stg0 && stg0.setPointerCapture && ev.pointerId !== undefined) stg0.setPointerCapture(ev.pointerId); }catch(e){}
-    }
+    mvDown(ev);
     return;
   }
   ensureAudio();
@@ -1601,12 +1591,9 @@ function onDown(ev){
 
 function onMove(ev){
   var key = ev.pointerId === undefined ? 0 : ev.pointerId;
-  if(PANDRAG && PANDRAG.id === key){
+  if(ST.move){
     if(ev.cancelable) ev.preventDefault();
-    /* 손가락 이동량을 그대로 기록하고 다음 프레임(rAF)에 CSS translate3d로 한 번에 반영 */
-    PANDRAG.dx = ev.clientX - PANDRAG.x0;
-    PANDRAG.dy = ev.clientY - PANDRAG.y0;
-    if(!PANDRAG.raf) PANDRAG.raf = requestAnimationFrame(applyPanDrag);
+    mvMove(key, ev.clientX, ev.clientY);
     return;
   }
   var rec = PTR[key];
@@ -1712,9 +1699,8 @@ function releaseRec(rec, silent){
 
 function onUp(ev){
   var key = ev.pointerId === undefined ? 0 : ev.pointerId;
-  if(PANDRAG && PANDRAG.id === key){
-    try{ var stg = document.getElementById("stage"); if(stg && stg.releasePointerCapture && ev.pointerId !== undefined) stg.releasePointerCapture(ev.pointerId); }catch(e){}
-    endPanDrag(key, true);
+  if(ST.move){
+    mvUp(key, ev.type === "pointerup" ? { x: ev.clientX, y: ev.clientY } : null);
     return;
   }
   var rec = PTR[key];
@@ -1725,7 +1711,7 @@ function onUp(ev){
 
 function releaseAll(){
   for(var k in PTR){ if(PTR.hasOwnProperty(k)){ releaseRec(PTR[k], true); delete PTR[k]; } }
-  if(PANDRAG){ endPanDrag(undefined, true); }
+  if(MVG){ endMoveGesture(true); }
 }
 
 document.getElementById("stage").addEventListener("pointerdown", onDown, { passive:false });
@@ -1752,11 +1738,12 @@ var stage = document.getElementById("stage");
 /* 모델 좌표계는 그대로 두고, 화면 쪽 변환(확대 + 위치 이동)만 다시 건다.
    translate(panX panY)가 맨 앞이라 위치 이동은 화면 픽셀 단위(svg viewBox = CSS px)로 움직인다.
    root.getScreenCTM()이 이 변환을 그대로 포함하므로 toModel() 히트 테스트도 정확하다. */
-function panBounds(){
+function panBounds(z){
   /* 화면 밖으로 완전히 사라지지 않을 만큼만 크게 잡고(70px 이상은 보이게) 자유로운 이동은 그대로 허용한다. */
   var b = LAY.box;
   if(!b) return null;
-  var vw = window.innerWidth, vh = window.innerHeight, z = clampZoom(ST.zoom);
+  var vw = window.innerWidth, vh = window.innerHeight;
+  if(z === undefined || !isFinite(z)) z = clampZoom(ST.zoom); else z = Math.max(ZMIN, Math.min(ZMAX, z));
   var bx = b.left + b.w / 2, by = b.top + b.h / 2;
   var hw = b.w * z / 2, hh = b.h * z / 2, m = 70;
   return { minX: m - bx - hw, maxX: vw - m - bx + hw, minY: m - by - hh, maxY: vh - m - by + hh };
@@ -1768,44 +1755,130 @@ function clampPan(){
   ST.panY = clamp(ST.panY, lim.minY, lim.maxY);
 }
 
-/* ── 이동 모드 드래그: pointermove마다 무거운 SVG transform 속성을 다시 쓰지 않고,
-      손가락 이동량(dx, dy)을 CSS translate3d(GPU 합성)로 requestAnimationFrame 배칭해
-      1:1로 따라오게 미리보기하고, 손을 뗄 때 SVG pan으로 확정·저장한다. ── */
-function applyPanDrag(){
-  if(!PANDRAG) return;
-  PANDRAG.raf = 0;
-  var lim = PANDRAG.lim;
-  var nx = PANDRAG.px0 + PANDRAG.dx, ny = PANDRAG.py0 + PANDRAG.dy;
-  if(lim){
-    nx = clamp(nx, lim.minX, lim.maxX);
-    ny = clamp(ny, lim.minY, lim.maxY);
-  }
-  PANDRAG.nx = nx; PANDRAG.ny = ny;
-  PANDRAG.tx = nx - PANDRAG.px0; PANDRAG.ty = ny - PANDRAG.py0;
-  svg.style.transform = "translate3d(" + PANDRAG.tx.toFixed(2) + "px," + PANDRAG.ty.toFixed(2) + "px,0)";
+/* ── 이동 모드 제스처 ──
+   · 한 손가락: 예전처럼 1:1 드래그
+   · 두 손가락: 핀치(벌리기/오므리기 70~300%) + 두 손가락 가운데점 이동.
+     두 손가락 사이에 있던 악기 지점이 손가락 사이에 그대로 머물도록 배율과 위치를 함께 계산한다.
+   pointermove마다 무거운 SVG <g id="root"> transform을 다시 쓰지 않고,
+   확정된 상태(ST.zoom·pan)에서 손가락이 바꾼 만큼만 #gaya의 CSS transform
+   (translate3d + scale)으로 requestAnimationFrame 배칭해 60fps로 미리 보여 주고,
+   모든 손가락을 떼면 그때 한 번만 SVG root transform으로 확정·저장한다.
+   연주 모드(ST.move === false)에서는 이 코드가 전혀 실행되지 않는다. ── */
+function mvClipZ(z){ return isFinite(z) ? Math.max(ZMIN, Math.min(ZMAX, z)) : clampZoom(ST.zoom); }
+function svgCenterScreen(){
+  var b = LAY.box;
+  return b ? { x: b.left + b.w / 2, y: b.top + b.h / 2 } : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 }
-function endPanDrag(key, commit){
-  if(!PANDRAG) return false;
-  if(key !== undefined && PANDRAG.id !== key) return false;
-  var pd = PANDRAG;
-  if(pd.raf){ cancelAnimationFrame(pd.raf); pd.raf = 0; }
-  var lim = pd.lim || panBounds();
-  var nx = pd.px0 + pd.dx, ny = pd.py0 + pd.dy;
-  if(lim){
-    nx = clamp(nx, lim.minX, lim.maxX);
-    ny = clamp(ny, lim.minY, lim.maxY);
+function mvDown(ev){
+  var id = ev.pointerId === undefined ? 0 : ev.pointerId;
+  if(!MVG){
+    MVG = { ids: [], p: {}, z: clampZoom(ST.zoom), panX: ST.panX, panY: ST.panY, raf: 0, drag: null, pinch: null };
   }
-  PANDRAG = null;
+  if(MVG.p.hasOwnProperty(id) || MVG.ids.length >= 2) return;   /* 이미 잡은 손가락·세 번째 손가락은 무시 */
+  MVG.ids.push(id);
+  MVG.p[id] = { x: ev.clientX, y: ev.clientY };
+  var stg = document.getElementById("stage");
+  if(stg) stg.classList.add("dragging");
+  /* 손가락이 가야금 밖으로 나가거나 흔들려도 제스처가 끊기지 않게 포인터 캡처 */
+  try{ if(stg && stg.setPointerCapture && ev.pointerId !== undefined) stg.setPointerCapture(ev.pointerId); }catch(e){}
+  if(MVG.ids.length === 1){
+    MVG.pinch = null;
+    MVG.drag = { id: id, x0: ev.clientX, y0: ev.clientY, panX0: MVG.panX, panY0: MVG.panY };
+  } else {
+    /* 두 번째 손가락이 내려앉기 전에 대기 중이던 한 손가락 이동을 먼저 반영해 둔다 */
+    if(MVG.raf){ cancelAnimationFrame(MVG.raf); MVG.raf = 0; applyMoveGesture(); }
+    var a = MVG.p[MVG.ids[0]], b = MVG.p[MVG.ids[1]];
+    MVG.drag = null;
+    MVG.pinch = { a: MVG.ids[0], b: MVG.ids[1], ax: a.x, ay: a.y, bx: b.x, by: b.y };
+  }
+}
+function mvMove(id, x, y){
+  if(!MVG || !MVG.p.hasOwnProperty(id)) return;
+  MVG.p[id].x = x; MVG.p[id].y = y;
+  if(!MVG.raf) MVG.raf = requestAnimationFrame(applyMoveGesture);
+}
+function applyMoveGesture(){
+  if(!MVG) return;
+  MVG.raf = 0;
+  if(MVG.drag){
+    var d = MVG.drag, p = MVG.p[d.id];
+    if(!p) return;
+    var lim = panBounds(MVG.z);
+    var nx = d.panX0 + (p.x - d.x0), ny = d.panY0 + (p.y - d.y0);
+    if(lim){ nx = clamp(nx, lim.minX, lim.maxX); ny = clamp(ny, lim.minY, lim.maxY); }
+    MVG.panX = nx; MVG.panY = ny;
+  } else if(MVG.pinch){
+    var pn = MVG.pinch, a = MVG.p[pn.a], b = MVG.p[pn.b];
+    if(!a || !b) return;
+    var d0 = Math.hypot(pn.bx - pn.ax, pn.by - pn.ay);
+    var d1 = Math.hypot(b.x - a.x, b.y - a.y);
+    var mx0 = (pn.ax + pn.bx) / 2, my0 = (pn.ay + pn.by) / 2;
+    var mx1 = (a.x + b.x) / 2, my1 = (a.y + b.y) / 2;
+    /* 두 손가락 사이 거리 변화 → 배율(70~300%), 가운데점 이동 → 위치. 배율은 반올림하지 않고 누적해야 느린 핀치도 제대로 쌓인다. */
+    var zn = mvClipZ(d0 > 1 ? MVG.z * (d1 / d0) : MVG.z);
+    var f = MVG.z > 0 ? zn / MVG.z : 1;
+    var c0 = svgCenterScreen();
+    var px = (f - 1) * c0.x + f * MVG.panX + (1 - f) * mx0 + (mx1 - mx0);
+    var py = (f - 1) * c0.y + f * MVG.panY + (1 - f) * my0 + (my1 - my0);
+    var lim2 = panBounds(zn);
+    if(lim2){ px = clamp(px, lim2.minX, lim2.maxX); py = clamp(py, lim2.minY, lim2.maxY); }
+    MVG.z = zn; MVG.panX = px; MVG.panY = py;
+    pn.ax = a.x; pn.ay = a.y; pn.bx = b.x; pn.by = b.y;
+  }
+  previewMoveGesture();
+}
+function previewMoveGesture(){
+  if(!MVG) return;
+  /* 확정 상태(ST.zoom·pan)에서 손가락이 바꾼 만큼만 CSS로 미리 보여 준다.
+     translate3d(pan' − k·pan) + scale(k) (기준: 가야금 상자 가운데) → 최종 root 변환과 정확히 같은 화면. */
+  var k = ST.zoom > 0 ? MVG.z / ST.zoom : 1;
+  var tx = MVG.panX - k * ST.panX, ty = MVG.panY - k * ST.panY;
+  svg.style.transform = "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + k.toFixed(5) + ")";
+  mvLiveUI();
+}
+function mvLiveUI(){
+  if(!MVG) return;
+  var zv = document.getElementById("zoomVal"), zo = document.getElementById("zoomOut"), zi = document.getElementById("zoomIn");
+  if(zv) zv.textContent = Math.round(MVG.z * 100) + "%";
+  if(zo) zo.disabled = (MVG.z <= ZMIN + 1e-6);
+  if(zi) zi.disabled = (MVG.z >= ZMAX - 1e-6);
+}
+function mvUp(id, pt){
+  if(!MVG || !MVG.p.hasOwnProperty(id)) return;
+  if(pt){ MVG.p[id].x = pt.x; MVG.p[id].y = pt.y; }
+  try{ var stg = document.getElementById("stage"); if(stg && stg.releasePointerCapture && id !== undefined) stg.releasePointerCapture(id); }catch(e){}
+  /* 밀린 마지막 이동까지 반영한 뒤 손가락을 뺀다 */
+  if(MVG.raf){ cancelAnimationFrame(MVG.raf); MVG.raf = 0; applyMoveGesture(); }
+  delete MVG.p[id];
+  MVG.ids = MVG.ids.filter(function(k){ return k !== id; });
+  if(MVG.ids.length === 1){
+    /* 2 → 1: 남은 손가락의 지금 자리에서 그대로 드래그를 이어 간다(튀지 않게) */
+    var rid = MVG.ids[0], r = MVG.p[rid];
+    MVG.pinch = null;
+    MVG.drag = { id: rid, x0: r.x, y0: r.y, panX0: MVG.panX, panY0: MVG.panY };
+    return;
+  }
+  if(MVG.ids.length === 0) endMoveGesture(true);
+}
+function endMoveGesture(commit){
+  if(!MVG) return;
+  var g = MVG;
+  MVG = null;
+  if(g.raf) cancelAnimationFrame(g.raf);
   try{ svg.style.transform = ""; }catch(e){}
   var stg = document.getElementById("stage");
   if(stg) stg.classList.remove("dragging");
   if(commit){
-    ST.panX = Math.round(nx * 10) / 10; ST.panY = Math.round(ny * 10) / 10;
+    var z = clampZoom(g.z);
+    var lim = panBounds(z);
+    var px = g.panX, py = g.panY;
+    if(lim){ px = clamp(px, lim.minX, lim.maxX); py = clamp(py, lim.minY, lim.maxY); }
+    ST.zoom = z;
+    ST.panX = Math.round(px * 10) / 10; ST.panY = Math.round(py * 10) / 10;
     applyRootTransform();
     saveView();
-    zoomUI();
   }
-  return true;
+  zoomUI();
 }
 
 function applyRootTransform(){
@@ -2114,6 +2187,7 @@ window.__gaya = {
     });
   },
   view: function(){ return { zoom:ST.zoom, panX:ST.panX, panY:ST.panY, move:!!ST.move }; },
+  gesture: function(){ return MVG ? { z:MVG.z, panX:MVG.panX, panY:MVG.panY, ids:MVG.ids.slice(), raf:MVG.raf, pinch:!!MVG.pinch, drag:!!MVG.drag } : null; },
   presses: function(){
     var out = [];
     for(var k in PTR){ if(PTR.hasOwnProperty(k)){ var r = PTR[k]; out.push({ id:r.id, i:r.idx, nong:!!r.nong, x:+r.x.toFixed(1), y:+r.y.toFixed(1), bend:r.bend||0 }); } }
