@@ -83,6 +83,29 @@
     min-width:42px;text-align:center;font-size:11px;font-weight:700;color:#ffdda4;cursor:pointer;
     font-variant-numeric:tabular-nums;line-height:1;
   }
+  #zoomRow{display:flex;align-items:center;gap:6px}
+  #moveBtn{
+    font:inherit;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:#f3e7d2;
+    height:28px;min-width:56px;padding:0 11px;border-radius:999px;cursor:pointer;white-space:nowrap;
+    background:linear-gradient(180deg, rgba(88,58,28,.92), rgba(52,33,16,.92));
+    border:1px solid rgba(246,217,162,.34);
+    box-shadow:0 4px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  #moveBtn:active{transform:translateY(1px)}
+  #moveBtn.on{
+    background:linear-gradient(180deg,#ffe3ae,#efb761);color:#2a1806;border-color:#fff1d2;
+    box-shadow:0 0 0 2px rgba(255,208,120,.30), 0 6px 18px rgba(255,176,64,.34), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  #stage.moving{cursor:grab}
+  #stage.moving.dragging{cursor:grabbing}
+  #stage.moving::after{
+    content:"";position:absolute;inset:5px;border-radius:14px;pointer-events:none;z-index:5;
+    border:1.5px dashed rgba(246,217,162,.42);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
+  }
   .chip{
     font:inherit;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:#f3e7d2;
     padding:7px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;
@@ -194,10 +217,13 @@
       <button id="fsBtn" class="chip icon" title="전체화면" aria-label="전체화면">⛶</button>
       <button id="helpBtn" class="chip icon" title="사용설명서" aria-label="사용설명서">?</button>
     </div>
-    <div id="zoomBox" role="group" aria-label="가야금 크기">
-      <button id="zoomOut" aria-label="가야금 작게">−</button>
-      <span id="zoomVal" role="button" tabindex="0" title="눌러서 100%로">100%</span>
-      <button id="zoomIn" aria-label="가야금 크게">+</button>
+    <div id="zoomRow">
+      <div id="zoomBox" role="group" aria-label="가야금 크기">
+        <button id="zoomOut" aria-label="가야금 작게">−</button>
+        <span id="zoomVal" role="button" tabindex="0" title="눌러서 100%·가운데로">100%</span>
+        <button id="zoomIn" aria-label="가야금 크게">+</button>
+      </div>
+      <button id="moveBtn" aria-pressed="false" title="가야금 위치 이동">이동</button>
     </div>
   </div>
 
@@ -222,7 +248,8 @@
         <div class="row"><div class="k">농현</div><div class="v"><b>안족(기러기발) 왼쪽</b>(세로 화면에서는 안족 아래)을 누르면 음이 떨립니다. 이미 울리는 줄을 누르면 <b>새로 뜯지 않고</b> 그 소리에 바로 농현이 걸리고, 누른 채 <b>흔들면</b> 떨림이 더 깊어져요. <b>부들 쪽으로 밀면</b> 음이 올라갑니다(최대 온음, 손을 떼면 제 음으로). <b>안족 왼쪽을 누른 채</b> 오른쪽을 뜯어도 농현이 걸립니다 — 두 손으로 연주해 보세요.</div></div>
         <div class="row"><div class="k">조율</div><div class="v">오른쪽 위 <b>조율</b>에서 <em>산조 가야금</em>(실음 G2–D5), <em>정악 평조</em>, <em>정악 계면조</em>를 고를 수 있어요. 고르면 악기 모습도 실물 사진 그대로 바뀝니다 — <em>산조 가야금</em>(자개 상감 장식판·오동나무 몸통·자주밤색 부들·색동 노리개)과 <em>정악 가야금</em>(꽃무늬 양이두·넓은 통몸통·붉은 매듭 고리). 두 사진 모두 뜯는 쪽인 <b>현침이 오른쪽</b>, 부들이 왼쪽이고, <b>맨 위가 1현(가장 낮은 음)</b>·<b>맨 아래가 12현(가장 높은 음)</b>입니다(산조 사진은 원본을 좌우·상하 반전(180°)해 맞췄습니다).</div></div>
         <div class="row"><div class="k">표시</div><div class="v">줄에 <b>번호(1–12현)</b>, <b>율명·구음</b>, <b>계이름(도레미)</b>, <b>음이름(C D E)</b>, <b>줄이름(산조 기보음)</b>을 바꿔 붙일 수 있어요.</div></div>
-        <div class="row"><div class="k">전체화면</div><div class="v">오른쪽 위 <b>⛶</b>를 누르면 화면 가득 연주 화면으로 바뀝니다. 그 아래 <b>− 100% +</b>로 가야금을 작게(70%) 또는 크게(150%) 볼 수 있고, <b>100%</b>를 누르면 원래 크기로 돌아옵니다.</div></div>
+        <div class="row"><div class="k">크기·이동</div><div class="v">오른쪽 위 <b>− 100% +</b>로 가야금을 작게(70%) 또는 크게(300%) 볼 수 있고, <b>100%</b>를 누르면 원래 크기·가운데 위치로 돌아옵니다. 크게 한 뒤 <b>이동</b>을 누르고 손가락으로 끌면 원하는 연주 부분만 화면에 맞춰 놓을 수 있어요. <b>완료</b>를 누르면 그 자리에 그대로 고정되어 연주로 돌아갑니다.</div></div>
+        <div class="row"><div class="k">전체화면</div><div class="v">오른쪽 위 <b>⛶</b>를 누르면 화면 가득 연주 화면으로 바뀝니다.</div></div>
         <div class="row"><div class="k">키보드</div><div class="v">PC에서는 <b>1 2 3 … 0 - =</b> 열두 키로 1현부터 12현까지 뜯을 수 있어요.</div></div>
         <div class="note">
           소리는 <b>첫 터치</b>에 켜집니다. 무음이면 아이폰 옆면의 <b>무음 스위치</b>를 확인해 주세요.<br>
@@ -309,32 +336,79 @@ var ST = {
   label:"num",
   W:0, H:0, s:0, yTop:0,
   zoom:1,
+  panX:0, panY:0, move:false,
   str:[],
   bridge:[],
   geo:null
 };
 
-/* ── 가야금 크기 조절 (70~150%) ── */
-var ZMIN = 0.7, ZMAX = 1.5, ZSTEP = 0.1, ZOOM_KEY = "gaya_zoom";
-function clampZoom(z){ if(!isFinite(z)) z = 1; return Math.max(ZMIN, Math.min(ZMAX, Math.round(z * 10) / 10)); }
+/* ── 가야금 크기·위치 조절 (70~300%, 위치 이동, 저장) ── */
+var ZMIN = 0.7, ZMAX = 3.0, ZOOM_KEY = "gaya_zoom", PAN_KEY = "gaya_pan";
+function clampZoom(z){ if(!isFinite(z)) z = 1; return Math.max(ZMIN, Math.min(ZMAX, Math.round(z * 100) / 100)); }
+function stepZoom(z, dir){
+  z = clampZoom(z);
+  if(dir > 0){
+    if(z < 0.995) return clampZoom(Math.min(1, Math.round((z + 0.1) * 100) / 100));
+    return clampZoom(z + 0.2);
+  }
+  if(z > 1.005) return clampZoom(Math.max(1, z - 0.2));
+  return clampZoom(z - 0.1);
+}
 (function(){
   var v = NaN;
   try{ v = parseFloat(localStorage.getItem(ZOOM_KEY)); }catch(e){}
   ST.zoom = clampZoom(v);
+  try{
+    var a = JSON.parse(localStorage.getItem(PAN_KEY) || "null");
+    if(a && isFinite(a[0]) && isFinite(a[1])){ ST.panX = clamp(+a[0], -8000, 8000); ST.panY = clamp(+a[1], -8000, 8000); }
+  }catch(e){}
 })();
 function zoomUI(){
   var zv = document.getElementById("zoomVal"), zo = document.getElementById("zoomOut"), zi = document.getElementById("zoomIn");
   if(zv) zv.textContent = Math.round(ST.zoom * 100) + "%";
   if(zo) zo.disabled = (ST.zoom <= ZMIN + 1e-6);
   if(zi) zi.disabled = (ST.zoom >= ZMAX - 1e-6);
+  var mb = document.getElementById("moveBtn");
+  if(mb){
+    mb.classList.toggle("on", !!ST.move);
+    mb.textContent = ST.move ? "완료" : "이동";
+    mb.setAttribute("aria-pressed", ST.move ? "true" : "false");
+    mb.setAttribute("title", ST.move ? "누르면 위치 고정 후 연주 모드로" : "가야금 위치 이동");
+  }
+  var stg = document.getElementById("stage");
+  if(stg) stg.classList.toggle("moving", !!ST.move);
+}
+function saveView(){
+  try{
+    localStorage.setItem(ZOOM_KEY, String(ST.zoom));
+    localStorage.setItem(PAN_KEY, JSON.stringify([Math.round(ST.panX * 10) / 10, Math.round(ST.panY * 10) / 10]));
+  }catch(e){}
+}
+function resetView(){
+  releaseAll();
+  ST.zoom = 1; ST.panX = 0; ST.panY = 0; ST.move = false;
+  PANDRAG = null;
+  var stg = document.getElementById("stage"); if(stg) stg.classList.remove("dragging");
+  layout(); zoomUI(); saveView();
+  toast("원래 크기 100% · 가운데");
 }
 function setZoom(z, save){
   releaseAll();
   ST.zoom = clampZoom(z);
-  layout();
+  if(ST.zoom === 1){ ST.panX = 0; ST.panY = 0; if(ST.move) ST.move = false; PANDRAG = null; }
+  layout(); zoomUI();
+  if(save) saveView();
+  if(save) toast(ST.zoom === 1 ? "원래 크기 100% · 가운데" : "가야금 크기 " + Math.round(ST.zoom * 100) + "%");
+}
+function setMove(on){
+  releaseAll();
+  if(typeof closePop === "function") closePop();
+  ST.move = !!on;
+  PANDRAG = null;
+  var stg = document.getElementById("stage"); if(stg) stg.classList.remove("dragging");
   zoomUI();
-  if(save){ try{ localStorage.setItem(ZOOM_KEY, String(ST.zoom)); }catch(e){} }
-  if(save) toast(ST.zoom === 1 ? "원래 크기 100%" : "가야금 크기 " + Math.round(ST.zoom * 100) + "%");
+  if(ST.move) toast(ST.zoom <= 1.005 ? "끌어서 옮겨 보세요 · + 로 크게도 돼요" : "손가락으로 가야금을 끌어 옮겨 보세요");
+  else { saveView(); toast("위치 고정 · 연주 모드"); }
 }
 
 function buildStrings(){
@@ -900,7 +974,8 @@ function pluck(i, vel, px, delay){
     try{ if(v.lfo){ v.lfo.stop(0); } if(v.tl){ v.tl.stop(0); } }catch(e){}
     v.lfo = v.tl = null; v.lfoG = v.tlG = null; };
   VOICES.push(v);
-  if(VOICES.length > 22){
+  pruneVoices();
+  while(VOICES.length > 22){
     var old = VOICES.shift();
     if(old && !old.dead){ try{ old.src.stop(); }catch(e){} old.dead = true; }
   }
@@ -914,7 +989,7 @@ function pluck(i, vel, px, delay){
   hideHintSoon();
   /* 안족 왼쪽을 누르고 있는 손이 있으면, 뜯는 즉시 그 농현·벤딩을 건다(왼손 먼저 → 오른손 뜯기) */
   var pr = nongPressFor(i);
-  if(pr){ applyPress(v, pr, 0.10); }
+  if(pr){ pr.voice = v; applyPress(v, pr, 0.10); }
   return v;
 }
 
@@ -969,7 +1044,7 @@ function voiceOnString(i){
   /* 그 줄에서 지금 울리고 있는 가장 최근 소리 */
   for(var k = VOICES.length - 1; k >= 0; k--){
     var v = VOICES[k];
-    if(v && !v.dead && v.i === i) return v;
+    if(v && !v.dead && !v.muting && v.i === i) return v;
   }
   return null;
 }
@@ -1007,6 +1082,42 @@ function easeVoice(v){
     if(v.bend) v.src.playbackRate.setTargetAtTime(1, now + 0.012, 0.085);
   }catch(e){}
   v.nong = false; v.bend = 0;
+}
+
+function holdParam(p, now){
+  if(!p) return;
+  try{ if(p.cancelAndHoldAtTime){ p.cancelAndHoldAtTime(now); return; } }catch(e){}
+  try{ var cur = p.value; p.cancelScheduledValues(now); p.setValueAtTime(cur, now); }catch(e){}
+}
+function pruneVoices(){
+  for(var k = VOICES.length - 1; k >= 0; k--){ if(!VOICES[k] || VOICES[k].dead) VOICES.splice(k, 1); }
+}
+function muteVoice(v, dur){
+  /* 농현하던 손을 떼면 그 소리의 여음만 스르륵 줄여 멈춘다(약 0.26초). 일반 뜯은 소리는 건드리지 않는다. */
+  if(!v || v.dead || v.muting) return;
+  var ctx = AC.ctx;
+  if(!ctx){ v.dead = true; return; }
+  var now = ctx.currentTime;
+  var fade = dur || 0.26;
+  var tc = fade / 4.6;
+  try{
+    holdParam(v.velG.gain, now);
+    v.velG.gain.setTargetAtTime(0.0001, now, tc);
+  }catch(e){}
+  try{ if(v.lfoG) v.lfoG.gain.setTargetAtTime(0.0001, now, fade / 4); }catch(e){}
+  try{ if(v.tlG) v.tlG.gain.setTargetAtTime(0.0001, now, fade / 4); }catch(e){}
+  try{ v.src.playbackRate.setTargetAtTime(1, now + 0.01, fade / 4); }catch(e){}
+  v.muting = true; v.nong = false; v.bend = 0;
+  var stopAt = now + fade + 0.10;
+  try{ v.src.stop(stopAt); }catch(e){}
+  try{ if(v.lfo) v.lfo.stop(stopAt + 0.02); }catch(e){}
+  try{ if(v.tl) v.tl.stop(stopAt + 0.02); }catch(e){}
+  setTimeout(function(){
+    if(!v.dead) v.dead = true;
+    v.muting = false; v.nong = false;
+    v.lfo = v.tl = null; v.lfoG = v.tlG = null;
+    pruneVoices();
+  }, Math.round((fade + 0.16) * 1000));
 }
 
 /* ── 시각: 줄의 진동 (사진 위 발광 오버레이) ── */
@@ -1121,6 +1232,7 @@ function flash(x, y, vel){
    5. 터치 · 포인터
    ══════════════════════════════════════════════════════════════ */
 var PTR = {};
+var PANDRAG = null;
 var _svgPt = null;
 
 function toModel(ev){
@@ -1150,6 +1262,17 @@ function nearestStringAt(p){
 
 function onDown(ev){
   if(ev.pointerType === "mouse" && ev.button !== 0) return;
+  if(ST.move){
+    /* ── 이동 모드: 손가락으로 가야금을 자유롭게 끌어 옮긴다(줄은 뜯지 않는다) ── */
+    if(ev.cancelable) ev.preventDefault();
+    if(!PANDRAG){
+      PANDRAG = { id: ev.pointerId === undefined ? 0 : ev.pointerId,
+                  x0: ev.clientX, y0: ev.clientY, px0: ST.panX, py0: ST.panY };
+      var stg0 = document.getElementById("stage");
+      if(stg0) stg0.classList.add("dragging");
+    }
+    return;
+  }
   ensureAudio();
   var p = toModel(ev);
   if(!p) return;
@@ -1168,7 +1291,7 @@ function onDown(ev){
     id: ev.pointerId === undefined ? 0 : ev.pointerId,
     idx: i, x0: p.x, y0: p.y, x:p.x, y:p.y,
     tLast: performance.now(), tStart: performance.now(),
-    nong: left, engaged: false, moved: 0, dyPrev: 0, voice: null, lastPluck: 0, bend: 0
+    nong: left, engaged: false, moved: 0, dyPrev: 0, voice: null, lastPluck: 0, bend: 0, swiped: false
   };
   var key = rec.id;
   PTR[key] = rec;
@@ -1190,6 +1313,14 @@ function onDown(ev){
 
 function onMove(ev){
   var key = ev.pointerId === undefined ? 0 : ev.pointerId;
+  if(PANDRAG && PANDRAG.id === key){
+    if(ev.cancelable) ev.preventDefault();
+    ST.panX = PANDRAG.px0 + (ev.clientX - PANDRAG.x0);
+    ST.panY = PANDRAG.py0 + (ev.clientY - PANDRAG.y0);
+    clampPan();
+    applyRootTransform();
+    return;
+  }
   var rec = PTR[key];
   if(!rec) return;
   var p = toModel(ev);
@@ -1230,6 +1361,7 @@ function onMove(ev){
     }
     rec.idx = ni;
     rec.lastPluck = now;
+    rec.swiped = true;
   }
 
   /* ── 농현: 뜯은 채 흔들기 ── */
@@ -1256,19 +1388,41 @@ function onMove(ev){
   rec.x = p.x; rec.y = p.y; rec.tLast = now;
 }
 
+function releaseRec(rec){
+  /* 왼손(농현)을 떼거나 농현하던 손을 떼면 그 소리의 여음을 스르륵 페이드아웃해 멈춘다.
+     오른손으로 그냥 뜯은 소리는 기존처럼 자연스럽게 울린다. */
+  if(!rec) return;
+  var v = rec.voice;
+  if(v && v.dead) v = null;
+  if(rec.nong && !v) v = voiceOnString(rec.idx);
+  if(v && (rec.nong || (rec.engaged && !rec.swiped))) muteVoice(v);
+  else easeVoice(v);
+  rec.voice = null;
+}
+
 function onUp(ev){
   var key = ev.pointerId === undefined ? 0 : ev.pointerId;
+  if(PANDRAG && PANDRAG.id === key){
+    PANDRAG = null;
+    var stg = document.getElementById("stage"); if(stg) stg.classList.remove("dragging");
+    saveView();
+    return;
+  }
   var rec = PTR[key];
   if(!rec) return;
-  easeVoice(rec.voice);   /* 손을 떼면 농현이 풀리고 제 음으로(퇴성). 소리는 계속 울린다 */
+  releaseRec(rec);
   delete PTR[key];
 }
 
 function releaseAll(){
-  for(var k in PTR){ if(PTR.hasOwnProperty(k)){ easeVoice(PTR[k].voice); delete PTR[k]; } }
+  for(var k in PTR){ if(PTR.hasOwnProperty(k)){ releaseRec(PTR[k]); delete PTR[k]; } }
+  if(PANDRAG){
+    PANDRAG = null;
+    var stg = document.getElementById("stage"); if(stg) stg.classList.remove("dragging");
+  }
 }
 
-svg.addEventListener("pointerdown", onDown, { passive:false });
+document.getElementById("stage").addEventListener("pointerdown", onDown, { passive:false });
 window.addEventListener("pointermove", onMove, { passive:false });
 window.addEventListener("pointerup", onUp, { passive:false });
 window.addEventListener("pointercancel", onUp, { passive:false });
@@ -1288,6 +1442,31 @@ document.addEventListener("contextmenu", function(e){ e.preventDefault(); }, { p
    6. 배치
    ══════════════════════════════════════════════════════════════ */
 var stage = document.getElementById("stage");
+
+/* 모델 좌표계는 그대로 두고, 화면 쪽 변환(확대 + 위치 이동)만 다시 건다.
+   translate(panX panY)가 맨 앞이라 위치 이동은 화면 픽셀 단위(svg viewBox = CSS px)로 움직인다.
+   root.getScreenCTM()이 이 변환을 그대로 포함하므로 toModel() 히트 테스트도 정확하다. */
+function clampPan(){
+  /* 화면 밖으로 완전히 사라지지 않을 만큼만 크게 잡고(70px 이상은 보이게) 자유로운 이동은 그대로 허용한다. */
+  var b = LAY.box;
+  if(!b) return;
+  var vw = window.innerWidth, vh = window.innerHeight, z = clampZoom(ST.zoom);
+  var bx = b.left + b.w / 2, by = b.top + b.h / 2;
+  var hw = b.w * z / 2, hh = b.h * z / 2, m = 70;
+  ST.panX = clamp(ST.panX, m - bx - hw, vw - m - bx + hw);
+  ST.panY = clamp(ST.panY, m - by - hh, vh - m - by + hh);
+}
+
+function applyRootTransform(){
+  var g = LAY.geom;
+  if(!g) return;
+  var z = clampZoom(ST.zoom);
+  var cx = g.modelW / 2, cy = g.modelH / 2;
+  root.setAttribute("transform",
+    "translate(" + (ST.panX || 0).toFixed(2) + " " + (ST.panY || 0).toFixed(2) + ") " +
+    (LAY.rot ? "translate(0," + g.modelW + ") rotate(-90) " : "") +
+    "translate(" + cx.toFixed(2) + " " + cy.toFixed(2) + ") scale(" + z.toFixed(4) + ") translate(" + (-cx).toFixed(2) + " " + (-cy).toFixed(2) + ")");
+}
 
 function layout(){
   var vw = window.innerWidth, vh = window.innerHeight;
@@ -1309,16 +1488,14 @@ function layout(){
   }
 
   LAY.rot = rot;
-  var z = clampZoom(ST.zoom);
+  LAY.geom = { modelW:modelW, modelH:modelH };
   svg.setAttribute("viewBox", "0 0 " + boxW + " " + boxH);
   svg.style.width = boxW + "px";
   svg.style.height = boxH + "px";
   svg.style.left = ((vw - boxW) / 2) + "px";
   svg.style.top = (topPad + (availH - boxH) / 2) + "px";
 
-  root.setAttribute("transform",
-    (rot ? "translate(0," + modelW + ") rotate(-90) " : "") +
-    "translate(" + (modelW / 2).toFixed(2) + " " + (modelH / 2).toFixed(2) + ") scale(" + z.toFixed(4) + ") translate(" + (-modelW / 2).toFixed(2) + " " + (-modelH / 2).toFixed(2) + ")");
+  applyRootTransform();
 
   buildModel(modelW, modelH);
 
@@ -1329,6 +1506,8 @@ function layout(){
       : "줄을 톡 뜯으면 소리 · 위아래로 쓱 훑으면 촤라락 · 안족 왼쪽은 농현(누른 채 흔들기·밀기)";
   }
   LAY.box = { w:boxW, h:boxH, top:topPad + (availH - boxH) / 2, left:(vw - boxW) / 2 };
+  clampPan();
+  applyRootTransform();
 }
 
 var rzT = null;
@@ -1487,15 +1666,16 @@ window.addEventListener("keydown", function(e){
   setTimeout(function(){ easeVoice(v); }, 900);
 });
 
-/* 크기 조절 단추 */
+/* 크기·위치 조절 단추 */
 (function(){
-  var zo = document.getElementById("zoomOut"), zi = document.getElementById("zoomIn"), zv = document.getElementById("zoomVal");
-  if(zi) zi.addEventListener("click", function(e){ e.stopPropagation(); setZoom(ST.zoom + ZSTEP, true); });
-  if(zo) zo.addEventListener("click", function(e){ e.stopPropagation(); setZoom(ST.zoom - ZSTEP, true); });
+  var zo = document.getElementById("zoomOut"), zi = document.getElementById("zoomIn"), zv = document.getElementById("zoomVal"), mb = document.getElementById("moveBtn");
+  if(zi) zi.addEventListener("click", function(e){ e.stopPropagation(); setZoom(stepZoom(ST.zoom, 1), true); });
+  if(zo) zo.addEventListener("click", function(e){ e.stopPropagation(); setZoom(stepZoom(ST.zoom, -1), true); });
   if(zv){
-    zv.addEventListener("click", function(){ setZoom(1, true); });
-    zv.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); setZoom(1, true); } });
+    zv.addEventListener("click", function(){ resetView(); });
+    zv.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); resetView(); } });
   }
+  if(mb) mb.addEventListener("click", function(e){ e.stopPropagation(); setMove(!ST.move); });
   zoomUI();
 })();
 
@@ -1550,11 +1730,13 @@ window.__gaya = {
       var rate = 1;
       try{ rate = v.src.playbackRate.value; }catch(e){}
       return { i:v.i, bend:v.bend, nong:v.nong, lfo:!!v.lfo, rate:+rate.toFixed(4),
+               muting:!!v.muting, gain: v.velG ? +v.velG.gain.value.toFixed(4) : 0,
                lfoCents: v.lfoG ? +(v.lfoG.gain.value / 0.000577).toFixed(1) : 0,
                rateHz: v.lfo ? +v.lfo.frequency.value.toFixed(2) : 0,
                trem: v.tlG ? +v.tlG.gain.value.toFixed(3) : 0 };
     });
   },
+  view: function(){ return { zoom:ST.zoom, panX:ST.panX, panY:ST.panY, move:!!ST.move }; },
   presses: function(){
     var out = [];
     for(var k in PTR){ if(PTR.hasOwnProperty(k)){ var r = PTR[k]; out.push({ id:r.id, i:r.idx, nong:!!r.nong, x:+r.x.toFixed(1), y:+r.y.toFixed(1), bend:r.bend||0 }); } }
