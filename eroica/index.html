@@ -66,7 +66,7 @@
   <div id="stage">
     <svg id="score" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
       <g id="layer"></g>
-      <line id="playhead" x1="861" y1="150" x2="861" y2="428" stroke="#d40006" stroke-width="7"></line>
+      <rect id="playhead" x="859.5" y="150" width="3" height="278" fill="#d40006"></rect>
     </svg>
     <svg id="drums" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
       <g id="drumG">
@@ -351,6 +351,8 @@ function layout(){
   else if(w!==LOCK_W||Math.abs(h-LOCK_H)>120){ LOCK_W=w; LOCK_H=h; }
   layoutWith(LOCK_W,LOCK_H);
 }
+var PH_CX=861;   /* 재생선 중심 x — 화면 배율과 무관하게 항상 화면 2px 두께로 그린다 */
+function phSet(vbW,pxW){ var w=vbW/pxW*2; scoreLine.setAttribute("width",w.toFixed(3)); scoreLine.setAttribute("x",(PH_CX-w/2).toFixed(3)); }
 function layoutWith(vw,vh){
   var land=(vw/vh)>=1.0;
   LAY.mode=land?"land":"port";
@@ -362,6 +364,7 @@ function layoutWith(vw,vh){
     scoreSvg.setAttribute("viewBox","0 0 1920 430");
     scoreSvg.style.left="0"; scoreSvg.style.top="0";
     scoreSvg.style.width=W+"px"; scoreSvg.style.height=(430/1080*H)+"px";
+    phSet(1920,W);
     drumSvg.setAttribute("viewBox","0 430 1920 650");
     drumSvg.style.left="0"; drumSvg.style.top=(430/1080*H)+"px";
     drumSvg.style.width=W+"px"; drumSvg.style.height=(650/1080*H)+"px";
@@ -379,6 +382,7 @@ function layoutWith(vw,vh){
     scoreSvg.setAttribute("viewBox",(PH-vbW/2).toFixed(1)+" 137 "+vbW.toFixed(1)+" "+vbH);
     scoreSvg.style.left="0"; scoreSvg.style.top=top.toFixed(1)+"px";
     scoreSvg.style.width=vw+"px"; scoreSvg.style.height=scoreH+"px";
+    phSet(vbW,vw);
     var ch=vw*630/1170;
     drumSvg.setAttribute("viewBox","375 435 1170 630");
     drumSvg.style.left="0"; drumSvg.style.top=(top+scoreH+2)+"px"; drumSvg.style.bottom="auto";

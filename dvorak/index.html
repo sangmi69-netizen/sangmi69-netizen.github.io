@@ -71,7 +71,7 @@
   <div id="stage">
     <svg id="score" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
       <g id="layer"><defs><radialGradient id="glowred"><stop offset="0%" stop-color="#d40006" stop-opacity="0.30"/><stop offset="55%" stop-color="#d40006" stop-opacity="0.12"/><stop offset="100%" stop-color="#d40006" stop-opacity="0"/></radialGradient></defs><g id="scoredraw"><image id="scoreimg" href="assets/score.png?v=1" x="0" y="54" width="19883" height="326" preserveAspectRatio="none"/></g><g id="hitfx"></g></g>
-      <line id="playhead" x1="861" y1="54" x2="861" y2="377" stroke="#d40006" stroke-width="3.2"></line>
+      <rect id="playhead" x="859.5" y="54" width="3" height="323" fill="#d40006"></rect>
     </svg>
     <svg id="drums" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
       <g id="drumL"><image x="460" y="500" width="525" height="500" href="assets/drum_left.png"></image></g>
@@ -315,6 +315,8 @@ function layout(){
   else if(w!==LOCK_W||Math.abs(h-LOCK_H)>120){ LOCK_W=w; LOCK_H=h; }
   layoutWith(LOCK_W,LOCK_H);
 }
+var PH_CX=861;   /* 재생선 중심 x — 화면 배율과 무관하게 항상 화면 2px 두께로 그린다 */
+function phSet(vbW,pxW){ var ph=document.getElementById("playhead"); var w=vbW/pxW*2; ph.setAttribute("width",w.toFixed(3)); ph.setAttribute("x",(PH_CX-w/2).toFixed(3)); }
 function layoutWith(vw,vh){
   var land=(vw/vh)>=1.0;
   LAY.mode=land?"land":"port";
@@ -326,6 +328,7 @@ function layoutWith(vw,vh){
     scoreSvg.setAttribute("viewBox","0 40 1920 350");
     scoreSvg.style.left="0"; scoreSvg.style.top=(40/1080*H)+"px";
     scoreSvg.style.height=(350/1080*H)+"px"; scoreSvg.style.width=W+"px";
+    phSet(1920,W);
     drumSvg.setAttribute("viewBox","440 490 1040 510");
     drumSvg.style.left="0"; drumSvg.style.top=(490/1080*H)+"px";
     drumSvg.style.height=(510/1080*H)+"px"; drumSvg.style.width=W+"px";
@@ -345,6 +348,7 @@ function layoutWith(vw,vh){
     scoreSvg.setAttribute("viewBox",(PH-vbW/2).toFixed(1)+" 40 "+vbW.toFixed(1)+" 350");
     scoreSvg.style.left="0"; scoreSvg.style.top=scoreTop.toFixed(1)+"px";
     scoreSvg.style.width=vw+"px"; scoreSvg.style.height=(vw*350/vbW)+"px";
+    phSet(vbW,vw);
     var dh=vw*(510/1040);
     drumSvg.setAttribute("viewBox","440 490 1040 510");
     drumSvg.style.left="0"; drumSvg.style.bottom="0"; drumSvg.style.top="auto";

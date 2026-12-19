@@ -68,7 +68,7 @@
     <svg id="scoreSvg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
       <g id="layer"></g>
       <text id="restText" x="960" y="122" text-anchor="middle" font-size="44" font-weight="400" fill="#e01b24" opacity="0" style="font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;letter-spacing:.5px"></text>
-      <rect id="playhead" x="746" y="60" width="7" height="360" fill="#eb637b"></rect>
+      <rect id="playhead" x="748" y="60" width="3" height="360" fill="#d40006"></rect>
     </svg>
     <svg id="instSvg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
       <image id="drumRest" x="760" y="425" width="475" height="620" href="assets/drum_rest.png"></image>
@@ -350,6 +350,8 @@ function layout(){
   else if(w!==LOCK_W||Math.abs(h-LOCK_H)>120){ LOCK_W=w; LOCK_H=h; }
   layoutWith(LOCK_W,LOCK_H);
 }
+var PH_CX=749.5;   /* 재생선 중심 x — 화면 배율과 무관하게 항상 화면 2px 두께로 그린다 */
+function phSet(vbW,pxW){ var w=vbW/pxW*2; playhead.setAttribute("width",w.toFixed(3)); playhead.setAttribute("x",(PH_CX-w/2).toFixed(3)); }
 function layoutWith(vw,vh){
   var land=(vw/vh)>=1.0;
   LAY.mode=land?"land":"port";
@@ -361,6 +363,7 @@ function layoutWith(vw,vh){
     scoreSvg.setAttribute("viewBox","0 40 1920 400");
     scoreSvg.style.left="0"; scoreSvg.style.top="0";
     scoreSvg.style.width=W+"px"; scoreSvg.style.height=(400/1080*H)+"px";
+    phSet(1920,W);
     instSvg.setAttribute("viewBox","0 420 1920 660");
     instSvg.style.left="0"; instSvg.style.top=(420/1080*H)+"px";
     instSvg.style.width=W+"px"; instSvg.style.height=(660/1080*H)+"px";
@@ -375,6 +378,7 @@ function layoutWith(vw,vh){
     scoreSvg.setAttribute("viewBox",(PH-vbW/2).toFixed(1)+" 140 "+vbW.toFixed(1)+" 290");
     scoreSvg.style.left="0"; scoreSvg.style.top=Math.max(18,vh*0.05)+"px";
     scoreSvg.style.width=vw+"px"; scoreSvg.style.height=(vw*290/vbW)+"px";
+    phSet(vbW,vw);
     var iw=vw, ih=iw*660/620;
     instSvg.setAttribute("viewBox","590 400 620 660");
     instSvg.style.left="0"; instSvg.style.bottom=Math.max(4,vh*0.015)+"px"; instSvg.style.top="auto";

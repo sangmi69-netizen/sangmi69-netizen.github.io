@@ -66,7 +66,7 @@
   <div id="stage">
     <svg id="score" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
       <g id="layer"></g>
-      <line id="playhead" x1="861" y1="2" x2="861" y2="386" stroke="#d40006" stroke-width="12"></line>
+      <rect id="playhead" x="859.5" y="2" width="3" height="384" fill="#d40006"></rect>
     </svg>
     <svg id="cyms" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
       <g id="cymG">
@@ -386,6 +386,8 @@ function layout(){
   else if(w!==LOCK_W||Math.abs(h-LOCK_H)>120){ LOCK_W=w; LOCK_H=h; }
   layoutWith(LOCK_W,LOCK_H);
 }
+var PH_CX=861;   /* 재생선 중심 x — 화면 배율과 무관하게 항상 화면 2px 두께로 그린다 */
+function phSet(vbW,pxW){ var w=vbW/pxW*2; playhead.setAttribute("width",w.toFixed(3)); playhead.setAttribute("x",(PH_CX-w/2).toFixed(3)); }
 function layoutWith(vw,vh){
   var land=(vw/vh)>=1.0;
   LAY.mode=land?"land":"port";
@@ -397,10 +399,11 @@ function layoutWith(vw,vh){
     scoreSvg.setAttribute("viewBox","0 0 1920 420");
     scoreSvg.style.left="0"; scoreSvg.style.top="0";
     scoreSvg.style.width=W+"px"; scoreSvg.style.height=(420/1080*H)+"px";
+    phSet(1920,W);
     cymSvg.setAttribute("viewBox","0 480 1920 600");
     cymSvg.style.left="0"; cymSvg.style.top=(480/1080*H)+"px";
     cymSvg.style.width=W+"px"; cymSvg.style.height=(600/1080*H)+"px";
-    playhead.setAttribute("y1","0"); playhead.setAttribute("y2","386");
+    playhead.setAttribute("y","0"); playhead.setAttribute("height","386");
     zone.style.left="0"; zone.style.width="100%"; zone.style.top="0"; zone.style.height=H+"px";
   } else {
     stage.style.width=vw+"px"; stage.style.height=vh+"px";
@@ -413,11 +416,12 @@ function layoutWith(vw,vh){
     var scoreTop=Math.max(46,vh*0.075,hudBottom+10);
     scoreSvg.style.left="0"; scoreSvg.style.top=scoreTop.toFixed(1)+"px";
     scoreSvg.style.width=vw+"px"; scoreSvg.style.height=(vw*300/vbW)+"px";
+    phSet(vbW,vw);
     var ch=vw*600/580;
     cymSvg.setAttribute("viewBox","640 500 580 600");
     cymSvg.style.left="0"; cymSvg.style.bottom="0"; cymSvg.style.top="auto";
     cymSvg.style.width=vw+"px"; cymSvg.style.height=ch+"px";
-    playhead.setAttribute("y1","118"); playhead.setAttribute("y2","410");
+    playhead.setAttribute("y","118"); playhead.setAttribute("height","292");
     zone.style.left="0"; zone.style.width="100%"; zone.style.top="0"; zone.style.height=vh+"px";
   }
 }

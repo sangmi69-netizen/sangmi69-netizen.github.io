@@ -66,7 +66,7 @@
   <div id="stage">
     <svg id="score" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
       <g id="layer"></g>
-      <line id="playhead" x1="739.5" y1="108" x2="739.5" y2="352" stroke="#d40006" stroke-width="12"></line>
+      <rect id="playhead" x="738" y="108" width="3" height="244" fill="#d40006"></rect>
     </svg>
     <svg id="drums" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
       <ellipse id="skinL" cx="665" cy="585" rx="250" ry="86" fill="#000" opacity="0"></ellipse>
@@ -340,6 +340,8 @@ function layout(){
   else if(w!==LOCK_W||Math.abs(h-LOCK_H)>120){ LOCK_W=w; LOCK_H=h; }
   layoutWith(LOCK_W,LOCK_H);
 }
+var PH_CX=739.5;   /* 재생선 중심 x — 화면 배율과 무관하게 항상 화면 2px 두께로 그린다 */
+function phSet(vbW,pxW){ var w=vbW/pxW*2; playhead.setAttribute("width",w.toFixed(3)); playhead.setAttribute("x",(PH_CX-w/2).toFixed(3)); }
 function layoutWith(vw,vh){
   var land=(vw/vh)>=1.0;
   LAY.mode=land?"land":"port";
@@ -352,10 +354,11 @@ function layoutWith(vw,vh){
     scoreSvg.setAttribute("viewBox","0 0 1920 430");
     scoreSvg.style.left="0"; scoreSvg.style.top="0";
     scoreSvg.style.width=W+"px"; scoreSvg.style.height=(430/1080*H)+"px";
+    phSet(1920,W);
     drumSvg.setAttribute("viewBox","0 450 1920 630");
     drumSvg.style.left="0"; drumSvg.style.top=(450/1080*H)+"px";
     drumSvg.style.width=W+"px"; drumSvg.style.height=(630/1080*H)+"px";
-    playhead.setAttribute("y1","0"); playhead.setAttribute("y2","420");
+    playhead.setAttribute("y","0"); playhead.setAttribute("height","420");
     dh=H;
   } else {
     stage.style.width=vw+"px"; stage.style.height=vh+"px";
@@ -364,10 +367,11 @@ function layoutWith(vw,vh){
     scoreSvg.setAttribute("viewBox",(PH-vbW/2).toFixed(1)+" 104 "+vbW.toFixed(1)+" 236");
     scoreSvg.style.left="0"; scoreSvg.style.top=Math.max(10,vh*0.045)+"px";
     scoreSvg.style.width=vw+"px"; scoreSvg.style.height=(vw*236/vbW)+"px";
+    phSet(vbW,vw);
     drumSvg.setAttribute("viewBox","360 486 1180 580");
     drumSvg.style.left="0"; drumSvg.style.bottom=Math.max(18,vh*0.07)+"px"; drumSvg.style.top="auto";
     drumSvg.style.width=vw+"px"; drumSvg.style.height=(vw*580/1180)+"px";
-    playhead.setAttribute("y1","108"); playhead.setAttribute("y2","352");
+    playhead.setAttribute("y","108"); playhead.setAttribute("height","244");
     dh=vh*0.52;
   }
   var zt=land? (vh*0.55) : (vh*0.44);

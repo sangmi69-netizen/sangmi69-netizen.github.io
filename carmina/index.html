@@ -66,7 +66,7 @@
   <div id="stage">
     <svg id="scoreSvg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet" viewBox="0 20 1920 360">
       <g id="layer"></g>
-      <rect id="playhead" x="751" y="30" width="5" height="330" fill="#cb7582"></rect>
+      <rect id="playhead" x="752" y="30" width="3" height="330" fill="#d40006"></rect>
     </svg>
     <svg id="instSvg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet" viewBox="0 380 1920 700">
       <g id="instLayer"></g>
@@ -364,6 +364,8 @@ function layout(){
   else if(w!==LOCK_W||Math.abs(h-LOCK_H)>120){ LOCK_W=w; LOCK_H=h; }
   layoutWith(LOCK_W,LOCK_H);
 }
+var PH_CX=753.5;   /* 재생선 중심 x — 화면 배율과 무관하게 항상 화면 2px 두께로 그린다 */
+function phSet(vbW,pxW){ var ph=document.getElementById("playhead"); var w=vbW/pxW*2; ph.setAttribute("width",w.toFixed(3)); ph.setAttribute("x",(PH_CX-w/2).toFixed(3)); }
 function layoutWith(vw,vh){
   var land=(vw/vh)>=1.0;
   LAY.mode=land?"land":"port";
@@ -375,6 +377,7 @@ function layoutWith(vw,vh){
     scoreSvg.setAttribute("viewBox","0 20 1920 360");
     scoreSvg.style.left="0"; scoreSvg.style.top=(20/1080*H)+"px";
     scoreSvg.style.width=W+"px"; scoreSvg.style.height=(360/1080*H)+"px";
+    phSet(1920,W);
     instSvg.setAttribute("viewBox","0 380 1920 700");
     instSvg.style.left="0"; instSvg.style.top=(380/1080*H)+"px";
     instSvg.style.width=W+"px"; instSvg.style.height=(700/1080*H)+"px";
@@ -393,6 +396,7 @@ function layoutWith(vw,vh){
     scoreSvg.setAttribute("viewBox",(PH-vbW/2).toFixed(1)+" 22 "+vbW.toFixed(1)+" 356");
     scoreSvg.style.left="0"; scoreSvg.style.top=sTop.toFixed(1)+"px";
     scoreSvg.style.width=vw+"px"; scoreSvg.style.height=(vw*356/vbW)+"px";
+    phSet(vbW,vw);
     var topPx=sTop+vw*356/vbW;
     var instH=Math.min(vw*680/1840, vh*0.56);
     var instTop=topPx+(vh-topPx-instH)*0.5;
