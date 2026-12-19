@@ -126,8 +126,8 @@
     <div class="rule"></div>
     <p class="sub">베토벤 교향곡 5번 1악장 · Allegro con brio<br>영상 0:38부터 · 악보가 가리키는 팀파니를 두드려 보세요.</p>
     <div class="legend">
-      <div><b>도</b><span>왼쪽 팀파니 · A</span></div>
-      <div><b class="red">솔</b><span>오른쪽 팀파니 · L</span></div>
+      <div><b>솔</b><span>왼쪽 팀파니 · A</span></div>
+      <div><b class="red">도</b><span>오른쪽 팀파니 · L</span></div>
     </div>
     <button class="btn" id="startBtn">연주 시작</button>
     <div class="hint">왼쪽·오른쪽 팀파니를 직접 터치하거나<br>← → / A L 키로 연주할 수 있어요</div>
@@ -183,6 +183,10 @@ function timeToX(t){
 var AC=null, master=null, musicGain=null, drumDry=null, drumWet=null, conv=null, softLim=null;
 var MASTER_GAIN=1.0, MUSIC_GAIN=0.66, DRUM_DRY=0.30, DRUM_WET=0.115, DRUM_HIT_GAIN=1.0;
 var drumSets={L:[],R:[]}, musicBuf=null, musicFetch=null, musicSrc=null, musicAb=null;
+/* 원곡(orchestra.mp3) 실측음정 — A4≈444.0Hz(+15.7c) 조율:
+   · 왼쪽 팀파니 = 솔(G2) 98.90Hz  (오선 맨 아래 줄)
+   · 오른쪽 팀파니 = 도(C3) 131.95Hz (오선 둘째 칸) */
+var F_L=98.90, F_R=131.95;
 var startAt=0, songT=0, phase="title", starting=false;
 var outLat=0, syncOffsetSec=0, SYNC_KEY="beethoven5.syncMs.v1";
 
@@ -229,7 +233,7 @@ function makeIR(dur){
 }
 
 /* ── 팀파니 한 대: 0 ms 어택, 가죽 머리 모드 + 케틀 공명 + 펠트 말렛 ──
-   f0 은 영상 음원의 조율에 맞춘다(왼쪽 도 ≈146.8Hz, 오른쪽 라 ≈110Hz). */
+   f0 은 원곡 음원의 실측 조율에 맞춘다(A4≈444.0Hz: 왼쪽 솔 G2=98.90Hz, 오른쪽 도 C3=131.95Hz). */
 function makeTimpani(f0, size){
   var sr=AC.sampleRate, dur=2.6, n=Math.floor(dur*sr);
   var buf=AC.createBuffer(2,n,sr);
@@ -303,15 +307,15 @@ function ensureAudio(){
   drumDry=AC.createGain(); drumDry.gain.value=DRUM_DRY; drumDry.connect(master);
   conv=AC.createConvolver(); conv.buffer=makeIR(1.5);
   drumWet=AC.createGain(); drumWet.gain.value=DRUM_WET; drumWet.connect(conv); conv.connect(master);
-  drumSets.L=[makeTimpani(130.81,1.12)];  /* 왼쪽 · 도(C3) — 큰 북 */
-  drumSets.R=[makeTimpani(196.00,1.0)];   /* 오른쪽 · 솔(G3) */
+  drumSets.L=[makeTimpani(F_L,1.12)];  /* 왼쪽 · 솔(G2) 98.90Hz — 큰 북 */
+  drumSets.R=[makeTimpani(F_R,1.0)];   /* 오른쪽 · 도(C3) 131.95Hz */
   return AC;
 }
 function fillDrumVariants(){
   if(!AC) return;
   try{
-    while(drumSets.L.length<3) drumSets.L.push(makeTimpani(130.81,1.12));
-    while(drumSets.R.length<3) drumSets.R.push(makeTimpani(196.00,1.0));
+    while(drumSets.L.length<3) drumSets.L.push(makeTimpani(F_L,1.12));
+    while(drumSets.R.length<3) drumSets.R.push(makeTimpani(F_R,1.0));
   }catch(e){}
 }
 function playDrum(side,scale){
