@@ -154,7 +154,9 @@ var MASTER_GAIN=1.0, MUSIC_GAIN=1.0, HIT_DRY=0.40, HIT_WET=0.16;
 var bank={dl:[],dm:[],dr:[]}, musicBuf=null, musicFetch=null, musicSrc=null;
 var startAt=0, songT=0, phase="title", starting=false;
 var outLat=0, syncOffsetSec=0, SYNC_KEY="carmina.syncMs.v1";
-var PITCH={dl:196.00, dm:146.83, dr:220.00};
+/* 원곡(orchestra.mp3) 실측 조율 A4≈442.3Hz(+9.0c), 악보(bass clef) 음: 왼쪽 A2·가운데 D3·오른쪽 A3.
+   구버전 dl=196.00(G3)은 악보의 A2(110Hz대)를 한 옥타브+단7도 잘못 잡은 것 → A2로 교정. */
+var PITCH={dl:110.57, dm:147.60, dr:221.15};
 
 function fail(m){ var e=document.getElementById("err"); e.style.display="block"; e.textContent=String(m); }
 function measuredOutLat(){ if(!AC) return 0; var v=AC.outputLatency; return (typeof v==="number"&&v>0&&v<0.6)?v:0; }
@@ -251,10 +253,10 @@ function fillVariants(){
 function playHit(kind,scale){
   if(!AC) return;
   var arr=bank[kind]||bank.dm;
-  if(!arr.length){ arr.push(makeTimpani(PITCH[kind]||147)); }
+  if(!arr.length){ arr.push(makeTimpani(PITCH[kind]||147.60)); }
   var src=AC.createBufferSource();
   src.buffer=arr[(Math.random()*arr.length)|0];
-  src.playbackRate.value=0.99+Math.random()*0.02;
+  src.playbackRate.value=0.9993+Math.random()*0.0014;
   var g=AC.createGain(); g.gain.value=(kind==="dr"?0.82:(kind==="dm"?0.94:1.0))*(scale||1);
   if(AC.createStereoPanner){
     var pan=AC.createStereoPanner(); pan.pan.value=kind==="dl"?-0.30:(kind==="dr"?0.30:0.0);
