@@ -23,7 +23,7 @@
   #drumL,#drumR{will-change:transform}
   .zone{position:absolute;z-index:4;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .zone.on{background:transparent}
-  #judge{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(15px,3.6vw,21px);letter-spacing:.2em;color:var(--red);opacity:0;pointer-events:none;z-index:7;font-weight:600}
+  #judge{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(15px,3.6vw,21px);line-height:1;white-space:nowrap;letter-spacing:.2em;color:var(--red);opacity:0;pointer-events:none;z-index:7;font-weight:600}
   #hud{position:absolute;top:0;right:0;z-index:6;display:flex;align-items:center;gap:8px;padding:6px 10px;pointer-events:none}
   #hudScore{font-size:11px;letter-spacing:.08em;color:#c4c4c4;font-variant-numeric:tabular-nums}
   #pauseBtn{pointer-events:auto;appearance:none;background:none;border:0;padding:4px 2px;font-size:11px;letter-spacing:.12em;color:#c9c9c9}
@@ -75,7 +75,6 @@
         <ellipse id="ripL" cx="668" cy="592" rx="10" ry="6" fill="none" stroke="#5a3d18" stroke-width="3" opacity="0"></ellipse>
         <ellipse id="ripR" cx="1240" cy="578" rx="10" ry="6" fill="none" stroke="#5a3d18" stroke-width="3" opacity="0"></ellipse>
       </g>
-      <line id="playhead2" x1="861" y1="432" x2="861" y2="909" stroke="#d40006" stroke-width="4" opacity="0.55"></line>
     </svg>
     <div class="zone" id="zoneL"></div>
     <div class="zone" id="zoneR"></div>
@@ -334,9 +333,18 @@ function buildScore(){
 
 /* ── layout ── */
 var stage=document.getElementById("stage"), drumSvg=document.getElementById("drums"),
-    scoreLine=document.getElementById("playhead"), drumLine=document.getElementById("playhead2"),
+    scoreLine=document.getElementById("playhead"),
     zoneL=document.getElementById("zoneL"), zoneR=document.getElementById("zoneR");
 var LOCK_W=0, LOCK_H=0, LAY={mode:"land"};
+/* 악보·팀파니 이미지의 실제 잉크 경계(전역 SVG 좌표: score.png 145+270, drum_left.png 440+58) */
+var SCORE_INK_BOTTOM=415, DRUM_INK_TOP=498;
+function svgInkY(svg, gy, stageRect){
+  var vb=svg.viewBox&&svg.viewBox.baseVal;
+  if(!vb||!vb.height) return null;
+  var r=svg.getBoundingClientRect();
+  var sc=Math.min(r.width/vb.width, r.height/vb.height);
+  return (r.top-stageRect.top)+(gy-vb.y)*sc;
+}
 function layout(){
   var w=window.innerWidth,h=window.innerHeight;
   if(!LOCK_W){ LOCK_W=w; LOCK_H=h; }
@@ -377,6 +385,19 @@ function layoutWith(vw,vh){
     drumSvg.style.width=vw+"px"; drumSvg.style.height=ch+"px";
     zoneL.style.left="0"; zoneL.style.width="50%"; zoneL.style.top="0"; zoneL.style.height=vh+"px";
     zoneR.style.right="0"; zoneR.style.width="50%"; zoneR.style.top="0"; zoneR.style.height=vh+"px";
+  }
+  /* 판정 글자(#judge): 악보 잉크 하단과 팀파니 잉크 상단 사이 빈 공간의 중앙에 배치 */
+  var jEl=document.getElementById("judge");
+  if(jEl){
+    var sr=stage.getBoundingClientRect();
+    var sb=svgInkY(scoreSvg,SCORE_INK_BOTTOM,sr), dt=svgInkY(drumSvg,DRUM_INK_TOP,sr);
+    if(sb!=null&&dt!=null){
+      var gap=dt-sb, mid=(sb+dt)/2;
+      var baseFs=Math.max(15,Math.min(21,vw*0.036));
+      var fs=gap>0?Math.max(8,Math.min(baseFs,gap*0.8)):baseFs;
+      jEl.style.fontSize=fs.toFixed(1)+"px";
+      jEl.style.top=mid.toFixed(1)+"px";
+    }
   }
 }
 window.addEventListener("resize",layout);
