@@ -300,7 +300,7 @@ var instLayer=document.getElementById("instLayer"), instSvg=document.getElementB
 function mk(tag,a){ var e=document.createElementNS(SVGNS,tag); for(var k in a) e.setAttribute(k,a[k]); return e; }
 var flashEls=[];
 function buildScore(){
-  var img=mk("image",{x:0,y:SCORE_Y,width:SCORE_W,height:SCORE_H,href:"score.png?v=3"});
+  var img=mk("image",{x:0,y:SCORE_Y,width:SCORE_W,height:SCORE_H,href:"score.png?v=4"});
   img.setAttribute("preserveAspectRatio","none");
   layer.appendChild(img);
   for(var i=0;i<NOTES.length;i++){
