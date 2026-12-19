@@ -34,8 +34,11 @@
       radial-gradient(62% 46% at 50% 46%, rgba(255,193,116,.16) 0%, rgba(210,140,60,.07) 42%, rgba(10,6,4,0) 74%),
       radial-gradient(120% 100% at 50% 34%, #251708 0%, #170e07 46%, #080403 100%);
   }
-  #stage{position:absolute;inset:0;touch-action:none;overflow:hidden}
+  #stage{position:absolute;inset:0;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none}
+  #stage, #stage *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #gaya{position:absolute;display:block;overflow:visible;touch-action:none}
+  /* 이동 모드에서는 가야금을 GPU 합성 레이어로 올려 손가락을 1:1로 따라오게 */
+  #stage.moving #gaya{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
   #gaya text{pointer-events:none}
 
   /* ── 좌상단 배지 ── */
@@ -112,7 +115,8 @@
   #stage.moving{cursor:grab}
   #stage.moving.dragging{cursor:grabbing}
   #stage.moving::after{
-    content:"";position:absolute;inset:5px;border-radius:14px;pointer-events:none;z-index:5;
+    content:"";position:absolute;inset:5px;border-radius:14px;pointer-events:none;z-index:5;touch-action:none;
+    -webkit-user-select:none;user-select:none;
     border:1.5px dashed rgba(246,217,162,.42);
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
   }
@@ -997,7 +1001,7 @@ function buildModel(W, H){
 
   /* ── 실물 사진 ── */
   var gPhoto = el("g", { "pointer-events":"none" }, root);
-  var img = el("image", { x:f(ox), y:f(oy), width:f(pw), height:f(ph),
+  var img = el("image", { id:"bodyImg", x:f(ox), y:f(oy), width:f(pw), height:f(ph),
       preserveAspectRatio:"none", filter:"url(#photoShadow)" }, gPhoto);
   var href = G.file + "?v=" + IMG_VER;
   img.setAttribute("href", href);
@@ -1537,9 +1541,12 @@ function onDown(ev){
     if(ev.cancelable) ev.preventDefault();
     if(!PANDRAG){
       PANDRAG = { id: ev.pointerId === undefined ? 0 : ev.pointerId,
-                  x0: ev.clientX, y0: ev.clientY, px0: ST.panX, py0: ST.panY };
+                  x0: ev.clientX, y0: ev.clientY, px0: ST.panX, py0: ST.panY,
+                  dx:0, dy:0, tx:0, ty:0, nx:ST.panX, ny:ST.panY, raf:0, lim:panBounds() };
       var stg0 = document.getElementById("stage");
       if(stg0) stg0.classList.add("dragging");
+      /* 손가락이 가야금 밖으로 나가거나 흔들려도 드래그가 끊기지 않게 포인터 캡처 */
+      try{ if(stg0 && stg0.setPointerCapture && ev.pointerId !== undefined) stg0.setPointerCapture(ev.pointerId); }catch(e){}
     }
     return;
   }
@@ -1596,10 +1603,10 @@ function onMove(ev){
   var key = ev.pointerId === undefined ? 0 : ev.pointerId;
   if(PANDRAG && PANDRAG.id === key){
     if(ev.cancelable) ev.preventDefault();
-    ST.panX = PANDRAG.px0 + (ev.clientX - PANDRAG.x0);
-    ST.panY = PANDRAG.py0 + (ev.clientY - PANDRAG.y0);
-    clampPan();
-    applyRootTransform();
+    /* 손가락 이동량을 그대로 기록하고 다음 프레임(rAF)에 CSS translate3d로 한 번에 반영 */
+    PANDRAG.dx = ev.clientX - PANDRAG.x0;
+    PANDRAG.dy = ev.clientY - PANDRAG.y0;
+    if(!PANDRAG.raf) PANDRAG.raf = requestAnimationFrame(applyPanDrag);
     return;
   }
   var rec = PTR[key];
@@ -1706,9 +1713,8 @@ function releaseRec(rec, silent){
 function onUp(ev){
   var key = ev.pointerId === undefined ? 0 : ev.pointerId;
   if(PANDRAG && PANDRAG.id === key){
-    PANDRAG = null;
-    var stg = document.getElementById("stage"); if(stg) stg.classList.remove("dragging");
-    saveView();
+    try{ var stg = document.getElementById("stage"); if(stg && stg.releasePointerCapture && ev.pointerId !== undefined) stg.releasePointerCapture(ev.pointerId); }catch(e){}
+    endPanDrag(key, true);
     return;
   }
   var rec = PTR[key];
@@ -1719,10 +1725,7 @@ function onUp(ev){
 
 function releaseAll(){
   for(var k in PTR){ if(PTR.hasOwnProperty(k)){ releaseRec(PTR[k], true); delete PTR[k]; } }
-  if(PANDRAG){
-    PANDRAG = null;
-    var stg = document.getElementById("stage"); if(stg) stg.classList.remove("dragging");
-  }
+  if(PANDRAG){ endPanDrag(undefined, true); }
 }
 
 document.getElementById("stage").addEventListener("pointerdown", onDown, { passive:false });
@@ -1749,15 +1752,60 @@ var stage = document.getElementById("stage");
 /* 모델 좌표계는 그대로 두고, 화면 쪽 변환(확대 + 위치 이동)만 다시 건다.
    translate(panX panY)가 맨 앞이라 위치 이동은 화면 픽셀 단위(svg viewBox = CSS px)로 움직인다.
    root.getScreenCTM()이 이 변환을 그대로 포함하므로 toModel() 히트 테스트도 정확하다. */
-function clampPan(){
+function panBounds(){
   /* 화면 밖으로 완전히 사라지지 않을 만큼만 크게 잡고(70px 이상은 보이게) 자유로운 이동은 그대로 허용한다. */
   var b = LAY.box;
-  if(!b) return;
+  if(!b) return null;
   var vw = window.innerWidth, vh = window.innerHeight, z = clampZoom(ST.zoom);
   var bx = b.left + b.w / 2, by = b.top + b.h / 2;
   var hw = b.w * z / 2, hh = b.h * z / 2, m = 70;
-  ST.panX = clamp(ST.panX, m - bx - hw, vw - m - bx + hw);
-  ST.panY = clamp(ST.panY, m - by - hh, vh - m - by + hh);
+  return { minX: m - bx - hw, maxX: vw - m - bx + hw, minY: m - by - hh, maxY: vh - m - by + hh };
+}
+function clampPan(){
+  var lim = panBounds();
+  if(!lim) return;
+  ST.panX = clamp(ST.panX, lim.minX, lim.maxX);
+  ST.panY = clamp(ST.panY, lim.minY, lim.maxY);
+}
+
+/* ── 이동 모드 드래그: pointermove마다 무거운 SVG transform 속성을 다시 쓰지 않고,
+      손가락 이동량(dx, dy)을 CSS translate3d(GPU 합성)로 requestAnimationFrame 배칭해
+      1:1로 따라오게 미리보기하고, 손을 뗄 때 SVG pan으로 확정·저장한다. ── */
+function applyPanDrag(){
+  if(!PANDRAG) return;
+  PANDRAG.raf = 0;
+  var lim = PANDRAG.lim;
+  var nx = PANDRAG.px0 + PANDRAG.dx, ny = PANDRAG.py0 + PANDRAG.dy;
+  if(lim){
+    nx = clamp(nx, lim.minX, lim.maxX);
+    ny = clamp(ny, lim.minY, lim.maxY);
+  }
+  PANDRAG.nx = nx; PANDRAG.ny = ny;
+  PANDRAG.tx = nx - PANDRAG.px0; PANDRAG.ty = ny - PANDRAG.py0;
+  svg.style.transform = "translate3d(" + PANDRAG.tx.toFixed(2) + "px," + PANDRAG.ty.toFixed(2) + "px,0)";
+}
+function endPanDrag(key, commit){
+  if(!PANDRAG) return false;
+  if(key !== undefined && PANDRAG.id !== key) return false;
+  var pd = PANDRAG;
+  if(pd.raf){ cancelAnimationFrame(pd.raf); pd.raf = 0; }
+  var lim = pd.lim || panBounds();
+  var nx = pd.px0 + pd.dx, ny = pd.py0 + pd.dy;
+  if(lim){
+    nx = clamp(nx, lim.minX, lim.maxX);
+    ny = clamp(ny, lim.minY, lim.maxY);
+  }
+  PANDRAG = null;
+  try{ svg.style.transform = ""; }catch(e){}
+  var stg = document.getElementById("stage");
+  if(stg) stg.classList.remove("dragging");
+  if(commit){
+    ST.panX = Math.round(nx * 10) / 10; ST.panY = Math.round(ny * 10) / 10;
+    applyRootTransform();
+    saveView();
+    zoomUI();
+  }
+  return true;
 }
 
 function applyRootTransform(){
