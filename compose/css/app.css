@@ -48,6 +48,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .brand-sub{font-size:11.5px;color:var(--muted);border-left:1px solid var(--line);padding-left:9px;margin-left:2px}
 .lib-header-right{display:flex;align-items:center;gap:10px}
 .teacher-badge{font-size:11.5px;color:var(--blue-d);background:var(--blue-soft);border:1px solid var(--blue-line);padding:5px 10px;border-radius:999px;font-weight:700}
+.teacher-badge .upd{display:block;font-size:9.5px;font-weight:600;letter-spacing:.01em;opacity:.72;line-height:1.2;margin-top:2px;white-space:nowrap}
 .lib-main{width:min(1180px,100%);margin:0 auto;padding:26px 22px 40px;flex:1}
 .lib-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .lib-hero h1{font-size:25px;margin:0;letter-spacing:-.5px}

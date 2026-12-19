@@ -32,6 +32,7 @@ h1{display:inline-block;max-width:100%;font-size:clamp(19px,5.6vw,40px);line-hei
 h1 .by{display:block;text-align:right;font:500 13px/1.4 "Noto Sans KR",sans-serif;color:var(--mute);margin-top:4px}
 .who{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:1px 10px;margin-right:6px;font-size:14px}
 .sub{color:var(--mute);margin:0;max-width:none;word-break:keep-all}
+.sub .upd{white-space:nowrap;font-weight:600;opacity:.78}
 .tabs{display:flex;gap:6px;margin:20px 0 0;flex-wrap:wrap}
 .tab{font:inherit;font-weight:700;padding:10px 18px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -136,7 +137,7 @@ input[type=number]:focus,input[type=text]:focus{border-color:var(--blue);box-sha
 <body>
 <header><div class="hd">
   <h1>고입전형 중학교 성적 계산기</h1>
-  <p class="sub"><b class="who">2026학년도 창일중학교 입학생용</b> 교육과정(학기별 10과목) 기준. 계산 방식은 2027학년도 서울특별시 「고입전형을 위한 중학교 성적 산출 지침」 기준. 교과 80점 + 출결 20점 = 100점. 입력하는 대로 바로 계산됩니다.</p>
+  <p class="sub"><b class="who">2026학년도 창일중학교 입학생용</b> 교육과정(학기별 10과목) 기준. 계산 방식은 2027학년도 서울특별시 「고입전형을 위한 중학교 성적 산출 지침」 기준. 교과 80점 + 출결 20점 = 100점. 입력하는 대로 바로 계산됩니다.<span class="upd"> · 2026.12.15. 업데이트</span></p>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-school" aria-selected="true">중학교 재학·졸업생</button>
     <button class="tab" role="tab" id="t-ged" aria-selected="false">중졸 검정고시 합격자</button>

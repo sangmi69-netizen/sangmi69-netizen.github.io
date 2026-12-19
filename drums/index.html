@@ -229,6 +229,7 @@ body.editing .pad.sel::after{
 }
 
 /* ---------- 학교·이름 표시 ---------- */
+#brandUpd{position:absolute;left:64px;top:58px;z-index:39;font-size:10px;font-weight:600;letter-spacing:.04em;color:rgba(243,231,209,.62);text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
 #brand{
   position:absolute;left:64px;top:12px;z-index:39;height:42px;
   display:flex;align-items:center;padding:0 13px;border-radius:10px;
@@ -242,8 +243,10 @@ body.editing .pad.sel::after{
 #topBtns button.q{font-size:18px;font-weight:700;padding:0;min-width:42px;letter-spacing:0}
 @media (max-width:760px){
   #brand{left:60px;font-size:10.5px;padding:0 9px;max-width:calc(100vw - 234px)}
+  #brandUpd{left:60px;top:57px;font-size:9.5px}
   /* 좁은 화면에서 편집 중에는 상단 버튼과 겹치지 않게 학교·이름 표시를 잠시 감춥니다 */
   body.editing #brand{display:none}
+  body.editing #brandUpd{display:none}
 }
 
 /* ---------- 사용설명서 ---------- */
@@ -370,6 +373,7 @@ body.editing .pad.sel::after{
 
 <div id="menuBtn" title="설정" aria-label="설정"><i></i><i></i><i></i></div>
 <div id="brand"><span class="brand-txt">음악교사 이상미</span></div>
+<div id="brandUpd">2026.11.28. 업데이트</div>
 <div id="topBtns">
   <button id="resetBtn" class="txt" title="위치·크기 기본값으로" aria-label="위치·크기 기본값으로" hidden>기본값</button>
   <button id="editBtn" title="위치·크기 조정" aria-label="위치·크기 조정">
@@ -408,7 +412,7 @@ body.editing .pad.sel::after{
      오른쪽 위 이동 아이콘으로 위치·크기 조정(내 배치로 저장) · ? 로 사용설명서 · ⛶ 로 전체화면<br>
      키보드 — <kbd>Space</kbd> 킥 · <kbd>F</kbd> 스네어 · <kbd>G</kbd> 크로스스틱 · <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd> 탐 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 하이햇 · <kbd>Q</kbd><kbd>W</kbd> 크래시 · <kbd>E</kbd> 라이드 · <kbd>R</kbd> 라이드벨</p>
   <button id="startBtn">시 작</button>
-  <div id="introNote">이어폰이나 스피커로 들으면 더 좋습니다</div>
+  <div id="introNote">이어폰이나 스피커로 들으면 더 좋습니다 · 2026.11.28. 업데이트</div>
 </div>
 
 <div id="menu">

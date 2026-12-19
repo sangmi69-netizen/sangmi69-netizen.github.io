@@ -68,6 +68,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 }
 #brand .dot{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd9a8,#b06a3b 65%,#5e3018);box-shadow:0 0 8px rgba(240,170,90,.5)}
 #brand b{font-weight:800;letter-spacing:.01em;color:#ffe3bd;font-size:11px}
+#brand .upd{font-size:9.5px;font-weight:700;letter-spacing:.02em;color:rgba(255,227,189,.68);white-space:nowrap}
 #tools{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
 #countSeg{
   display:flex;align-items:center;gap:2px;padding:2px;border-radius:11px;
@@ -113,6 +114,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 @media (max-width:700px){
   #brand{padding:4px 8px 4px 7px}
   #brand b{font-size:10.5px}
+  #brand .upd{font-size:9px}
   #countSeg .lbl{display:none}
   #countSeg button{min-width:23px;height:24px;font-size:12px}
   .tb{width:27px;height:27px}
@@ -365,6 +367,7 @@ input[type=range]{accent-color:#d69a5c;height:24px;width:150px}
 }
 @media (max-height:430px){
   #topbar{padding:4px 8px 3px}
+  #brand .upd{font-size:9px}
   .tb{width:27px;height:27px}
   #countSeg button{min-width:24px;height:24px}
   #deck{height:58px}
@@ -376,7 +379,7 @@ input[type=range]{accent-color:#d69a5c;height:24px;width:150px}
 <body>
 <div id="app">
   <div id="topbar">
-    <div id="brand"><span class="dot"></span><b>음악교사 이상미</b></div>
+    <div id="brand"><span class="dot"></span><b>음악교사 이상미</b><span class="upd">2026.11.28. 업데이트</span></div>
     <div id="volCtl" role="group" aria-label="음량 조절">
       <button id="volMute" class="vb" aria-label="음소거" aria-pressed="false" title="음소거"></button>
       <button id="volDn" class="vb" aria-label="음량 줄이기" title="음량 줄이기">−</button>

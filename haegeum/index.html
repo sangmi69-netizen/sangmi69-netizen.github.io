@@ -45,6 +45,10 @@
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
     white-space:nowrap;
   }
+  #badge .upd{
+    margin:4px 0 0 3px;font-size:10px;font-weight:600;letter-spacing:.03em;
+    color:rgba(240,222,190,.68);text-shadow:0 1px 3px rgba(0,0,0,.55);white-space:nowrap;
+  }
 
   #ui{
     position:absolute;right:0;top:0;z-index:8;
@@ -419,7 +423,7 @@
     </g>
   </svg>
 
-  <div id="badge"><span>음악교사 이상미</span></div>
+  <div id="badge"><span>음악교사 이상미</span><div class="upd">2026.12.17. 업데이트</div></div>
 
   <div id="ui">
     <div id="topBtns">
@@ -641,7 +645,7 @@ var L = { W:0, H:0, k:1, rot:0, cx:0, cy:0 };
 /* 상단 컨트롤(배지·버튼)이 끝나는 높이 — 악기가 그 아래에서 시작하도록 */
 function topBarBottom(){
   var y = 0, i, r;
-  var nodes = [document.getElementById("topBtns"), document.getElementById("zoomBox"), document.querySelector("#badge span")];
+  var nodes = [document.getElementById("topBtns"), document.getElementById("zoomBox"), document.getElementById("badge")];
   for(i=0;i<nodes.length;i++){
     if(!nodes[i]) continue;
     r = nodes[i].getBoundingClientRect();
