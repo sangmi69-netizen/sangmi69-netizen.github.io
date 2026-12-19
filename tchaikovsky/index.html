@@ -147,7 +147,7 @@ function timeToX(t){
 /* ── audio ── */
 var AC=null, master=null, musicGain=null, timpDry=null, timpWet=null, conv=null, softLim=null;
 var MASTER_GAIN=1.0, MUSIC_GAIN=1.0, TIMP_DRY=0.62, TIMP_WET=0.20, TIMP_HIT_GAIN=0.95;
-var F_L=87.31, F_U=130.81;     /* 왼쪽 F2, 오른쪽 C3 */
+var F_L=88.13, F_U=132.00;     /* 원곡 실측음정: A4≈444.1Hz(+16c), 왼쪽 F2 · 오른쪽 C3 */
 var drumSets={L:[],U:[]}, musicBuf=null, musicFetch=null, musicSrc=null;
 var startAt=0, songT=0, phase="title", starting=false;
 var outLat=0, syncOffsetSec=0, SYNC_KEY="timpani4.syncMs.v1";
