@@ -590,15 +590,17 @@ function fmtHz(f){ return (Math.round(f * 10) / 10).toFixed(1); }
    펠트 말렛 어택 + 살짝 올라간 시작 음정이 60ms에 걸쳐 내려앉는
    실제 타격의 '웅' 하는 느낌을 넣었습니다.
    ══════════════════════════════════════════════════════════ */
-var AC = {ctx:null, master:null, bus:null, wet:null, comp:null, out:null, ready:false};
+var AC = {ctx:null, master:null, bus:null, wet:null, out:null, ready:false};
 /* 음량 눈금: 0~200%, 처음 값 100%. 저장된 값이 이 눈금입니다. */
 var DEFAULT_VOL = 1, VOL_MAX = 2;
-/* 100%에서의 마스터 게인. */
-var MASTER_UNIT = 1.0;
-/* 최종 소프트 리미터 — 0.82 아래는 그대로 두고, 위로는 탄젠트 곡선으로 0.885에
-   부드럽게 다가갑니다. 곡선 입력 범위를 ±4까지 넓게 잡아 200% 음량이나
-   연타로 앞단이 커져도 꺾이거나 잘리지 않고 피크가 0.90 아래로 머뭅니다. */
-var SOFT_KNEE = 0.82, SOFT_CEIL = 0.885, SOFT_DOMAIN = 4.0;
+/* 100%에서의 마스터 게인 — 피크에 여유를 두고 0.68로 잡습니다. */
+var MASTER_UNIT = 0.68;
+/* 최종 소프트 리미터 — 0.60 아래는 그대로 두고, 위로는 탄젠트 곡선으로 0.73에
+   부드럽게 다가갑니다(피크는 항상 0.75 아래). 곡선 입력 범위를 ±4까지 넓게 잡아
+   200% 음량이나 연타로 앞단이 커져도 꺾이거나 잘리지 않습니다.
+   oversample은 "none" — 4배 오버샘플링은 안드로이드 Chrome·iOS Safari에서
+   실시간 버퍼 언더런(지지직)을 만들기 쉽습니다. */
+var SOFT_KNEE = 0.60, SOFT_CEIL = 0.73, SOFT_DOMAIN = 4.0;
 function clampVol(v){
   if(!(typeof v === "number") || !isFinite(v)) return DEFAULT_VOL;
   return Math.max(0, Math.min(VOL_MAX, Math.round(v * 100) / 100));
@@ -628,73 +630,76 @@ function softCurve(){
   }
   return c;
 }
+/* 아주 가벼운 1채널 홀 잔향 IR (1.1초) — 예전 2.2초 스테레오 IR은 실시간
+   컨볼루션 부담이 커서 갤럭시 탭(안드로이드 Chrome)·iOS Safari에서 버퍼가 끊겼습니다.
+   초기 반사도 각진 임펄스 대신 짧은 가우시안 펄스로 부드럽게 넣습니다. */
 function buildIR(ctx, sec){
   var rate = ctx.sampleRate, len = Math.floor(rate * sec);
-  var buf = ctx.createBuffer(2, len, rate);
-  for(var ch = 0; ch < 2; ch++){
-    var d = buf.getChannelData(ch), last = 0;
-    for(var i = 0; i < len; i++){
-      var t = i / rate;
-      var env = Math.pow(1 - i / len, 2.6) * Math.exp(-t * 1.15);
-      var n = (Math.random() * 2 - 1);
-      last = last * 0.72 + n * 0.28;
-      d[i] = last * env * (ch ? 0.94 : 1);
-    }
-    /* 초기 반사 몇 개로 홀 느낌 */
-    var taps = ch ? [0.013, 0.029, 0.047] : [0.011, 0.026, 0.041];
-    taps.forEach(function(tp, k){
-      var idx = Math.floor(tp * rate);
-      if(idx < len) d[idx] += (k === 0 ? 0.42 : k === 1 ? 0.26 : 0.16) * (ch ? -1 : 1);
-    });
+  var buf = ctx.createBuffer(1, len, rate);
+  var d = buf.getChannelData(0), last = 0;
+  for(var i = 0; i < len; i++){
+    var t = i / rate, u = i / len;
+    var env = Math.pow(1 - u, 2.4) * Math.exp(-t * 1.15);
+    var n = (Math.random() * 2 - 1);
+    last = last * 0.80 + n * 0.20;
+    d[i] = last * env * 0.9;
   }
+  /* 초기 반사 몇 개로 홀 느낌 */
+  var taps = [[0.011, 0.34], [0.024, 0.22], [0.041, 0.14]];
+  for(var k = 0; k < taps.length; k++){
+    var center = Math.floor(taps[k][0] * rate), w = Math.max(8, Math.floor(rate * 0.0025));
+    for(var j = -w; j <= w; j++){
+      var idx = center + j;
+      if(idx >= 0 && idx < len) d[idx] += taps[k][1] * Math.exp(-(j * j) / (2 * w * w * 0.12));
+    }
+  }
+  var fadeIn = Math.floor(0.002 * rate), fadeOut = Math.floor(0.06 * rate);
+  for(var fi = 0; fi < fadeIn; fi++) d[fi] *= fi / fadeIn;
+  for(var fo = 0; fo < fadeOut; fo++) d[len - 1 - fo] *= fo / fadeOut;
+  var peak = 0;
+  for(var p = 0; p < len; p++){ var a = Math.abs(d[p]); if(a > peak) peak = a; }
+  if(peak > 0) for(var q = 0; q < len; q++) d[q] /= peak;
   return buf;
 }
-function noiseBuf(ctx){
-  if(ctx.__tpNoise) return ctx.__tpNoise;
-  var rate = ctx.sampleRate, len = Math.floor(rate * 0.09);
-  var b = ctx.createBuffer(1, len, rate), d = b.getChannelData(0);
-  for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
-  ctx.__tpNoise = b;
-  return b;
-}
-/* 소리 경로: 버스 → HP/LP → 컴프레서(느린 어택) → 메이크업 → 마스터(음량) → 소프트 리미터
-   예전의 드라이브(1.25배)+tanh 셰이퍼는 1.0을 넘는 순간 단단히 꺾여 강타·연타에서
-   찌그러짐과 지지직을 만들었습니다. 그 단계를 빼고 마지막 한 단계만 부드럽게 누릅니다.
+/* 소리 경로: 버스 → HP(55Hz) → LP(6.8kHz) → 마스터(음량) → 소프트 리미터(oversample none)
+   · 안드로이드 Chrome·iOS Safari에서 지지직(버퍼 언더런)을 일으키던 무거운 단계를 덜어 냅니다:
+     컴프레서·메이크업 게인 제거, WaveShaper 4x 오버샘플링 → none, 2.2초 스테레오 IR → 1.1초 모노.
+   · HP 55Hz: 가장 낮은 D2(73Hz)는 살리고, 스피커 진동판이 찢어지는 초저역만 잘라냅니다.
+   · 마스터 피크는 항상 SOFT_CEIL(0.73) 아래로 머뭅니다.
    오프라인 검증에서도 같은 경로를 그대로 씁니다 */
 function buildChain(ctx, masterValue){
-  var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 30; hp.Q.value = 0.5;
-  var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7600; lp.Q.value = 0.4;
-  var comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -10; comp.knee.value = 10; comp.ratio.value = 2.2;
-  comp.attack.value = 0.020; comp.release.value = 0.28;
-  var makeup = ctx.createGain(); makeup.gain.value = 1.40;
+  var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 55; hp.Q.value = 0.7;
+  var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6800; lp.Q.value = 0.4;
   var master = ctx.createGain(); master.gain.value = masterValue;
   var preScale = ctx.createGain(); preScale.gain.value = 1 / SOFT_DOMAIN;
-  var limiter = ctx.createWaveShaper(); limiter.curve = softCurve(); limiter.oversample = "4x";
+  var limiter = ctx.createWaveShaper(); limiter.curve = softCurve(); limiter.oversample = "none";
 
   var bus = ctx.createGain(); bus.gain.value = 1;
-  bus.connect(hp); hp.connect(lp); lp.connect(comp); comp.connect(makeup); makeup.connect(master);
+  bus.connect(hp); hp.connect(lp); lp.connect(master);
   master.connect(preScale); preScale.connect(limiter); limiter.connect(ctx.destination);
 
-  /* 홀 잔향은 살짝 낮게 깔아 어택의 고역이 거칠지 않게 합니다 */
-  var conv = ctx.createConvolver(); conv.buffer = buildIR(ctx, 2.2);
-  var wetHP = ctx.createBiquadFilter(); wetHP.type = "highpass"; wetHP.frequency.value = 190; wetHP.Q.value = 0.5;
-  var wetLP = ctx.createBiquadFilter(); wetLP.type = "lowpass"; wetLP.frequency.value = 4200; wetLP.Q.value = 0.5;
-  var wetGain = ctx.createGain(); wetGain.gain.value = 0.20;
-  bus.connect(conv); conv.connect(wetHP); wetHP.connect(wetLP); wetLP.connect(wetGain); wetGain.connect(comp);
+  /* 홀 잔향은 가볍게 낮게 깔아 어택의 고역이 거칠지 않게 합니다 */
+  var conv = ctx.createConvolver(); conv.buffer = buildIR(ctx, 1.1);
+  var wetHP = ctx.createBiquadFilter(); wetHP.type = "highpass"; wetHP.frequency.value = 220; wetHP.Q.value = 0.5;
+  var wetLP = ctx.createBiquadFilter(); wetLP.type = "lowpass"; wetLP.frequency.value = 3600; wetLP.Q.value = 0.5;
+  var wetGain = ctx.createGain(); wetGain.gain.value = 0.18;
+  bus.connect(conv); conv.connect(wetHP); wetHP.connect(wetLP); wetLP.connect(wetGain); wetGain.connect(master);
 
-  return {bus:bus, master:master, comp:comp, wet:conv, out:limiter};
+  return {bus:bus, master:master, wet:conv, out:limiter};
 }
 function initAudio(){
   if(AC.ctx) return AC.ctx;
   var Ctx = window.AudioContext || window.webkitAudioContext;
   if(!Ctx) return null;
   var ctx;
-  try{ ctx = new Ctx({latencyHint:"interactive"}); }catch(e){ ctx = new Ctx(); }
+  /* "interactive"는 안드로이드에서 아주 작은 버퍼를 잡아 지지직을 만들기 쉬우므로
+     여유 있는 버퍼를 쓰는 "playback"을 씁니다(지원 안 하면 기본값). */
+  try{ ctx = new Ctx({latencyHint:"playback"}); }
+  catch(e){ try{ ctx = new Ctx(); }catch(e2){ return null; } }
   AC.ctx = ctx;
 
   var ch = buildChain(ctx, (state.muted ? 0 : state.vol) * MASTER_UNIT);
-  AC.bus = ch.bus; AC.master = ch.master; AC.comp = ch.comp; AC.wet = ch.wet; AC.out = ch.out; AC.ready = true;
+  AC.bus = ch.bus; AC.master = ch.master; AC.wet = ch.wet; AC.out = ch.out; AC.ready = true;
   return ctx;
 }
 function makeVoice(ctx, dest, o){
@@ -737,12 +742,13 @@ function makeVoice(ctx, dest, o){
 
     var g = ctx.createGain();
     var d = dur * P.d;
-    g.gain.setValueAtTime(0.0001, t);
+    g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(pk, t + 0.0045);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, pk * 0.42), t + Math.min(0.75, d * 0.16));
     g.gain.exponentialRampToValueAtTime(0.00006, t + d);
+    g.gain.linearRampToValueAtTime(0, t + d + 0.02);   /* 끝을 정확히 0으로 내려 클릭 제거 */
     osc.connect(g); g.connect(node);
-    osc.start(t); osc.stop(t + d + 0.05);
+    osc.start(t); osc.stop(t + d + 0.03);
     sources.push(osc);
 
     /* 기음과 1.5배음은 아주 살짝 어긋난 두 번째 줄로 맥놀이를 만듭니다 */
@@ -752,62 +758,67 @@ function makeVoice(ctx, dest, o){
       o2.frequency.setValueAtTime(f, t);
       o2.detune.setValueAtTime(det, t);
       var g2 = ctx.createGain();
-      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.setValueAtTime(0, t);
       g2.gain.linearRampToValueAtTime(pk * 0.34, t + 0.006);
       g2.gain.exponentialRampToValueAtTime(0.00006, t + d * 0.92);
+      g2.gain.linearRampToValueAtTime(0, t + d * 0.92 + 0.02);
       o2.connect(g2); g2.connect(node);
-      o2.start(t); o2.stop(t + d * 0.95 + 0.05);
+      o2.start(t); o2.stop(t + d * 0.92 + 0.03);
       sources.push(o2);
     }
   }
 
-  /* 말렛이 가죽에 닿는 소리 — 낮은 '툭' 하나로만 두고, 어택은 4ms 페이드로 부드럽게
-     (예전의 1.2~1.8ms 고역 노이즈 버스트가 치는 순간 '지지직'거리는 소리를 더했습니다) */
-  var nb = noiseBuf(ctx);
-  var n1 = ctx.createBufferSource(); n1.buffer = nb;
-  var lp1 = ctx.createBiquadFilter(); lp1.type = "lowpass"; lp1.frequency.value = 900; lp1.Q.value = 0.7;
-  var ng1 = ctx.createGain();
-  ng1.gain.setValueAtTime(0.0001, t);
-  ng1.gain.linearRampToValueAtTime(0.12 * vel, t + 0.004);
-  ng1.gain.exponentialRampToValueAtTime(0.00006, t + 0.085);
-  n1.connect(lp1); lp1.connect(ng1); ng1.connect(node);
-  n1.start(t); n1.stop(t + 0.1);
-  sources.push(n1);
-
-  var n2 = ctx.createBufferSource(); n2.buffer = nb;
-  var bp2 = ctx.createBiquadFilter(); bp2.type = "bandpass"; bp2.frequency.value = Math.min(2400, freq * 6); bp2.Q.value = 0.7;
-  var ng2 = ctx.createGain();
-  ng2.gain.setValueAtTime(0.0001, t);
-  ng2.gain.linearRampToValueAtTime(0.022 * vel * (0.6 + edge), t + 0.004);
-  ng2.gain.exponentialRampToValueAtTime(0.00005, t + 0.03);
-  n2.connect(bp2); bp2.connect(ng2); ng2.connect(node);
-  n2.start(t); n2.stop(t + 0.04);
-  sources.push(n2);
+  /* 말렛이 가죽에 닿는 아주 부드러운 저역 '툭' — 고역 백색 잡음(n1 900Hz·n2 2.4kHz)을
+     완전히 빼고, 사인파가 190Hz에서 75Hz로 내려앉는 소리만 420Hz 아래로 눌러 넣습니다.
+     (백색 잡음 버스트는 갤럭시 탭·아이폰 스피커에서 그대로 '지지직'으로 들렸습니다) */
+  var th = ctx.createOscillator(); th.type = "sine";
+  th.frequency.setValueAtTime(190, t);
+  th.frequency.exponentialRampToValueAtTime(75, t + 0.05);
+  var tlp = ctx.createBiquadFilter(); tlp.type = "lowpass"; tlp.frequency.value = 420; tlp.Q.value = 0.5;
+  var tg = ctx.createGain();
+  tg.gain.setValueAtTime(0, t);
+  tg.gain.linearRampToValueAtTime(0.10 * vel, t + 0.005);
+  tg.gain.exponentialRampToValueAtTime(0.00006, t + 0.09);
+  tg.gain.linearRampToValueAtTime(0, t + 0.11);
+  th.connect(tlp); tlp.connect(tg); tg.connect(node);
+  th.start(t); th.stop(t + 0.12);
+  sources.push(th);
 
   var v = {dur:dur, end:t + dur, out:out, sources:sources, stop:function(when, fade){
-    when = (when === undefined || when < 0) ? 0 : when;
+    when = (when === undefined) ? 0 : Math.max(0, when);
     fade = fade || 0.05;
-    try{ out.gain.cancelScheduledValues(when); out.gain.setTargetAtTime(0.00001, when, Math.max(0.004, fade / 3)); }catch(e){}
+    /* 현재 값을 그대로 이어받아(hold) 0까지 선형으로 페이드한 뒤에야 멈춥니다.
+       setTargetAtTime을 중간에 끊고 stop시키면 남은 gain이 0이 아니라 '톡' 클릭이 났습니다 */
+    try{
+      var og = out.gain;
+      if(og.cancelAndHoldAtTime){
+        og.cancelAndHoldAtTime(when);
+      }else{
+        og.cancelScheduledValues(when);
+        og.setValueAtTime(og.value, when);
+      }
+      og.linearRampToValueAtTime(0, when + fade);
+    }catch(e){}
     for(var k = 0; k < sources.length; k++){
-      try{ sources[k].stop(when + fade * 1.6); }catch(e){}
+      try{ sources[k].stop(when + fade + 0.035); }catch(e){}
     }
-    v.end = Math.min(v.end, when + fade * 1.6 + 0.02);
+    v.end = Math.min(v.end, when + fade + 0.03);
   }};
   return v;
 }
 
 var voices = [];
-/* 보이스 관리 — 같은 통을 다시 치면 이전 울림은 60ms 안에 잦아들고(말렛이 헤드를 누르는 것처럼),
-   겹치는 보이스는 20개까지만 둡니다. 예전에는 정리 코드가 동작하지 않아
-   빠른 롤에서 수십 개의 보이스가 그대로 더해져 버스가 오버드라이브됐습니다 */
+/* 보이스 관리 — 같은 통을 다시 치면 이전 울림은 55ms 안에 0까지 잦아들고(말렛이 헤드를 누르는 것처럼),
+   겹치는 보이스는 14개까지만 둡니다. 동시에 울리는 오실레이터 수를 줄여
+   안드로이드 Chrome·iOS Safari에서 버퍼가 끊기지 않게 합니다 */
 function playVoice(ctx, dest, list, o){
   var now = o.t;
   for(var k = list.length - 1; k >= 0; k--){
     var v = list[k];
     if(v.end <= now + 0.01){ list.splice(k, 1); continue; }
-    if(v.drum === o.drum){ v.stop(now, 0.06); list.splice(k, 1); }
+    if(v.drum === o.drum){ v.stop(now, 0.055); list.splice(k, 1); }
   }
-  while(list.length >= 20){
+  while(list.length >= 14){
     var old = list.shift();
     old.stop(now, 0.025);
   }
