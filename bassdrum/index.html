@@ -99,7 +99,7 @@
     <button class="btn" id="startBtn">연주 시작</button>
     <div class="hint">화면 아무 곳이나 누르면 큰북이 울립니다<br>연주 중 화면 오른쪽 위 ‘싱크 − 0ms ＋’로 미세 조정</div>
     <div class="credit">연주: London Philharmonic Orchestra “Bass Drum Moments – Verdi Requiem - Dies irae” · 작곡 G. Verdi<br>
-      <a href="https://youtu.be/YjPpiyMBvfY" target="_blank" rel="noopener">youtu.be/YjPpiyMBvfY</a><span class="upd"> · 2026.12.19. 업데이트</span></div>
+      <a href="https://youtu.be/YjPpiyMBvfY" target="_blank" rel="noopener">youtu.be/YjPpiyMBvfY</a><span class="upd"> · 2026.12.20. 업데이트</span></div>
   </div>
 
   <div class="ov hide" id="result">
@@ -323,7 +323,7 @@ function startAudio(){
 var layer=document.getElementById("layer"), scoreSvg=document.getElementById("scoreSvg");
 function mk(tag,a){ var e=document.createElementNS(SVGNS,tag); for(var k in a) e.setAttribute(k,a[k]); return e; }
 var flashEls=[];
-var NOTE_CY=254;
+var NOTE_CY=264;   /* score.png 안 음표 머리 중심 행(110) + SCORE_Y(154) */
 
 function buildScore(){
   var img=mk("image",{x:0,y:SCORE_Y,width:SCORE_W,height:SCORE_H,href:"score.png"});

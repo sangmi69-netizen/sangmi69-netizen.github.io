@@ -132,7 +132,7 @@
     <button class="btn" id="startBtn">연주 시작</button>
     <div class="hint">왼쪽·오른쪽 팀파니를 직접 터치하거나<br>← → / A L 키로 연주할 수 있어요</div>
     <div class="credit">연주: London Philharmonic Orchestra “Timpani Moments – Brahms: Symphony 2, I. Allegro Non Troppo” · 작곡 J. Brahms<br>
-      <a href="https://youtu.be/fusrj870Fy8" target="_blank" rel="noopener">youtu.be/fusrj870Fy8</a><span class="upd"> · 2026.12.19. 업데이트</span></div>
+      <a href="https://youtu.be/fusrj870Fy8" target="_blank" rel="noopener">youtu.be/fusrj870Fy8</a><span class="upd"> · 2026.12.20. 업데이트</span></div>
   </div>
 
   <div class="ov hide" id="result">
@@ -181,7 +181,7 @@ function timeToX(t){
 
 /* ── audio ── */
 var AC=null, master=null, musicGain=null, drumDry=null, drumWet=null, conv=null, softLim=null;
-var MASTER_GAIN=1.0, MUSIC_GAIN=0.66, DRUM_DRY=0.30, DRUM_WET=0.115, DRUM_HIT_GAIN=1.0;
+var MASTER_GAIN=1.0, MUSIC_GAIN=1.25, DRUM_DRY=0.30, DRUM_WET=0.115, DRUM_HIT_GAIN=1.0;
 var drumSets={L:[],R:[]}, musicBuf=null, musicFetch=null, musicSrc=null, musicAb=null;
 var startAt=0, songT=0, phase="title", starting=false;
 var outLat=0, syncOffsetSec=0, SYNC_KEY="brahms2.syncMs.v1";

@@ -23,7 +23,7 @@
   .zone{position:absolute;z-index:4;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .zone.on{background:transparent}
   .zone small{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.16em;color:#dcdcdc;pointer-events:none}
-  #judge{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:clamp(14px,3.4vw,20px);letter-spacing:.2em;color:var(--red);opacity:0;pointer-events:none;z-index:7;font-weight:600}
+  #judge{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:clamp(14px,3.4vw,20px);line-height:1;white-space:nowrap;letter-spacing:.2em;color:var(--red);opacity:0;pointer-events:none;z-index:7;font-weight:600}
   #hud{position:absolute;top:0;right:0;z-index:6;display:flex;align-items:center;gap:8px;padding:6px 10px;pointer-events:none}
   #hudScore{font-size:11px;letter-spacing:.08em;color:#c4c4c4;font-variant-numeric:tabular-nums}
   #pauseBtn{pointer-events:auto;appearance:none;background:none;border:0;padding:4px 2px;font-size:11px;letter-spacing:.12em;color:#c9c9c9}
@@ -100,7 +100,7 @@
     <button class="btn" id="startBtn">연주 시작</button>
     <div class="hint">화면 왼쪽을 누르면 낮은 팀파니, 오른쪽을 누르면 높은 팀파니가 울립니다<br>연주 중 오른쪽 위 ‘싱크 − 0ms ＋’로 미세 조정 · 일시정지 가능</div>
     <div class="credit">연주: London Philharmonic Orchestra “Beethoven: Coriolan Overture – Full timpani part. Play along!” · 작곡 L. v. Beethoven<br>
-      <a href="https://youtu.be/Q00LFY42y-0" target="_blank" rel="noopener">youtu.be/Q00LFY42y-0</a><span class="upd"> · 2026.12.19. 업데이트</span></div>
+      <a href="https://youtu.be/Q00LFY42y-0" target="_blank" rel="noopener">youtu.be/Q00LFY42y-0</a><span class="upd"> · 2026.12.20. 업데이트</span></div>
   </div>
 
   <div class="ov hide" id="result">
@@ -131,7 +131,8 @@ var PH=D.ph||856;
 var TAB=D.tab, NOTES=D.notes, END=D.end;
 var FR={L:D.L, R:D.R};
 var SCORE_W=D.w, SCORE_Y=70, SCORE_H=D.h;
-var NOTE_CY={L:184, R:155};
+/* 실제 score.png 음표 머리 중심 행 (이미지가 SCORE_Y 아래에 놓이므로 SVG cy = SCORE_Y + 이 값) */
+var NOTE_CY={L:185.5, R:157};
 var scoreImgHref="score.png?v=4";
 
 function timeToX(t){
@@ -320,7 +321,7 @@ function buildScore(){
   img.setAttribute("preserveAspectRatio","none");
   layer.appendChild(img);
   for(var i=0;i<NOTES.length;i++){
-    var n=NOTES[i], cy=NOTE_CY[n.d];
+    var n=NOTES[i], cy=SCORE_Y+NOTE_CY[n.d];
     var el=mk("ellipse",{cx:n.x.toFixed(1),cy:String(cy),rx:"22",ry:"13",fill:"#d40006",opacity:"0"});
     layer.appendChild(el);
     n._el=el;
@@ -399,7 +400,6 @@ function layoutWith(vw,vh){
     instSvg.setAttribute("viewBox","0 380 1920 700");
     instSvg.style.left="0"; instSvg.style.top=(380/1080*H)+"px";
     instSvg.style.width=W+"px"; instSvg.style.height=(700/1080*H)+"px";
-    elsJudge.style.top="44%";
     zoneL.style.left="0"; zoneL.style.width=Math.round(W*0.5)+"px"; zoneL.style.top="0"; zoneL.style.height=H+"px";
     zoneR.style.left=Math.round(W*0.5)+"px"; zoneR.style.width=Math.round(W*0.5)+"px"; zoneR.style.top="0"; zoneR.style.height=H+"px";
   } else {
@@ -420,10 +420,27 @@ function layoutWith(vw,vh){
     instSvg.setAttribute("viewBox","430 400 1060 680");
     instSvg.style.left="0"; instSvg.style.top=instTop+"px";
     instSvg.style.width=vw+"px"; instSvg.style.height=instH+"px";
-    elsJudge.style.top=(topPx+12)+"px";
     zoneL.style.left="0"; zoneL.style.width=Math.round(vw*0.5)+"px"; zoneL.style.top="0"; zoneL.style.height=vh+"px";
     zoneR.style.left=Math.round(vw*0.5)+"px"; zoneR.style.width=Math.round(vw*0.5)+"px"; zoneR.style.top="0"; zoneR.style.height=vh+"px";
   }
+  placeJudge(vw,vh);
+}
+/* 판정 글자(#judge): 악보 잉크 하단(score.png 250행 → SVG 320)과 팀파니 잉크 상단(그림 y 458+48=506) 사이
+   빈 공간의 중앙에 놓아 오선과 팀파니 어느 쪽과도 겹치지 않게 합니다 */
+var SCORE_INK_BOTTOM=320, DRUM_INK_TOP_SVG=506;
+function placeJudge(vw,vh){
+  var jEl=elsJudge; if(!jEl) return;
+  var sr=scoreSvg.getBoundingClientRect(), vb=scoreSvg.viewBox&&scoreSvg.viewBox.baseVal;
+  var ir=instSvg.getBoundingClientRect(), ivb=instSvg.viewBox&&instSvg.viewBox.baseVal;
+  var st=stage.getBoundingClientRect();
+  if(!vb||!vb.height||!ivb||!ivb.height||!sr.height||!ir.height) return;
+  var scoreBottom=sr.top+(SCORE_INK_BOTTOM-vb.y)*sr.height/vb.height;
+  var drumTop=ir.top+(DRUM_INK_TOP_SVG-ivb.y)*ir.height/ivb.height;
+  var gap=drumTop-scoreBottom, mid=(scoreBottom+drumTop)/2-st.top;
+  var baseFs=Math.max(14,Math.min(20,vw*0.034));
+  var fs=gap>0?Math.max(9,Math.min(baseFs,gap*0.8)):baseFs;
+  jEl.style.fontSize=fs.toFixed(1)+"px";
+  jEl.style.top=mid.toFixed(1)+"px";
 }
 window.addEventListener("resize",layout);
 window.addEventListener("orientationchange",function(){ setTimeout(layout,240); });

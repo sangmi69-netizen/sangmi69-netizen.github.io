@@ -379,7 +379,7 @@ input[type=range]{accent-color:#d69a5c;height:24px;width:150px}
 <body>
 <div id="app">
   <div id="topbar">
-    <div id="brand"><span class="dot"></span><b>음악교사 이상미</b><span class="upd">2026.11.28. 업데이트</span></div>
+    <div id="brand"><span class="dot"></span><b>음악교사 이상미</b><span class="upd">2026.12.20. 업데이트</span></div>
     <div id="volCtl" role="group" aria-label="음량 조절">
       <button id="volMute" class="vb" aria-label="음소거" aria-pressed="false" title="음소거"></button>
       <button id="volDn" class="vb" aria-label="음량 줄이기" title="음량 줄이기">−</button>
@@ -593,10 +593,12 @@ function fmtHz(f){ return (Math.round(f * 10) / 10).toFixed(1); }
 var AC = {ctx:null, master:null, bus:null, wet:null, comp:null, out:null, ready:false};
 /* 음량 눈금: 0~200%, 처음 값 100%. 저장된 값이 이 눈금입니다. */
 var DEFAULT_VOL = 1, VOL_MAX = 2;
-/* 100%에서의 마스터 게인. 예전 값(0.72 × 0.85 ≒ 0.61)보다 약 4~5 dB 크게, 한계까지 쓰지 않고 남깁니다. */
+/* 100%에서의 마스터 게인. */
 var MASTER_UNIT = 1.0;
-/* 컴프레서 앞 게인 스테이지 — 컴프레서와 리미터가 힘을 받아 더 단단하게 울립니다. */
-var DRIVE = 1.25;
+/* 최종 소프트 리미터 — 0.82 아래는 그대로 두고, 위로는 탄젠트 곡선으로 0.885에
+   부드럽게 다가갑니다. 곡선 입력 범위를 ±4까지 넓게 잡아 200% 음량이나
+   연타로 앞단이 커져도 꺾이거나 잘리지 않고 피크가 0.90 아래로 머뭅니다. */
+var SOFT_KNEE = 0.82, SOFT_CEIL = 0.885, SOFT_DOMAIN = 4.0;
 function clampVol(v){
   if(!(typeof v === "number") || !isFinite(v)) return DEFAULT_VOL;
   return Math.max(0, Math.min(VOL_MAX, Math.round(v * 100) / 100));
@@ -611,23 +613,18 @@ var PARTIALS = [
   {r:3.560, a:0.045, d:0.14}
 ];
 
-function softCurve(){
-  var n = 2048, c = new Float32Array(n);
-  for(var i = 0; i < n; i++){
-    var x = (i / (n - 1)) * 2 - 1;
-    c[i] = Math.tanh(x * 1.32) / Math.tanh(1.32);
-  }
-  return c;
+function softLimit(x){
+  var ax = Math.abs(x);
+  if(ax <= SOFT_KNEE) return x;
+  var w = SOFT_CEIL - SOFT_KNEE;
+  var y = SOFT_KNEE + w * Math.tanh((ax - SOFT_KNEE) / w);
+  return x < 0 ? -y : y;
 }
-/* 마지막 안전장치 — 0.86 아래는 그대로, 위로는 탄젠트 곡선으로 부드럽게 눌러
-   어떤 음량에서도 1.0을 넘지 않습니다(디지털 클리핑 없음) */
-function outCurve(){
-  var n = 4096, c = new Float32Array(n), knee = 0.86, ceil = 1;
+function softCurve(){
+  var n = 4096, c = new Float32Array(n);
   for(var i = 0; i < n; i++){
-    var x = (i / (n - 1)) * 2 - 1, ax = Math.abs(x), y;
-    if(ax <= knee){ y = ax; }
-    else { y = knee + (ceil - knee) * Math.tanh((ax - knee) / (ceil - knee)); }
-    c[i] = x < 0 ? -y : y;
+    var u = (i / (n - 1)) * 2 - 1;      /* 셰이퍼 입력 [-1,1] → 실제 신호 [-SOFT_DOMAIN, SOFT_DOMAIN] */
+    c[i] = softLimit(u * SOFT_DOMAIN);
   }
   return c;
 }
@@ -640,7 +637,7 @@ function buildIR(ctx, sec){
       var t = i / rate;
       var env = Math.pow(1 - i / len, 2.6) * Math.exp(-t * 1.15);
       var n = (Math.random() * 2 - 1);
-      last = last * 0.62 + n * 0.38;
+      last = last * 0.72 + n * 0.28;
       d[i] = last * env * (ch ? 0.94 : 1);
     }
     /* 초기 반사 몇 개로 홀 느낌 */
@@ -660,33 +657,33 @@ function noiseBuf(ctx){
   ctx.__tpNoise = b;
   return b;
 }
-/* 소리 경로: 버스 → 드라이브 → 소프트 셰이퍼 → HP/LP → 컴프레서 → 리미터 → 마스터(음량) → 출력 소프트 클립
+/* 소리 경로: 버스 → HP/LP → 컴프레서(느린 어택) → 메이크업 → 마스터(음량) → 소프트 리미터
+   예전의 드라이브(1.25배)+tanh 셰이퍼는 1.0을 넘는 순간 단단히 꺾여 강타·연타에서
+   찌그러짐과 지지직을 만들었습니다. 그 단계를 빼고 마지막 한 단계만 부드럽게 누릅니다.
    오프라인 검증에서도 같은 경로를 그대로 씁니다 */
 function buildChain(ctx, masterValue){
-  var master = ctx.createGain(); master.gain.value = masterValue;
-  var drive = ctx.createGain(); drive.gain.value = DRIVE;
-  var shaper = ctx.createWaveShaper(); shaper.curve = softCurve(); shaper.oversample = "2x";
-  var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 34; hp.Q.value = 0.6;
-  var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 8600; lp.Q.value = 0.35;
+  var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 30; hp.Q.value = 0.5;
+  var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7600; lp.Q.value = 0.4;
   var comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -13; comp.knee.value = 20; comp.ratio.value = 2.8;
-  comp.attack.value = 0.008; comp.release.value = 0.30;
-  var limiter = ctx.createDynamicsCompressor();
-  limiter.threshold.value = -1.0; limiter.knee.value = 0; limiter.ratio.value = 20;
-  limiter.attack.value = 0.004; limiter.release.value = 0.10;
-  var outClip = ctx.createWaveShaper(); outClip.curve = outCurve(); outClip.oversample = "2x";
+  comp.threshold.value = -10; comp.knee.value = 10; comp.ratio.value = 2.2;
+  comp.attack.value = 0.020; comp.release.value = 0.28;
+  var makeup = ctx.createGain(); makeup.gain.value = 1.40;
+  var master = ctx.createGain(); master.gain.value = masterValue;
+  var preScale = ctx.createGain(); preScale.gain.value = 1 / SOFT_DOMAIN;
+  var limiter = ctx.createWaveShaper(); limiter.curve = softCurve(); limiter.oversample = "4x";
 
   var bus = ctx.createGain(); bus.gain.value = 1;
-  bus.connect(drive); drive.connect(shaper); shaper.connect(hp); hp.connect(lp); lp.connect(comp);
-  comp.connect(limiter); limiter.connect(master); master.connect(outClip); outClip.connect(ctx.destination);
+  bus.connect(hp); hp.connect(lp); lp.connect(comp); comp.connect(makeup); makeup.connect(master);
+  master.connect(preScale); preScale.connect(limiter); limiter.connect(ctx.destination);
 
-  /* 홀 잔향은 컴프레서 뒤 소리에만 조금 섮어 넣습니다 */
+  /* 홀 잔향은 살짝 낮게 깔아 어택의 고역이 거칠지 않게 합니다 */
   var conv = ctx.createConvolver(); conv.buffer = buildIR(ctx, 2.2);
-  var wetHP = ctx.createBiquadFilter(); wetHP.type = "highpass"; wetHP.frequency.value = 180;
-  var wetGain = ctx.createGain(); wetGain.gain.value = 0.23;
-  bus.connect(conv); conv.connect(wetHP); wetHP.connect(wetGain); wetGain.connect(comp);
+  var wetHP = ctx.createBiquadFilter(); wetHP.type = "highpass"; wetHP.frequency.value = 190; wetHP.Q.value = 0.5;
+  var wetLP = ctx.createBiquadFilter(); wetLP.type = "lowpass"; wetLP.frequency.value = 4200; wetLP.Q.value = 0.5;
+  var wetGain = ctx.createGain(); wetGain.gain.value = 0.20;
+  bus.connect(conv); conv.connect(wetHP); wetHP.connect(wetLP); wetLP.connect(wetGain); wetGain.connect(comp);
 
-  return {bus:bus, master:master, comp:comp, wet:conv, out:outClip};
+  return {bus:bus, master:master, comp:comp, wet:conv, out:limiter};
 }
 function initAudio(){
   if(AC.ctx) return AC.ctx;
@@ -718,11 +715,12 @@ function makeVoice(ctx, dest, o){
   }else{
     out.connect(dest);
   }
+  var sources = [];
 
   for(var i = 0; i < PARTIALS.length; i++){
     var P = PARTIALS[i];
     var amp = P.a * (i === 0 ? (1.16 - 0.46 * edge) : (0.52 + 1.05 * edge));
-    var pk = amp * vel * 0.40;
+    var pk = amp * vel * 0.42;
 
     var osc = ctx.createOscillator();
     osc.type = "sine";
@@ -745,6 +743,7 @@ function makeVoice(ctx, dest, o){
     g.gain.exponentialRampToValueAtTime(0.00006, t + d);
     osc.connect(g); g.connect(node);
     osc.start(t); osc.stop(t + d + 0.05);
+    sources.push(osc);
 
     /* 기음과 1.5배음은 아주 살짝 어긋난 두 번째 줄로 맥놀이를 만듭니다 */
     if(i === 0 || i === 1){
@@ -758,33 +757,65 @@ function makeVoice(ctx, dest, o){
       g2.gain.exponentialRampToValueAtTime(0.00006, t + d * 0.92);
       o2.connect(g2); g2.connect(node);
       o2.start(t); o2.stop(t + d * 0.95 + 0.05);
+      sources.push(o2);
     }
   }
 
-  /* 말렛이 가죽에 닿는 소리 — 낮은 '툭' + 아주 짧은 어택 */
+  /* 말렛이 가죽에 닿는 소리 — 낮은 '툭' 하나로만 두고, 어택은 4ms 페이드로 부드럽게
+     (예전의 1.2~1.8ms 고역 노이즈 버스트가 치는 순간 '지지직'거리는 소리를 더했습니다) */
   var nb = noiseBuf(ctx);
   var n1 = ctx.createBufferSource(); n1.buffer = nb;
-  var lp1 = ctx.createBiquadFilter(); lp1.type = "lowpass"; lp1.frequency.value = 1050; lp1.Q.value = 0.8;
+  var lp1 = ctx.createBiquadFilter(); lp1.type = "lowpass"; lp1.frequency.value = 900; lp1.Q.value = 0.7;
   var ng1 = ctx.createGain();
   ng1.gain.setValueAtTime(0.0001, t);
-  ng1.gain.linearRampToValueAtTime(0.20 * vel, t + 0.0018);
+  ng1.gain.linearRampToValueAtTime(0.12 * vel, t + 0.004);
   ng1.gain.exponentialRampToValueAtTime(0.00006, t + 0.085);
   n1.connect(lp1); lp1.connect(ng1); ng1.connect(node);
   n1.start(t); n1.stop(t + 0.1);
+  sources.push(n1);
 
   var n2 = ctx.createBufferSource(); n2.buffer = nb;
-  var bp2 = ctx.createBiquadFilter(); bp2.type = "bandpass"; bp2.frequency.value = Math.min(3600, freq * 7.5); bp2.Q.value = 0.9;
+  var bp2 = ctx.createBiquadFilter(); bp2.type = "bandpass"; bp2.frequency.value = Math.min(2400, freq * 6); bp2.Q.value = 0.7;
   var ng2 = ctx.createGain();
   ng2.gain.setValueAtTime(0.0001, t);
-  ng2.gain.linearRampToValueAtTime(0.055 * vel * (0.6 + edge), t + 0.0012);
+  ng2.gain.linearRampToValueAtTime(0.022 * vel * (0.6 + edge), t + 0.004);
   ng2.gain.exponentialRampToValueAtTime(0.00005, t + 0.03);
   n2.connect(bp2); bp2.connect(ng2); ng2.connect(node);
   n2.start(t); n2.stop(t + 0.04);
+  sources.push(n2);
 
-  return {dur:dur, end:t + dur};
+  var v = {dur:dur, end:t + dur, out:out, sources:sources, stop:function(when, fade){
+    when = (when === undefined || when < 0) ? 0 : when;
+    fade = fade || 0.05;
+    try{ out.gain.cancelScheduledValues(when); out.gain.setTargetAtTime(0.00001, when, Math.max(0.004, fade / 3)); }catch(e){}
+    for(var k = 0; k < sources.length; k++){
+      try{ sources[k].stop(when + fade * 1.6); }catch(e){}
+    }
+    v.end = Math.min(v.end, when + fade * 1.6 + 0.02);
+  }};
+  return v;
 }
 
 var voices = [];
+/* 보이스 관리 — 같은 통을 다시 치면 이전 울림은 60ms 안에 잦아들고(말렛이 헤드를 누르는 것처럼),
+   겹치는 보이스는 20개까지만 둡니다. 예전에는 정리 코드가 동작하지 않아
+   빠른 롤에서 수십 개의 보이스가 그대로 더해져 버스가 오버드라이브됐습니다 */
+function playVoice(ctx, dest, list, o){
+  var now = o.t;
+  for(var k = list.length - 1; k >= 0; k--){
+    var v = list[k];
+    if(v.end <= now + 0.01){ list.splice(k, 1); continue; }
+    if(v.drum === o.drum){ v.stop(now, 0.06); list.splice(k, 1); }
+  }
+  while(list.length >= 20){
+    var old = list.shift();
+    old.stop(now, 0.025);
+  }
+  var nv = makeVoice(ctx, dest, o);
+  nv.drum = o.drum; nv.t = now;
+  list.push(nv);
+  return nv;
+}
 function strike(i, vel, pos){
   var ctx = AC.ctx || initAudio();
   if(!ctx) return null;
@@ -796,13 +827,8 @@ function strike(i, vel, pos){
   var freq = hz(m);
   var pan = sizes.length > 1 ? ((i / (sizes.length - 1)) * 2 - 1) * 0.34 : 0;
 
-  if(voices.length > 44){
-    var old = voices.shift();
-    try{ old.stop(0); }catch(e){}
-  }
   var t = ctx.currentTime + 0.0015;
-  var v = makeVoice(ctx, AC.bus, {t:t, freq:freq, vel:(vel === undefined ? 1 : vel), pos:(pos === undefined ? 0.34 : pos), pan:pan});
-  var life = v.dur + 0.2;
+  var v = playVoice(ctx, AC.bus, voices, {t:t, freq:freq, vel:(vel === undefined ? 1 : vel), pos:(pos === undefined ? 0.34 : pos), pan:pan, drum:i});
   window.__tp.strikes.push({i:i, size:size, note:noteName(m), freq:Math.round(freq * 100) / 100, vel:vel, pos:pos, t:Date.now()});
   if(window.__tp.strikes.length > 60) window.__tp.strikes.shift();
   window.__tp.lastStrike = window.__tp.strikes[window.__tp.strikes.length - 1];
@@ -1087,7 +1113,12 @@ var ICON_MUTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 
 function volPctText(){ return Math.round(state.vol * 100) + "%"; }
 function applyVol(save){
-  if(AC.master) AC.master.gain.value = (state.muted ? 0 : state.vol) * MASTER_UNIT;
+  if(AC.master){
+    var g = (state.muted ? 0 : state.vol) * MASTER_UNIT;
+    /* 소리가 울리는 중에 음량을 바꿔도 '톡' 하고 끊기지 않게 15ms 부드럽게 따라갑니다 */
+    if(AC.ctx && AC.master.gain.setTargetAtTime) AC.master.gain.setTargetAtTime(g, AC.ctx.currentTime, 0.015);
+    else AC.master.gain.value = g;
+  }
   var pct = document.getElementById("volPct");
   if(pct){
     pct.textContent = state.muted ? "끔" : volPctText();
