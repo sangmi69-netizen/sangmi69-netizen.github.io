@@ -131,12 +131,12 @@ var TAB=D.tab, NOTES=D.notes, END=D.end;
 var SCORE_W=D.w, SCORE_Y=20, SCORE_H=D.h;
 var DRUMS={
   dl:{bbox:[175,530,570,550], note:{y:195}},
-  dm:{bbox:[570,460,478,418], note:{y:171}},
+  dm:{bbox:[570,410,478,468], note:{y:171}},
   dr:{bbox:[1282,538,490,380], note:{y:128}},
-  cr:{bbox:[1018,452,440,396]}
+  cr:{bbox:[1018,412,440,436]}
 };
-var SPRITE={dl:"dr_L.png?v=3", dm:"dr_CL.png?v=3", dr:"dr_R.png?v=3", cr:"dr_CR.png?v=3"};
-var THUMB={dl:"thumb_L.png?v=3", dm:"thumb_M.png?v=3", dr:"thumb_R.png?v=3"};
+var SPRITE={dl:"dr_L.png?v=3", dm:"dr_CL.png?v=4", dr:"dr_R.png?v=3", cr:"dr_CR.png?v=4"};
+var THUMB={dl:"thumb_L.png?v=3", dm:"thumb_M.png?v=4", dr:"thumb_R.png?v=3"};
 var KEYS=["dl","dm","dr"];
 
 function timeToX(t){
@@ -370,7 +370,7 @@ function layoutWith(vw,vh){
   var land=(vw/vh)>=1.0;
   LAY.mode=land?"land":"port";
   if(land){
-    /* 가로: 1920×1080 설계 좌표(악보 20~380, 팀파니 잉크 452~1070)는 그대로 두고
+    /* 가로: 1920×1080 설계 좌표(악보 20~380, 팀파니 잉크 422~1070)는 그대로 두고
        화면 맨 아래에 하단 라벨(.zone small) 자리 LBL px를 따로 비워 둔 높이에 맞춰 배율을 정한다.
        → 폰 가로처럼 높이에 맞춰 줄어드는 화면에서도 팀파니 페달과 바운스(+9)가 1px도 잘리지 않는다. */
     var LBL=Math.max(26,Math.min(34,vh*0.08));
@@ -403,7 +403,7 @@ function layoutWith(vw,vh){
     scoreSvg.style.width=vw+"px"; scoreSvg.style.height=(vw*356/vbW)+"px";
     phSet(vbW,vw);
     var topPx=sTop+vw*356/vbW;
-    /* 팀파니 viewBox: 그림 잉크(y 452~1070) 아래로 바운스(+9)와 여유를 포함해 y 395~1130(높이 735).
+    /* 팀파니 viewBox: 뒷북 2통 상단(잉크 y 422)부터 아래로 바운스(+9)와 여유를 포함해 y 395~1130(높이 735).
        화면 맨 아래 하단 라벨 자리(LBL)를 비워 둔 영역 안에 통째로 맞춰 어떤 세로 비율에서도 잘리지 않는다. */
     var IV_TOP=395, IV_H=735, LBL=28;
     var avail=Math.max(0, vh-LBL-topPx);
