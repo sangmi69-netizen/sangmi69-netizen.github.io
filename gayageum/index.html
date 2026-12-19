@@ -84,7 +84,13 @@
     font-variant-numeric:tabular-nums;line-height:1;
   }
   #zoomRow{display:flex;align-items:center;gap:4px}
+  #posRow{display:flex;align-items:center;gap:4px}
   #techBtn{padding:6px 8px}
+  #resetBtn{padding:6px 10px;transition:opacity .2s ease, box-shadow .2s ease}
+  #resetBtn .ic{font-size:13px;font-weight:800;line-height:1;color:#ffdda4}
+  #resetBtn.off{opacity:.42}
+  #resetBtn.off .ic{color:#cdb68e}
+  #resetBtn.on{border-color:rgba(255,236,190,.85);box-shadow:0 0 0 2px rgba(255,208,120,.20), 0 6px 18px rgba(255,176,64,.22), inset 0 1px 0 rgba(255,255,255,.16)}
   #techBtn[data-tech="flick"]{border-color:rgba(226,238,255,.60)}
   #techBtn[data-tech="flick"] b{color:#f3f8ff}
   #techBtn[data-tech="pluck"]{border-color:rgba(246,217,162,.55)}
@@ -129,7 +135,7 @@
     border:1px solid rgba(246,217,162,.28);
     box-shadow:0 18px 44px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.07);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    right:calc(10px + env(safe-area-inset-right));top:calc(82px + env(safe-area-inset-top));
+    right:calc(10px + env(safe-area-inset-right));top:calc(114px + env(safe-area-inset-top));
   }
   #pop.open{display:block}
   #pop .h{font-size:10px;letter-spacing:.16em;color:#b3956d;font-weight:800;padding:5px 10px 7px}
@@ -207,6 +213,7 @@
     #zoomBox button{width:26px}
     #zoomVal{min-width:34px;font-size:10.5px}
     #moveBtn{min-width:46px;padding:0 7px;font-size:11px}
+    #resetBtn{padding:6px 8px;font-size:11px}
   }
 
   #toast{
@@ -241,7 +248,10 @@
         <span id="zoomVal" role="button" tabindex="0" title="눌러서 100%·가운데로">100%</span>
         <button id="zoomIn" aria-label="가야금 크게">+</button>
       </div>
+    </div>
+    <div id="posRow">
       <button id="moveBtn" aria-pressed="false" title="가야금 위치 이동">이동</button>
+      <button id="resetBtn" class="chip off" disabled aria-label="처음 화면으로 초기화" title="지금은 처음 화면(100%·가운데)"><span class="ic">↺</span> 초기화</button>
     </div>
   </div>
 
@@ -268,7 +278,7 @@
         <div class="row"><div class="k">농현</div><div class="v"><b>안족(기러기발) 왼쪽</b>(세로 화면에서는 안족 아래)을 누르면 음이 떨립니다. 이미 울리는 줄을 누르면 <b>새로 뜯지 않고</b> 그 소리에 바로 농현이 걸리고, 누른 채 <b>흔들면</b> 떨림이 더 깊어져요. <b>부들 쪽으로 밀면</b> 음이 올라갑니다(최대 온음, 손을 떼면 제 음으로). <b>안족 왼쪽을 누른 채</b> 오른쪽을 뜯어도 농현이 걸립니다 — 두 손으로 연주해 보세요.</div></div>
         <div class="row"><div class="k">조율</div><div class="v">오른쪽 위 <b>조율</b>에서 <em>산조 가야금</em>(실음 G2–D5), <em>정악 평조</em>, <em>정악 계면조</em>를 고를 수 있어요. 고르면 악기 모습도 실물 사진 그대로 바뀝니다 — <em>산조 가야금</em>(자개 상감 장식판·오동나무 몸통·자주밤색 부들·색동 노리개)과 <em>정악 가야금</em>(꽃무늬 양이두·넓은 통몸통·붉은 매듭 고리). 두 사진 모두 뜯는 쪽인 <b>현침이 오른쪽</b>, 부들이 왼쪽이고, <b>맨 위가 1현(가장 낮은 음)</b>·<b>맨 아래가 12현(가장 높은 음)</b>입니다(산조 사진은 원본을 좌우·상하 반전(180°)해 맞췄습니다).</div></div>
         <div class="row"><div class="k">표시</div><div class="v">줄에 <b>번호(1–12현)</b>, <b>율명·구음</b>, <b>계이름(도레미)</b>, <b>음이름(C D E)</b>, <b>줄이름(산조 기보음)</b>을 바꿔 붙일 수 있어요.</div></div>
-        <div class="row"><div class="k">크기·이동</div><div class="v">오른쪽 위 <b>− 100% +</b>로 가야금을 작게(70%) 또는 크게(300%) 볼 수 있고, <b>100%</b>를 누르면 원래 크기·가운데 위치로 돌아옵니다. 크게 한 뒤 <b>이동</b>을 누르고 손가락으로 끌면 원하는 연주 부분만 화면에 맞춰 놓을 수 있어요. <b>완료</b>를 누르면 그 자리에 그대로 고정되어 연주로 돌아갑니다.</div></div>
+        <div class="row"><div class="k">크기·이동</div><div class="v">오른쪽 위 <b>− 100% +</b>로 가야금을 작게(70%) 또는 크게(300%) 볼 수 있고, <b>100%</b>를 누르면 원래 크기·가운데 위치로 돌아옵니다. 크게 한 뒤 <b>이동</b>을 누르고 손가락으로 끌면 원하는 연주 부분만 화면에 맞춰 놓을 수 있어요. <b>완료</b>를 누르면 그 자리에 그대로 고정되어 연주로 돌아갑니다. 확대·이동한 뒤 <b>↺ 초기화</b>를 누르면 한 번에 처음 화면(100%·가운데·연주 모드)으로 돌아옵니다(처음 상태일 때는 흐리게 꺼져 있어요).</div></div>
         <div class="row"><div class="k">전체화면</div><div class="v">오른쪽 위 <b>⛶</b>를 누르면 화면 가득 연주 화면으로 바뀝니다.</div></div>
         <div class="row"><div class="k">키보드</div><div class="v">PC에서는 <b>1 2 3 … 0 - =</b> 열두 키로 1현부터 12현까지 연주할 수 있어요(고정한 주법, 자동이면 뜯기).</div></div>
         <div class="note">
@@ -433,6 +443,16 @@ function zoomUI(){
   }
   var stg = document.getElementById("stage");
   if(stg) stg.classList.toggle("moving", !!ST.move);
+  /* 처음 화면(100%·가운데·연주 모드)일 때는 흐리게 꺼 두고, 확대·이동하면 또렷하게 켠다 */
+  var rb = document.getElementById("resetBtn");
+  if(rb){
+    var isHome = (Math.abs(ST.zoom - 1) < 0.005 && Math.abs(ST.panX) < 0.5 && Math.abs(ST.panY) < 0.5 && !ST.move);
+    rb.disabled = isHome;
+    rb.classList.toggle("off", isHome);
+    rb.classList.toggle("on", !isHome);
+    rb.setAttribute("aria-disabled", isHome ? "true" : "false");
+    rb.setAttribute("title", isHome ? "지금은 처음 화면(100%·가운데)" : "처음 화면(100%·가운데)으로 한 번에");
+  }
 }
 function saveView(){
   try{
@@ -1791,6 +1811,7 @@ function layout(){
   LAY.box = { w:boxW, h:boxH, top:topPad + (availH - boxH) / 2, left:(vw - boxW) / 2 };
   clampPan();
   applyRootTransform();
+  zoomUI();
 }
 
 var rzT = null;
@@ -1962,6 +1983,8 @@ window.addEventListener("keydown", function(e){
   if(mb) mb.addEventListener("click", function(e){ e.stopPropagation(); setMove(!ST.move); });
   var tb = document.getElementById("techBtn");
   if(tb) tb.addEventListener("click", function(e){ e.stopPropagation(); closePop(); cycleTech(); });
+  var rb = document.getElementById("resetBtn");
+  if(rb) rb.addEventListener("click", function(e){ e.stopPropagation(); closePop(); resetView(); });
   zoomUI();
   techUI();
 })();
