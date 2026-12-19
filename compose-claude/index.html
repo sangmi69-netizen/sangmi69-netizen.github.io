@@ -197,6 +197,8 @@ a.btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
 .ebar{display:flex;flex-direction:column;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
 .ebar-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .ebar-lbl{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.dyb{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-weight:700;font-size:17px;min-width:40px}.dyb.dyw{font-size:15px;font-weight:600}#dyBar .tool.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+#score text.dyn{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-weight:700;font-size:17px;fill:currentColor}#score text.dyt{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-size:15px;fill:currentColor}
 .ebar-lbl b{color:var(--accent)}
 .ebar input{flex:1 1 120px;min-width:0;height:40px;border:1.5px solid var(--accent);border-radius:8px;background:var(--paper);color:var(--ink);padding:0 10px;font:16px var(--f-body)}
 .ebar .tool{width:40px;height:40px;flex:none}
@@ -299,7 +301,7 @@ body.chfloat-on .dock{display:none}
 </style>
 
 <header class="appbar">
-  <div class="brand"><div class="brand-mark">&#x1D11E;</div><div><b>작곡 프로그램 <span style="font-size:.72em;font-weight:600;color:var(--accent)">(배포용)</span></b><br><small>음악교사 이상미 <span id="updDate">(2026.12.07. 업데이트)</span></small></div></div>
+  <div class="brand"><div class="brand-mark">&#x1D11E;</div><div><b>작곡 프로그램 <span style="font-size:.72em;font-weight:600;color:var(--accent)">(배포용)</span></b><br><small>음악교사 이상미 <span id="updDate">(2026.12.19. 업데이트)</span></small></div></div>
   <div class="acts">
     <button class="btn primary" id="bSubmit" hidden>과제 제출</button>
     <button class="btn" id="bHwAdmin" hidden>과제 관리</button>
@@ -346,9 +348,10 @@ body.chfloat-on .dock{display:none}
     <button class="tb drum-only" id="dSimile" title="생략 기호: 드럼에서 고른 마디를 앞 마디와 같게 하고 생략 기호로 표시" aria-label="생략 기호"><svg class="ico" viewBox="0 0 34 30" width="34" height="30" aria-hidden="true"><line x1="1" x2="33" y1="3" y2="3" stroke="currentColor" stroke-width=".9" opacity=".35"/><line x1="1" x2="33" y1="9" y2="9" stroke="currentColor" stroke-width=".9" opacity=".35"/><line x1="1" x2="33" y1="15" y2="15" stroke="currentColor" stroke-width=".9" opacity=".35"/><line x1="1" x2="33" y1="21" y2="21" stroke="currentColor" stroke-width=".9" opacity=".35"/><line x1="1" x2="33" y1="27" y2="27" stroke="currentColor" stroke-width=".9" opacity=".35"/><path d="M9 24L13.5 24L25 6L20.5 6z" fill="currentColor"/><circle cx="10.5" cy="12" r="2.5" fill="currentColor"/><circle cx="23.5" cy="18" r="2.5" fill="currentColor"/></svg></button>
   </div>
   <div class="sep"></div>
-  <div class="grp melody-only" id="lyGrp">
-    <button class="tb txt" id="bLyric" title="가사 입력 (Ctrl+L)">가사</button>
-    <button class="tb txt" id="bChord" title="코드 입력 (Ctrl+K)">코드</button>
+  <div class="grp" id="lyGrp">
+    <button class="tb txt melody-only" id="bLyric" title="가사 입력 (Ctrl+L)">가사</button>
+    <button class="tb txt melody-only" id="bChord" title="코드 입력 (Ctrl+K)">코드</button>
+    <button class="tb txt" id="bDyn" title="셈여림표 (ppp~fff, cresc. 등)">셈여림</button>
   </div>
   <div class="sep"></div>
   <div class="grp" id="undoGrp">
@@ -459,6 +462,21 @@ body.chfloat-on .dock{display:none}
 
 <div class="dock">
   <div class="dock-in">
+    <div class="ebar" id="dyBar" hidden>
+      <div class="ebar-row">
+        <span class="ebar-lbl" id="dyPos">셈여림</span>
+        <span id="dyPartW" class="ebar-row" style="gap:4px"><button class="tool" id="dyPMel">선율</button><button class="tool" id="dyPDr">드럼</button></span>
+        <span id="dyBeatW" class="ebar-row" style="gap:4px"></span>
+      </div>
+      <div class="ebar-row">
+        <button class="tool dyb" data-dy="ppp">ppp</button><button class="tool dyb" data-dy="pp">pp</button><button class="tool dyb" data-dy="p">p</button><button class="tool dyb" data-dy="mp">mp</button><button class="tool dyb" data-dy="mf">mf</button><button class="tool dyb" data-dy="f">f</button><button class="tool dyb" data-dy="ff">ff</button><button class="tool dyb" data-dy="fff">fff</button><button class="tool dyb" data-dy="sfz">sfz</button><button class="tool dyb" data-dy="fp">fp</button>
+      </div>
+      <div class="ebar-row">
+        <button class="tool dyb dyw" data-dy="cresc">cresc.</button><button class="tool dyb dyw" data-dy="dim">dim.</button><button class="tool" data-dy="&lt;" title="점점 세게 (크레셴도)" aria-label="점점 세게"><svg viewBox="0 0 34 16" width="34" height="16" aria-hidden="true"><path d="M31 2L3 8L31 14" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><button class="tool" data-dy="&gt;" title="점점 여리게 (디크레셴도)" aria-label="점점 여리게"><svg viewBox="0 0 34 16" width="34" height="16" aria-hidden="true"><path d="M3 2L31 8L3 14" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button class="btn" data-dy="x">지우기</button><button class="btn primary" id="dyDone">완료</button>
+      </div>
+      <p class="note" style="margin:0" id="dyNote">음표를 누르고 기호를 고르세요. 같은 기호를 다시 누르면 지워져요. &lt; · cresc.는 다음 셈여림표 앞까지(없으면 그 마디 끝까지) 이어져요.</p>
+    </div>
     <div class="ebar" id="lyBar" hidden>
       <div class="ebar-row">
         <span class="ebar-lbl" id="lyPos">가사</span>
@@ -664,6 +682,7 @@ body.chfloat-on .dock{display:none}
 <details class="guide"><summary>▦ 마디</summary><ol><li><b>마디 고르기</b>: <b>마디 선택</b>을 켜고 마디를 누르면 그 마디가 골라져요(초록 상자). 켜 둔 동안에는 다른 마디를 누를 때마다 그 마디로 옮겨 가요. 다 쓰면 <b>마디 선택</b>을 다시 눌러 꺼요. 마디를 0.5초쯤 <b>길게 눌러도</b> 골라져요.</li><li><b>+마디</b>: 고른 마디 <b>바로 뒤</b>에 빈 마디를 넣어요. 마디 사이에 넣을 때도 앞쪽 마디를 길게 눌러 고른 뒤 +마디를 누르면 돼요.</li><li><b>−마디</b>: 고른 마디를 지우고, 뒤의 마디를 한 칸씩 당겨요.</li><li><b>쉼표 자동 채우기</b>: 박을 다 채우지 않고 다음 마디를 눌러 음을 적으면, 앞 마디의 남은 박이 쉼표로 저절로 채워져요.</li><li><b>마디 비우기</b>: 마디는 두고 음표만 지우기</li><li><b>이 줄 마디 수</b>: 한 줄은 보통 4마디예요. 고르고 있는 음표(드럼은 고른 마디)가 있는 줄만 <b>−</b> / <b>+</b>로 1~8마디로 바꿀 수 있어요. 마지막 줄에서는 <b>+</b>를 누르면 빈 마디가 하나 생기고, <b>−</b>를 누르면 비어 있는 마지막 마디가 지워져요.</li><li><b>악보 크기</b>: 악보 오른쪽 위 <b>−</b> / <b>+</b>로 작게·크게 바꿔요(40%~160%). 가운데 숫자(100%)를 누르면 원래 크기로 돌아가요.</li><li><b>마디 선택</b>을 켜고 마디를 누른 뒤 <b>마디 복사</b> → 넣을 마디를 누르고 <b>붙여넣기</b></li></ol></details>
 <details class="guide"><summary>가사</summary><ol><li><b>가사</b> 버튼을 누르고 글자를 쓴 뒤 띄어쓰기하면 다음 음표로 가요.</li><li>한 글자를 여러 음으로 길게 부를 때는 <b>-</b> 를 넣어요. (꼬리가 이어지고 이음줄이 생겨요)</li><li>오른쪽 가사 카드의 <b>한 번에 입력</b>으로 노래 가사를 통째로 넣을 수도 있어요.</li></ol></details>
 <details class="guide"><summary>코드·반주</summary><ol><li><b>코드</b> 버튼을 누르고 박마다 C, Am, G7, F/A 처럼 적어요. Tab·Space로 다음 박</li><li>오른쪽 <b>반주</b>에서 스타일(기본·발라드·디스코·재즈·셔플·쉐이크·밴드·보사노바·왈츠)을 고르면 코드대로 반주가 나와요. <b>밴드</b>는 기타 2대(찌그러진 소리로 화음을 치는 기타 + 맑은 소리로 한 음씩 뜯는 기타)·신디사이저·베이스·드럼이 함께 연주해요.</li><li><b>음량</b> 카드에서 선율·반주·드럼 소리 크기를 따로 조절해요.</li></ol></details>
+<details class="guide"><summary>셈여림</summary><ol><li><b>셈여림</b> 버튼을 누르고 음표를 고른 뒤 ppp~fff, sfz, fp 중 하나를 누르면 음표 아래에 붙어요. 같은 기호를 다시 누르면 지워져요.</li><li><b>cresc. · dim. · &lt; · &gt;</b>는 그 음표부터 다음 셈여림표 앞까지(없으면 그 마디 끝까지) 이어지고, 재생할 때 소리가 점점 커지거나 작아져요.</li><li><b>드럼</b>: 드럼 악보에서는 셈여림을 누르면 바로 드럼용이 돼요. 선율+드럼 악보에서는 막대의 <b>드럼</b>을 고르세요. 드럼 마디를 누르고 <b>1박·2박…</b> 중 하나를 고른 뒤 기호를 누르면 드럼 오선 위에 붙고, 재생할 때 드럼 음량에도 반영돼요.</li><li>셈여림은 재생 음량과 작품 링크에 함께 들어가요. 선율의 셈여림은 MusicXML 내보내기에도 들어가요.</li></ol></details>
 <details class="guide"><summary>반복 기호</summary><ol><li>마디를 고르고(음표를 누르거나 마디를 길게 누르기) <b>반복 기호</b>를 눌러요.</li><li>도돌이표 ‖: :‖, 1·2번 괄호, 세뇨, 코다, Fine, To Coda, D.C. / D.S. 를 넣을 수 있어요.</li><li>재생하면 기호 순서대로 연주돼요.</li></ol></details>
 <details class="guide"><summary>🥁 드럼 악보</summary><ol><li>악보 설정 → 악보 종류를 <b>드럼 악보</b>로 바꿔요.</li><li>드럼 입력 칸 옆(태블릿·컴퓨터처럼 넓은 화면은 오른쪽 빈자리, 휴대폰은 위쪽)에 지금 고치는 마디의 오선 악보가 초록색으로 보여요. 칸을 누를 때마다 악보가 바로 바뀌는 걸 보면서 입력할 수 있어요.</li><li><b>드럼 악보 모양</b>(악보 설정)에서 두 가지 표기를 고를 수 있어요. <b>B형</b>은 손(심벌·스네어·탐)은 기둥 위, 발(베이스드럼·페달 하이햇)은 기둥 아래로 나눠 적어요. <b>A형</b>은 모든 음을 한 성부로 묶어 기둥을 위로 적어요.</li><li>아래 <b>드럼 입력</b> 칸에서 악기 줄과 박을 눌러 소리를 넣어요. 위 악보에서 마디를 누르면 그 마디를 고쳐요.</li><li><b>8분음표 / 16분음표 / 32분음표</b>: 칸을 더 잘게 나눠요.</li><li><b>셋잇단 음표·6연음</b>: 칸 위의 박 번호(1·2·3·4)를 누를 때마다 보통 → 3칸 → 6칸으로 바뀌어요.</li><li><b>악센트 &gt;</b>: <b>더 보기</b>에서 <b>악센트 &gt;</b>를 눌러 켜고(✓ 표시), 악센트를 붙일 칸을 눌러요. 다 붙였으면 <b>악센트 &gt;</b>를 다시 눌러 꺼요.</li><li><b>더블 스트로크</b>도 같은 방법이에요. (더 보기 → <b>더블 스트로크</b>를 눌러 켜고 칸 누르기 → 다시 눌러 끄기)</li><li><b>더 보기</b>에서 오픈 하이햇, 라이드 벨, 페달 하이햇, 크로스 스틱 줄을 켤 수 있어요. <b>크로스 스틱</b>은 스틱을 스네어 위에 눕혀 테두리를 '딱' 치는 소리로, 스네어 자리에 ×로 적혀요.</li><li><b>리듬 패턴 넣기</b>로 록·8비트·16비트·셔플·쉐이크 등을 한 번에 넣고, <b>앞 마디 복사</b>로 같은 리듬을 이어 가요. <b>생략 기호</b>(빗금과 점 두 개): 드럼 마디를 고르고 위쪽 도구줄의 생략 기호 버튼(반복 기호 옆)을 누르면 그 마디가 앞 마디와 같아지고 악보에 생략 기호로 표시돼요. 다시 누르면 지워져요. 앞 마디를 고치면 생략 기호 마디도 따라 바뀌어요.</li></ol></details>
 <details class="guide"><summary>▶ 재생</summary><ol><li><b>▶ 재생</b>: 처음부터, 음표를 선택해 두면 거기서부터 · 반복 버튼 · 메트로놈 버튼 · 빠르기 숫자</li><li>소리가 안 나면: 기기의 <b>미디어 음량</b>을 올리고 무음 모드를 끈 뒤, <b>소리 테스트</b>를 눌러 보세요. 갤럭시 탭 같은 안드로이드 기기는 악보 설정의 <b>호환 재생</b>을 켜 보세요. (아이폰·아이패드는 켜지 않아도 돼요)</li></ol></details>
@@ -780,17 +799,27 @@ function refDia(){
   for(let i=cursor-1;i>=0;i--){const it=S.items[i];if(!it.rest)return Math.max(...it.keys.map(dia));}
   return clefRef()+4;
 }
+function normalizeGaps(){/* hidden filler that sits before a later note becomes real (auto) rests, split at bar lines */
+  const it=S.items;let L=-1;for(let i=it.length-1;i>=0;i--)if(!it[i].hid){L=i;break;}
+  if(L<1)return;let any=false;for(let i=0;i<L;i++)if(it[i].hid){any=true;break;}if(!any)return;
+  const st=starts(),M=measureTicks(),tc=st[Math.min(cursor,it.length)],out=[];let i=0;
+  while(i<it.length){if(i>=L||!it[i].hid){out.push(it[i]);i++;continue;}
+    let j=i;while(j<L&&it[j].hid)j++;let t=st[i];const b=st[j];
+    while(t<b-1e-6){const e=Math.min(b,(Math.floor(t/M+1e-6)+1)*M);decompose(e-t).forEach(v=>out.push({id:nid++,rest:true,af:true,dur:v.dur,dot:v.dot,keys:[]}));t=e;}
+    i=j;}
+  S.items=out;const st2=starts();let c=out.length;for(let k=0;k<out.length;k++)if(st2[k]>=tc-1e-6){c=k;break;}cursor=c;}
+const isGap=x=>!!x&&(x.hid||x.af);
 function insertItem(it){
-  if(editSel&&cursor>0&&S.items[cursor-1]&&S.items[cursor-1].hid)cursor--;
+  if(editSel&&cursor>0&&isGap(S.items[cursor-1]))cursor--;
   const need=ticksOf(it);let j=cursor,avail=0;
-  while(j<S.items.length&&S.items[j].hid&&avail<need){avail+=ticksOf(S.items[j]);j++;}
+  while(j<S.items.length&&isGap(S.items[j])&&avail<need){avail+=ticksOf(S.items[j]);j++;}
   if(avail>0){S.items.splice(cursor,j-cursor);if(avail>need)S.items.splice(cursor,0,...restItems(avail-need));}
   S.items.splice(cursor,0,it);cursor++;editSel=false;
 }
 function fillRestsBefore(i){/* hidden filler right before item i becomes real rests, split at bar lines */
   let j=i;while(j>0&&S.items[j-1].hid)j--;if(j===i||!S.items.slice(0,j).some(x=>!x.hid))return i;
   const st=starts(),a=st[j],b=st[i],M=measureTicks(),out=[];let t=a;
-  while(t<b-1e-6){const e=Math.min(b,(Math.floor(t/M+1e-6)+1)*M);decompose(e-t).forEach(v=>out.push({id:nid++,rest:true,dur:v.dur,dot:v.dot,keys:[]}));t=e;}
+  while(t<b-1e-6){const e=Math.min(b,(Math.floor(t/M+1e-6)+1)*M);decompose(e-t).forEach(v=>out.push({id:nid++,rest:true,af:true,dur:v.dur,dot:v.dot,keys:[]}));t=e;}
   S.items.splice(j,i-j,...out);return j+out.length;}
 function placeAt(i,d){editSel=false;const it=newAt(d);let filled=false;commit(()=>{const k=fillRestsBefore(i);filled=k!==i;cursor=k;insertItem(it);});if(!it.rest)preview(it.keys);if(filled)toast('앞 마디의 남은 박을 쉼표로 채웠어요');}
 function insertNote(step,asChord){
@@ -983,9 +1012,14 @@ function head(dur,x,y){
   return`<ellipse cx="${x}" cy="${y}" rx="6.3" ry="4.5" transform="rotate(-20 ${x} ${y})" fill="currentColor"/>`;
 }
 
+function fixTempoDyn(svg){/* tempo mark always sits above dynamics */
+  const tm=svg.querySelector('g.tmk');if(!tm)return null;const d0=+(/translate\(0 (-?[\d.]+)\)/.exec(tm.getAttribute('transform')||'')||[0,0])[1];
+  const base=+tm.dataset.y+d0;let tb;try{tb=tm.getBBox();}catch(e){return null;}let ty=base;
+  svg.querySelectorAll('g.dynrow').forEach(g=>{let b;try{b=g.getBBox();}catch(e){return;}if(b.x<tb.x+tb.width+8&&b.x+b.width>tb.x-8&&b.y<base+6&&b.y+b.height>base-32)ty=Math.min(ty,b.y-5);});
+  if(ty===base)return null;tm.setAttribute('transform',`translate(0 ${ty-(+tm.dataset.y)})`);return 34-ty;}
 function fixChords(sysH){
-  const svg=$('#score'),chs=[...svg.querySelectorAll('text.ch')];if(!chs.length)return null;
-  const nts=[];svg.querySelectorAll('g.nt').forEach(g=>{try{const hd=[...g.children].filter(c=>!c.classList.contains('ly')&&!c.classList.contains('nm')&&!c.classList.contains('lyd'));
+  const svg=$('#score'),chs=[...svg.querySelectorAll('text.ch')];if(!chs.length)return fixTempoDyn(svg);
+  const nts=[];svg.querySelectorAll('g.nt,g.dynrow').forEach(g=>{try{const hd=[...g.children].filter(c=>!c.classList.contains('ly')&&!c.classList.contains('nm')&&!c.classList.contains('lyd'));
     let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;hd.forEach(c=>{const b=c.getBBox();if(!b.width&&!b.height)return;x0=Math.min(x0,b.x);x1=Math.max(x1,b.x+b.width);y0=Math.min(y0,b.y);y1=Math.max(y1,b.y+b.height);});
     if(y0<Infinity)nts.push({x0,x1,y0,si:Math.floor(((y0+y1)/2-8)/sysH)});}catch(e){}});
   let over=-1e9;const sysMin={};
@@ -997,6 +1031,7 @@ function fixChords(sysH){
     L.forEach(([t,y])=>{if(ny!==y){t.setAttribute('y',ny.toFixed(1));const sel=svg.querySelector('rect.chsel');if(sel&&+t.dataset.ct===chordTick)sel.setAttribute('y',(ny-17).toFixed(1));}});
     over=Math.max(over,(si*sysH+8+14)-ny);
     if(+si===0){const tm=svg.querySelector('g.tmk');if(tm){const ty=Math.min(+tm.dataset.y,ny-19),dy=ty-(+tm.dataset.y);if(dy)tm.setAttribute('transform',`translate(0 ${dy})`);over=Math.max(over,22-ty);}}});
+  {const o2=fixTempoDyn(svg);if(o2!=null)over=Math.max(over,o2);}
   return over;}
 function tempoSvg(x,y){return`<g class="tmk" data-y="${y}"><g transform="translate(${x+4.2} ${y-3.6}) scale(.62)">${head('q',0,0)}<line x1="5.7" x2="5.7" y1="-1" y2="-30" stroke="currentColor" stroke-width="1.9"/></g><text x="${x+13}" y="${y}" font-size="14" font-weight="700" fill="currentColor" style="font-family:'IBM Plex Sans KR',sans-serif">= ${S.tempo}</text></g>`;}
 function followRange(y0,y1){try{const svg=$('#score'),vb=svg.viewBox.baseVal,r=svg.getBoundingClientRect(),k=vb&&vb.height?r.height/vb.height:1,top=r.top+y0*k,bot=r.top+y1*k;
@@ -1117,7 +1152,7 @@ function setLineCount(d){const I=lineInfo(),li=I.li;
   commit(()=>{setA(Math.max(1,Math.min(8,I.set+d)));});}
 function render(){
   try{queueMicrotask(updMini);}catch(e){setTimeout(updMini,0);}
-  syncParts();
+  normalizeGaps();syncParts();
   try{updLineCtl();}catch(e){}
   if(!playing&&typeof schedPrep==='function')try{schedPrep();}catch(e){}
   if(S.mode==='drum'){renderDrum();return;}
@@ -1125,9 +1160,10 @@ function render(){
   const W=PRINT_W||Math.max(300,Math.floor(wrap.clientWidth/zoomF()));
   const M=measureTicks(),ref=clefRef(),BT=beatTicks();
   const lyr=hasLyrics(),names=prefs.names;
-  const LYO=38,NMO=58;
-  const melH=132+CHX+(lyr?24:0)+(lyr&&names?20:0),both=S.mode==='both'&&S.drum&&S.drum.meas;
-  const sysH=melH+(both?158:0);
+  const DYA=hasDyn()&&lyr,DYX=hasDyn()&&!lyr?24:0,LYO=38+DYX,NMO=58+DYX;
+  const melH=132+CHX+DYX+(lyr?24:0)+(lyr&&names?20:0),both=S.mode==='both'&&S.drum&&S.drum.meas;
+  const DDX=both&&hasDrumDyn()?26:0;
+  const sysH=melH+(both?158+DDX:0);
   const ms=buildMeasures(M);ms.forEach((m,i)=>{prep(m,ref);m.start=i*M;});
   ms.forEach((m,i)=>{const r=repOf(i);m.rs=!!r.s;if(r.s)m.w+=12;if(r.e)m.w+=10;});
   let DMS=null;
@@ -1235,8 +1271,8 @@ function render(){
           if(!p.cont){const L=S.items[p.item].lyric;
             if(isSyl(L))s+=`<text class="ly" x="${hx}" y="${yB+LYO}" text-anchor="middle">${esc(L)}</text>`;
             else if(L==='-')s+=`<text class="lyd" x="${hx}" y="${yB+LYO}" text-anchor="middle">–</text>`;}
-          if(names&&!p.cont){const k=p.keys[p.keys.length-1];s+=`<text class="nm" x="${hx}" y="${lyr?yB+NMO:Math.max(yB+26,yOf(mn)+(p.up?16:44))}" text-anchor="middle">${sname(k)}</text>`;}
-          const info={si,hx,ys:p.ys,up:p.up};
+          if(names&&!p.cont){const k=p.keys[p.keys.length-1];s+=`<text class="nm" x="${hx}" y="${lyr?yB+NMO:Math.max(yB+26+DYX,yOf(mn)+(p.up?16:44))}" text-anchor="middle">${sname(k)}</text>`;}
+          const info={si,hx,ys:p.ys,up:p.up,top:p.up?yOf(mx)-37:yOf(mx)-7};
           if(!IP[p.item])IP[p.item]={first:info};IP[p.item].last=info;
         }
         s+='</g>';out.push(s);
@@ -1276,7 +1312,7 @@ function render(){
         if(c)out.push(`<text class="ch" data-ct="${abs}" x="${bx}" y="${yT-14}">${esc(fmtChord(c))}</text>`);
       }
       m.x0=x;m.mw=mw;MM.push({si,x0:x,x1:x+mw,idx:Math.round(m.start/M)});
-      if(measMode&&Math.round(m.start/M)===selMeas){const pp=both?selPart:'mel',yy=pp==='drum'?yT+melH-56:yT-34,hh=pp==='drum'?150:pp==='mel'?(lyr?118:94):(melH+158-30);msel=`<rect class="msel" x="${x+1}" y="${yy}" width="${mw-2}" height="${hh}" rx="6"/>`;}
+      if(measMode&&Math.round(m.start/M)===selMeas){const pp=both?selPart:'mel',yy=pp==='drum'?yT+melH-56:yT-34,hh=pp==='drum'?150+DDX:pp==='mel'?(lyr?118:94):(melH+158-30+DDX);msel=`<rect class="msel" x="${x+1}" y="${yy}" width="${mw-2}" height="${hh}" rx="6"/>`;}
       x+=mw;
       const last=si===systems.length-1&&mi===sy.ms.length-1,ri=Math.round(m.start/M),RR=repOf(ri);
       if(RR.e)out.push(repEnd(x,yT,yB));
@@ -1287,12 +1323,13 @@ function render(){
       mNum++;
     });
     if(both){
-      const yTd=y0+melH+64,yBd=yTd+40;DL.siNow=si;
+      const yTd=y0+melH+64+DDX,yBd=yTd+40;DL.siNow=si;
       out.push(`<line class="bar" x1="${LM}" x2="${LM}" y1="${yT}" y2="${yBd}" stroke-width="2"/>`);
       drumStaffHead(out,LM,xEnd,yTd,yBd,si,0);
       sy.ms.forEach((m,mi)=>{const idx=Math.round(m.start/M);if(!DMS[idx])return;drumMeasure(out,DMS[idx],m.x0,m.mw,f,yTd,yBd,idx,DL,idx===ms.length-1);});
     }
   });
+  if(both)drawDrumDyn(out,DL);
   const allP=[];ms.forEach(m=>m.pieces.forEach(p=>allP.push(p)));
   allP.forEach((p,ix)=>{
     if(!p.tie)return;
@@ -1314,6 +1351,17 @@ function render(){
     if(A.si===Z.si)arc(A.hx+1,yA,Z.hx-1,yZ,dir);
     else{arc(A.hx+1,yA,systems[A.si].xEnd-4,yA,dir);arc(systems[Z.si].x0-6,yZ,Z.hx-1,yZ,dir);}
   }
+  const DQ=[];if(DYA)Object.keys(IP).forEach(k=>{const f=IP[k].first,l=IP[k].last;if(f&&f.top!=null)DQ.push(f);if(l&&l!==f&&l.top!=null)DQ.push(l);});
+  const dynY=(si,x1,x2)=>{if(!DYA)return systems[si].yB+31;let y=systems[si].yT-9;if(x1==null){x1=-1e9;x2=1e9;}DQ.forEach(q=>{if(q.si===si&&q.hx>=x1-9&&q.hx<=x2+9)y=Math.min(y,q.top-5);});return y;};
+  S.items.forEach((it,i)=>{if(it.rest||!IP[i]||!(it.dyn||it.hp))return;const A=IP[i].first,y=dynY(A.si,A.hx-14,A.hx+(it.hp==='cresc'||it.hp==='dim'?(it.dyn?60:44):14));let g='';
+    if(it.dyn)g+=`<text class="dyn" x="${A.hx}" y="${y}" text-anchor="middle">${it.dyn}</text>`;if(it.hp==='cresc'||it.hp==='dim')g+=`<text class="dyt" x="${A.hx+(it.dyn?14:-4)}" y="${y}">${it.hp}.</text>`;
+    if(g)out.push(`<g class="dynrow">${g}</g>`);});
+  {const sp=dynSpans();Object.keys(sp).forEach(k=>{const i=+k,e=sp[k],it=S.items[i];if((it.hp!=='<'&&it.hp!=='>')||!IP[i]||!IP[e])return;
+    const A=IP[i].first,Z=IP[e].last,up=it.hp==='<',H=5.5;let xa=A.hx+(it.dyn?16:-4),xz=Math.max(Z.hx+10,xa+26);
+    const seg=(si,x1,x2,o1,o2)=>{const yc=dynY(si,x1,x2)-5;out.push(`<g class="dynrow"><path d="M${x1} ${yc-o1}L${x2} ${yc-o2}M${x1} ${yc+o1}L${x2} ${yc+o2}" stroke="currentColor" stroke-width="1.3" fill="none"/></g>`);};
+    const op=f=>up?H*f:H*(1-f);
+    if(A.si===Z.si)seg(A.si,xa,xz,op(0),op(1));
+    else{const x1e=systems[A.si].xEnd-4,x2s=systems[Z.si].x0+4,L1=x1e-xa,L2=xz-x2s,f=L1/Math.max(1,L1+L2);seg(A.si,xa,x1e,op(0),op(f));seg(Z.si,x2s,xz,op(f),op(1));}});}
   if(cursor===0&&cols.length){caret={x:cols[0].x0+2,si:0};}
   if(caret&&!playing&&!editing){const yT=systems[caret.si].yT;
     out.push(`<line class="caret" x1="${caret.x}" x2="${caret.x}" y1="${yT-12}" y2="${yT+52}"/><path class="caretcap" d="M${caret.x-4} ${yT-16}h8l-4 5z"/>`);}
@@ -1359,7 +1407,7 @@ svgEl.addEventListener('pointermove',e=>{
   let l='';if(d<=ref-2)for(let L=ref-2;L>=d;L-=2)l+=`<line x1="${col.hx-9}" x2="${col.hx+9}" y1="${yOf(L)}" y2="${yOf(L)}" stroke="currentColor"/>`;
   if(d>=ref+10)for(let L=ref+10;L<=d;L+=2)l+=`<line x1="${col.hx-9}" x2="${col.hx+9}" y1="${yOf(L)}" y2="${yOf(L)}" stroke="currentColor"/>`;
   $('#hvLed').innerHTML=l;
-  const k=keyFromDia(d);$('#stHint').textContent=`${sname(k)} (${pname(k)}) · ${col.ghost||S.items[col.item].hid?'클릭하면 여기에 음표 추가':(col.item===cursor-1&&editSel?'음표를 누르면 삭제 · 빈 곳을 누르면 이 높이로 변경':'클릭하면 선택')}`;
+  const k=keyFromDia(d);$('#stHint').textContent=`${sname(k)} (${pname(k)}) · ${col.ghost||isGap(S.items[col.item])?'클릭하면 여기에 음표 추가':(col.item===cursor-1&&editSel?'음표를 누르면 삭제 · 빈 곳을 누르면 이 높이로 변경':'클릭하면 선택')}`;
 });
 svgEl.addEventListener('pointerleave',()=>{const hv=$('#hover');if(hv)hv.style.display='none';hint();});
 /* long-press (about half a second) on a measure picks the whole measure; a normal tap writes notes as before */
@@ -1390,7 +1438,7 @@ svgEl.addEventListener('click',e=>{
   if(lyricOpen){if(!h.col.ghost&&!S.items[h.col.item].rest){processLy(true);if(lyricOpen)lyricGoto(h.col.item);}return;}
   const{col,d}=h;
   if(col.ghost){appendAt(d);return;}
-  if(S.items[col.item].hid){placeAt(col.item,d);return;}
+  if(isGap(S.items[col.item])){placeAt(col.item,d);return;}
   if(col.item===cursor-1&&editSel)setPitch(col.item,d);else selectItem(col.item);
 });
 
@@ -1786,7 +1834,7 @@ function play(){
   const withDrum=S.mode==='both'&&S.drum&&S.drum.meas.length;
   if(!S.items.length&&!acc&&!withDrum){toast('먼저 음표를 적어 주세요');return;}
   const a=isCompat()?true:ctx();if(!a){toast('이 브라우저는 소리 재생을 지원하지 않아요');return;}
-  const st=starts(),startIdx=(editSel&&cursor>0)?cursor-1:0,T0=S.items.length?st[startIdx]:0;
+  const st=starts(),startIdx=(editSel&&cursor>0)?cursor-1:0,T0=S.items.length?st[startIdx]:0,DV=dynVel(st),DDV=makeDrumVel();
   let T1=0;for(let i=S.items.length-1;i>=0;i--){if(!S.items[i].hid){T1=st[i+1];break;}}
   if(acc){if(T1>0)T1=Math.ceil(T1/M-1e-9)*M;else T1=(Math.floor(Math.max(...chKeys)/M)+1)*M;}
   if(withDrum&&DR.some(d=>S.drum.meas.some(mm=>(mm[d.k]||[]).length)))T1=Math.max(T1,S.drum.meas.length*M);
@@ -1804,10 +1852,10 @@ function play(){
     const gm=AC.createGain();gm.gain.value=vv(S.melVol);gm.connect(mg);const gd=AC.createGain();gd.gain.value=vv(S.drVol);gd.connect(mg);
     segs.forEach(sg=>{const base=t0+(sg.off-sg.from)*tps;
       for(let i=0;i<S.items.length;i++){if(st[i]<sg.from||st[i]>=sg.to)continue;const it=S.items[i],s0=base+st[i]*tps,du=ticksOf(it)*tps;
-        if(!it.rest)it.keys.forEach(k=>voice(gm,midiOf(k),s0,du*.94,S.instrument));
+        if(!it.rest)it.keys.forEach(k=>voice(gm,midiOf(k),s0,du*.94,S.instrument,DV[i]));
         if(!noEv)ev.push({i,s:s0,e:s0+du});}
       scheduleAcc(mg,t0+sg.off*tps,tps,sg.from,sg.to,sg===segs[segs.length-1]);
-      if(withDrum){const mm=S.drum.meas[sg.m];if(mm)drumEvents(mm).forEach(h=>{const tk=sg.m*M+h.pos;if(tk>=sg.from&&tk<sg.to)drum(gd,h.snd,base+tk*tps,h.v*.92);});}
+      if(withDrum){const mm=S.drum.meas[sg.m];if(mm)drumEvents(mm).forEach(h=>{const tk=sg.m*M+h.pos;if(tk>=sg.from&&tk<sg.to)drum(gd,h.snd,base+tk*tps,h.v*.92*DDV(tk));});}
       if(prefs.metro){const B=beatTicks();for(let bt=Math.ceil(sg.from/B)*B;bt<sg.to;bt+=B)click(mg,base+bt*tps,bt%M===0);}
     });
     });
@@ -1856,7 +1904,7 @@ function harmonyXML(txt,off){
   return `      <harmony><root><root-step>${c.rs}</root-step>${al(c.ra)}</root><kind text="${esc(c.q)}">${c.kind}</kind>${c.bs?`<bass><bass-step>${c.bs}</bass-step>${bal(c.ba)}</bass>`:''}${off?`<offset>${off}</offset>`:''}</harmony>\n`;
 }
 function toXML(){
-  const ms=exportMeasures(),M=measureTicks();
+  const ms=exportMeasures(),M=measureTicks(),DSP=dynSpans(),DEND={};Object.keys(DSP).forEach(k=>{const it=S.items[+k];if(it.hp==='<'||it.hp==='>')DEND[DSP[k]]=1;});
   let x=`<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="3.1">\n  <work><work-title>${esc(S.title)}</work-title></work>\n  <identification><creator type="composer">${esc(S.composer)}</creator></identification>\n  <part-list><score-part id="P1"><part-name>${({piano:'Piano',marimba:'Marimba',flute:'Flute',organ:'Organ',strings:'Strings',orch:'Orchestra'})[S.instrument]}</part-name></score-part></part-list>\n  <part id="P1">\n`;
   ms.forEach((m,mi)=>{
     x+=`    <measure number="${mi+1}">\n`;
@@ -1866,11 +1914,15 @@ function toXML(){
       while(ci<chs.length&&chs[ci]<m0+p.t+p.ticks){x+=harmonyXML(S.chords[chs[ci]],Math.max(0,chs[ci]-(m0+p.t)));ci++;}
       if(p.rest){x+=`      <note${p.hid||p.ghost?' print-object="no"':''}><rest${p.whole?' measure="yes"':''}/><duration>${p.ticks}</duration>${p.whole?'':`<type>${XML_TYPE[p.dur]}</type>${p.dot?'<dot/>':''}`}</note>\n`;return;}
       const it=S.items[p.item],L=it.lyric,nx=nextNoteItem(p.item);
+      if(!p.cont){if(DYN_L.includes(it.dyn)||DYN_X.includes(it.dyn))x+=`      <direction placement="below"><direction-type><dynamics><${it.dyn}/></dynamics></direction-type></direction>\n`;
+        if(it.hp==='<'||it.hp==='>')x+=`      <direction placement="below"><direction-type><wedge type="${it.hp==='<'?'crescendo':'diminuendo'}"/></direction-type></direction>\n`;
+        else if(it.hp)x+=`      <direction placement="below"><direction-type><words font-style="italic">${it.hp}.</words></direction-type></direction>\n`;}
       const lyr=!p.cont&&isSyl(L)?`<lyric number="1"><syllabic>single</syllabic><text>${esc(L)}</text>${nx&&nx.lyric==='-'?'<extend/>':''}</lyric>`:'';
       p.keys.forEach((k,j)=>{
         const stop=p.cont,start=p.tie;
         x+=`      <note>${j?'<chord/>':''}<pitch><step>${LET[k.step]}</step>${k.alt?`<alter>${k.alt}</alter>`:''}<octave>${k.oct}</octave></pitch><duration>${p.ticks}</duration>${stop?'<tie type="stop"/>':''}${start?'<tie type="start"/>':''}<type>${XML_TYPE[p.dur]}</type>${p.dot?'<dot/>':''}${p.acc[j]!==null&&p.acc[j]!==undefined?`<accidental>${({1:'sharp','-1':'flat',0:'natural'})[p.acc[j]]}</accidental>`:''}${stop||start?`<notations>${stop?'<tied type="stop"/>':''}${start?'<tied type="start"/>':''}</notations>`:''}${j===0?lyr:''}</note>\n`;
       });
+      if(DEND[p.item]&&!(m.pieces.some(q=>q!==p&&q.item===p.item&&q.t>p.t)))x+=`      <direction placement="below"><direction-type><wedge type="stop"/></direction-type></direction>\n`;
     });
     x+=(mi===ms.length-1?'      <barline location="right"><bar-style>light-heavy</bar-style></barline>\n':'')+`    </measure>\n`;
   });
@@ -1933,7 +1985,7 @@ function updateUI(){
   $('#bPlay').classList.toggle('on',playing);$('#kPlay').textContent=playing?'■':'▶';$('#kPlay').classList.toggle('on',playing);$('#playIco').textContent=playing?'■':'▶';$('#playTxt').textContent=playing?'정지':'재생';
   $('#bLoop').classList.toggle('on',prefs.loop);$('#bMetro').classList.toggle('on',prefs.metro);
   $('#kChord').classList.toggle('on',chordMode);
-  document.querySelector('.dock').classList.toggle('editing',lyricOpen||chordOpen);$('#bLyric').classList.toggle('on',lyricOpen);$('#bChord').classList.toggle('on',chordOpen);$('#bChord2').classList.toggle('primary',chordOpen);
+  updDynBar();document.querySelector('.dock').classList.toggle('editing',lyricOpen||chordOpen);$('#bLyric').classList.toggle('on',lyricOpen);$('#bChord').classList.toggle('on',chordOpen);$('#bChord2').classList.toggle('primary',chordOpen);
   let t;
   if(!s)t='입력 위치: 처음';
   else if(editSel){const what=s.rest?'쉼표':s.keys.slice().sort((a,b)=>dia(a)-dia(b)).map(k=>`${sname(k)}(${pname(k)})`).join(' + ');t=`선택: <b>${what}</b> · ${DUR_LABEL[s.dur]}${s.dot?' (점)':''}`;}
@@ -2305,6 +2357,99 @@ function deleteMeasure(){
   toast(`${m+1}마디를 지웠어요. 뒤의 마디가 한 칸씩 앞으로 당겨졌어요`+(lostDrum&&S.mode==='melody'?' (이 마디의 드럼도 함께 지워졌어요)':''));
 }
 
+/* ---------- dynamics (셈여림) ---------- */
+const DYN_L=['ppp','pp','p','mp','mf','f','ff','fff'],DYN_X=['sfz','fp'],DYN_H=['cresc','dim','<','>'],DYN_V=[.3,.42,.56,.75,1,1.18,1.33,1.48];
+const hasDyn=()=>S.items.some(i=>!i.rest&&(i.dyn||i.hp));
+function dynSpans(st){/* hairpin / cresc. on note i lasts until the note before the next mark (max 2 bars); with no next mark, to the end of its bar */
+  st=st||starts();const M=measureTicks(),n=S.items.length,out={};
+  for(let i=0;i<n;i++){const it=S.items[i];if(it.rest||!it.hp)continue;
+    let e=i,k=i+1,hit=false;
+    while(k<n){const x=S.items[k];if(!x.rest&&(x.dyn||x.hp)){hit=true;break;}if(st[k]>=st[i]+2*M)break;if(!x.rest)e=k;k++;}
+    if(!hit){const bar=(Math.floor(st[i]/M+1e-6)+1)*M;let e2=i;for(let q=i+1;q<n&&st[q]<bar;q++)if(!S.items[q].rest)e2=q;
+      if(e2===i){const bar2=bar+M;for(let q=i+1;q<n&&st[q]<bar2;q++)if(!S.items[q].rest)e2=q;}e=e2;}
+    out[i]=e;}
+  return out;}
+function dynVel(st){/* per-item loudness factor (mf = 1); 1 everywhere when the score has no marks */
+  const n=S.items.length,v=new Array(n).fill(1);if(!hasDyn())return v;
+  const lv=f=>{f=Math.max(0,Math.min(7,f));const a=Math.floor(f),b=Math.min(7,a+1);return DYN_V[a]+(DYN_V[b]-DYN_V[a])*(f-a);};
+  const sp=dynSpans(st);st=st||starts();let cur=4;
+  for(let i=0;i<n;i++){const it=S.items[i];if(it.rest)continue;
+    if(DYN_L.includes(it.dyn))cur=DYN_L.indexOf(it.dyn);
+    if(it.dyn==='sfz'){v[i]=Math.min(1.6,lv(cur)*1.55);}
+    else if(it.dyn==='fp'){v[i]=lv(5);cur=2;}
+    else v[i]=lv(cur);
+    if(it.hp&&sp[i]!=null){const e=sp[i],up=it.hp==='<'||it.hp==='cresc';let nx=-1;for(let k=e+1;k<n;k++){if(!S.items[k].rest){nx=k;break;}}
+      let tgt=up?cur+2:cur-2;if(nx>=0&&DYN_L.includes(S.items[nx].dyn)){const t2=DYN_L.indexOf(S.items[nx].dyn);if(up?t2>cur:t2<cur)tgt=t2;}
+      tgt=Math.max(0,Math.min(7,tgt));const t0=st[i],t1=st[e+1]!=null?st[e+1]:st[e]+1;
+      for(let j=i;j<=e;j++){if(S.items[j].rest)continue;const fr=(st[j]-t0)/Math.max(1,t1-t0);v[j]=(j===i&&it.dyn==='sfz')?v[j]:lv(cur+(tgt-cur)*fr);}
+      cur=tgt;i=e;}
+  }
+  return v;}
+let dynOpen=false;
+function dynIsDrum(){return S.mode==='drum'||(S.mode==='both'&&dyPart==='dr');}
+function dynTarget(){if(cursor>0&&S.items[cursor-1]&&!S.items[cursor-1].rest)return cursor-1;for(let i=cursor-1;i>=0;i--)if(!S.items[i].rest)return i;return -1;}
+function updDynBar(){if(!dynOpen)return;
+  $('#dyPartW').hidden=S.mode!=='both';$('#dyPMel').classList.toggle('on',!dynIsDrum());$('#dyPDr').classList.toggle('on',dynIsDrum());
+  const bw=$('#dyBeatW');
+  if(dynIsDrum()){const T=dyDrumTarget();bw.hidden=!T;$('#dyNote').textContent='드럼 마디를 누르고 박을 고른 뒤 기호를 고르세요. 같은 기호를 다시 누르면 지워져요. < · cresc.는 다음 셈여림표 앞까지(없으면 그 마디 끝까지) 이어져요.';
+    if(!T){$('#dyPos').textContent='셈여림 · 드럼 마디가 없어요';return;}
+    bw.innerHTML=Array.from({length:T.NB},(_,b)=>`<button class="tool${b===dyBeat?' on':''}" data-dbeat="${b}">${b+1}박</button>`).join('');
+    bw.querySelectorAll('[data-dbeat]').forEach(x=>x.onclick=()=>{dyBeat=+x.dataset.dbeat;updDynBar();});
+    $('#dyPos').textContent=`셈여림 · 드럼 ${T.mi+1}마디`;const m=S.drum.meas[T.mi],o={};if(m&&m.dy&&m.dy[T.tk])dynSet(o,m.dy[T.tk]);
+    $$('#dyBar [data-dy]').forEach(b=>{const v=b.dataset.dy;b.classList.toggle('on',o.dyn===v||o.hp===v);});return;}
+  bw.hidden=true;$('#dyNote').textContent='음표를 누르고 기호를 고르세요. 같은 기호를 다시 누르면 지워져요. < · cresc.는 다음 셈여림표 앞까지(없으면 그 마디 끝까지) 이어져요.';
+  const i=dynTarget(),it=S.items[i];
+  $('#dyPos').textContent=i<0?'셈여림 · 먼저 음표를 적어 주세요':`셈여림 · ${noteLabel(i)}`;
+  $$('#dyBar [data-dy]').forEach(b=>{const v=b.dataset.dy;b.classList.toggle('on',!!it&&(it.dyn===v||it.hp===v));});}
+function noteLabel(i){const it=S.items[i];if(!it||it.rest)return'';const k=it.keys[it.keys.length-1];const st=starts(),M=measureTicks();return `${Math.floor(st[i]/M+1e-6)+1}마디 ${sname(k)} 음표`;}
+function applyDyn(v){if(dynIsDrum()){const T=dyDrumTarget();if(!T){toast('드럼 마디가 없어요');return;}
+    commit(()=>{const m=S.drum.meas[T.mi];const o={};if(m.dy&&m.dy[T.tk])dynSet(o,m.dy[T.tk]);
+      if(v==='x'){delete o.dyn;delete o.hp;}else if(DYN_H.includes(v)){if(o.hp===v)delete o.hp;else o.hp=v;}else{if(o.dyn===v)delete o.dyn;else o.dyn=v;}
+      const c=dynCode(o);if(c){m.dy=m.dy||{};m.dy[T.tk]=c;}else if(m.dy){delete m.dy[T.tk];if(!Object.keys(m.dy).length)delete m.dy;}});
+    render();updateUI();return;}
+  const i=dynTarget();if(i<0){toast('셈여림을 붙일 음표를 먼저 골라 주세요');return;}const it=S.items[i];
+  commit(()=>{if(v==='x'){delete it.dyn;delete it.hp;}else if(DYN_H.includes(v)){if(it.hp===v)delete it.hp;else it.hp=v;}else{if(it.dyn===v)delete it.dyn;else it.dyn=v;}});
+  cursor=i+1;editSel=true;render();updateUI();}
+function toggleDyn(){if(lyricOpen)closeLyrics();if(chordOpen)closeChord();dynOpen=!dynOpen;if(dynOpen&&S.mode==='drum')dyPart='dr';$('#dyBar').hidden=!dynOpen;$('#bDyn').classList.toggle('on',dynOpen);
+  if(dynOpen&&!dynIsDrum()){const i=dynTarget();if(i>=0){cursor=i+1;editSel=true;}render();}updateUI();}
+function dynCode(it){return (it.dyn||'')+(it.hp?'|'+it.hp:'');}
+/* drum dynamics: S.drum.meas[i].dy = {tickInBar: 'mf' | 'mf|<' | '|cresc' ...} */
+let dyPart='mel',dyBeat=0;
+const hasDrumDyn=()=>S.mode!=='melody'&&!!S.drum&&Array.isArray(S.drum.meas)&&S.drum.meas.some(m=>m&&m.dy&&Object.keys(m.dy).length);
+function drumDynEvents(){const M=measureTicks(),ev=[];if(!S.drum||!S.drum.meas)return ev;
+  S.drum.meas.forEach((m,mi)=>{if(!m||!m.dy)return;Object.keys(m.dy).forEach(k=>{const o={};dynSet(o,m.dy[k]);if(o.dyn||o.hp)ev.push({t:mi*M+(+k),mi,tk:+k,dyn:o.dyn,hp:o.hp});});});
+  return ev.sort((a,b)=>a.t-b.t);}
+function drumHpEnd(ev,j){const M=measureTicks(),e=ev[j],n=ev[j+1];if(n&&n.t<=e.t+2*M)return n.t;return (Math.floor(e.t/M)+1)*M;}
+function makeDrumVel(){const ev=drumDynEvents();if(!ev.length)return()=>1;
+  const lv=f=>{f=Math.max(0,Math.min(7,f));const a=Math.floor(f),b=Math.min(7,a+1);return DYN_V[a]+(DYN_V[b]-DYN_V[a])*(f-a);};
+  const seg=[];let cur=4;
+  ev.forEach((e,j)=>{if(DYN_L.includes(e.dyn))cur=DYN_L.indexOf(e.dyn);
+    if(e.dyn==='fp'){seg.push({t0:e.t,t1:e.t+1,a:5,b:5});cur=2;}
+    if(e.dyn==='sfz')seg.push({t0:e.t,t1:e.t+1,acc:1});
+    if(e.hp){const t1=drumHpEnd(ev,j),up=e.hp==='<'||e.hp==='cresc';const n=ev[j+1];let tgt=up?cur+2:cur-2;
+      if(n&&n.t===t1&&DYN_L.includes(n.dyn)){const t2=DYN_L.indexOf(n.dyn);if(up?t2>cur:t2<cur)tgt=t2;}tgt=Math.max(0,Math.min(7,tgt));
+      seg.push({t0:e.t,t1,a:cur,b:tgt});cur=tgt;}
+    seg.push({t0:e.t,t1:Infinity,a:cur,b:cur,base:1});});
+  return T=>{let base=4,v=null,acc=false;
+    for(const s of seg){if(T<s.t0)break;if(s.base)base=s.a;if(s.acc&&T>=s.t0&&T<s.t1)acc=true;else if(!s.base&&T>=s.t0&&T<s.t1&&s.a!=null){v=s.a+(s.b-s.a)*((T-s.t0)/Math.max(1,s.t1-s.t0));}
+      else if(!s.base&&T>=s.t1&&s.a!=null)base=s.b;}
+    const L=v!=null?v:base;return Math.min(1.6,lv(L)*(acc?1.5:1));};}
+function dTop(mi){const m=S.drum.meas[mi]||{};const has=k=>m[k]&&(Array.isArray(m[k])?m[k].length:Object.keys(m[k]).length);if(has('tp')||has('tq')||has('aq'))return 58;if(has('ho')||has('ac'))return 52;return 46;}
+function drawDrumDyn(out,DL,systemsArr){if(!hasDrumDyn())return;const ev=drumDynEvents(),M=measureTicks(),B=S.dform!=='A';
+  const at=(mi,tk)=>{const d=DL.find(q=>q.idx===mi);return d?{x:d.xOf(tk),si:d.si,y:d.yT-dTop(mi),d}:null;};
+  ev.forEach((e,j)=>{const P=at(e.mi,e.tk);if(!P)return;let g='';
+    if(e.dyn)g+=`<text class="dyn" x="${P.x}" y="${P.y}" text-anchor="middle">${e.dyn}</text>`;
+    if(e.hp==='cresc'||e.hp==='dim')g+=`<text class="dyt" x="${P.x+(e.dyn?14:-4)}" y="${P.y}">${e.hp}.</text>`;
+    if(e.hp==='<'||e.hp==='>'){const t1=drumHpEnd(ev,j),endBar=Math.min(S.drum.meas.length-1,Math.floor((t1-1)/M)),Q=at(endBar,t1-endBar*M)||P,up=e.hp==='<',H=5.5;
+      const xa=P.x+(e.dyn?16:-4);let xz=Math.max(Q.x-(ev[j+1]&&ev[j+1].t===t1?14:4),xa+26);
+      const line=(x1,x2,o1,o2,y)=>`<path d="M${x1} ${y-5-o1}L${x2} ${y-5-o2}M${x1} ${y-5+o1}L${x2} ${y-5+o2}" stroke="currentColor" stroke-width="1.3" fill="none"/>`;
+      const op=f=>up?H*f:H*(1-f);
+      if(P.si===Q.si)g+=line(xa,xz,op(0),op(1),Math.min(P.y,Q.y));
+      else{const sA=DL.filter(q=>q.si===P.si),sZ=DL.filter(q=>q.si===Q.si),x1e=Math.max(...sA.map(q=>q.x1))-4,x2s=Math.min(...sZ.map(q=>q.x0))+18,L1=x1e-xa,L2=xz-x2s,f=L1/Math.max(1,L1+L2);g+=line(xa,x1e,op(0),op(f),P.y);out.push(`<g class="dynrow">${line(x2s,xz,op(f),op(1),Q.y)}</g>`);}}
+    if(g)out.push(`<g class="dynrow">${g}</g>`);});}
+function dyDrumTarget(){if(!S.drum||!S.drum.meas||!S.drum.meas.length)return null;const mi=Math.max(0,Math.min(S.drum.meas.length-1,drumSel));const NB=Math.max(1,Math.round(measureTicks()/beatTicks()));dyBeat=Math.max(0,Math.min(NB-1,dyBeat));return{mi,tk:dyBeat*beatTicks(),NB};}
+
+function dynSet(it,code){if(typeof code!=='string'||!code)return;const [a,b]=code.split('|');if(DYN_L.includes(a)||DYN_X.includes(a))it.dyn=a;if(DYN_H.includes(b))it.hp=b;}
 /* ---------- lyrics ---------- */
 const HANGUL=/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3\u4e00-\u9fff\u3040-\u30ff]/;
 function tokenizeLyrics(str){
@@ -2351,7 +2496,7 @@ $('#lyApply').onclick=()=>{
 $('#lyClearAll').onclick=()=>{commit(()=>S.items.forEach(i=>{i.lyric='';}));$('#lyText').value='';updateLyCount();toast('가사를 모두 지웠어요');};
 $('#bLyricBulk').onclick=openLyricsBulk;
 
-function resetEditors(){lyricOpen=false;chordOpen=false;$('#lyBar').hidden=true;$('#chBar').hidden=true;placeChordBar();}
+function resetEditors(){lyricOpen=false;chordOpen=false;dynOpen=false;$('#lyBar').hidden=true;$('#chBar').hidden=true;$('#dyBar').hidden=true;$('#bDyn').classList.remove('on');placeChordBar();}
 function nextNote(i,dir){for(let j=i+dir;j>=0&&j<S.items.length;j+=dir)if(!S.items[j].rest)return j;return -1;}
 function setLyric(i,v){if(!S.items[i]||(S.items[i].lyric||'')===v)return;commit(()=>{S.items[i].lyric=v;});}
 function lyricTarget(){
@@ -2529,6 +2674,7 @@ function toggleChords(){
   const BT=beatTicks();openChord(editSel&&cursor>0?Math.floor(refTick()/BT)*BT:0);
 }
 $('#bChord').onclick=toggleChords;$('#bChord2').onclick=toggleChords;
+$('#bDyn').onclick=toggleDyn;$('#dyPMel').onclick=()=>{dyPart='mel';updDynBar();render();};$('#dyPDr').onclick=()=>{dyPart='dr';updDynBar();};$('#dyDone').onclick=()=>{if(dynOpen)toggleDyn();};$$('#dyBar [data-dy]').forEach(b=>b.addEventListener('click',()=>applyDyn(b.dataset.dy)));
 $('#bAddM').onclick=addMeasure;$('#bDelM').onclick=deleteMeasure;
 $('#bRepeat').onclick=openRepeat;
 $('#repClear').onclick=()=>{if(!repOf(repM)||!Object.keys(repOf(repM)).length)return;commit(()=>{S.rep=Object.assign({},S.rep);delete S.rep[repM];});renderRepBox();toast('이 마디의 반복 기호를 지웠어요');};
@@ -2540,7 +2686,7 @@ $('#accVol').addEventListener('input',e=>{S.accVol=(+e.target.value)/100;save();
 const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 const unb64u=str=>{const b=atob(str.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((str.length+3)%4));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
 function packScore(x){
-  const it=x.items.map(i=>{const r=[i.dur+(i.dot?'.':''),i.rest?(i.hid?2:0):i.keys.map(k=>(k.oct*7+k.step)*3+k.alt+1)];if(i.lyric)r.push(i.lyric);return r;});
+  const it=x.items.map(i=>{const r=[i.dur+(i.dot?'.':''),i.rest?(i.hid?2:0):i.keys.map(k=>(k.oct*7+k.step)*3+k.alt+1)];if(i.lyric||i.dyn||i.hp)r.push(i.lyric||'');if(!i.rest&&(i.dyn||i.hp))r.push(dynCode(i));return r;});
   return{v:1,t:x.title,c:x.composer,b:x.tempo,n:x.num,d:x.den,f:x.fifths,k:x.clef==='bass'?1:0,i:x.instrument,s:x.style,a:x.accVol,rp:x.rep&&Object.keys(x.rep).length?x.rep:undefined,h:Object.keys(x.chords||{}).map(t=>[+t,x.chords[t]]),x:it,mv:x.melVol,dv:x.drVol,m:x.mode==='drum'?1:x.mode==='both'?2:0,dr:x.mode!=='melody'&&x.drum?x.drum.meas:undefined,du:32,df:x.dform==='A'?'A':undefined,lp:Array.isArray(x.lpl)&&x.lpl.length?x.lpl:undefined};
 }
 function unpackScore(o){
@@ -2553,6 +2699,7 @@ function unpackScore(o){
   if((o.m===1||o.m===2)&&Array.isArray(o.dr)){out.mode=o.m===2?'both':'drum';const f2=o.du===32?1:2;out.drum={u:32,meas:o.dr.slice(0,200).map(mm=>{const r={};if(mm&&mm.sim)r.sim=1;DR.forEach(d=>{const a=mm&&mm[d.k];if(Array.isArray(a))r[d.k]=a.filter(v=>Number.isInteger(v)&&v>=0&&v<96).map(v=>v*f2).sort((p,q)=>p-q);});if(mm&&mm.ds&&typeof mm.ds==='object'){const ds={};Object.keys(mm.ds).forEach(k=>{if(DRK[k]&&Array.isArray(mm.ds[k]))ds[k]=mm.ds[k].filter(v=>Number.isInteger(v)&&v>=0&&v<96).map(v=>v*f2);});if(Object.keys(ds).length)r.ds=ds;}
     const cp=(f,sc)=>{if(mm&&mm[f]&&typeof mm[f]==='object'){const o2={};Object.keys(mm[f]).forEach(k=>{if(DRK[k]&&Array.isArray(mm[f][k]))o2[k]=mm[f][k].filter(v=>Number.isInteger(v)&&v>=0&&v<96).map(v=>v*sc);});if(Object.keys(o2).length)r[f]=o2;}};
     cp('ac',f2);cp('tq',1);cp('aq',1);
+    if(mm&&mm.dy&&typeof mm.dy==='object'){const dy={};Object.keys(mm.dy).forEach(k=>{if(/^\d+$/.test(k)&&+k<400){const o={};dynSet(o,mm.dy[k]);const c=dynCode(o);if(c)dy[k]=c;}});if(Object.keys(dy).length)r.dy=dy;}
     if(mm&&mm.tp&&typeof mm.tp==='object'){const t={};Object.keys(mm.tp).forEach(b=>{const n=mm.tp[b];if(/^\d+$/.test(b)&&(n===3||n===6))t[b]=n;});if(Object.keys(t).length)r.tp=t;}
     return r;})};if(!out.drum.meas.length)out.drum.meas=[{}];}
   if(o.rp){const rr=cleanRep(o.rp);if(Object.keys(rr).length)out.rep=rr;}
@@ -2560,6 +2707,7 @@ function unpackScore(o){
   o.x.forEach(r=>{
     const dd=String(r[0]||''),dur=dd[0];if(!DUR[dur])throw 0;
     const it={id:nid++,dur,dot:dd[1]==='.'&&dur!=='t',rest:!Array.isArray(r[1]),hid:r[1]===2,keys:[],lyric:typeof r[2]==='string'?r[2].slice(0,20):''};
+    if(!it.rest)dynSet(it,r[3]);
     if(!it.rest){it.keys=r[1].filter(n=>typeof n==='number').map(n=>{const alt=n%3-1,d=(n-alt-1)/3;return{step:((d%7)+7)%7,oct:Math.max(1,Math.min(7,Math.floor(d/7))),alt};});if(!it.keys.length)throw 0;}
     out.items.push(it);
   });
@@ -2573,8 +2721,9 @@ function br(u8){let i=0;const R={u(){let n=0,m=1,b;do{if(i>=u8.length)throw 0;b=
   s(){const n=R.u();if(n>5000)throw 0;let t='';for(let k=0;k<n;k++){const v=R.u();t+=String.fromCodePoint(v<128?v:v<128+11172?v-128+0xAC00:v-11300);}return t;},end(){return i>=u8.length;}};return R;}
 function packBin(x){
   const o=packScore(x),W=bw();
-  const F=['t','c','b','n','d','f','k','i','s','a','mv','dv','m','rp','h','dr','df','lp'];
-  const has={t:o.t!=='제목 없는 악보',c:!!o.c,b:o.b!==96,n:o.n!==4,d:o.d!==4,f:o.f!==0,k:o.k===1,i:o.i!=='piano',s:o.s!=='none',a:o.a!==.6,mv:typeof o.mv==='number',dv:typeof o.dv==='number',m:!!o.m,rp:!!o.rp,h:o.h.length>0,dr:Array.isArray(o.dr)&&o.dr.length>0,df:o.df==='A',lp:Array.isArray(o.lp)&&o.lp.length>0};
+  const F=['t','c','b','n','d','f','k','i','s','a','mv','dv','m','rp','h','dr','df','lp','dy'];
+  const dyl=[];o.x.forEach((r,i)=>{if(typeof r[3]==='string'&&r[3])dyl.push([i,r[3]]);});
+  const has={dy:dyl.length>0,t:o.t!=='제목 없는 악보',c:!!o.c,b:o.b!==96,n:o.n!==4,d:o.d!==4,f:o.f!==0,k:o.k===1,i:o.i!=='piano',s:o.s!=='none',a:o.a!==.6,mv:typeof o.mv==='number',dv:typeof o.dv==='number',m:!!o.m,rp:!!o.rp,h:o.h.length>0,dr:Array.isArray(o.dr)&&o.dr.length>0,df:o.df==='A',lp:Array.isArray(o.lp)&&o.lp.length>0};
   let fl=0;F.forEach((k,j)=>{if(has[k])fl+=2**j;});W.u(fl);
   if(has.t)W.s(o.t);if(has.c)W.s(o.c);if(has.b)W.u(o.b);if(has.n)W.u(o.n);if(has.d)W.u(o.d);if(has.f)W.u(o.f+6);
   if(has.i)W.s(o.i);if(has.s)W.s(o.s);if(has.a)W.u(Math.round(o.a*100));if(has.mv)W.u(Math.round(o.mv*100));if(has.dv)W.u(Math.round(o.dv*100));if(has.m)W.u(o.m);
@@ -2592,11 +2741,12 @@ function packBin(x){
       V2L.forEach((k,j)=>{if(!(mask&2**j))return;const by=[];mm[k].forEach(v=>{if(!Number.isInteger(v)||v<0||v>=96)return;const q=v>>3;while(by.length<=q)by.push(0);by[q]|=1<<(v&7);});W.u(by.length);by.forEach(z=>W.b(z));});
       if(hx)W.s(JSON.stringify(ex));});}
   if(has.lp){W.u(o.lp.length);o.lp.forEach(v=>W.u(v));}
+  if(has.dy){W.u(dyl.length);let li=0;dyl.forEach(([i,c])=>{W.u(i-li);li=i;W.s(c);});}
   return new Uint8Array(W.a);
 }
 function unpackBin(u8){
   const R=br(u8),o={v:1,du:32,t:'제목 없는 악보',c:'',b:96,n:4,d:4,f:0,k:0,i:'piano',s:'none',a:.6,m:0};
-  const F=['t','c','b','n','d','f','k','i','s','a','mv','dv','m','rp','h','dr','df','lp'];const fl=R.u(),has={};F.forEach((k,j)=>{has[k]=Math.floor(fl/2**j)%2===1;});
+  const F=['t','c','b','n','d','f','k','i','s','a','mv','dv','m','rp','h','dr','df','lp','dy'];const fl=R.u(),has={};F.forEach((k,j)=>{has[k]=Math.floor(fl/2**j)%2===1;});
   if(has.t)o.t=R.s();if(has.c)o.c=R.s();if(has.b)o.b=R.u();if(has.n)o.n=R.u();if(has.d)o.d=R.u();if(has.f)o.f=R.u()-6;if(has.k)o.k=1;
   if(has.i)o.i=R.s();if(has.s)o.s=R.s();if(has.a)o.a=R.u()/100;if(has.mv)o.mv=R.u()/100;if(has.dv)o.dv=R.u()/100;if(has.m)o.m=R.u();
   if(has.rp)o.rp=JSON.parse(R.s());if(has.df)o.df='A';
@@ -2611,6 +2761,7 @@ function unpackBin(u8){
       V2L.forEach((k,j)=>{if(!(Math.floor(mask/2**j)%2))return;const nb=R.u(),a=[];for(let q=0;q<nb;q++){const z=R.b();for(let b=0;b<8;b++)if(z&(1<<b))a.push(q*8+b);}mm[k]=a;});
       if(hx)Object.assign(mm,JSON.parse(R.s()));o.dr.push(mm);prev=mm;}}
   if(has.lp){const n=R.u();o.lp=[];for(let k=0;k<n&&k<300;k++)o.lp.push(R.u());}
+  if(has.dy){const n=R.u();let li=0;for(let k=0;k<n&&k<20000;k++){li+=R.u();const c=R.s();const r=o.x[li];if(r){if(typeof r[2]!=='string')r[2]='';r[3]=c;}}}
   return unpackScore(o);
 }
 async function deflateU8(u8,inv){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(inv?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw'))).arrayBuffer());}
@@ -2781,7 +2932,7 @@ function drumStaffHead(out,LM,xEnd,yT,yB,si,firstNum){
   for(let k=0;k<5;k++)out.push(`<line class="staff" x1="${LM}" x2="${xEnd}" y1="${yB-k*10}" y2="${yB-k*10}"/>`);
   out.push(`<line class="bar" x1="${LM}" x2="${LM}" y1="${yT}" y2="${yB}"/>`);
   out.push(`<rect x="${LM+9}" y="${yB-30}" width="4" height="20" fill="currentColor"/><rect x="${LM+17}" y="${yB-30}" width="4" height="20" fill="currentColor"/>`);
-  if(si===0){const tx=LM+48,dg=GLY.digit;out.push(`<g fill="currentColor" font-weight="500" font-size="${dg.size.toFixed(2)}" text-anchor="middle" style="font-family:'Bricolage Grotesque',sans-serif"><text x="${tx}" y="${yB-20.5}">${S.num}</text><text x="${tx}" y="${yB-.5}">${S.den}</text></g>`);if(S.mode==='drum')out.push(tempoSvg(LM+22,yT-60));}
+  if(si===0){const tx=LM+48,dg=GLY.digit;out.push(`<g fill="currentColor" font-weight="500" font-size="${dg.size.toFixed(2)}" text-anchor="middle" style="font-family:'Bricolage Grotesque',sans-serif"><text x="${tx}" y="${yB-20.5}">${S.num}</text><text x="${tx}" y="${yB-.5}">${S.den}</text></g>`);if(S.mode==='drum')out.push(tempoSvg(LM+22,yT-(hasDrumDyn()?84:60)));}
   if(firstNum)out.push(`<text class="mnum" x="${LM+2}" y="${yT-30}">${firstNum}</text>`);
 }
 function measKey(mm){if(!mm)return'';const o={};Object.keys(mm).sort().forEach(k=>{if(k==='sim'||k==='simk')return;const v=mm[k];if(Array.isArray(v)){if(v.length)o[k]=v.slice().sort((a,b)=>a-b);}else if(v&&typeof v==='object'){const w={};Object.keys(v).sort().forEach(j=>{const x=v[j];if(Array.isArray(x)?x.length:x)w[j]=Array.isArray(x)?x.slice().sort((a,b)=>a-b):x;});if(Object.keys(w).length)o[k]=w;}});return JSON.stringify(o);}
@@ -2798,7 +2949,7 @@ function drumMeasure(out,m,x,mw,f,yT,yB,idx,DL,isLast,top){
   const M=measureTicks(),BT=beatTicks(),G=(S.num===4&&S.den===4)?96:BT;
   const xs=x+14*f,iw=mw-24*f,k=f*(m.scale||1);
   const xOf=t=>{const c=m.cols;let i=0;while(i<c.length-2&&c[i+1]<=t)i++;const seg=c[i+1]-c[i],part=seg?Math.min(1,(t-c[i])/seg):0;return xs+(m.cum[i]+part*(m.cum[i+1]-m.cum[i]))*k+5;};
-  DL.push({si:DL.siNow,x0:x,x1:x+mw,xs,iw,yT,yB,xOf});
+  DL.push({si:DL.siNow,x0:x,x1:x+mw,xs,iw,yT,yB,xOf,idx});
   if(idx===drumSel&&!playing)out.push(`<rect class="dsel" x="${x}" y="${yT-52}" width="${mw}" height="118" rx="6"/>`);
   const SIM=simOf(idx);if(SIM)out.push(simSvg(x+mw/2,yB));
   (SIM?[]:[[m.up,1],[m.dn,0]]).forEach(([evs0,up])=>{
@@ -2881,7 +3032,7 @@ function renderDrum(){
   const meas=S.drum.meas,M=measureTicks(),N=drumN();
   drumSel=Math.max(0,Math.min(meas.length-1,drumSel));
   const MS=meas.map(drumModel);MS.forEach((d,i)=>{if(simOf(i))d.w=Math.min(d.w,110);const r=repOf(i);if(r.s)d.w+=12;if(r.e)d.w+=10;});
-  const LM=2,TOP=66,sysH=180,PER=4,minF=W<600?.95:W<1000?.55:.74;
+  const DDX=hasDrumDyn()?24:0,LM=2,TOP=66+DDX,sysH=180+DDX,PER=4,minF=W<600?.95:W<1000?.55:.74;
   const hdr=i=>34+(i===0?28:0);
   const systems=[];lineCounts(MS.length).forEach(([i,c])=>{const sm=MS.slice(i,i+c);systems.push({ms:sm,w:sm.reduce((a,m)=>a+m.w,0),first:i});});
   let Wd=W;systems.forEach((sy,i)=>{if(sy.ms.length>=PER)Wd=Math.max(Wd,Math.ceil(LM+2+hdr(i)+sy.w*minF*Math.min(1,PER/sy.ms.length)));});
@@ -2896,6 +3047,7 @@ function renderDrum(){
     let x=LM+h;
     sy.ms.forEach((m,mi)=>{const idx=sy.first+mi,mw=m.w*f;drumMeasure(out,m,x,mw,f,yT,yB,idx,DL,idx===MS.length-1,true);x+=mw;});
   });
+  drawDrumDyn(out,DL);
   out.push(`<rect id="playhead" class="phead" x="0" y="0" width="0" height="0" rx="4"/>`);
   const H=systems.length*sysH+10;
   setSvgSize(svg,W,Wd,H);
@@ -3082,8 +3234,8 @@ function playDrum(){
     const tps=60/S.tempo/48,bs=Math.round(beatTicks()/DU),total=seq.length*M*tps;
     const clk=await startPlayback(sess,total,.7,(mg,t0)=>{
     const gd=AC.createGain();gd.gain.value=vv(S.drVol);gd.connect(mg);
-    seq.forEach((mi,k)=>{const mm=meas[mi],base=k*M;
-      drumEvents(mm).forEach(h=>drum(gd,h.snd,t0+(base+h.pos)*tps,h.v));});
+    const DDV=makeDrumVel();seq.forEach((mi,k)=>{const mm=meas[mi],base=k*M;
+      drumEvents(mm).forEach(h=>drum(gd,h.snd,t0+(base+h.pos)*tps,h.v*DDV(mi*M+h.pos)));});
     if(prefs.metro){const B=beatTicks();for(let bt=0;bt<seq.length*M;bt+=B)click(mg,t0+bt*tps,bt%M===0);}
     });
     if(!clk)return;const t0=clk.t0;
@@ -3169,7 +3321,7 @@ function clearMeasure(){
   const m=measMode&&selMeas>=0?selMeas:editSel&&cursor>0?Math.floor(st[cursor-1]/M):-1;
   if(m<0){toast('비울 마디의 음표를 누르거나 마디를 길게 눌러 골라 주세요');return;}
   const a=m*M,b=a+M,idxs=[];for(let i=0;i<S.items.length;i++)if(st[i]>=a&&st[i]<b)idxs.push(i);
-  if(!idxs.length||idxs.every(i=>S.items[i].hid)){toast('이미 빈 마디예요');return;}
+  if(!idxs.length||idxs.every(i=>isGap(S.items[i]))){toast('이미 빈 마디예요');return;}
   const removed=idxs.reduce((x,i)=>x+ticksOf(S.items[i]),0);
   commit(()=>{S.items.splice(idxs[0],idxs.length,...restItems(removed));cursor=idxs[0];editSel=false;});
   toast(`${m+1}마디의 음표를 지웠어요. 마디는 그대로 남아있어요`);
