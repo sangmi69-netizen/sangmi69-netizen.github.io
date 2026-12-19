@@ -363,10 +363,13 @@ function layoutWith(vw,vh){
     stage.style.width=vw+"px"; stage.style.height=vh+"px";
     stage.style.left="0px"; stage.style.top="0px";
     var vbW=Math.min(880, vw*2.1), vbH=292;
-    var top=Math.max(12,vh*0.05);
+    /* 세로 화면: 상단 HUD(싱크·점수·일시정지) 바 아래로 악보를 내려 겹침 해소 */
+    var hudEl=document.getElementById("hud");
+    var hudBottom=hudEl?(hudEl.offsetTop+hudEl.offsetHeight):39;
+    var top=Math.max(46,vh*0.075,hudBottom+10);
     var scoreH=vw*vbH/vbW;
     scoreSvg.setAttribute("viewBox",(PH-vbW/2).toFixed(1)+" 137 "+vbW.toFixed(1)+" "+vbH);
-    scoreSvg.style.left="0"; scoreSvg.style.top=top+"px";
+    scoreSvg.style.left="0"; scoreSvg.style.top=top.toFixed(1)+"px";
     scoreSvg.style.width=vw+"px"; scoreSvg.style.height=scoreH+"px";
     var ch=vw*630/1170;
     drumSvg.setAttribute("viewBox","375 435 1170 630");

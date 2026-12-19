@@ -404,6 +404,7 @@ function layout(fw,fh){
   var vw=fw||window.innerWidth, vh=fh||window.innerHeight;
   var land=(vw/vh)>=1.0;
   LAY.mode=land?"land":"port";
+  if(land){ playhead.setAttribute("y1","56"); playhead.setAttribute("y2","408"); }
   if(land){
     var s=Math.min(vw/1920,vh/1080);
     var W=1920*s,H=1080*s;
@@ -422,8 +423,13 @@ function layout(fw,fh){
     /* 세로 화면 — 악보 띠를 확대해 재생선을 왼쪽 38.7%(영상과 같은 비율)에 둔다 */
     var vbW=Math.min(760, Math.max(400, vw*1.15));
     var vbH=306, y0=84;   /* 악보 띠 전체(동적 표기·셈여림까지) — 위아래로 잘리지 않게 */
+    /* 세로 화면: 상단 HUD(싱크·점수·일시정지) 바 아래로 악보를 내려 겹침 해소 */
+    var hudEl=document.getElementById("hud");
+    var hudBottom=hudEl?(hudEl.offsetTop+hudEl.offsetHeight):39;
+    var scoreTop=Math.max(46,vh*0.075,hudBottom+10);
     scoreSvg.setAttribute("viewBox",(PH-vbW*0.387).toFixed(1)+" "+y0+" "+vbW.toFixed(1)+" "+vbH);
-    scoreSvg.style.left="0"; scoreSvg.style.top=Math.max(14,vh*0.05)+"px";
+    scoreSvg.style.left="0"; scoreSvg.style.top=scoreTop.toFixed(1)+"px";
+    playhead.setAttribute("y1","90"); playhead.setAttribute("y2","386");
     scoreSvg.style.width=vw+"px"; scoreSvg.style.height=(vw*vbH/vbW)+"px";
     var dw=vw, dh=dw*DRUM_H/DRUM_W;
     drumArea.style.left="0px";

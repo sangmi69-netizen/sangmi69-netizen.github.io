@@ -443,6 +443,7 @@ function layout(){
 function layoutWith(vw,vh){
   var land=(vw/vh)>=1.0;
   LAY.mode=land?"land":"port";
+  if(land){ playhead.setAttribute("y","41"); playhead.setAttribute("height","391"); }
   if(land){
     var s=Math.min(vw/1920,vh/1080);
     var W=1920*s,H=1080*s,ox=(vw-W)/2, oy=(vh-H)/2;
@@ -461,9 +462,13 @@ function layoutWith(vw,vh){
     stage.style.width=vw+"px"; stage.style.height=vh+"px";
     stage.style.left="0px"; stage.style.top="0px";
     var vbW=Math.min(500, vw*1.4);
-    var sTop=Math.max(12,vh*0.03);
+    /* 세로 화면: 상단 HUD(싱크·점수·일시정지) 바 아래로 악보를 내려 겹침 해소 */
+    var hudEl=document.getElementById("hud");
+    var hudBottom=hudEl?(hudEl.offsetTop+hudEl.offsetHeight):39;
+    var sTop=Math.max(46,vh*0.075,hudBottom+10);
     scoreSvg.setAttribute("viewBox",(PH-vbW/2).toFixed(1)+" 46 "+vbW.toFixed(1)+" 392");
-    scoreSvg.style.left="0"; scoreSvg.style.top=sTop+"px";
+    scoreSvg.style.left="0"; scoreSvg.style.top=sTop.toFixed(1)+"px";
+    playhead.setAttribute("y","54"); playhead.setAttribute("height","378");
     scoreSvg.style.width=vw+"px"; scoreSvg.style.height=(vw*392/vbW)+"px";
     var topPx=sTop+vw*392/vbW;
     var instH=vw*630/1370;
