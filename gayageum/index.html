@@ -236,7 +236,7 @@
     <svg id="gaya" xmlns="http://www.w3.org/2000/svg" aria-label="12현 가야금"><g id="root"></g></svg>
   </div>
 
-  <div id="badge"><span>음악교사 이상미</span><div class="upd">2026.12.19. 업데이트</div></div>
+  <div id="badge"><span>음악교사 이상미</span><div class="upd">2026.12.20. 업데이트</div></div>
 
   <div id="ui">
     <div id="chips">
@@ -343,7 +343,7 @@ function poct(m){ return Math.floor(m / 12) - 1; }
 /* 산조: 국립국악원 국악사전 조율표 실음(G2–D5)  /  정악: 황·태·중·임·남 */
 var TUN = {
   sanjo: {
-    short:"산조", label:"산조 가야금", note:"실음 G2–D5 · 5음계",
+    short:"산조", label:"산조 가야금", note:"실음 G2–D5",
     midi:[43,48,50,55,57,60,62,64,67,69,72,74],
     yul:["청","흥","둥","당","동","징","땅","지","찡","칭","쫑","쨍"],
     yulTitle:"구음",
@@ -357,7 +357,7 @@ var TUN = {
     jul:null
   },
   gyemyeon: {
-    short:"계면조", label:"정악 가야금 · 계면조", note:"제6·9현만 다름",
+    short:"계면조", label:"정악 가야금 · 계면조", note:"",
     midi:[51,53,56,58,63,63,68,70,73,75,77,80],
     yul:["황","태","중","임","황","황","중","임","무역","황","태","중"],
     yulTitle:"율명",
@@ -507,7 +507,7 @@ function subLabels(){
   var T = TUN[ST.tune], t = document.getElementById("tuneNow");
   if(t) t.textContent = T.short;
   var tag = document.getElementById("tag");
-  if(tag) tag.textContent = T.label + " · " + T.note;
+  if(tag) tag.textContent = T.note ? (T.label + " · " + T.note) : T.label;
 }
 
 /* ══════════════════════════════════════════════════════════════
