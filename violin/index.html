@@ -274,7 +274,6 @@
   </div>
 
   <div id="notehud"></div>
-  <div id="hint">줄을 누르면 활 소리 · 위아래로 밀면 슬라이드 · 좌우로 흔들면 비브라토</div>
   <div id="toast"></div>
 
   <div id="help">
@@ -396,9 +395,9 @@ var GEO = {
   strNut: [169.4, 178.1, 187.9, 196.6],
   strBridge: [154.5, 173.9, 193.2, 211.5],
   strTail: [158.2, 174.8, 192.2, 208.0],
-  laneOuter: 214,
-  laneEdges: [183 - 214, 73, 183, 293, 183 + 214],   /* G | D | A | E 터치 칸 경계 */
-  colX: [183 - 150, 183 - 70, 183 + 70, 183 + 150]  /* 계이름·음이름 기둥 중심 */
+  laneOuter: 240,
+  laneEdges: [183 - 240, 183 - 120, 183, 183 + 120, 183 + 240],   /* G | D | A | E 터치 칸 경계 — 4개 균등 120px 열 */
+  colX: [183 - 180, 183 - 60, 183 + 60, 183 + 180]  /* 계이름·음이름 기둥 중심 = 각 터치 열의 정중앙 [3,123,243,363] */
 };
 var STR_W = [2.3, 1.9, 1.6, 1.35];
 var STR_TONE = ["#e6cc98", "#ecd6aa", "#f3e0ba", "#f9eed6"];
@@ -475,6 +474,13 @@ function strXAt(s, y){
   return GEO.strNut[s] + (GEO.strBridge[s] - GEO.strNut[s]) * t;
 }
 function laneBounds(s, y){ return [GEO.laneEdges[s], GEO.laneEdges[s + 1]]; }
+/* 터치한 x가 어느 현 열인지 — 4개 균등 구간 경계(63·183·303)로 나누고 바깥은 화면 가장자리까지 G/E에 그대로 붙인다(데드존 0) */
+function laneAtX(x){
+  if(x < GEO.laneEdges[1]) return 0;
+  if(x < GEO.laneEdges[2]) return 1;
+  if(x < GEO.laneEdges[3]) return 2;
+  return 3;
+}
 function fbHalfAt(y){
   return GEO.fbNutHalf + (GEO.fbBotHalf - GEO.fbNutHalf) * (y - GEO.nutY) / (GEO.fbBotY - GEO.nutY);
 }
@@ -534,11 +540,10 @@ function layout(){
 }
 
 function placeHud(){
+  /* 누른 음 이름은 상단(상단 버튼 줄 바로 아래) 가운데 HUD에 잠깐만 표시 */
   var hud = document.getElementById("notehud");
-  var hint = document.getElementById("hint");
-  hud.style.top = "auto";
-  hud.style.bottom = "calc(58px + env(safe-area-inset-bottom))";
-  hint.style.bottom = "calc(22px + env(safe-area-inset-bottom))";
+  hud.style.bottom = "auto";
+  hud.style.top = Math.round(topBarBottom() + 6) + "px";
 }
 
 var ZMIN = 0.7, ZMAX = 2.2, ZSTEP = 0.1, ZOOM_KEY = "vn_zoom";
@@ -699,76 +704,48 @@ function buildOverlay(){
 
   var yT = GEO.playTop, yB = GEO.playBot, s;
 
-  /* 터치 칸 4개 — 가장자리로 녹아드는 타원형 빛(사각형 경계 없음) */
+  /* 터치 칸 4개 — 가장자리로 녹아드는 타원형 빛(사각형 경계 없음). 터치는 문서 pointerdown에서 4개 균등 경계로 판정 */
   for(s = 0; s < 4; s++){
     var x0 = GEO.laneEdges[s], x1 = GEO.laneEdges[s + 1];
     var lane = el("rect", {x:x0, y:yT - 8, width:x1 - x0, height:(yB - yT) + 16, fill:"url(#laneCol)", "data-lane":s, class:"lane"}, lanesG);
-    lane.style.touchAction = "none";
-    lane.style.cursor = "pointer";
-    lane.style.pointerEvents = "auto";
-    lane.addEventListener("pointerdown", makeLaneHandler(s), {passive:false});
-    laneRects.push({s:s, x:x0, w:x1 - x0});
+    lane.style.pointerEvents = "none";
+    laneRects.push({s:s, x:x0, w:x1 - x0, cx:GEO.colX[s]});
   }
 
-  /* 옅은 안내 눈금 — 칸 경계 세로선 + 반음 행 가로선 */
+  /* 옅은 안내 눈금 — 4개 열 세로 구분선(은은한 금빛 헤어라인)만 남긴다 */
   function vline(x, op){
     var ln = el("line", {x1:x, y1:yT - 4, x2:x, y2:yB + 4, "stroke-width":1}, markG);
     ln.style.stroke = "rgba(246,214,160," + op + ")";
     return ln;
   }
-  vline(GEO.laneEdges[0], ".10"); vline(GEO.laneEdges[1], ".13"); vline(GEO.laneEdges[2], ".16");
-  vline(GEO.laneEdges[3], ".13"); vline(GEO.laneEdges[4], ".10");
-  for(var r = 0; r <= GEO.rows; r++){
-    var yy = yT + r * rowH();
-    for(s = 0; s < 4; s++){
-      var lb = laneBounds(s, yy);
-      el("line", {x1:lb[0] + 3, y1:yy, x2:lb[1] - 3, y2:yy, stroke:"rgba(246,214,160,.085)", "stroke-width":1}, markG);
-    }
-  }
+  vline(GEO.laneEdges[0], ".10"); vline(GEO.laneEdges[1], ".20"); vline(GEO.laneEdges[2], ".24");
+  vline(GEO.laneEdges[3], ".20"); vline(GEO.laneEdges[4], ".10");
 
   buildTape(tapeG);
 
-  /* 계이름 · 음이름 칩 — 줄과 겹치지 않는 전용 기둥(칸 가운데)에 어두운 반투명 알약 배경 */
+  /* 개방현 알약 칩 — 각 줄에 솔·레·라·미(음이름 모드 G·D·A·E) 1개씩만, 터치 열 정중앙에 */
   for(s = 0; s < 4; s++){
-    for(var rr = 0; rr < GEO.rows; rr++){
-      var g = el("g", {class:"lblg"}, labG);
-      var pill = el("rect", {rx:9.4, ry:9.4, fill:"rgba(20,12,6,.72)", stroke:"rgba(244,215,160,.26)", "stroke-width":".9"}, g);
-      var t = el("text", {"text-anchor":"middle", "dominant-baseline":"central", "font-weight":"700", fill:"#efd8ac",
-        class:"lbl", "data-s":s, "data-r":rr}, g);
-      labelEls.push({s:s, r:rr, g:g, pill:pill, t:t});
-    }
-  }
-
-  var HN = ["G현", "D현", "A현", "E현"];
-  for(s = 0; s < 4; s++){
-    var yh = GEO.playTop - 12.5;
-    var hg = el("g", {}, headG);
-    el("rect", {x:GEO.colX[s] - 16, y:yh - 7.75, width:32, height:15.5, rx:7.75,
-      fill:"rgba(20,12,6,.72)", stroke:"rgba(244,215,160,.30)", "stroke-width":".9"}, hg);
-    var head = el("text", {x:GEO.colX[s], y:yh, "text-anchor":"middle", "dominant-baseline":"central",
-      "font-size":"11.5", "font-weight":"700", fill:"#f1dcb2", "letter-spacing":".8"}, hg);
-    head.textContent = HN[s];
-    headEls.push(head);
+    var g = el("g", {class:"lblg"}, labG);
+    var pill = el("rect", {rx:12.5, ry:12.5, fill:"rgba(20,12,6,.72)", stroke:"rgba(244,215,160,.26)", "stroke-width":".9"}, g);
+    var t = el("text", {"text-anchor":"middle", "dominant-baseline":"central", "font-weight":"700", fill:"#efd8ac",
+      class:"lbl", "data-s":s, "data-r":0}, g);
+    labelEls.push({s:s, r:0, g:g, pill:pill, t:t});
   }
   updateLabels();
   syncTape();
 }
 
-function makeLaneHandler(s){
-  return function(ev){ onLaneDown(ev, s); };
-}
-
 function updateLabels(){
-  var pillH = 19.4, baseFs = 15.4;
+  var pillH = 25, baseFs = 19.5;
   for(var i = 0; i < labelEls.length; i++){
     var o = labelEls[i];
-    var midi = CFG[o.s].open + o.r;
-    var txt = (S.label === "sol") ? solText(midi, o.s) : noteName(midi);
+    var midi = CFG[o.s].open;
+    var txt = (S.label === "sol") ? solName(midi) : CFG[o.s].name;
     var em = Math.max(0.62, textEm(txt));
-    var fs = Math.min(baseFs, 43 / em);
-    fs = Math.max(9.5, fs);
-    var pw = Math.max(30, Math.min(55, fs * em + 12));
-    var cx = GEO.colX[o.s], cy = rowY(o.r);
+    var fs = Math.min(baseFs, 40 / em);
+    fs = Math.max(11, fs);
+    var pw = Math.max(40, Math.min(56, fs * em + 14));
+    var cx = GEO.colX[o.s], cy = rowY(0);
     o.t.textContent = txt;
     o.t.setAttribute("x", cx.toFixed(2));
     o.t.setAttribute("y", cy.toFixed(2));
@@ -1115,14 +1092,20 @@ function toLocal(ev){
 
 function clampPlayY(y){ return Math.max(GEO.playTop, Math.min(GEO.playBot, y)); }
 
-function onLaneDown(ev, s){
-  ev.preventDefault();
+/* 바이올린 본체·배경 어디를 눌러도(화면 가장자리 포함) 가장 가까운 현 열이 눌린다 — 안쪽·바깥쪽 데드존 0 */
+function onSceneDown(ev){
+  if(!started) return;
   if(ev.pointerType === "mouse" && ev.button !== 0) return;
+  var t = ev.target;
+  if(t && t.closest && t.closest("#ui,#help,#cover")) return;
+  if(helpEl && helpEl.classList.contains("open")) return;
+  if(ev.cancelable) ev.preventDefault();
   var pt = toLocal(ev);
+  var s = laneAtX(pt.x);
   var y = clampPlayY(pt.y);
-  if(pt.y < GEO.playTop - 40 || pt.y > GEO.playBot + 40) return;
   startNote(ev.pointerId, s, y, pt.x);
 }
+document.addEventListener("pointerdown", onSceneDown, {passive:false});
 
 function findById(id){
   for(var i = 0; i < active.length; i++) if(active[i].id === id) return active[i];
@@ -1268,24 +1251,25 @@ function hidePress(g){
   resetLabels();
 }
 function labelStyle(o, on){
-  o.pill.setAttribute("fill", on ? "rgba(126,82,34,.94)" : "rgba(20,12,6,.72)");
-  o.pill.setAttribute("stroke", on ? "#f6d79f" : "rgba(244,215,160,.26)");
-  o.pill.setAttribute("stroke-width", on ? "1.3" : ".9");
-  o.t.setAttribute("fill", on ? "#fff4dc" : "#efd8ac");
+  o.pill.setAttribute("fill", on ? "rgba(182,122,48,.98)" : "rgba(20,12,6,.72)");
+  o.pill.setAttribute("stroke", on ? "#ffe4ad" : "rgba(244,215,160,.26)");
+  o.pill.setAttribute("stroke-width", on ? "1.7" : ".9");
+  o.t.setAttribute("fill", on ? "#fff6e0" : "#efd8ac");
   o.t.setAttribute("font-weight", on ? "800" : "700");
 }
 function highlightLabel(s, r, on){
+  /* 칩은 현마다 1개뿐 — 어느 줄 어느 행을 누르든 그 현의 알약 칩이 하이라이트된다 */
   for(var i = 0; i < labelEls.length; i++){
     var o = labelEls[i];
-    if(o.s === s && o.r === r) labelStyle(o, on);
+    if(o.s === s) labelStyle(o, on);
   }
 }
 function resetLabels(){
   var pressed = {};
-  for(var i = 0; i < active.length; i++) pressed[active[i].s + ":" + active[i].r] = 1;
+  for(var i = 0; i < active.length; i++) pressed[active[i].s] = 1;
   for(var j = 0; j < labelEls.length; j++){
     var o = labelEls[j];
-    labelStyle(o, !!pressed[o.s + ":" + o.r]);
+    labelStyle(o, !!pressed[o.s]);
   }
 }
 
@@ -1476,10 +1460,10 @@ function toast(msg){
 
 var hintEl = document.getElementById("hint"), hintTimer = null;
 function hideHintSoon(){
-  if(hintTimer) return;
-  hintTimer = setTimeout(function(){ hintEl.classList.add("gone"); }, 6000);
+  if(hintTimer || !hintEl) return;
+  hintTimer = setTimeout(function(){ if(hintEl) hintEl.classList.add("gone"); }, 6000);
 }
-setTimeout(function(){ hintEl.classList.add("gone"); }, 18000);
+if(hintEl) setTimeout(function(){ hintEl.classList.add("gone"); }, 18000);
 
 var cover = document.getElementById("cover");
 var started = false;
@@ -1745,7 +1729,7 @@ window.__vn = {
   S:S, L:L, GEO:GEO, CFG:CFG, SAMPLES:SAMPLES,
   rows:function(s){ return { open:CFG[s].open, name:CFG[s].name }; },
   rowY:rowY, rowH:rowH, rows_n:GEO.rows,
-  semiAtY:semiAtY, rowAtY:rowAtY, midiAt:midiAt, strXAt:strXAt, laneBounds:laneBounds, fbHalfAt:fbHalfAt,
+  semiAtY:semiAtY, rowAtY:rowAtY, midiAt:midiAt, strXAt:strXAt, laneBounds:laneBounds, hitLane:laneAtX, fbHalfAt:fbHalfAt,
   hz:function(m){ return hz(m, a4Hz()); },
   noteName:noteName, solText:solText,
   bank:function(){ return { ready:BANK.ready, total:BANK.total, arco:BANK.arco.map(function(a){ return {midi:a.midi, f0:a.f0, dur:+a.dur.toFixed(3), loopStart:a.loopStart, loopEnd:a.loopEnd, id:a.id, sr:a.buf.sampleRate}; }),
@@ -1759,7 +1743,7 @@ window.__vn = {
       fill:o.t.getAttribute("fill"), pillW:+o.pill.getAttribute("width"), pillH:+o.pill.getAttribute("height")}; });
   },
   laneRects:function(){
-    return laneRects.map(function(l){ return {s:l.s, x:l.x, w:l.w}; });
+    return laneRects.map(function(l){ return {s:l.s, x:l.x, w:l.w, cx:l.cx}; });
   },
   screen:function(x, y){ return { x:L.tx + x * L.k, y:L.ty + y * L.k }; },
   audioState:function(){ return AC.ctx ? AC.ctx.state : "none"; },
