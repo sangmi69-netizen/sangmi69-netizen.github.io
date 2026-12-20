@@ -1129,8 +1129,8 @@ var svg = document.getElementById("ajaeng");
 var root = document.getElementById("root");
 var LAY = { rot:0, geom:null, box:null, photo:null };
 var VIB = [];
-/* 줄 진동 진폭: 현 간격(sp) 대비 배율 — 로컬 px(390×844, vel 0.9) 기준 활 최대 정악 1.36px·산조 1.19px(기존 3.57·3.13px의 약 37%), 뜯기 첫 진폭 정악 2.70px·산조 2.36px(기존 8.04·7.01px의 약 34%) */
-var VIB_BOW_F = 0.155, VIB_PLUCK_F = 0.185, VIB_PLUCK_DECAY = 5.0;
+/* 줄 진동 진폭: 현 간격(sp) 대비 배율 — 로컬 px(390×844, vel 0.9) 기준 활 최대 정악 1.40px·산조 1.22px(기존 3.68·3.21px의 약 38%), 뜯기 첫 진폭 정악 2.43px·산조 2.12px(기존 8.04·7.01px의 약 34.5%) */
+var VIB_BOW_F = 0.16, VIB_PLUCK_F = 0.19, VIB_PLUCK_DECAY = 5.0;
 var NONG = [];
 var flashPool = [];
 var BOWIMG = { w:1, h:1 };
@@ -1755,7 +1755,7 @@ function tick(now){
     var v = VIB[i];
     if(!v || v.t0 < 0) continue;
     var isP = (v.kind === "pluck");
-    var age = (now - v.t0) / 1000;
+    var age = Math.max(0, (now - v.t0) / 1000);  /* rAF 타임스탬프가 performance.now()보다 약간 이를 수 있어 음수 경과 보정(첫 프레임 진폭 과대 방지) */
     var env;
     if(isP){
       env = v.amp * Math.exp(-age * VIB_PLUCK_DECAY);
