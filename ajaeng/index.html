@@ -1129,6 +1129,8 @@ var svg = document.getElementById("ajaeng");
 var root = document.getElementById("root");
 var LAY = { rot:0, geom:null, box:null, photo:null };
 var VIB = [];
+/* 줄 진동 진폭: 현 간격(sp) 대비 배율 — 로컬 px(390×844, vel 0.9) 기준 활 최대 정악 1.36px·산조 1.19px(기존 3.57·3.13px의 약 37%), 뜯기 첫 진폭 정악 2.70px·산조 2.36px(기존 8.04·7.01px의 약 34%) */
+var VIB_BOW_F = 0.155, VIB_PLUCK_F = 0.185, VIB_PLUCK_DECAY = 5.0;
 var NONG = [];
 var flashPool = [];
 var BOWIMG = { w:1, h:1 };
@@ -1756,7 +1758,7 @@ function tick(now){
     var age = (now - v.t0) / 1000;
     var env;
     if(isP){
-      env = v.amp * Math.exp(-age * 3.9);
+      env = v.amp * Math.exp(-age * VIB_PLUCK_DECAY);
     } else if(v.held){
       env = v.amp * (0.50 + 0.10 * Math.sin(age * 2 * Math.PI * 5.6));
     } else {
@@ -1771,8 +1773,8 @@ function tick(now){
       v.glow.setAttribute("stroke-opacity", "0");
       continue;
     }
-    var hz = isP ? (8.8 + i * 0.42) : (11.0 + i * 0.5);
-    var disp = env * Math.sin(age * 2 * Math.PI * hz) * v.sp * (isP ? 0.55 : 0.42);
+    var hz = isP ? (8.8 + i * 0.42) : (12.8 + i * 0.45);
+    var disp = env * Math.sin(age * 2 * Math.PI * hz) * v.sp * (isP ? VIB_PLUCK_F : VIB_BOW_F);
     var d = bowedPath(i, v.px, disp);
     v.core.setAttribute("d", d);
     v.glow.setAttribute("d", d);
@@ -2209,6 +2211,12 @@ function layout(){
     hint.textContent = portrait
       ? "현을 누르면 활을 긋습니다(⊓ ↔ ∨) · 안족 아래는 농현 · 손을 떼면 여음이 사라져요"
       : "현을 누르면 활을 긋습니다(⊓ ↔ ∨) · 안족 왼쪽은 농현 · 손을 떼면 여음이 사라져요";
+    var hudEl = document.getElementById("hud");
+    if(hudEl){
+      /* HUD 칩은 안내문(1~2줄) 바로 위에 10px 여백으로 — 안내문과 겹침 0px */
+      var hb = parseFloat(getComputedStyle(hint).bottom) || 26;
+      hudEl.style.bottom = Math.round(hb + hint.offsetHeight + 10) + "px";
+    }
   }
   LAY.box = { w:boxW, h:boxH, top:topPad + (availH - boxH) / 2, left:(vw - boxW) / 2 };
   clampPan();
