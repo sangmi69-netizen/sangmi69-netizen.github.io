@@ -481,6 +481,27 @@ function laneAtX(x){
   if(x < GEO.laneEdges[3]) return 2;
   return 3;
 }
+/* 지판 직접 터치 — 검은 지판(안쪽 + 바깥쪽 살짝 여유 마진) 안이면 실제 4현 좌표 strXAt(s,y) 중 가장 가까운 현.
+   지판 바깥(넓은 보조 칸 · 알약 칩 · 화면 가장자리)은 기존 4개 균등 열 laneAtX(x) 그대로.
+   pad = 지판 실제 반폭(가장자리)보다 살짝 넓은 여유 — 너트 쪽 14px → 지판 끝 쪽 18px */
+function fbPadAt(y){
+  var t = Math.max(0, Math.min(1, (y - GEO.playTop) / (GEO.playBot - GEO.playTop)));
+  return 14 + (18 - 14) * t;
+}
+function hitStringAt(x, y){
+  var yc = Math.max(GEO.playTop, Math.min(GEO.bridgeTopY, y));
+  var pad = fbPadAt(Math.max(GEO.playTop, Math.min(GEO.playBot, y)));
+  var xL = strXAt(0, yc) - pad, xR = strXAt(3, yc) + pad;
+  if(x >= xL && x <= xR){
+    var best = 0, bd = Math.abs(x - strXAt(0, yc));
+    for(var s = 1; s < 4; s++){
+      var d = Math.abs(x - strXAt(s, yc));
+      if(d < bd){ bd = d; best = s; }
+    }
+    return best;
+  }
+  return laneAtX(x);
+}
 function fbHalfAt(y){
   return GEO.fbNutHalf + (GEO.fbBotHalf - GEO.fbNutHalf) * (y - GEO.nutY) / (GEO.fbBotY - GEO.nutY);
 }
@@ -1092,7 +1113,8 @@ function toLocal(ev){
 
 function clampPlayY(y){ return Math.max(GEO.playTop, Math.min(GEO.playBot, y)); }
 
-/* 바이올린 본체·배경 어디를 눌러도(화면 가장자리 포함) 가장 가까운 현 열이 눌린다 — 안쪽·바깥쪽 데드존 0 */
+/* 지판 위에서는 실제 4줄 중 가장 가까운 현(지판 직접 터치), 지판 바깥은 기존 4개 넓은 보조 열.
+   어느 쪽이든 화면 가장자리까지 데드존 0 — 접촉한 손가락은 떼기 전까지 그 현을 유지한다 */
 function onSceneDown(ev){
   if(!started) return;
   if(ev.pointerType === "mouse" && ev.button !== 0) return;
@@ -1101,7 +1123,7 @@ function onSceneDown(ev){
   if(helpEl && helpEl.classList.contains("open")) return;
   if(ev.cancelable) ev.preventDefault();
   var pt = toLocal(ev);
-  var s = laneAtX(pt.x);
+  var s = hitStringAt(pt.x, pt.y);
   var y = clampPlayY(pt.y);
   startNote(ev.pointerId, s, y, pt.x);
 }
@@ -1729,7 +1751,7 @@ window.__vn = {
   S:S, L:L, GEO:GEO, CFG:CFG, SAMPLES:SAMPLES,
   rows:function(s){ return { open:CFG[s].open, name:CFG[s].name }; },
   rowY:rowY, rowH:rowH, rows_n:GEO.rows,
-  semiAtY:semiAtY, rowAtY:rowAtY, midiAt:midiAt, strXAt:strXAt, laneBounds:laneBounds, hitLane:laneAtX, fbHalfAt:fbHalfAt,
+  semiAtY:semiAtY, rowAtY:rowAtY, midiAt:midiAt, strXAt:strXAt, laneBounds:laneBounds, hitLane:laneAtX, hitString:hitStringAt, fbPadAt:fbPadAt, fbHalfAt:fbHalfAt,
   hz:function(m){ return hz(m, a4Hz()); },
   noteName:noteName, solText:solText,
   bank:function(){ return { ready:BANK.ready, total:BANK.total, arco:BANK.arco.map(function(a){ return {midi:a.midi, f0:a.f0, dur:+a.dur.toFixed(3), loopStart:a.loopStart, loopEnd:a.loopEnd, id:a.id, sr:a.buf.sampleRate}; }),
