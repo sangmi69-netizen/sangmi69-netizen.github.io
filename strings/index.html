@@ -416,7 +416,7 @@
       <h3>주법</h3>
       <ul>
         <li>메뉴에서 <b>활(Arco)</b>과 <b>뜯기(Pizzicato)</b>를 바꿀 수 있습니다.</li>
-        <li><b>활</b>은 한 음에 한 방향으로 한 번만 긋고, 음이 바뀌면(새 음을 누르거나 슬라이드로 반음이 바뀌면) 활 방향이 <b>다운(⊓) ↔ 업(∨)</b>으로 번갈아 바뀝니다. 첫 음은 다운 활(프로그→팁)로 시작합니다.</li>
+        <li><b>활</b>은 한 음에 한 방향으로 한 번만 긋고, 새 음을 누를 때마다(탭·키보드 새 타건) 활 방향이 <b>다운(⊓) ↔ 업(∨)</b>으로 번갈아 바뀝니다. 첫 음은 다운 활(프로그→팁)로 시작합니다. 손가락을 떼지 않고 지판 위를 밀어 음이 바뀌는 <b>슬라이드</b> 중에는 활이 방향을 바꾸지 않고 한 활로 매끄럽게 이어집니다. 두 줄을 거의 동시에(0.12초 안에) 누르는 더블스톱은 같은 활로 함께 긋습니다.</li>
         <li><b>뜯기</b>는 줄을 튕긴 소리가 손을 떼도 여운을 남기며 자연스럽게 잦아듭니다.</li>
         <li>소리는 실제 바이올린·비올라·첼로·더블베이스 연주를 녹음한 샘플(활·뜯기)로 재생합니다.</li>
       </ul>
@@ -980,7 +980,9 @@ function drawString(s){
 }
 
 /* ── 활 (bow.png 누끼 사진) ── */
-var BOW_IMG = { w:432, h:432 * 96 / 1260, hairY:432 * 96 / 1260 * 66 / 96 };
+/* 활 길이 400 로컬(1260px 원본 → 400) — 390×844 세로 화면에서 좌우 끝이 현 밖으로 크게 잘리지 않으면서
+   한 활의 이동 폭(±90)이 확연히 보이는 비율. 활털 -149~+179 로컬로 네 현(-27~+27)을 항상 덮는다. */
+var BOW_IMG = { w:400, h:400 * 96 / 1260, hairY:400 * 96 / 1260 * 66 / 96 };
 function buildBow(){
   clearNode(bowG);
   var g = bowG;
@@ -1465,7 +1467,7 @@ function startNote(id, s, y, x0){
   if(playLog.length > 80) playLog.shift();
   hideHintSoon();
   var bowNow = 0;
-  if(item.mode === "arco"){ noteBowOnset(); bowNow = bowDir; }
+  if(item.mode === "arco"){ noteBowOnset(id); bowNow = bowDir; }
   showHud(s, m, item.mode === "pizz" ? "뜯기" : "", bowNow);
 
   if(BANKS[S.inst].ready){
@@ -1526,8 +1528,7 @@ function onPointerMove(ev){
     if(it.voice) it.voice.setNong(nong);
     if(r !== it.r){
       it.r = r;
-      /* 슬라이드로 다른 반음이 되면 음이 바뀐 것 — 활 방향을 반대로 바꿔 한 활 */
-      if(it.mode === "arco") noteBowOnset();
+      /* 슬라이드로 반음이 바뀌어도 활 방향은 그대로 — 한 활로 매끄럽게 이어서 긋는다 */
     }
   }
   movePress(it.pressEl, it.r, y);
@@ -1621,27 +1622,33 @@ function fadeHudSoon(){ setTimeout(fadeHud, 900); }
    7. 프레임 (현 진동 · 활 움직임)
    ══════════════════════════════════════════════════════════ */
 /* ── 보잉(bowing) 상태 ──
-   한 음 = 한 방향 활 1회. 첫 음은 다운 활(⊓, 프로그→팁, x 증가),
-   음이 바뀔 때마다 방향을 번갈아(업 ∨, 팁→프로그, x 감소) 한 활을 긋는다.
-   스트로크는 easeInOutSine으로 끝(팁 또는 프로그)까지 부드럽게 1회 긋고 그 자리에 머문다(왕복 없음).
+   새 음 1개 = 한 방향 활 1회. 첫 음은 다운 활(⊓, 프로그→팁, x 증가),
+   새 음을 누를 때마다(startNote: 탭·새 타건) 방향을 번갈아(업 ∨, 팁→프로그, x 감소) 한 활을 긋는다.
+   지판 위를 손가락으로 밀어 반음을 넘는 슬라이드(pointermove)에서는 방향을 바꾸지 않고 한 활로 이어 긋는다.
+   두 줄을 0.12초 안에 거의 동시에 누르는 더블스톱은 같은 활로 함께 긋는다.
+   스트로크는 easeInOutCubic(0.80초, 시작·끝 부드럽고 중간 일정)으로 끝(팁 또는 프로그)까지 1회 긋고 그 자리에 머문다(왕복 없음).
    뜯기(pizz)는 활을 비켜 두고 이 카운터를 건드리지 않는다. */
-var BOW = {x:0, y:0, rot:7, op:0.93};
-var BOW_TILT = 7;
-/* 활 이동 폭(±122 로컬 단위) — bow.png 실측(1260px→432 로컬, 활털 -161~+193, 프로그 힐 -149) 기준:
-   +122(다운 활 ⊓ 끝)에서 프로그 힐이 현 왼쪽 가장자리(-27)에 닿고,
-   -122(업 활 ∨ 끝)에서 활털 끝(+193)이 현 오른쪽 바깥(+71)까지 온다. 기존 ±24(총 48)의 5.08배. */
-var BOW_TRAVEL = 122;
-var BOW_STROKE_S = 0.64;        /* 온전한 한 활 스트로크 시간(초, 0.60~0.68 범위) */
-var BOW_MIN_S = 0.14;           /* 반대 끝에 덜 닿았을 때의 최소 스트로크 시간(초) */
+var BOW = {x:0, y:0, rot:1.5, op:0.93};
+var BOW_TILT = 1.5;             /* 현에 거의 직각인 기본 기울기(도) — 연주 중 ±0.5°만 미세하게 기운다 */
+/* 활 이동 폭(±90 로컬 단위) — 활 400 로컬(활털 -149~+179, 프로그 힐 -138, 팁 +197) 기준:
+   다운 활 ⊓ 끝(+90)에서 활털이 현 왼쪽 바깥(-59)에서 시작해 오른쪽(+269)까지 덮고,
+   업 활 ∨ 끝(-90)에서 활털 끝이 현 오른쪽(+89)까지 온다. 390×844 화면 이동 폭 약 128px, 끝에서 활 양끝이 화면 밖으로 약 11px만 벗어난다. */
+var BOW_TRAVEL = 90;
+var BOW_STROKE_S = 0.80;        /* 온전한 한 활 스트로크 시간(초, 0.78~0.85) */
+var BOW_MIN_S = 0.18;           /* 반대 끝에 덜 닿았을 때의 최소 스트로크 시간(초) */
+var BOW_PLACE_S = 0.12;         /* 이미 목표 끝에 있을 때 반대 끝으로 자리 잡는 시간(초) */
+var BOW_CHORD_MS = 120;         /* 거의 동시에 두 줄을 누르는 더블스톱 판정 창(ms) */
 var bowDir = 1;                 /* +1 = 다운 활(⊓), -1 = 업 활(∨) */
 var bowPlayed = false;          /* 리셋 뒤 첫 음인지 */
 var bowStroke = null;           /* {dir, from, to, t0, dur, u, active} */
+var bowOnsetT = -1e9;           /* 마지막 새 활이 시작된 시각(performance.now) */
+var bowOnsetCount = 0;          /* 새 활 스트로크가 시작된 횟수(검증용) */
 
-function bowEaseInOutSine(u){ return 0.5 * (1 - Math.cos(Math.PI * u)); }
+function bowEaseInOutCubic(u){ return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
 
 /* 리셋 · 악기 전환: 활을 프로그 쪽에 두고 다음 첫 음이 다시 다운 활(⊓)로 시작하게 초기화 */
 function resetBow(){
-  bowDir = 1; bowPlayed = false; bowStroke = null;
+  bowDir = 1; bowPlayed = false; bowStroke = null; bowOnsetT = -1e9;
   BOW.x = -BOW_TRAVEL; BOW.y = 0; BOW.rot = BOW_TILT; BOW.op = 0.93;
 }
 
@@ -1650,20 +1657,29 @@ function startBowStroke(dir){
   var from = cur, ad = Math.abs(to - cur);
   var placeDur = 0, placeFrom = cur;
   if(ad < 3){
-    /* 이미 목표 끝에 있으면(예: 같은 순간 두 줄을 눌러 바로 반대 활이 될 때) 0.10초 만에 반대 끝으로 휙 옮겨 바로 긋는다 */
-    placeDur = 0.10; placeFrom = cur; from = -dir * BOW_TRAVEL; ad = 2 * BOW_TRAVEL;
+    /* 이미 목표 끝에 있으면(예: 잘 붙은 빠른 반복 음) 0.12초 만에 반대 끝으로 부드럽게 옮겨 바로 긋는다 */
+    placeDur = BOW_PLACE_S; placeFrom = cur; from = -dir * BOW_TRAVEL; ad = 2 * BOW_TRAVEL;
   }
-  /* 현재 위치에서 반대 끝까지의 거리에 비례한 시간(최소 0.14초 ~ 온전한 활 0.64초)으로 바로 긋는다 */
+  /* 현재 위치에서 반대 끝까지의 거리에 비례한 시간(최소 0.18초 ~ 온전한 활 0.80초)으로 바로 긋는다 */
   var dur = Math.max(BOW_MIN_S, Math.min(BOW_STROKE_S, BOW_STROKE_S * ad / (2 * BOW_TRAVEL)));
   bowStroke = {dir:dir, from:from, to:to, t0:performance.now(), dur:dur, u:0, active:true,
                placeDur:placeDur, placeFrom:placeFrom};
   BOW.x = placeDur ? placeFrom : from;
+  bowOnsetCount++;
 }
 
-/* 새 음이 시작되거나 슬라이드로 다른 반음이 될 때 — 첫 음은 다운, 이후 매번 반대로 */
-function noteBowOnset(){
+/* 새 음이 시작될 때(startNote)만 호출 — 첫 음은 다운, 이후 새 음마다 반대로.
+   다른 줄을 누른 채 120ms 안에 두 번째 손가락이 닿으면(더블스톱) 같은 활로 함께 긋는다(방향 유지, 스트로크 계속). */
+function noteBowOnset(selfId){
+  var now = performance.now();
+  var otherArco = false;
+  for(var i = 0; i < active.length; i++){
+    if(active[i].id !== selfId && active[i].mode === "arco" && active[i].alive) otherArco = true;
+  }
+  if(bowPlayed && otherArco && (now - bowOnsetT) <= BOW_CHORD_MS) return;
   if(bowPlayed) bowDir = -bowDir;
   bowPlayed = true;
+  bowOnsetT = now;
   startBowStroke(bowDir);
 }
 
@@ -1686,7 +1702,7 @@ function frame(t){
     BOW.x += (64 - BOW.x) * ep; BOW.y += (26 - BOW.y) * ep;
     BOW.rot += (13 - BOW.rot) * ep; BOW.op += (0.34 - BOW.op) * Math.min(1, dt * 6);
   } else {
-    /* 활: 스트로크가 있으면 그 궤적(easeInOutSine)을 그대로 따라가고 끝에 머문다 */
+    /* 활: 스트로크가 있으면 그 궤적(easeInOutCubic)을 그대로 따라가고 끝에 머문다 */
     if(bowStroke){
       var el2 = now - bowStroke.t0;
       if(el2 < 0) el2 = 0;
@@ -1698,7 +1714,7 @@ function frame(t){
         u = 0;
       } else {
         u = Math.min(1, ((el2 - pd) / 1000) / bowStroke.dur);
-        BOW.x = bowStroke.from + (bowStroke.to - bowStroke.from) * bowEaseInOutSine(u);
+        BOW.x = bowStroke.from + (bowStroke.to - bowStroke.from) * bowEaseInOutCubic(u);
       }
       bowStroke.u = u;
       bowStroke.active = (u < 1) || (pd > 0 && el2 < pd);
@@ -1706,7 +1722,7 @@ function frame(t){
     var arcoMoving = !!(bowStroke && bowStroke.active);
     var eb = Math.min(1, dt * 8);
     BOW.y += (0 - BOW.y) * eb;
-    BOW.rot += ((BOW_TILT + (arcoMoving ? bowStroke.dir * 0.8 : 0)) - BOW.rot) * eb;
+    BOW.rot += ((BOW_TILT + (arcoMoving ? bowStroke.dir * 0.5 : 0)) - BOW.rot) * eb;
     BOW.op += ((arcoMoving ? 1 : 0.93) - BOW.op) * Math.min(1, dt * 6);
   }
   bowG.setAttribute("transform", "translate(" + (GEO.axisX + BOW.x).toFixed(2) + "," + (GEO.yBow + BOW.y).toFixed(2) + ") rotate(" + BOW.rot.toFixed(2) + ")");
@@ -2367,7 +2383,8 @@ window.__vn = {
   bow:function(){
     return { dir:bowDir, arrow:(bowDir > 0 ? "down" : "up"), mark:(bowDir > 0 ? "\u2293" : "\u2228"),
       x:+BOW.x.toFixed(3), y:+BOW.y.toFixed(3), rot:+BOW.rot.toFixed(2), op:+BOW.op.toFixed(3),
-      played:bowPlayed, travel:BOW_TRAVEL, strokeS:BOW_STROKE_S,
+      played:bowPlayed, travel:BOW_TRAVEL, strokeS:BOW_STROKE_S, tilt:+BOW_TILT.toFixed(2), imgW:BOW_IMG.w,
+      chordMs:BOW_CHORD_MS, onsetCount:bowOnsetCount,
       stroke: bowStroke ? { dir:bowStroke.dir, from:+bowStroke.from.toFixed(2), to:+bowStroke.to.toFixed(2),
         dur:+bowStroke.dur.toFixed(3), u:+bowStroke.u.toFixed(3), active:!!bowStroke.active } : null,
       hud:hudEl.innerHTML, hudOn:hudEl.classList.contains("on") };
