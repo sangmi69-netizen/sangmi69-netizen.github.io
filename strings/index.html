@@ -80,9 +80,9 @@
     border-color:rgba(255,240,210,.85);
     box-shadow:0 4px 16px rgba(0,0,0,.45), 0 0 18px rgba(240,205,146,.22), inset 0 1px 0 rgba(255,255,255,.55);
   }
+  /* 악기 확대(− 100% +): 우측 상단 헤더 버튼 바로 아래(2줄째) 오른쪽 정렬로 고정 */
   #zoomBox{
-    position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
-    z-index:8;display:flex;align-items:center;gap:2px;padding:3px 5px;border-radius:999px;
+    display:flex;align-items:center;gap:2px;padding:3px 5px;border-radius:999px;
     background:linear-gradient(180deg, rgba(96,66,32,.92), rgba(46,31,15,.92));
     border:1px solid rgba(226,190,132,.45);
     box-shadow:0 4px 16px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.13);
@@ -126,6 +126,10 @@
     color:#2a1c0c;font-weight:800;
     background:linear-gradient(180deg,#fdf1d7,#e8c78f 62%,#d0a765);
     box-shadow:0 2px 8px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  /* 좁은 화면에서는 우측 위 확대 버튼(둘째 줄)과 가운데 악기 탭이 겹치므로 탭을 한 줄 아래로 내린다 */
+  @media (max-width: 600px){
+    #tabsWrap{top:calc(96px + env(safe-area-inset-top))}
   }
 
   #menu{
@@ -263,7 +267,6 @@
     .iconBtn,#menuBtn{font-size:12px;padding:0 9px;height:32px;min-width:32px}
     #tabs button{font-size:11.5px;padding:6px 9px}
     #tabsWrap{padding:0 6px}
-    #zoomBox{right:calc(8px + env(safe-area-inset-right))}
   }
   #cover{
     position:absolute;inset:0;z-index:20;display:grid;place-items:center;
@@ -366,6 +369,11 @@
       <button id="menuBtn" aria-haspopup="true" aria-expanded="false">계이름 ▾</button>
       <button id="fsBtn" class="iconBtn" aria-label="전체화면">⛶</button>
     </div>
+    <div id="zoomBox" role="group" aria-label="악기 크기">
+      <button id="zoomOut" aria-label="악기 작게">−</button>
+      <span id="zoomVal" role="button" tabindex="0" title="눌러서 100%로">100%</span>
+      <button id="zoomIn" aria-label="악기 크게">+</button>
+    </div>
     <div id="menu" role="menu"></div>
   </div>
 
@@ -376,12 +384,6 @@
       <button role="tab" data-inst="cello">첼로</button>
       <button role="tab" data-inst="bass">더블베이스</button>
     </div>
-  </div>
-
-  <div id="zoomBox" role="group" aria-label="악기 크기">
-    <button id="zoomOut" aria-label="악기 작게">−</button>
-    <span id="zoomVal" role="button" tabindex="0" title="눌러서 100%로">100%</span>
-    <button id="zoomIn" aria-label="악기 크게">+</button>
   </div>
 
   <div id="notehud"></div>
@@ -416,7 +418,7 @@
       <h3>주법</h3>
       <ul>
         <li>메뉴에서 <b>활(Arco)</b>과 <b>뜯기(Pizzicato)</b>를 바꿀 수 있습니다.</li>
-        <li><b>활</b>은 한 음에 한 방향으로 한 번만 긋고, 새 음을 누를 때마다(탭·키보드 새 타건) 활 방향이 <b>다운(⊓) ↔ 업(∨)</b>으로 번갈아 바뀝니다. 첫 음은 다운 활(프로그→팁)로 시작합니다. 손가락을 떼지 않고 지판 위를 밀어 음이 바뀌는 <b>슬라이드</b> 중에는 활이 방향을 바꾸지 않고 한 활로 매끄럽게 이어집니다. 두 줄을 거의 동시에(0.12초 안에) 누르는 더블스톱은 같은 활로 함께 긋습니다.</li>
+        <li><b>활</b>은 한 음에 한 방향으로 한 번만 긋고, 새 음을 누를 때마다(탭·키보드 새 타건) 활 방향이 <b>다운(⊓) ↔ 업(∨)</b>으로 번갈아 바뀝니다. 첫 음은 다운 활(프로그→팁)로 시작합니다. 손가락을 떼지 않고 지판 위를 밀어 <b>슬라이드</b>할 때는, 빠르게 스쳐 지나가는 중간 반음에서는 활이 떨리지 않고, 새 음 자리(지판 테이프가 없는 반음 칸도 포함)에 <b>약 0.1초</b> 머물러 음이 바뀌었다고 판정되는 순간 반대 방향 활로 한 번 긋습니다. 두 줄을 거의 동시에(0.12초 안에) 누르는 더블스톱은 같은 활로 함께 긋습니다.</li>
         <li><b>뜯기</b>는 줄을 튕긴 소리가 손을 떼도 여운을 남기며 자연스럽게 잦아듭니다.</li>
         <li>소리는 실제 바이올린·비올라·첼로·더블베이스 연주를 녹음한 샘플(활·뜯기)로 재생합니다.</li>
       </ul>
@@ -449,7 +451,7 @@
 
       <h3>크기 조절</h3>
       <ul>
-        <li>오른쪽 아래 <b>−</b> / <b>+</b> 로 악기를 <b>70%~220%</b>까지 키우고 줄일 수 있습니다.</li>
+        <li>오른쪽 위 <b>−</b> / <b>+</b> 로 악기를 <b>70%~220%</b>까지 키우고 줄일 수 있습니다.</li>
         <li>가운데 <b>100%</b>를 누르면 원래 크기로 돌아갑니다. 크기는 다음에 열어도 그대로 기억합니다.</li>
       </ul>
 
@@ -816,7 +818,7 @@ var L = { W:0, H:0, k:1, tx:0, ty:0, z:1 };
 
 function topBarBottom(){
   var y = 0, i, r;
-  var nodes = [document.getElementById("topBtns"), document.getElementById("tabsWrap"), document.getElementById("badge")];
+  var nodes = [document.getElementById("topBtns"), document.getElementById("zoomBox"), document.getElementById("tabsWrap"), document.getElementById("badge")];
   for(i = 0; i < nodes.length; i++){
     if(!nodes[i]) continue;
     r = nodes[i].getBoundingClientRect();
@@ -831,9 +833,8 @@ function layout(){
   var artW = GEO.laneEdges[4] - GEO.laneEdges[0];          /* 480 */
   var artH = (GEO.botY - GEO.topY) + 6;
 
-  var zb = document.getElementById("zoomBox");
-  var zbTop = zb ? zb.getBoundingClientRect().top : H;
-  var botPad = Math.max(H * 0.03, (H - zbTop) + 8);
+  /* 확대 버튼(− 100% +)은 우측 상단으로 옮겼다 — 아래쪽에는 컨트롤이 없으니 아래 여백은 화면 비율만큼만 둔다 */
+  var botPad = Math.max(H * 0.03, 10);
   var topPad = Math.max(H * 0.03, topBarBottom() + 4);
   var band = Math.max(120, H - topPad - botPad);
   var kFit = Math.min(band / artH, W * 0.99 / artW);
@@ -1467,7 +1468,11 @@ function startNote(id, s, y, x0){
   if(playLog.length > 80) playLog.shift();
   hideHintSoon();
   var bowNow = 0;
-  if(item.mode === "arco"){ noteBowOnset(id); bowNow = bowDir; }
+  if(item.mode === "arco"){
+    clearSettle();
+    noteBowOnset(id); bowNow = bowDir;
+    lastBowR = item.r;          /* 새 터치·키보드 음: 이 반음을 기준으로 활 방향이 확정됨 */
+  }
   showHud(s, m, item.mode === "pizz" ? "뜯기" : "", bowNow);
 
   if(BANKS[S.inst].ready){
@@ -1483,6 +1488,7 @@ function endNote(id, fadeOverride){
   var i = -1;
   for(var k = 0; k < active.length; k++) if(active[k].id === id){ i = k; break; }
   if(i < 0) return;
+  if(settleId === id) clearSettle();      /* 슬라이드 중 손을 떼면 대기 중인 착지 타이머를 정리 */
   var it = active[i];
   active.splice(i, 1);
   it.alive = false;
@@ -1528,7 +1534,30 @@ function onPointerMove(ev){
     if(it.voice) it.voice.setNong(nong);
     if(r !== it.r){
       it.r = r;
-      /* 슬라이드로 반음이 바뀌어도 활 방향은 그대로 — 한 활로 매끄럽게 이어서 긋는다 */
+    }
+    /* 슬라이드 착지 감지(디바운스/체류) 보잉:
+       손가락이 지판 테이프가 없는 반음 칸을 포함해 어느 반음 칸에든 약 BOW_SETTLE_MS 머무르면
+       "음이 바뀐 위치에 도달했다"고 판단해 그때 noteBowOnset()으로 활 방향을 한 번 뒤집는다.
+       중간 반음을 빠르게 스쳐 지나가는 동안(r이 계속 바뀜)에는 타이머가 새로 시작되므로 활이 떨리지 않는다.
+       같은 반음 칸 안에서 손가락이 조금씩 움직이는 동안에는 타이머를 되감지 않는다. */
+    if(r === lastBowR){
+      clearSettle();                 /* 직전 활을 확정한 반음으로 돌아옴 — 대기 취소 */
+    } else if(!settleTimer || r !== settleR){
+      clearSettle();                 /* 다른 반음 칸에 들어옴 — 체류 타이머 (재)시작 */
+      settleR = r; settleId = it.id;
+      settleTimer = setTimeout(function(){
+        settleTimer = null; settleId = null; settleR = null;
+        var cur = findById(it.id);
+        if(!cur || !cur.alive || cur.mode !== "arco") return;
+        var rNow = Math.round(semiAtY(cur.y));
+        if(rNow === lastBowR) return;
+        noteBowOnset(cur.id, true);  /* 도달·정지 판정 — 반대 방향 활로 한 번 긋기 */
+        lastBowR = rNow; cur.r = rNow;
+        hudEl.innerHTML = hudText(cur.s, cur.midi, "", bowDir);
+        hudEl.classList.add("on");
+        if(hudTimer) clearTimeout(hudTimer);
+        hudTimer = setTimeout(fadeHud, 1100);
+      }, BOW_SETTLE_MS);
     }
   }
   movePress(it.pressEl, it.r, y);
@@ -1624,7 +1653,9 @@ function fadeHudSoon(){ setTimeout(fadeHud, 900); }
 /* ── 보잉(bowing) 상태 ──
    새 음 1개 = 한 방향 활 1회. 첫 음은 다운 활(⊓, 프로그→팁, x 증가),
    새 음을 누를 때마다(startNote: 탭·새 타건) 방향을 번갈아(업 ∨, 팁→프로그, x 감소) 한 활을 긋는다.
-   지판 위를 손가락으로 밀어 반음을 넘는 슬라이드(pointermove)에서는 방향을 바꾸지 않고 한 활로 이어 긋는다.
+   지판 위를 손가락으로 밀어 반음을 넘는 슬라이드(pointermove)에서는
+   중간 반음을 빠르게 스치면 활을 뒤집지 않고, 새 반음 칸(테이프 없는 칸 포함)에 BOW_SETTLE_MS(0.10초) 머물러
+   착지가 확정된 순간에만 반대 방향 활로 한 번 긋는다(디바운스/체류 감지).
    두 줄을 0.12초 안에 거의 동시에 누르는 더블스톱은 같은 활로 함께 긋는다.
    스트로크는 easeInOutCubic(0.80초, 시작·끝 부드럽고 중간 일정)으로 끝(팁 또는 프로그)까지 1회 긋고 그 자리에 머문다(왕복 없음).
    뜯기(pizz)는 활을 비켜 두고 이 카운터를 건드리지 않는다. */
@@ -1638,17 +1669,28 @@ var BOW_STROKE_S = 0.80;        /* 온전한 한 활 스트로크 시간(초, 0.
 var BOW_MIN_S = 0.18;           /* 반대 끝에 덜 닿았을 때의 최소 스트로크 시간(초) */
 var BOW_PLACE_S = 0.12;         /* 이미 목표 끝에 있을 때 반대 끝으로 자리 잡는 시간(초) */
 var BOW_CHORD_MS = 120;         /* 거의 동시에 두 줄을 누르는 더블스톱 판정 창(ms) */
+var BOW_SETTLE_MS = 100;        /* 슬라이드로 반음이 바뀐 뒤 착지(활 방향 전환)까지 그 반음 칸에 머물러야 하는 시간(ms, 95~110) */
 var bowDir = 1;                 /* +1 = 다운 활(⊓), -1 = 업 활(∨) */
 var bowPlayed = false;          /* 리셋 뒤 첫 음인지 */
 var bowStroke = null;           /* {dir, from, to, t0, dur, u, active} */
 var bowOnsetT = -1e9;           /* 마지막 새 활이 시작된 시각(performance.now) */
 var bowOnsetCount = 0;          /* 새 활 스트로크가 시작된 횟수(검증용) */
+var lastBowR = 0;               /* 직전에 활 방향을 확정한 반음 — 슬라이드 착지 비교 기준 */
+var settleTimer = null;         /* 슬라이드 체류 감지 타이머 */
+var settleId = null;            /* 타이머가 걸린 손가락 포인터 id */
+var settleR = null;             /* 타이머가 기다리는 반음 칸 */
+
+function clearSettle(){
+  if(settleTimer){ clearTimeout(settleTimer); settleTimer = null; }
+  settleId = null; settleR = null;
+}
 
 function bowEaseInOutCubic(u){ return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
 
 /* 리셋 · 악기 전환: 활을 프로그 쪽에 두고 다음 첫 음이 다시 다운 활(⊓)로 시작하게 초기화 */
 function resetBow(){
-  bowDir = 1; bowPlayed = false; bowStroke = null; bowOnsetT = -1e9;
+  clearSettle();
+  bowDir = 1; bowPlayed = false; bowStroke = null; bowOnsetT = -1e9; lastBowR = 0;
   BOW.x = -BOW_TRAVEL; BOW.y = 0; BOW.rot = BOW_TILT; BOW.op = 0.93;
 }
 
@@ -1668,15 +1710,16 @@ function startBowStroke(dir){
   bowOnsetCount++;
 }
 
-/* 새 음이 시작될 때(startNote)만 호출 — 첫 음은 다운, 이후 새 음마다 반대로.
-   다른 줄을 누른 채 120ms 안에 두 번째 손가락이 닿으면(더블스톱) 같은 활로 함께 긋는다(방향 유지, 스트로크 계속). */
-function noteBowOnset(selfId){
+/* 새 음이 시작될 때(startNote) 또는 슬라이드 착지가 확정됐을 때(fromSlide=true) 호출 — 첫 음은 다운, 이후 새 음마다 반대로.
+   다른 줄을 누른 채 120ms 안에 두 번째 손가락이 닿으면(더블스톱) 같은 활로 함께 긋는다(방향 유지, 스트로크 계속).
+   슬라이드 착지(fromSlide)는 더블스톱 창에 걸리지 않고 항상 반대 방향으로 한 활 긋는다. */
+function noteBowOnset(selfId, fromSlide){
   var now = performance.now();
   var otherArco = false;
   for(var i = 0; i < active.length; i++){
     if(active[i].id !== selfId && active[i].mode === "arco" && active[i].alive) otherArco = true;
   }
-  if(bowPlayed && otherArco && (now - bowOnsetT) <= BOW_CHORD_MS) return;
+  if(!fromSlide && bowPlayed && otherArco && (now - bowOnsetT) <= BOW_CHORD_MS) return;
   if(bowPlayed) bowDir = -bowDir;
   bowPlayed = true;
   bowOnsetT = now;
@@ -2385,6 +2428,7 @@ window.__vn = {
       x:+BOW.x.toFixed(3), y:+BOW.y.toFixed(3), rot:+BOW.rot.toFixed(2), op:+BOW.op.toFixed(3),
       played:bowPlayed, travel:BOW_TRAVEL, strokeS:BOW_STROKE_S, tilt:+BOW_TILT.toFixed(2), imgW:BOW_IMG.w,
       chordMs:BOW_CHORD_MS, onsetCount:bowOnsetCount,
+      lastBowR:lastBowR, settleR:settleR, settleMs:BOW_SETTLE_MS, settlePending:!!settleTimer,
       stroke: bowStroke ? { dir:bowStroke.dir, from:+bowStroke.from.toFixed(2), to:+bowStroke.to.toFixed(2),
         dur:+bowStroke.dur.toFixed(3), u:+bowStroke.u.toFixed(3), active:!!bowStroke.active } : null,
       hud:hudEl.innerHTML, hudOn:hudEl.classList.contains("on") };
