@@ -358,7 +358,7 @@
         <button class="x" data-close="manual" aria-label="닫기">✕</button>
       </div>
       <div class="body">
-        <div class="row"><div class="k">활 긋기</div><div class="v"><b>안족 오른쪽</b>(세로 화면에서는 위쪽)의 줄을 누르면 개나리 활로 줄을 긋습니다. 누를 때마다 <em>다운 활(⊓)</em>과 <em>업 활(∨)</em>이 번갈아 나오며, 누르고 있는 동안 소리가 이어지고 <b>손을 떼면 여음이 자연스럽게 잦아듭니다</b>.</div></div>
+        <div class="row"><div class="k">활 긋기</div><div class="v"><b>안족 오른쪽</b>(세로 화면에서는 위쪽)의 줄을 누르면 개나리 활로 줄을 긋습니다. 누를 때마다 <em>다운 활(⊓)</em>과 <em>업 활(∨)</em>이 번갈아 나오며, 누르고 있는 동안 소리가 이어지고 <b>손을 떼면 여음이 자연스럽게 잦아듭니다</b>. 활은 현과 직각(직교)으로 얹혀 <b>활대 길이 방향으로 밀고 당겨지며</b>(가로 화면에서는 위↔아래, 세로 화면에서는 왼↔오른쪽), 활대 자체가 줄을 긁는 동안 줄이 진동합니다.</div></div>
         <div class="row"><div class="k">농현</div><div class="v"><b>안족 왼쪽</b>(세로 화면에서는 아래쪽)의 줄을 누르면 깊은 농현(요성)이 걸립니다. 이미 울리는 줄을 누르면 새로 긋지 않고 그 소리에 바로 농현이 들어가고, 누른 채 <b>흔들면</b> 떨림이 깊어져요. <b>왼쪽(부들 쪽)으로 밀면</b> 음이 올라갑니다(최대 온음, 손을 떼면 제 음으로). <b>안족 왼쪽을 누른 채 오른쪽을 그으면</b> 두 손으로 농현하며 연주할 수 있습니다.</div></div>
         <div class="row"><div class="k">여러 줄</div><div class="v">두 손가락 이상으로 <b>여러 줄을 동시에</b> 그을 수 있어요(화음·겹음). 오른쪽에서 손가락을 다른 줄로 옮기면 옮긴 줄을 다시 긋습니다.</div></div>
         <div class="row"><div class="k">뜯기</div><div class="v">오른쪽 위 <b>주법</b> 버튼을 누르면 <em>활</em> → <em>뜯기</em>로 바뀝니다. <b>뜯기</b>에서는 줄을 손으로 뜯는 소리(굵은 명주실의 둥글고 깊은 소리)가 나고, 손가락을 위아래로 쓸면 지나가는 줄이 차례로 뜯깁니다. 농현은 뜯기에서도 똑같이 됩니다.</div></div>
@@ -536,8 +536,10 @@ var TUN = {
     yul:null,
     hanja:null,
     yulTitle:"계이름",
-    /* 활은 머리(현침)와 가장 가까운 안족(8현, x=897) 사이에서 긋는다 */
-    bowC:980, bowR:50
+    /* 활은 머리(현침)와 가장 가까운 안족(8현, x=897) 사이에서 긋는다.
+       bowC = 활이 줄을 타고 놓이는 자리(사진 x), bowR = 활대 길이 방향(현과 직교 = 사진 y)으로 미는·당기는 반폭.
+       활대 길이 여유(1.5현 간격) 안쪽이라 어느 쪽으로 밀어도 모든 현을 덮는다. */
+    bowC:980, bowR:33
   },
   jeongak: {
     short:"정악", label:"정악 아쟁", note:"실음 A♭2–C4", n:7,
@@ -546,27 +548,31 @@ var TUN = {
     yul:["배중려","배임종","황종","태주","중려","임종","남려"],
     hanja:["㑖","㑣","黃","太","仲","林","南"],
     yulTitle:"율명",
-    bowC:958, bowR:66
+    /* 머리(현침)와 7현 안족(x=849) 사이 — 7현 안족과 줄 끝(xR=1108)의 가운데쯤.
+       bowR = 활대 길이 방향(사진 y) 밀고 당기는 반폭 ≈ 1.25 × 현 간격(30.5px) */
+    bowC:975, bowR:38
   }
 };
 
 /* 실사 누끼 PNG 좌표계(크롭된 사진 픽셀) — 줄 곡선 y(x)=3차 다항식, 안족 x, 줄 양끝 x
-   두 사진 모두 가야금·거문고와 같은 방향 규칙: 왼쪽(xL)=부들 쪽(왼손 농현), 오른쪽(xR)=현침·머리 쪽(오른손 활),
-   줄은 위(y 작음)=1현(가장 낮은 음) → 아래=마지막 현.
-   산조 아쟁 사진(ajaeng8.png)은 원본의 머리(돌괘·현침)가 왼쪽에 있어 좌우 반전해 저장했고,
-   좌표(xL·xR·bridges·polys·bowC)도 모두 x → 1173−x 로 뒤집어 실측했다. */
+   두 사진 모두 가야금·거문고와 같은 방향 규칙: 왼쪽(xL)=꼬리(부들 매듭 쪽, 왼손 농현), 오른쪽(xR)=머리(현침·돌괘, 오른손 활),
+   줄은 위(y 작음)=1현(가장 낮은 음) → 아래=마지막 현, 안족은 1현이 왼쪽(현침에서 먼 쪽) → 고음 현일수록 오른쪽(현침 가까이).
+   - 정악 7현(ajaeng.png 1208×258, 2026-12-20 재제작): 왼쪽 = 부들 매듭 7줄 + 받침 나무 / 오른쪽 = 상감 현침(매듭 없음).
+     현 7·안족 7 픽셀 실측. xL=128(부들 고리 다음 줄 시작) ~ xR=1108(줄이 현침에 걸리는 자리), 안족 [303,382,470,570,667,755,849].
+   - 산조 8현(ajaeng8.png 1173×257): 원본의 머리(돌괘·현침)가 왼쪽에 있어 좌우 반전해 저장했고,
+     좌표(xL·xR·bridges·polys·bowC)도 모두 x → 1173−x 로 뒤집어 실측했다. */
 var GEO = {
   jeongak: {
-    file:"ajaeng.png", w:1208, h:258, xL:137, xR:1157,
-    bridges:[304, 384, 474, 572, 667, 764, 867],
+    file:"ajaeng.png", w:1208, h:258, xL:128, xR:1108,
+    bridges:[303, 382, 470, 570, 667, 755, 849],
     polys:[
-      [-8.54e-08, 0.0001949452, -0.123154259, 51.7572206584],
-      [-7.26e-08, 0.0001652344, -0.1045327125, 79.7964005175],
-      [-4.21e-08, 0.0001032806, -0.0696311747, 105.8174397821],
-      [-1.9e-09, 1.13595e-05, -0.0100804441, 128.5060372441],
-      [-1.26e-08, 8.3529e-06, 0.0074922561, 155.5830998305],
-      [-5.43e-08, 6.95599e-05, -0.0120260216, 186.3614523113],
-      [-7.9e-08, 0.0001105143, -0.027288052, 217.2737573176]
+      [-8.61666811e-08, 0.000196622773, -0.122508386, 51.9332221],
+      [-7.09429833e-08, 0.000162953005, -0.103861919, 80.9799918],
+      [-3.81657406e-08, 9.65585148e-05, -0.0669382968, 106.854476],
+      [-3.0763191e-09, 1.18566041e-05, -0.0100883495, 129.843327],
+      [-9.77686172e-09, 5.45553593e-07, 0.0125100187, 155.864916],
+      [-5.04891126e-08, 6.17805534e-05, -0.00799697594, 187.021022],
+      [-8.13859876e-08, 0.000114591862, -0.0311544047, 219.551894]
     ]
   },
   sanjo: {
@@ -584,7 +590,7 @@ var GEO = {
     ]
   }
 };
-var IMG_VER = "20261220b";
+var IMG_VER = "20261220c";
 
 var ST = {
   tune:"sanjo",
@@ -1311,7 +1317,7 @@ function buildModel(W, H){
   var n = T.n;
   var spB = spacingAt(ox + k * T.bowC);
   var spanY = restY(n - 1, ox + k * T.bowC) - restY(0, ox + k * T.bowC);
-  BOWIMG.len = spanY + spB * 3.0;
+  BOWIMG.len = spanY + spB * 3.4;   /* 양 끝 1.7현 간격 여유 — 활대 길이 방향(±bowR ≤ 1.25현 간격)으로 밀고 당겨도 모든 현을 덮는다 */
   BOWIMG.thick = BOWIMG.len / (1226 / 105);
   var bowG = el("g", { id:"bowG", "pointer-events":"none", opacity: ST.tech === "pluck" ? "0.20" : "0.97" }, root);
   var bowImg = el("image", { id:"bowImg", x:0, y:0, width:f(BOWIMG.len), height:f(BOWIMG.thick),
@@ -1336,7 +1342,7 @@ function buildModel(W, H){
 
   /* ── 활 상태 초기화(현재 조율 기준) ── */
   BOW_ST.x = T.bowC; BOW_ST.c0 = T.bowC; BOW_ST.range = T.bowR;
-  BOW_ST.anim = false; BOW_ST.from = T.bowC; BOW_ST.to = T.bowC; BOW_ST.t0 = 0; BOW_ST.dur = 230;
+  BOW_ST.dy = 0; BOW_ST.anim = false; BOW_ST.from = 0; BOW_ST.to = 0; BOW_ST.t0 = 0; BOW_ST.dur = 230;
   applyBowTransform();
 
   LAY.board = { left:0, right:W, top:oy, bot:oy + ph, photo: LAY.photo };
@@ -1366,15 +1372,18 @@ function refreshLabels(){
   }
 }
 
-/* ── 활 위치·각도 갱신 ── */
-var BOW_ST = { x:958, c0:958, range:66, dir:-1, anim:false, from:958, to:958, t0:0, dur:230, lastStrokeStart:0 };
+/* ── 활 위치·각도 갱신 ──
+   실제 아쟁처럼 활은 현과 직교(가로 화면에선 세로)로 얹혀 있고, 활대 길이 방향(= 사진 y)으로 밀고 당긴다.
+   BOW_ST.x = 활이 놓이는 줄 위 자리(사진 x, 고정) · BOW_ST.dy = 활대 길이 방향 오프셋(사진 y, ±range).
+   세로 화면(root rotate(-90))에서는 모델 y가 화면 좌↔우가 돼 활이 위아래가 아니라 좌우로 움직인다. */
+var BOW_ST = { x:958, dy:0, c0:958, range:66, dir:-1, anim:false, from:0, to:0, t0:0, dur:230, lastStrokeStart:0 };
 function applyBowTransform(){
   var ph = LAY.photo;
   if(!ph) return;
   var T = TUN[ST.tune];
   var n = T.n;
   var bx = ph.ox + ph.k * BOW_ST.x;
-  var midY = (restY(0, bx) + restY(n - 1, bx)) / 2;
+  var midY = (restY(0, bx) + restY(n - 1, bx)) / 2 + ph.k * BOW_ST.dy;
   var bg = document.getElementById("bowG");
   if(bg) bg.setAttribute("transform",
     "translate(" + bx.toFixed(2) + " " + midY.toFixed(2) + ") rotate(90) translate(" +
@@ -1437,7 +1446,7 @@ function vibrate(i, vel, px, kind){
   v.held = true;
   v.amp = clamp((vel || 0.9) * 1.0, 0.35, 1.15);
   var ph = LAY.photo;
-  var pxm = (px === undefined || px === null) ? (ST.bridge[i] + (ST.xS1 - ST.bridge[i]) * 0.62) : px;
+  var pxm = (px === undefined || px === null) ? (ph.ox + ph.k * BOW_ST.x) : px;
   v.px = clamp(pxm, ST.xS0 + (ST.xS1 - ST.xS0) * 0.05, ST.xS1 - (ST.xS1 - ST.xS0) * 0.03);
   if(v.glow && v.core){
     v.glow.setAttribute("stroke", v.kind === "pluck" ? "#eaf2ff" : "#ffd38a");
@@ -1446,14 +1455,15 @@ function vibrate(i, vel, px, kind){
 }
 
 function bowStroke(i, px){
-  /* 다운(⊓: 왼→오른쪽) ↔ 업(∨: 오른→왼쪽) 번갈아 긋기 */
+  /* 다운(⊓: 활을 활대 길이 방향 +y — 가로 화면에선 아래쪽으로 밀기) ↔ 업(∨: −y — 위쪽으로 당기기) 번갈아 긋기.
+     줄 방향(x)으로는 움직이지 않고, 활대 자체의 축(모델 y, 현과 직교) 위를 직선으로 왕복한다. */
   BOW_ST.dir = -BOW_ST.dir;
   var dir = BOW_ST.dir;
-  var c = BOW_ST.c0, r = BOW_ST.range;
-  var to = dir > 0 ? c + r : c - r;
-  var from = BOW_ST.x;
-  if(dir > 0 && from > c + r * 0.30) from = c - r;
-  if(dir < 0 && from < c - r * 0.30) from = c + r;
+  var r = BOW_ST.range;
+  var to = dir > 0 ? r : -r;
+  var from = BOW_ST.dy;
+  if(dir > 0 && from > r * 0.30) from = -r;
+  if(dir < 0 && from < -r * 0.30) from = r;
   BOW_ST.from = from; BOW_ST.to = to;
   BOW_ST.t0 = performance.now();
   BOW_ST.dur = 235;
@@ -1715,12 +1725,12 @@ var lastFrame = 0;
 function tick(now){
   var T = TUN[ST.tune], n = T.n;
 
-  /* 활 이동 애니메이션 */
+  /* 활 이동 애니메이션 — 활대 길이 방향(모델 y) 왕복 */
   if(BOW_ST.anim){
     var tt = clamp((now - BOW_ST.t0) / BOW_ST.dur, 0, 1);
     var ee = 1 - Math.pow(1 - tt, 3);
-    BOW_ST.x = BOW_ST.from + (BOW_ST.to - BOW_ST.from) * ee;
-    if(tt >= 1){ BOW_ST.anim = false; BOW_ST.x = BOW_ST.to; }
+    BOW_ST.dy = BOW_ST.from + (BOW_ST.to - BOW_ST.from) * ee;
+    if(tt >= 1){ BOW_ST.anim = false; BOW_ST.dy = BOW_ST.to; }
     applyBowTransform();
   }
   /* 활이 지금 줄 위에 닿아 있는지(활 소리 나는 줄) → 닿은 자리 금빛 반짝임 */
@@ -2449,7 +2459,7 @@ window.__ajaeng = {
     });
   },
   view: function(){ return { zoom:ST.zoom, panX:ST.panX, panY:ST.panY, move:!!ST.move, rot:LAY.rot, box:LAY.box, photo:LAY.photo }; },
-  bowState: function(){ return { x:BOW_ST.x, dir:BOW_ST.dir, anim:BOW_ST.anim, c0:BOW_ST.c0, range:BOW_ST.range }; },
+  bowState: function(){ return { x:BOW_ST.x, dy:+BOW_ST.dy.toFixed(2), dir:BOW_ST.dir, anim:BOW_ST.anim, c0:BOW_ST.c0, range:BOW_ST.range }; },
   gesture: function(){ return MVG ? { z:MVG.z, panX:MVG.panX, panY:MVG.panY, ids:MVG.ids.slice(), raf:MVG.raf, pinch:!!MVG.pinch, drag:!!MVG.drag } : null; },
   presses: function(){
     var out = [];
