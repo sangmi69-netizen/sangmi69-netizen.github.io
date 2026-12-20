@@ -418,7 +418,7 @@
       <h3>주법</h3>
       <ul>
         <li>메뉴에서 <b>활(Arco)</b>과 <b>뜯기(Pizzicato)</b>를 바꿀 수 있습니다.</li>
-        <li><b>활</b>은 한 음에 한 방향으로 한 번만 긋고, 새 음을 누를 때마다(탭·키보드 새 타건) 활 방향이 <b>다운(⊓) ↔ 업(∨)</b>으로 번갈아 바뀝니다. 첫 음은 다운 활(프로그→팁)로 시작합니다. 손가락을 떼지 않고 지판 위를 밀어 <b>슬라이드</b>할 때는, 빠르게 스쳐 지나가는 중간 반음에서는 활이 떨리지 않고, 새 음 자리(지판 테이프가 없는 반음 칸도 포함)에 <b>약 0.2초</b> 머물러 음이 바뀌었다고 판정되는 순간 반대 방향 활로 한 번 긋습니다. 두 줄을 거의 동시에(0.12초 안에) 누르는 더블스톱은 같은 활로 함께 긋습니다.</li>
+        <li><b>활</b>은 한 음에 한 방향으로 한 번만 긋고, 새 음을 누를 때마다(탭·키보드 새 타건) 활 방향이 <b>다운(⊓) ↔ 업(∨)</b>으로 번갈아 바뀝니다. 첫 음은 다운 활(프로그→팁)로 시작합니다. 손가락을 떼지 않고 지판 위를 밀어 <b>슬라이드</b>할 때는, <b>자연음(도·레·미·파·솔·라·시) 칸에 닿는 그 순간 바로</b> 반대 방향 활로 한 번 긋고, <b>♯/♭ 반음 칸</b>은 손가락이 <b>약 0.12초</b> 머물러 멈추면 그때 한 번 긋습니다(빠르게 스쳐 지나가면 활이 떨리지 않습니다). 두 줄을 거의 동시에(0.12초 안에) 누르는 더블스톱은 같은 활로 함께 긋습니다.</li>
         <li><b>뜯기</b>는 줄을 튕긴 소리가 손을 떼도 여운을 남기며 자연스럽게 잦아듭니다.</li>
         <li>소리는 실제 바이올린·비올라·첼로·더블베이스 연주를 녹음한 샘플(활·뜯기)로 재생합니다.</li>
       </ul>
@@ -1535,23 +1535,34 @@ function onPointerMove(ev){
     if(r !== it.r){
       it.r = r;
     }
-    /* 슬라이드 착지 감지(디바운스/체류) 보잉:
-       손가락이 지판 테이프가 없는 반음 칸을 포함해 어느 반음 칸에든 약 BOW_SETTLE_MS(0.20초) 머물러
-       "음이 바뀐 위치에 도달했다"고 판단해 그때 noteBowOnset()으로 활 방향을 한 번 뒤집는다.
-       중간 반음을 스쳐 지나가는 동안(r이 계속 바뀜)에는 타이머가 새로 시작되므로 활이 떨리지 않는다.
-       같은 반음 칸 안에서 손가락이 계속 움직이는 중(|dy| > BOW_DWELL_EPS 또는 빠른 속도)에도 타이머를 되감아
-       지나가는 중에는 절대 전환되지 않고, 목표 음에 실제로 도착해 멈춘 순간에만 정확히 1회 전환된다. */
+    /* 슬라이드 보잉 — "즉각 반응(0ms급) + 이중 반전 0":
+       · 자연음(도·레·미·파·솔·라·시 — C장조 음계, 각 현의 개방현 포함) 칸에 들어오는 순간은 대기 없이
+         즉시(0ms) noteBowOnset()으로 활 방향을 반대로 한 번 전환한다 → 음이 바뀌는 그 프레임에 활이 바로 출발.
+       · 임시표(♯/♭) 칸은 자연음 사이를 스쳐 지나갈 때 이중 반전되지 않도록 BOW_ACC_SETTLE_MS(0.12초) 머물러
+         멈춘 것이 확인된 순간에만 한 번 전환한다(같은 칸 안에서 계속 움직이는 중에는 타이머 되감기).
+       · 직전 활 전환 뒤 아주 짧은 BOW_MIN_GAP_MS(90ms) 안에 또 전환이 요청되면 남은 간격만큼만 재무장해
+         경계 떨림을 막고, 그 사이 손가락이 다른 칸으로 지나가면 취소한다(사람이 음을 긋는 속도는 방해하지 않음). */
     var nowT = performance.now();
+    var naturalCell = isNaturalMidi(CFG[it.s].open + r);
     if(r === lastBowR){
       clearSettle();                 /* 직전 활을 확정한 반음으로 돌아옴 — 대기 취소 */
+    } else if(naturalCell){
+      /* 자연음 칸 도달 — 대기 없이 즉시 전환(90ms 지터 가드 안이면 남은 시간만 재무장) */
+      clearSettle();
+      var gap = nowT - bowOnsetT;
+      if(bowPlayed && gap < BOW_MIN_GAP_MS){
+        armSettle(it, r, y, nowT, BOW_MIN_GAP_MS - gap);
+      } else {
+        fireBowAt(it, r);
+      }
     } else if(!settleTimer || r !== settleR || settleId !== it.id){
-      armSettle(it, r, y, nowT);     /* 다른 반음 칸에 들어옴 — 체류 타이머 (재)시작 */
+      armSettle(it, r, y, nowT, BOW_ACC_SETTLE_MS);   /* 임시표 칸에 들어옴 — 짧은 체류 타이머 (재)시작 */
     } else {
-      /* 같은 반음 칸 안에서 계속 움직이는 중이면 아직 지나가는 중 — 체류 타이머를 되감는다 */
+      /* 같은 임시표 칸 안에서 계속 움직이는 중이면 아직 지나가는 중 — 체류 타이머를 되감는다 */
       var mdy = Math.abs(y - settleY);
       var mdt = Math.max(1, nowT - settleT);
       var fastMove = (mdt >= 24) && (mdy > 0.6) && (mdy / mdt > BOW_MOVE_SPEED);
-      if(mdy > BOW_DWELL_EPS || fastMove) armSettle(it, r, y, nowT);
+      if(mdy > BOW_DWELL_EPS || fastMove) armSettle(it, r, y, nowT, BOW_ACC_SETTLE_MS);
     }
   }
   movePress(it.pressEl, it.r, y);
@@ -1648,11 +1659,12 @@ function fadeHudSoon(){ setTimeout(fadeHud, 900); }
    새 음 1개 = 한 방향 활 1회. 첫 음은 다운 활(⊓, 프로그→팁, x 증가),
    새 음을 누를 때마다(startNote: 탭·새 타건) 방향을 번갈아(업 ∨, 팁→프로그, x 감소) 한 활을 긋는다.
    지판 위를 손가락으로 밀어 반음을 넘는 슬라이드(pointermove)에서는
-   중간 반음을 스치면 활을 뒤집지 않고, 새 반음 칸(테이프 없는 칸 포함)에 BOW_SETTLE_MS(0.20초) 머물러
-   착지가 확정된 순간에만 반대 방향 활로 한 번 긋는다(디바운스/체류 감지, 같은 칸 안 이동 중에는 타이머 되감기·
-   슬라이드 전환 사이 최소 간격 BOW_MIN_GAP_MS).
+   자연음(도·레·미·파·솔·라·시) 칸에 닿는 순간 즉시(0ms) 반대 방향 활로 한 번 긋고,
+   임시표(♯/♭) 칸은 BOW_ACC_SETTLE_MS(0.12초) 머물러 멈춘 것이 확인된 순간에만 한 번 긋는다
+   (스쳐 지나가는 중간 반음에서는 활이 떨리지 않음, 같은 칸 안 이동 중에는 타이머 되감기·
+   슬라이드 전환 사이 아주 짧은 최소 간격 BOW_MIN_GAP_MS로 경계 떨림만 방지).
    두 줄을 0.12초 안에 거의 동시에 누르는 더블스톱은 같은 활로 함께 긋는다.
-   스트로크는 easeInOutCubic(0.80초, 시작·끝 부드럽고 중간 일정)으로 끝(팁 또는 프로그)까지 1회 긋고 그 자리에 머문다(왕복 없음).
+   스트로크는 easeOutCubic(0.80초, 출발이 즉각적이고 끝에서 부드럽게 감속)으로 끝(팁 또는 프로그)까지 1회 긋고 그 자리에 머문다(왕복 없음).
    뜯기(pizz)는 활을 비켜 두고 이 카운터를 건드리지 않는다. */
 var BOW = {x:0, y:0, rot:1.5, op:0.93};
 var BOW_TILT = 1.5;             /* 현에 거의 직각인 기본 기울기(도) — 연주 중 ±0.5°만 미세하게 기운다 */
@@ -1664,10 +1676,14 @@ var BOW_STROKE_S = 0.80;        /* 온전한 한 활 스트로크 시간(초, 0.
 var BOW_MIN_S = 0.18;           /* 반대 끝에 덜 닿았을 때의 최소 스트로크 시간(초) */
 var BOW_PLACE_S = 0.12;         /* 이미 목표 끝에 있을 때 반대 끝으로 자리 잡는 시간(초) */
 var BOW_CHORD_MS = 120;         /* 거의 동시에 두 줄을 누르는 더블스톱 판정 창(ms) */
-var BOW_SETTLE_MS = 200;        /* 슬라이드로 반음이 바뀐 뒤 착지(활 방향 전환)까지 그 반음 칸에 머물러야 하는 시간(ms, 180~220) — 100ms일 때는 손가락이 중간 반음(솔♯·라♯)을 0.1초 넘게 스치면 이중 반전이 났다 */
-var BOW_MIN_GAP_MS = 240;       /* 슬라이드 착지로 인한 활 전환 사이 최소 간격(ms, 220~260) — 새 터치·키보드(startNote)에는 적용하지 않음 */
-var BOW_DWELL_EPS = 2.5;        /* 체류 타이머 중 손가락이 이 이상(로컬 단위 ≈ px) 움직이면 아직 지나가는 중 — 타이머 되감기 */
+var BOW_ACC_SETTLE_MS = 120;    /* 임시표(♯/♭) 칸 — 자연음 사이를 스쳐 지나갈 때 이중 반전을 막기 위해 그 칸에 머물러야 하는 시간(ms, 110~150) */
+var BOW_MIN_GAP_MS = 90;        /* 슬라이드로 인한 활 전환 사이 최소 간격(ms, 80~100) — 경계 떨림 방지만, 사람이 손가락으로 음을 긋는 속도는 방해하지 않음. 새 터치·키보드(startNote)에는 적용하지 않음 */
+var BOW_DWELL_EPS = 2.5;        /* 임시표 체류 타이머 중 손가락이 이 이상(로컬 단위 ≈ px) 움직이면 아직 지나가는 중 — 타이머 되감기 */
 var BOW_MOVE_SPEED = 0.08;      /* 로컬 단위/ms(80/s ≈ 3.6반음/초) 넘는 속도로 같은 칸 안을 움직이는 중이면 체류 아님 — 타이머 되감기 */
+/* C장조 자연음(도·레·미·파·솔·라·시) 피치클래스 — 이 칸들에 들어오면 활 방향을 대기 없이 즉시 전환한다.
+   각 악기의 개방현(G·D·A·E / C·G·D·A / E·A·D·G)은 모두 자연음이라 첫 음도 기준(lastBowR)에 맞는다. */
+var NATURAL_PC = [1,0,1,0,1,1,0,1,0,1,0,1];
+function isNaturalMidi(m){ return !!NATURAL_PC[((m % 12) + 12) % 12]; }
 var bowDir = 1;                 /* +1 = 다운 활(⊓), -1 = 업 활(∨) */
 var bowPlayed = false;          /* 리셋 뒤 첫 음인지 */
 var bowStroke = null;           /* {dir, from, to, t0, dur, u, active} */
@@ -1685,14 +1701,27 @@ function clearSettle(){
   settleId = null; settleR = null;
 }
 
-/* 반음 칸 r에 손가락이 들어온 시점(또는 같은 칸 안에서 계속 움직여 타이머를 되감는 시점)부터 BOW_SETTLE_MS 재기 */
-function armSettle(it, r, y, now){
-  if(settleTimer) clearTimeout(settleTimer);
+/* 반음 칸 r에 손가락이 들어온 시점(또는 같은 칸 안에서 계속 움직여 타이머를 되감는 시점)부터 delayMs 뒤에 확정.
+   기본값은 임시표 칸 체류 BOW_ACC_SETTLE_MS, 자연음 칸의 90ms 지터 가드에는 남은 간격(BOW_MIN_GAP_MS - gap)을 넘긴다. */
+function armSettle(it, r, y, now, delayMs){
+  if(settleTimer){ clearTimeout(settleTimer); settleTimer = null; }
   settleId = it.id; settleR = r; settleY = y; settleT = now;
-  settleTimer = setTimeout(function(){ settleFire(it, r); }, BOW_SETTLE_MS);
+  if(delayMs === undefined) delayMs = BOW_ACC_SETTLE_MS;
+  settleTimer = setTimeout(function(){ settleFire(it, r); }, Math.max(1, delayMs));
 }
 
-/* 체류 타이머 만료: 손가락이 그 반음 칸에 실제로 도착해 멈춘 것으로 확정 → 반대 방향 활로 정확히 1회 전환 */
+/* 활 전환 확정: 반대 방향 활로 정확히 1회 전환하고 그 반음 칸을 기준(lastBowR)으로 기록 */
+function fireBowAt(it, r){
+  settleId = null; settleR = null;
+  noteBowOnset(it.id, true);
+  lastBowR = r; it.r = r;
+  hudEl.innerHTML = hudText(it.s, it.midi, "", bowDir);
+  hudEl.classList.add("on");
+  if(hudTimer) clearTimeout(hudTimer);
+  hudTimer = setTimeout(fadeHud, 1100);
+}
+
+/* 타이머 만료(임시표 칸 체류 · 자연음 칸 지터 가드): 손가락이 아직 그 반음 칸에 있을 때만 활 전환 확정 */
 function settleFire(it, rCell){
   settleTimer = null;
   var cur = findById(it.id);
@@ -1702,21 +1731,17 @@ function settleFire(it, rCell){
   var now = performance.now();
   var gap = now - bowOnsetT;
   if(bowPlayed && gap < BOW_MIN_GAP_MS){
-    /* 최소 반전 간격이 아직 안 지났으면 남은 시간만큼만 기다렸다가 한 번 전환(즉시 이중 반전 방지) */
+    /* 최소 반전 간격이 아직 안 지났으면 남은 시간만큼만 기다렸다가 한 번 전환(경계 떨림 방지) */
     settleId = cur.id; settleR = rNow; settleY = cur.y; settleT = now;
-    settleTimer = setTimeout(function(){ settleFire(cur, rNow); }, BOW_MIN_GAP_MS - gap);
+    settleTimer = setTimeout(function(){ settleFire(cur, rNow); }, Math.max(1, BOW_MIN_GAP_MS - gap));
     return;
   }
-  settleId = null; settleR = null;
-  noteBowOnset(cur.id, true);  /* 도달·정지 판정 — 반대 방향 활로 한 번 긋기 */
-  lastBowR = rNow; cur.r = rNow;
-  hudEl.innerHTML = hudText(cur.s, cur.midi, "", bowDir);
-  hudEl.classList.add("on");
-  if(hudTimer) clearTimeout(hudTimer);
-  hudTimer = setTimeout(fadeHud, 1100);
+  fireBowAt(cur, rNow);
 }
 
-function bowEaseInOutCubic(u){ return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+/* 출발이 즉각적인 easeOutCubic — 첫 프레임부터 바로 휙 출발하고 끝에서 부드럽게 감속해
+   음이 바뀌는 순간 활이 딱 붙어 반응하는 손맛을 낸다(기존 easeInOutCubic은 초반 20%가 거의 움직이지 않아 늦게 보였다). */
+function bowEaseOutCubic(u){ return 1 - Math.pow(1 - u, 3); }
 
 /* 리셋 · 악기 전환: 활을 프로그 쪽에 두고 다음 첫 음이 다시 다운 활(⊓)로 시작하게 초기화 */
 function resetBow(){
@@ -1776,7 +1801,7 @@ function frame(t){
     BOW.x += (64 - BOW.x) * ep; BOW.y += (26 - BOW.y) * ep;
     BOW.rot += (13 - BOW.rot) * ep; BOW.op += (0.34 - BOW.op) * Math.min(1, dt * 6);
   } else {
-    /* 활: 스트로크가 있으면 그 궤적(easeInOutCubic)을 그대로 따라가고 끝에 머문다 */
+    /* 활: 스트로크가 있으면 그 궤적(easeOutCubic)을 그대로 따라가고 끝에 머문다 */
     if(bowStroke){
       var el2 = now - bowStroke.t0;
       if(el2 < 0) el2 = 0;
@@ -1788,7 +1813,7 @@ function frame(t){
         u = 0;
       } else {
         u = Math.min(1, ((el2 - pd) / 1000) / bowStroke.dur);
-        BOW.x = bowStroke.from + (bowStroke.to - bowStroke.from) * bowEaseInOutCubic(u);
+        BOW.x = bowStroke.from + (bowStroke.to - bowStroke.from) * bowEaseOutCubic(u);
       }
       bowStroke.u = u;
       bowStroke.active = (u < 1) || (pd > 0 && el2 < pd);
@@ -2458,8 +2483,9 @@ window.__vn = {
     return { dir:bowDir, arrow:(bowDir > 0 ? "down" : "up"), mark:(bowDir > 0 ? "\u2293" : "\u2228"),
       x:+BOW.x.toFixed(3), y:+BOW.y.toFixed(3), rot:+BOW.rot.toFixed(2), op:+BOW.op.toFixed(3),
       played:bowPlayed, travel:BOW_TRAVEL, strokeS:BOW_STROKE_S, tilt:+BOW_TILT.toFixed(2), imgW:BOW_IMG.w,
-      chordMs:BOW_CHORD_MS, onsetCount:bowOnsetCount,
-      lastBowR:lastBowR, settleR:settleR, settleMs:BOW_SETTLE_MS, settlePending:!!settleTimer,
+      chordMs:BOW_CHORD_MS, onsetCount:bowOnsetCount, onsetT:bowOnsetT,
+      lastBowR:lastBowR, settleR:settleR, settleMs:BOW_ACC_SETTLE_MS, accSettleMs:BOW_ACC_SETTLE_MS, settlePending:!!settleTimer,
+      naturalImmediate:true, ease:"outCubic",
       minGapMs:BOW_MIN_GAP_MS, dwellEps:BOW_DWELL_EPS, moveSpeed:BOW_MOVE_SPEED,
       settleY:+settleY.toFixed(2), settleT:settleT,
       stroke: bowStroke ? { dir:bowStroke.dir, from:+bowStroke.from.toFixed(2), to:+bowStroke.to.toFixed(2),
