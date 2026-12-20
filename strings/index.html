@@ -237,9 +237,12 @@
   #notehud.on{opacity:1}
   #notehud small{color:#d9bc8a;font-weight:600}
   #notehud .bowmark{
-    display:inline-block;margin-left:5px;padding:0 5px;border-radius:6px;
-    font-size:12px;font-weight:800;line-height:1.45;color:#ffdf9f;
-    background:rgba(244,215,160,.14);border:1px solid rgba(244,215,160,.42);
+    display:inline-block;margin-left:6px;padding:0 6px;border-radius:7px;
+    font-size:13px;font-weight:900;line-height:1.42;color:#fff8e6;
+    background:linear-gradient(180deg,#f0c46a,#c88a2e);
+    border:1px solid #ffe9b8;
+    box-shadow:0 0 8px rgba(255,205,120,.5),inset 0 1px 0 rgba(255,255,255,.4);
+    text-shadow:0 1px 1px rgba(70,35,0,.5);
     vertical-align:1px;
   }
 
@@ -1624,8 +1627,12 @@ function fadeHudSoon(){ setTimeout(fadeHud, 900); }
    뜯기(pizz)는 활을 비켜 두고 이 카운터를 건드리지 않는다. */
 var BOW = {x:0, y:0, rot:7, op:0.93};
 var BOW_TILT = 7;
-var BOW_TRAVEL = 24;            /* 활 이동 폭(±24 로컬 단위) — -24 = 프로그(왼쪽), +24 = 팁(오른쪽) */
-var BOW_STROKE_S = 0.90;        /* 온전한 한 활 스트로크 시간(초, 0.75~1.05 범위) */
+/* 활 이동 폭(±122 로컬 단위) — bow.png 실측(1260px→432 로컬, 활털 -161~+193, 프로그 힐 -149) 기준:
+   +122(다운 활 ⊓ 끝)에서 프로그 힐이 현 왼쪽 가장자리(-27)에 닿고,
+   -122(업 활 ∨ 끝)에서 활털 끝(+193)이 현 오른쪽 바깥(+71)까지 온다. 기존 ±24(총 48)의 5.08배. */
+var BOW_TRAVEL = 122;
+var BOW_STROKE_S = 0.64;        /* 온전한 한 활 스트로크 시간(초, 0.60~0.68 범위) */
+var BOW_MIN_S = 0.14;           /* 반대 끝에 덜 닿았을 때의 최소 스트로크 시간(초) */
 var bowDir = 1;                 /* +1 = 다운 활(⊓), -1 = 업 활(∨) */
 var bowPlayed = false;          /* 리셋 뒤 첫 음인지 */
 var bowStroke = null;           /* {dir, from, to, t0, dur, u, active} */
@@ -1642,11 +1649,12 @@ function startBowStroke(dir){
   var cur = BOW.x, to = dir * BOW_TRAVEL;
   var from = cur, ad = Math.abs(to - cur);
   var placeDur = 0, placeFrom = cur;
-  if(ad < 0.8){
-    /* 이미 목표 끝에 있으면(예: 같은 순간 두 줄을 눌러 바로 반대 활이 될 때) 반대 끝으로 빠르게 위치를 잡은 뒤 한 활 */
-    placeDur = 0.20; placeFrom = cur; from = -dir * BOW_TRAVEL; ad = 2 * BOW_TRAVEL;
+  if(ad < 3){
+    /* 이미 목표 끝에 있으면(예: 같은 순간 두 줄을 눌러 바로 반대 활이 될 때) 0.10초 만에 반대 끝으로 휙 옮겨 바로 긋는다 */
+    placeDur = 0.10; placeFrom = cur; from = -dir * BOW_TRAVEL; ad = 2 * BOW_TRAVEL;
   }
-  var dur = Math.max(0.20, Math.min(1.0, BOW_STROKE_S * ad / (2 * BOW_TRAVEL)));
+  /* 현재 위치에서 반대 끝까지의 거리에 비례한 시간(최소 0.14초 ~ 온전한 활 0.64초)으로 바로 긋는다 */
+  var dur = Math.max(BOW_MIN_S, Math.min(BOW_STROKE_S, BOW_STROKE_S * ad / (2 * BOW_TRAVEL)));
   bowStroke = {dir:dir, from:from, to:to, t0:performance.now(), dur:dur, u:0, active:true,
                placeDur:placeDur, placeFrom:placeFrom};
   BOW.x = placeDur ? placeFrom : from;
