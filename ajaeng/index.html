@@ -322,7 +322,7 @@
 
   <div id="ui">
     <div id="chips">
-      <button id="tuneBtn" class="chip" aria-haspopup="true" aria-expanded="false">조율 <b id="tuneNow">정악</b></button>
+      <button id="tuneBtn" class="chip" aria-haspopup="true" aria-expanded="false">조율 <b id="tuneNow">산조</b></button>
       <button id="guideBtn" class="chip" title="아쟁 구조와 국악 현악기 4종 비교">구조</button>
       <button id="fsBtn" class="chip icon" title="전체화면" aria-label="전체화면">⛶</button>
       <button id="helpBtn" class="chip icon" title="사용설명서" aria-label="사용설명서">?</button>
@@ -344,7 +344,7 @@
   <div id="pop" role="dialog"><div class="h" id="popHead">조율</div><div id="popList"></div></div>
 
   <div id="hud"><span class="dsw" id="hudDir">⊓</span><span id="hudTxt">다운 활</span></div>
-  <div id="tag">정악 아쟁 · 실음 A♭2–C4</div>
+  <div id="tag">산조 아쟁 · 실음 G2–C5</div>
   <div id="hint">현을 누르면 활을 긋습니다(⊓ ↔ ∨) · 안족 왼쪽은 농현 · 손을 떼면 여음이 사라져요</div>
 
   <!-- 사용설명서 -->
@@ -362,7 +362,7 @@
         <div class="row"><div class="k">농현</div><div class="v"><b>안족 왼쪽</b>(세로 화면에서는 아래쪽)의 줄을 누르면 깊은 농현(요성)이 걸립니다. 이미 울리는 줄을 누르면 새로 긋지 않고 그 소리에 바로 농현이 들어가고, 누른 채 <b>흔들면</b> 떨림이 깊어져요. <b>왼쪽(부들 쪽)으로 밀면</b> 음이 올라갑니다(최대 온음, 손을 떼면 제 음으로). <b>안족 왼쪽을 누른 채 오른쪽을 그으면</b> 두 손으로 농현하며 연주할 수 있습니다.</div></div>
         <div class="row"><div class="k">여러 줄</div><div class="v">두 손가락 이상으로 <b>여러 줄을 동시에</b> 그을 수 있어요(화음·겹음). 오른쪽에서 손가락을 다른 줄로 옮기면 옮긴 줄을 다시 긋습니다.</div></div>
         <div class="row"><div class="k">뜯기</div><div class="v">오른쪽 위 <b>주법</b> 버튼을 누르면 <em>활</em> → <em>뜯기</em>로 바뀝니다. <b>뜯기</b>에서는 줄을 손으로 뜯는 소리(굵은 명주실의 둥글고 깊은 소리)가 나고, 손가락을 위아래로 쓸면 지나가는 줄이 차례로 뜯깁니다. 농현은 뜯기에서도 똑같이 됩니다.</div></div>
-        <div class="row"><div class="k">조율</div><div class="v">오른쪽 위 <b>조율</b>에서 <em>정악 아쟁</em>(7현·향악 평조, 실음 A♭2–C4)과 <em>산조 아쟁</em>(8현, 실음 G2–C5)을 고를 수 있어요. 고르면 악기 모습(7현 정악아쟁 · 8현 산조아쟁)과 조율이 함께 바뀝니다. 맨 위가 1현(가장 굵고 낮은 음)입니다.</div></div>
+        <div class="row"><div class="k">조율</div><div class="v">오른쪽 위 <b>조율</b>에서 <em>산조 아쟁</em>(8현, 실음 G2–C5)과 <em>정악 아쟁</em>(7현·향악 평조, 실음 A♭2–C4)을 고를 수 있어요. 고르면 악기 모습(7현 정악아쟁 · 8현 산조아쟁)과 조율이 함께 바뀝니다. 맨 위가 1현(가장 굵고 낮은 음)입니다.</div></div>
         <div class="row"><div class="k">크기·이동</div><div class="v">오른쪽 위 <b>− 100% +</b>로 아쟁을 작게(70%) 또는 크게(300%) 볼 수 있고, <b>100%</b>를 누르면 원래 크기·가운데로 돌아옵니다. <b>이동</b>을 누르면 한 손가락으로 끌어 옮기고, 두 손가락으로 벌리거나 오므려 확대·축소(70~300%)할 수 있어요. 원하는 부분만 화면에 맞추고 <b>완료</b>를 누르면 그 자리에서 연주로 돌아갑니다. <b>↺ 초기화</b>를 누르면 한 번에 처음 화면으로 돌아옵니다.</div></div>
         <div class="row"><div class="k">전체화면</div><div class="v">오른쪽 위 <b>⛶</b>를 누르면 화면 가득 연주 화면으로 바뀝니다.</div></div>
         <div class="row"><div class="k">키보드</div><div class="v">PC에서는 <b>1 2 3 … 7 8</b> 키로 1현부터 차례로 연주할 수 있어요(누르고 있는 동안 활로 긋기, 떼면 여음).</div></div>
@@ -457,9 +457,9 @@
               <tr><th>구분</th><th>가야금</th><th>거문고</th><th class="ajaeng">아쟁</th><th>해금</th></tr>
             </thead>
             <tbody>
-              <tr><th>현 수</th><td>12현<br>(정악·산조)</td><td>6현</td><td class="ajaeng"><b>7현(정악) · 8현(산조)</b></td><td>2현</td></tr>
+              <tr><th>현 수</th><td>12현<br>(정악·산조)</td><td>6현</td><td class="ajaeng"><b>8현(산조) · 7현(정악)</b></td><td>2현</td></tr>
               <tr><th>연주법</th><td>손가락으로 뜯기<br>(뜯기·튕기기)</td><td>술대로 뜨거나 치기</td><td class="ajaeng"><b>개나리 활·말총 활로 긋기</b><br>(찰현)</td><td>말총 활로 긋기<br>(찰현)</td></tr>
-              <tr><th>음역</th><td>산조 G2–D5<br>정악 E♭2–A♭4</td><td>B♭1–E♭5<br>(3옥타브 넘음)</td><td class="ajaeng"><b>정악 A♭2–C4<br>산조 G2–C5</b></td><td>약 3옥타브<br>(중현·유현 완전5도)</td></tr>
+              <tr><th>음역</th><td>산조 G2–D5<br>정악 E♭2–A♭4</td><td>B♭1–E♭5<br>(3옥타브 넘음)</td><td class="ajaeng"><b>산조 G2–C5<br>정악 A♭2–C4</b></td><td>약 3옥타브<br>(중현·유현 완전5도)</td></tr>
               <tr><th>음색</th><td>맑고 둥글며 여음이 길다</td><td>깊고 꿋꿋하며 짧게 끊긴다</td><td class="ajaeng"><b>묵직·거칠고 허스키한 저음</b></td><td>새된 듯 애절하고 유려한 고음</td></tr>
             </tbody>
           </table>
@@ -467,12 +467,12 @@
 
         <h3>아쟁 조율표 (실음)</h3>
         <div class="tunes">
-          <div class="tune"><b>정악 아쟁 · 7현 (향악 평조)</b><br>
-            <span class="seq">1 배중려 A♭2 · 2 배임종 B♭2 · 3 황종 E♭3 · 4 태주 F3 · 5 중려 A♭3 · 6 임종 B♭3 · 7 남려 C4</span><br>
-            당악 조율은 C3 · D3 · F3 · G3 · A3 · C4 · D4입니다.</div>
           <div class="tune"><b>산조 아쟁 · 8현</b><br>
             <span class="seq">1 G2 · 2 C3 · 3 D3 · 4 G3 · 5 C4 · 6 D4 · 7 G4 · 8 C5</span><br>
             제1~2현 완전4도, 제2~3현 장2도, 제3~4현 완전4도, 제4~5현 완전4도, 제5~6현 장2도, 제6~7현 완전4도, 제7~8현 완전4도 간격. 연주자·악곡에 따라 음고는 유동적입니다.</div>
+          <div class="tune"><b>정악 아쟁 · 7현 (향악 평조)</b><br>
+            <span class="seq">1 배중려 A♭2 · 2 배임종 B♭2 · 3 황종 E♭3 · 4 태주 F3 · 5 중려 A♭3 · 6 임종 B♭3 · 7 남려 C4</span><br>
+            당악 조율은 C3 · D3 · F3 · G3 · A3 · C4 · D4입니다.</div>
         </div>
         <div class="src">자료: 국립국악원 국악사전 ‘아쟁’ · 김상훈 『창작을 위한 국악기 이해와 활용: 아쟁』(국립국악원) · 국립국악원 국악사전 ‘거문고·해금’.</div>
       </div>
@@ -529,15 +529,6 @@ function poct(m){ return Math.floor(m / 12) - 1; }
 function noteLabel(m){ return pname(m) + poct(m); }
 
 var TUN = {
-  jeongak: {
-    short:"정악", label:"정악 아쟁", note:"실음 A♭2–C4", n:7,
-    /* 7현 정악아쟁 향악 평조: 1 배중려(A♭2) 2 배임종(B♭2) 3 황종(E♭3) 4 태주(F3) 5 중려(A♭3) 6 임종(B♭3) 7 남려(C4) */
-    midi:[44, 46, 51, 53, 56, 58, 60],
-    yul:["배중려","배임종","황종","태주","중려","임종","남려"],
-    hanja:["㑖","㑣","黃","太","仲","林","南"],
-    yulTitle:"율명",
-    bowC:958, bowR:66
-  },
   sanjo: {
     short:"산조", label:"산조 아쟁", note:"실음 G2–C5", n:8,
     /* 8현 산조아쟁: G2 C3 D3 G3 C4 D4 G4 C5 */
@@ -546,6 +537,15 @@ var TUN = {
     hanja:null,
     yulTitle:"계이름",
     bowC:966, bowR:56
+  },
+  jeongak: {
+    short:"정악", label:"정악 아쟁", note:"실음 A♭2–C4", n:7,
+    /* 7현 정악아쟁 향악 평조: 1 배중려(A♭2) 2 배임종(B♭2) 3 황종(E♭3) 4 태주(F3) 5 중려(A♭3) 6 임종(B♭3) 7 남려(C4) */
+    midi:[44, 46, 51, 53, 56, 58, 60],
+    yul:["배중려","배임종","황종","태주","중려","임종","남려"],
+    hanja:["㑖","㑣","黃","太","仲","林","南"],
+    yulTitle:"율명",
+    bowC:958, bowR:66
   }
 };
 
@@ -582,7 +582,7 @@ var GEO = {
 var IMG_VER = "20261220a";
 
 var ST = {
-  tune:"jeongak",
+  tune:"sanjo",
   label:"num",
   tech:"bow",
   W:0, H:0, s:0,
@@ -2238,8 +2238,8 @@ function openPop(kind){
   popList.textContent = "";
   var items = isTune
     ? [
-        { k:"jeongak", t:"정악 아쟁 · 7현", s:"향악 평조 · 실음 A♭2–C4" },
-        { k:"sanjo", t:"산조 아쟁 · 8현", s:"실음 G2–C5" }
+        { k:"sanjo", t:"산조 아쟁 · 8현", s:"실음 G2–C5" },
+        { k:"jeongak", t:"정악 아쟁 · 7현", s:"향악 평조 · 실음 A♭2–C4" }
       ]
     : [
         { k:"num", t:"번호 (1현–7·8현)", s:"줄 순서대로" },
