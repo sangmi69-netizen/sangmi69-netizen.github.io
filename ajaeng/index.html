@@ -318,7 +318,7 @@
     <svg id="ajaeng" xmlns="http://www.w3.org/2000/svg" aria-label="온라인 아쟁"><g id="root"></g></svg>
   </div>
 
-  <div id="badge"><span>음악교사 이상미</span><div class="upd">2026.12.20. 업데이트</div></div>
+  <div id="badge"><span>음악교사 이상미</span><div class="upd">2026.12.21. 업데이트</div></div>
 
   <div id="ui">
     <div id="chips">
@@ -358,7 +358,7 @@
         <button class="x" data-close="manual" aria-label="닫기">✕</button>
       </div>
       <div class="body">
-        <div class="row"><div class="k">활 긋기</div><div class="v"><b>안족 오른쪽</b>(세로 화면에서는 위쪽)의 줄을 누르면 개나리 활로 줄을 긋습니다. 누를 때마다 <em>다운 활(⊓)</em>과 <em>업 활(∨)</em>이 번갈아 나오며, 누르고 있는 동안 소리가 이어지고 <b>손을 떼면 여음이 자연스럽게 잦아듭니다</b>. 활은 현과 직각(직교)으로 얹혀 <b>활대 길이 방향으로 밀고 당겨지며</b>(가로 화면에서는 위↔아래, 세로 화면에서는 왼↔오른쪽), 활대 자체가 줄을 긁는 동안 줄이 진동합니다.</div></div>
+        <div class="row"><div class="k">활 긋기</div><div class="v"><b>안족 오른쪽</b>(세로 화면에서는 위쪽)의 줄을 누르면 개나리 활로 줄을 긋습니다. 누를 때마다 <em>다운 활(⊓)</em>과 <em>업 활(∨)</em>이 번갈아 나오며, 활이 활대 길이 방향으로 <b>크게 밀리고 당겨집니다</b>(가로 화면에서는 위↔아래, 세로 화면에서는 왼↔오른쪽). 한 음을 길게 누르고 있으면 활이 끝에서 부드럽게 방향을 바꿔 계속 왕복하고, 소리는 누르고 있는 동안 이어지며 <b>손을 떼면 여음이 자연스럽게 잦아듭니다</b>. 활은 현과 직각(직교)으로 얹혀 활대 자체가 줄을 긁는 동안 줄이 진동합니다.</div></div>
         <div class="row"><div class="k">농현</div><div class="v"><b>안족 왼쪽</b>(세로 화면에서는 아래쪽)의 줄을 누르면 깊은 농현(요성)이 걸립니다. 이미 울리는 줄을 누르면 새로 긋지 않고 그 소리에 바로 농현이 들어가고, 누른 채 <b>흔들면</b> 떨림이 깊어져요. <b>왼쪽(부들 쪽)으로 밀면</b> 음이 올라갑니다(최대 온음, 손을 떼면 제 음으로). <b>안족 왼쪽을 누른 채 오른쪽을 그으면</b> 두 손으로 농현하며 연주할 수 있습니다.</div></div>
         <div class="row"><div class="k">여러 줄</div><div class="v">두 손가락 이상으로 <b>여러 줄을 동시에</b> 그을 수 있어요(화음·겹음). 오른쪽에서 손가락을 다른 줄로 옮기면 옮긴 줄을 다시 긋습니다.</div></div>
         <div class="row"><div class="k">뜯기</div><div class="v">오른쪽 위 <b>주법</b> 버튼을 누르면 <em>활</em> → <em>뜯기</em>로 바뀝니다. <b>뜯기</b>에서는 줄을 손으로 뜯는 소리(굵은 명주실의 둥글고 깊은 소리)가 나고, 손가락을 위아래로 쓸면 지나가는 줄이 차례로 뜯깁니다. 농현은 뜯기에서도 똑같이 됩니다.</div></div>
@@ -536,10 +536,11 @@ var TUN = {
     yul:null,
     hanja:null,
     yulTitle:"계이름",
-    /* 활은 머리(현침)와 가장 가까운 안족(8현, x=897) 사이에서 긋는다.
+    /* 활은 머리(현침)와 가장 가까운 안족(8현, x=895) 사이에서 긋는다.
        bowC = 활이 줄을 타고 놓이는 자리(사진 x), bowR = 활대 길이 방향(현과 직교 = 사진 y)으로 미는·당기는 반폭.
-       활대 길이 여유(1.5현 간격) 안쪽이라 어느 쪽으로 밀어도 모든 현을 덮는다. */
-    bowC:980, bowR:33
+       2026-12-21: 실제 연주 영상(박종선류 아쟁산조, 김영길)처럼 활을 활대 축으로 크게 밀고 당기도록
+       bowR을 33 → 130으로 확대(390×844 세로 화면 기준 왕복 약 135px). 활 길이는 모든 현을 덮도록 함께 늘림. */
+    bowC:985, bowR:130
   },
   jeongak: {
     short:"정악", label:"정악 아쟁", note:"실음 A♭2–C4", n:7,
@@ -549,8 +550,8 @@ var TUN = {
     hanja:["㑖","㑣","黃","太","仲","林","南"],
     yulTitle:"율명",
     /* 머리(현침)와 7현 안족(x=849) 사이 — 7현 안족과 줄 끝(xR=1108)의 가운데쯤.
-       bowR = 활대 길이 방향(사진 y) 밀고 당기는 반폭 ≈ 1.25 × 현 간격(30.5px) */
-    bowC:975, bowR:38
+       bowR = 활대 길이 방향(사진 y) 밀고 당기는 반폭 — 산조와 같은 130으로 키워 시원하게 왕복 */
+    bowC:975, bowR:130
   }
 };
 
@@ -559,8 +560,10 @@ var TUN = {
    줄은 위(y 작음)=1현(가장 낮은 음) → 아래=마지막 현, 안족은 1현이 왼쪽(현침에서 먼 쪽) → 고음 현일수록 오른쪽(현침 가까이).
    - 정악 7현(ajaeng.png 1208×258, 2026-12-20 재제작): 왼쪽 = 부들 매듭 7줄 + 받침 나무 / 오른쪽 = 상감 현침(매듭 없음).
      현 7·안족 7 픽셀 실측. xL=128(부들 고리 다음 줄 시작) ~ xR=1108(줄이 현침에 걸리는 자리), 안족 [303,382,470,570,667,755,849].
-   - 산조 8현(ajaeng8.png 1173×257): 원본의 머리(돌괘·현침)가 왼쪽에 있어 좌우 반전해 저장했고,
-     좌표(xL·xR·bridges·polys·bowC)도 모두 x → 1173−x 로 뒤집어 실측했다. */
+   - 산조 8현(ajaeng8.png 1173×297, 2026-12-21 실사 사진 IMG_1391로 교체): 원본 사진의 아쟁을 −35° 회전해
+     가로로 눕히고(왼쪽 = 붉은·노랑·흰 실 매듭과 검은 부들 끈, 오른쪽 = 굴곡진 덧판·현침), 배경·상태바를 제거해 누끼로 만들었다.
+     현 8·안족 8 픽셀 실측. xL=235(실 매듭·고리 다음 줄 시작) ~ xR=1055(줄이 현침에 감기는 자리), 안족 [436,505,575,639,705,770,836,895].
+     줄 곡선은 리지(줄 밝기 능선) 실측 앵커를 3차 다항식으로 맞춘 것(평균 능선 점수 19~37, 아래 두 현은 사진 대비가 약해 7~19). */
 var GEO = {
   jeongak: {
     file:"ajaeng.png", w:1208, h:258, xL:128, xR:1108,
@@ -576,21 +579,21 @@ var GEO = {
     ]
   },
   sanjo: {
-    file:"ajaeng8.png", w:1173, h:257, xL:49, xR:1064,
-    bridges:[284, 366, 439, 537, 647, 737, 831, 897],
+    file:"ajaeng8.png", w:1173, h:297, xL:235, xR:1055,
+    bridges:[436, 505, 575, 639, 705, 770, 836, 895],
     polys:[
-      [-4.64e-08, 9.53239e-05, -0.0461856789, 32.7735329578],
-      [-6.65e-08, 0.0001461659, -0.0875872742, 67.3850145363],
-      [-4.96e-08, 0.000117895, -0.0766186297, 93.1463778265],
-      [-7.5e-09, 3.1986e-05, -0.029055571, 115.3815337137],
-      [-1e-10, 3.6697e-06, -0.0059839104, 139.4198278983],
-      [-1.74e-08, 2.17255e-05, -0.0061601026, 165.3539349893],
-      [-4.8e-08, 6.04294e-05, -0.013629508, 191.7850085431],
-      [-4.48e-08, 5.86458e-05, -0.0136290705, 217.2900979727]
+      [-1.19577458e-07, 4.15926096e-04, -3.89702124e-01, 1.53754953e+02],
+      [6.24155840e-08, 6.14937532e-05, -1.87626032e-01, 1.42587139e+02],
+      [1.54587939e-07, -1.72247224e-04, -1.23045647e-02, 1.32188370e+02],
+      [1.62381990e-07, -2.34967327e-04, 5.50227902e-02, 1.45786306e+02],
+      [1.61399205e-07, -2.44905364e-04, 5.56190624e-02, 1.81920932e+02],
+      [1.22738532e-07, -1.88603466e-04, 3.91279327e-02, 2.04835331e+02],
+      [-1.69734024e-07, 3.57280477e-04, -2.86770190e-01, 3.09598963e+02],
+      [-8.49038784e-08, 1.62590106e-04, -1.60475624e-01, 3.08467081e+02]
     ]
   }
 };
-var IMG_VER = "20261220c";
+var IMG_VER = "20261221a";
 
 var ST = {
   tune:"sanjo",
@@ -1319,7 +1322,10 @@ function buildModel(W, H){
   var n = T.n;
   var spB = spacingAt(ox + k * T.bowC);
   var spanY = restY(n - 1, ox + k * T.bowC) - restY(0, ox + k * T.bowC);
-  BOWIMG.len = spanY + spB * 3.4;   /* 양 끝 1.7현 간격 여유 — 활대 길이 방향(±bowR ≤ 1.25현 간격)으로 밀고 당겨도 모든 현을 덮는다 */
+  /* 활 길이(모델 px): 바깥 현까지 최대로 밀고 당긴 끝(±k*bowR)에서도 두 현 간격의 0.55배 여유를 남긴다.
+     세로 화면(390×844)에서 활 길이 약 235px·왕복 약 135px — 양 끝이 화면 안(최소 10px 여유)에 남는다. */
+  var bowRm = k * T.bowR;
+  BOWIMG.len = spanY + 2 * (bowRm + spB * 0.55);
   BOWIMG.thick = BOWIMG.len / (1226 / 105);
   var bowG = el("g", { id:"bowG", "pointer-events":"none", opacity: ST.tech === "pluck" ? "0.20" : "0.97" }, root);
   var bowImg = el("image", { id:"bowImg", x:0, y:0, width:f(BOWIMG.len), height:f(BOWIMG.thick),
@@ -1344,7 +1350,7 @@ function buildModel(W, H){
 
   /* ── 활 상태 초기화(현재 조율 기준) ── */
   BOW_ST.x = T.bowC; BOW_ST.c0 = T.bowC; BOW_ST.range = T.bowR;
-  BOW_ST.dy = 0; BOW_ST.anim = false; BOW_ST.from = 0; BOW_ST.to = 0; BOW_ST.t0 = 0; BOW_ST.dur = 230;
+  BOW_ST.dy = 0; BOW_ST.stroke = null; BOW_ST.lastT = 0;
   applyBowTransform();
 
   LAY.board = { left:0, right:W, top:oy, bot:oy + ph, photo: LAY.photo };
@@ -1378,7 +1384,56 @@ function refreshLabels(){
    실제 아쟁처럼 활은 현과 직교(가로 화면에선 세로)로 얹혀 있고, 활대 길이 방향(= 사진 y)으로 밀고 당긴다.
    BOW_ST.x = 활이 놓이는 줄 위 자리(사진 x, 고정) · BOW_ST.dy = 활대 길이 방향 오프셋(사진 y, ±range).
    세로 화면(root rotate(-90))에서는 모델 y가 화면 좌↔우가 돼 활이 위아래가 아니라 좌우로 움직인다. */
-var BOW_ST = { x:958, dy:0, c0:958, range:66, dir:-1, anim:false, from:0, to:0, t0:0, dur:230, lastStrokeStart:0 };
+var BOW_ST = { x:985, dy:0, c0:985, range:130, dir:-1, stroke:null, lastT:0 };
+
+/* ── 활 긋기(보잉) 상수 ──
+   · 한 활 스트로크(끝→반대 끝) 약 1.05초 — 참고 영상(박종선류 아쟁산조, 김영길) 느린 대목 실측 약 1.7~2.0초,
+     영상에서 활은 활 길이의 약 1/3을 미끄러지며 왕복했다. 앱에서는 한눈에 보이도록 폭을 활 길이의 약 57%로 키웠다.
+   · 새 음을 누르면(터치·키보드·줄 훑기) 그때마다 밀활(⊓/+dy) ↔ 당활(∨/−dy) 반대 방향으로 크게 전환(ease-out).
+   · 한 음을 길게 짚고 있으면 끝에 닿은 뒤 ease-in-out으로 부드럽게 되돌아 계속 왕복한다.
+   · 손을 떼면 활이 가운데(dy=0)로 부드럽게 돌아간다. */
+var BOW_STROKE_S = 1.05;    /* 온전한 한 활 스트로크(초) */
+var BOW_MIN_S = 0.22;       /* 짧은 전환의 최소 시간(초) */
+var BOW_PLACE_S = 0.14;     /* 이미 목표 끝에 있을 때 반대 끝으로 자리 잡는 시간(초) */
+var BOW_RETURN_S = 0.55;    /* 손을 뗐을 때 가운데로 돌아오는 최대 시간(초) */
+function bowActive(){
+  for(var k in PTR){ if(PTR.hasOwnProperty(k)){ var r = PTR[k]; if(r && !r.nong && r.voice && r.voice.kind === "bow" && !r.voice.dead && !r.voice.muting) return true; } }
+  for(var ki = 0; ki < KEYREC.length; ki++){ var kr = KEYREC[ki]; if(kr && kr.voice && kr.voice.kind === "bow" && !kr.voice.dead && !kr.voice.muting) return true; }
+  return false;
+}
+function bowStartStroke(dir, continuous){
+  var r = BOW_ST.range, cur = BOW_ST.dy;
+  var to = dir > 0 ? r : -r;
+  var from = cur, placeFrom = cur, placeDur = 0, full = 2 * r;
+  var ad = Math.abs(to - cur);
+  if(ad < r * 0.12){ placeFrom = cur; placeDur = BOW_PLACE_S; from = -to; ad = full; }
+  var dur = Math.max(BOW_MIN_S, BOW_STROKE_S * ad / full);
+  BOW_ST.stroke = { dir:dir, from:from, to:to, t0:performance.now(), dur:dur,
+                    placeFrom:placeFrom, placeDur:placeDur,
+                    ease: continuous ? "inout" : "out", ret:false, u:0 };
+}
+function bowReturnStroke(){
+  var cur = BOW_ST.dy;
+  if(Math.abs(cur) < 0.5){ BOW_ST.stroke = null; return; }
+  BOW_ST.stroke = { dir:BOW_ST.dir, from:cur, to:0, t0:performance.now(),
+                    dur:Math.max(BOW_MIN_S, BOW_RETURN_S * Math.abs(cur) / BOW_ST.range),
+                    placeFrom:cur, placeDur:0, ease:"inout", ret:true, u:0 };
+}
+function bowStepStroke(st, now){
+  var el = Math.max(0, (now - st.t0) / 1000);
+  var pd = st.placeDur || 0, u;
+  if(pd > 0 && el < pd){
+    var up = el / pd;
+    BOW_ST.dy = st.placeFrom + (st.from - st.placeFrom) * (1 - Math.pow(1 - up, 2));
+    u = 0;
+  } else {
+    u = Math.min(1, (el - pd) / st.dur);
+    var e = (st.ease === "inout") ? (0.5 - 0.5 * Math.cos(Math.PI * u)) : (1 - Math.pow(1 - u, 3));
+    BOW_ST.dy = st.from + (st.to - st.from) * e;
+  }
+  st.u = u;
+  return u;
+}
 function applyBowTransform(){
   var ph = LAY.photo;
   if(!ph) return;
@@ -1457,19 +1512,11 @@ function vibrate(i, vel, px, kind){
 }
 
 function bowStroke(i, px){
-  /* 다운(⊓: 활을 활대 길이 방향 +y — 가로 화면에선 아래쪽으로 밀기) ↔ 업(∨: −y — 위쪽으로 당기기) 번갈아 긋기.
+  /* 다운(⊓: 활을 활대 길이 방향 +y — 가로 화면에선 아래쪽으로 밀기) ↔ 업(∨: −y — 위쪽으로 당기기) 번갈아 크게 긋기.
      줄 방향(x)으로는 움직이지 않고, 활대 자체의 축(모델 y, 현과 직교) 위를 직선으로 왕복한다. */
   BOW_ST.dir = -BOW_ST.dir;
   var dir = BOW_ST.dir;
-  var r = BOW_ST.range;
-  var to = dir > 0 ? r : -r;
-  var from = BOW_ST.dy;
-  if(dir > 0 && from > r * 0.30) from = -r;
-  if(dir < 0 && from < -r * 0.30) from = r;
-  BOW_ST.from = from; BOW_ST.to = to;
-  BOW_ST.t0 = performance.now();
-  BOW_ST.dur = 235;
-  BOW_ST.anim = true;
+  bowStartStroke(dir, false);
   applyBowTransform();
   return dir;
 }
@@ -1727,14 +1774,27 @@ var lastFrame = 0;
 function tick(now){
   var T = TUN[ST.tune], n = T.n;
 
-  /* 활 이동 애니메이션 — 활대 길이 방향(모델 y) 왕복 */
-  if(BOW_ST.anim){
-    var tt = clamp((now - BOW_ST.t0) / BOW_ST.dur, 0, 1);
-    var ee = 1 - Math.pow(1 - tt, 3);
-    BOW_ST.dy = BOW_ST.from + (BOW_ST.to - BOW_ST.from) * ee;
-    if(tt >= 1){ BOW_ST.anim = false; BOW_ST.dy = BOW_ST.to; }
+  /* 활 이동 — 새 음마다 밀활↔당활 크게 교대, 한 음을 길게 짚으면 끝에서 부드럽게 되돌아 계속 왕복, 손을 떼면 가운데로 */
+  if(BOW_ST.stroke){
+    var st = BOW_ST.stroke;
+    if(!st.ret && !bowActive()){ bowReturnStroke(); st = BOW_ST.stroke; }
+    if(st){
+      var bu = bowStepStroke(st, now);
+      if(bu >= 1){
+        BOW_ST.dy = st.to;
+        if(st.ret){ BOW_ST.stroke = null; }
+        else if(bowActive()){ bowStartStroke(-st.dir, true); }
+        else { bowReturnStroke(); }
+      }
+    }
+    applyBowTransform();
+  } else if(!bowActive() && Math.abs(BOW_ST.dy) > 0.4){
+    var dtB = Math.min(0.05, Math.max(0, (now - (BOW_ST.lastT || now)) / 1000));
+    BOW_ST.dy += (0 - BOW_ST.dy) * Math.min(1, dtB * 7.5);
+    if(Math.abs(BOW_ST.dy) < 0.4) BOW_ST.dy = 0;
     applyBowTransform();
   }
+  BOW_ST.lastT = now;
   /* 활이 지금 줄 위에 닿아 있는지(활 소리 나는 줄) → 닿은 자리 금빛 반짝임 */
   var glint = document.getElementById("bowGlint");
   if(glint){
@@ -2467,7 +2527,7 @@ window.__ajaeng = {
     });
   },
   view: function(){ return { zoom:ST.zoom, panX:ST.panX, panY:ST.panY, move:!!ST.move, rot:LAY.rot, box:LAY.box, photo:LAY.photo }; },
-  bowState: function(){ return { x:BOW_ST.x, dy:+BOW_ST.dy.toFixed(2), dir:BOW_ST.dir, anim:BOW_ST.anim, c0:BOW_ST.c0, range:BOW_ST.range }; },
+  bowState: function(){ return { x:BOW_ST.x, dy:+BOW_ST.dy.toFixed(2), dir:BOW_ST.dir, anim:!!BOW_ST.stroke, c0:BOW_ST.c0, range:BOW_ST.range, len:+BOWIMG.len.toFixed(1), thick:+BOWIMG.thick.toFixed(1) }; },
   gesture: function(){ return MVG ? { z:MVG.z, panX:MVG.panX, panY:MVG.panY, ids:MVG.ids.slice(), raf:MVG.raf, pinch:!!MVG.pinch, drag:!!MVG.drag } : null; },
   presses: function(){
     var out = [];
