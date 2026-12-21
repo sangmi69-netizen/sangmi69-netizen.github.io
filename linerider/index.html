@@ -510,7 +510,7 @@
   <div class="topbar">
     <div class="brand-pill">
       <span class="brand-title">🛷 라인 라이더</span>
-      <span class="brand-badge" style="font-size:11.5px;font-weight:700;color:#475569;background:rgba(15,23,42,0.06);padding:2px 7px;border-radius:999px;white-space:nowrap;">음악교사 이상미 · 2026.12.08. 업데이트</span>
+      <span class="brand-badge" style="font-size:11.5px;font-weight:700;color:#475569;background:rgba(15,23,42,0.06);padding:2px 7px;border-radius:999px;white-space:nowrap;">음악교사 이상미 · 2026.12.21. 업데이트</span>
       <span class="hud-stats" id="hudStats">0 km/h · 선 0개</span>
       <button class="pill-btn" id="btnHelp" title="사용설명서">📖 사용법</button>
     </div>
@@ -648,7 +648,7 @@
     <div style="font-size:13.5px;line-height:1.65;display:flex;flex-direction:column;gap:12px;">
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">1. 길 그리기 &amp; 달리기</div>
-        <div>• 아래 도구에서 <b>✏️ 자유선</b>이나 <b>📏 직선</b>을 골라 트랙을 그린 뒤 <b>▶ 달리기</b>를 누르세요. (선은 <b>왼쪽→오른쪽</b>으로 그리면 위쪽이 바닥이 되고, <b>반시계 방향</b>으로 원을 그리면 바깥 벽을 통과해 한 바퀴 루프를 돌 수 있어요!)<br>• 그리다가 <b>화면 가장자리(오른쪽 등)</b>로 가져가면 화면이 자동으로 따라 이동해 선을 길게 이어 그릴 수 있어요.<br>• 아래 <b>⏱️ 재생바</b>를 끌어 원하는 시간으로 바로 이동해 중간부터 재생하거나 수정할 수 있어요.<br>• <b>🖐️ 이동</b>으로 화면을 옮기고, 두 손가락(또는 마우스 휠)으로 확대·축소하며 <b>🎯 전체보기</b>로 한눈에 맞출 수 있어요.<br>• <b>🐢 저속</b>을 켜면 1/2 속도(0.5배속)로 천천히 재생(음악 속도도 함께 느려짐)되고, <b>👻 어니언</b>을 함께 켜면 지나온 잔상과 앞으로의 궤적이 반투명하게 보여 정밀하게 선을 그릴 수 있어요.<br>• <b>🚩 출발점</b>으로 시작 위치를 옮기며, 라이더가 2명 이상일 때는 아래에 뜨는 <b>🚩1 · 🚩2 ...</b> 번호로 각자 다른 출발점을 지정할 수 있어요.</div>
+        <div>• 아래 도구에서 <b>✏️ 자유선</b>이나 <b>📏 직선</b>을 골라 트랙을 그린 뒤 <b>▶ 달리기</b>를 누르세요. (선은 <b>왼쪽→오른쪽</b>으로 그리면 위쪽이 바닥이 되고, <b>반시계 방향</b>으로 원을 그리면 바깥 벽을 통과해 한 바퀴 루프를 돌 수 있어요!)<br>• 그리다가 <b>화면 가장자리(오른쪽 등)</b>로 가져가면 화면이 자동으로 따라 이동해 선을 길게 이어 그릴 수 있어요.<br>• 아래 <b>⏱️ 재생바</b>를 끌어 원하는 시간으로 바로 이동해 중간부터 재생하거나 수정할 수 있어요.<br>• <b>🖐️ 이동</b>으로 화면을 옮기고, 두 손가락(또는 마우스 휠)으로 확대·축소하며 <b>🎯 전체보기</b>로 한눈에 맞출 수 있어요.<br>• <b>🐢 저속</b>을 켜면 1/2 속도(0.5배속)로 천천히 재생(음악 속도도 함께 느려짐)되고, <b>👻 어니언</b>을 함께 켜면 지나온 잔상과 앞으로의 궤적이 반투명하게 보여 정밀하게 선을 그릴 수 있어요. 라이더가 여러 명이면 각 라이더의 잔상·예측 궤적이 각자 다른 색으로 함께 보여요.<br>• 곡선 램프나 루프를 빠져나올 때는 그 회전을 그대로 이어받아 공중에서 360° 플립이 돼요(60° 상한 없음). 루프는 반시계 방향으로 그리면 한 바퀴 돌아 나와요.<br>• <b>🚩 출발점</b>으로 시작 위치를 옮기며, 라이더가 2명 이상일 때는 아래에 뜨는 <b>🚩1 · 🚩2 ...</b> 번호로 각자 다른 출발점을 지정할 수 있어요.</div>
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">2. 5가지 색상별 레일 효과</div>
@@ -1067,7 +1067,28 @@
     }
     return active;
   }
-  let onionPast = [];
+  // 라이더별 어니언 스킨 기록: onionPasts[0] = 1번 라이더, onionPasts[i] = (i+1)번 라이더
+  let onionPasts = [[]];
+  // 시각 효과(파티클·먼지) 전용 결정론적 난수 — 실행마다 같은 효과가 나오고 물리에는 관여하지 않음
+  let fxSeed = 0x9e3779b9;
+  function fxRand() {
+    fxSeed = (fxSeed + 0x6D2B79F5) | 0;
+    let t = Math.imul(fxSeed ^ (fxSeed >>> 15), 1 | fxSeed);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function pushOnionSnap(idx, b) {
+    if (!b) return;
+    if (!onionPasts[idx]) onionPasts[idx] = [];
+    const arr = onionPasts[idx];
+    arr.push({
+      ax: b.ax, ay: b.ay, pax: b.pax, pay: b.pay,
+      bx: b.bx, by: b.by, pbx: b.pbx, pby: b.pby,
+      hx: b.hx, hy: b.hy, phx: b.phx, phy: b.phy,
+      scarf: (b.scarf || []).map(n => ({ x: n.x, y: n.y }))
+    });
+    if (arr.length > 40) arr.shift();
+  }
   let maxSpeed = 0;
   let notesHit = 0;
   let historyFrames = [];
@@ -1120,7 +1141,7 @@
     maxSpeed = f.maxSpeed;
     notesHit = f.notesHit;
     trail = f.trail.slice();
-    onionPast = [];
+    onionPasts = Array.from({ length: Math.max(1, extraRiders.length + 1) }, () => []);
     cam.x = (rider.ax + rider.bx) / 2;
     cam.y = (rider.ay + rider.by) / 2;
     const sec = i * 0.025;
@@ -1174,11 +1195,12 @@
       ax: p.x - 16, ay: p.y, pax: p.x - 16, pay: p.y,
       bx: p.x + 16, by: p.y, pbx: p.x + 16, pby: p.y,
       hx: p.x - 2,  hy: p.y - 24, phx: p.x - 2, phy: p.y - 24,
-      airRot: 0,
+      air: false, airRot: 0, airSpin: 0, surfSpin: 0,
       scarf: Array.from({ length: 6 }, (_, i) => ({ x: p.x - 9 - i * 4.2, y: p.y - 18.5 }))
     };
   }
 
+  // 모든 상태를 첫 프레임 스냅샷으로 완전히 되돌립니다(실행마다 100% 같은 궤적).
   function initRider() {
     rider = makeRiderBody(getSpawn(0));
     extraRiders = [];
@@ -1194,14 +1216,17 @@
     lastSurface = null;
     particles = [];
     trail = [];
-    onionPast = [];
+    onionPasts = Array.from({ length: Math.max(1, riderCount) }, () => []);
     maxSpeed = 0;
     notesHit = 0;
     wheelAngle = 0;
     historyFrames = [];
     currentFrameIdx = 0;
+    physAcc = 0;
+    fxSeed = 0x9e3779b9;
     pushHistoryFrame();
     updateTimelineUi();
+    updateHud();
   }
 
   function resize() {
@@ -1286,8 +1311,8 @@
   function spawnParticles(wx, wy, color, count, kind = 'spark') {
     const notes = ['♪', '♫', '♬'];
     for (let i = 0; i < count; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 1 + Math.random() * 3.5;
+      const ang = fxRand() * Math.PI * 2;
+      const spd = 1 + fxRand() * 3.5;
       particles.push({
         x: wx, y: wy,
         vx: Math.cos(ang) * spd,
@@ -1296,8 +1321,8 @@
         decay: kind === 'note' ? 0.022 : 0.038,
         color,
         kind,
-        char: notes[Math.floor(Math.random() * notes.length)],
-        size: kind === 'note' ? 14 + Math.random() * 6 : 2.5 + Math.random() * 3
+        char: notes[Math.floor(fxRand() * notes.length)],
+        size: kind === 'note' ? 14 + fxRand() * 6 : 2.5 + fxRand() * 3
       });
     }
   }
@@ -1315,13 +1340,20 @@
     rider.air = !surf;
     const gStep = rider.air ? gravity * 1.4 : gravity;
     const dampStep = rider.air ? 0.9988 : damping;
-    // 공중에서만 자세 회전을 제어합니다(지면에서는 적용하지 않음):
-    //  - 매 프레임 각속도의 5%를 줄이고
-    //  - 체공 중 누적 회전이 60°를 넘으면 그 자리에서 멈춥니다.
-    // 짧은 점프는 지금처럼 20~60° 자연스럽게 돌고, 긴 체공에서도 60°를 넘지 않습니다.
-    const airAngDamp = 0.05;
-    const airRotCap = 60 * Math.PI / 180;
+    const MAX_AIR_SPIN = 0.42; // 라디안/프레임 상한 (~24°)
     const angBefore = Math.atan2(rider.by - rider.ay, rider.bx - rider.ax);
+    if (rider.air && !wasAir) {
+      // 곡선 트랙을 따라 돌던 각속도를 그대로 들고 공중으로 나갑니다(루프·곡선 램프 → 공중 360° 플립).
+      const carry = Math.max(-MAX_AIR_SPIN, Math.min(MAX_AIR_SPIN, rider.surfSpin || 0));
+      rider.airSpin = Math.abs(carry) > 0.003 ? carry : 0;
+      rider.airRot = 0;
+      if (rider.airSpin) setBodySpin(rider.airSpin / substeps); // Verlet 속도는 서브스텝 단위
+    } else if (!rider.air && wasAir) {
+      // 착지한 순간: 공중 회전 성분은 트랙에 흡수되고, 자세는 아래 정렬이 맞춥니다.
+      setBodySpin(0);
+      rider.surfSpin = 0;
+      rider.airSpin = 0;
+    }
 
     for (let step = 0; step < substeps; step++) {
       // Verlet integrate
@@ -1363,8 +1395,8 @@
         // 거꾸로 착지 방지: 공중에서 막 착지한 순간(wasAir)에만 검사
         if (!crashed && surf && wasAir) {
           const hdx = rider.hx - rider.ax, hdy = rider.hy - rider.ay;
-          let ux = -surf.ty, uy = surf.tx;          // 트랙 법선
-          if (uy > 0) { ux = -ux; uy = -uy; }       // 화면 y는 아래로 커지므로 uy<0 이 위쪽
+          // 트랙의 '타는 쪽' 법선(그린 진행 방향의 왼쪽 = 화면 위쪽). 루프 천장에서도 안쪽이 위가 됩니다.
+          const ux = surf.ty, uy = -surf.tx;
           const hlen = Math.hypot(hdx, hdy) || 1;
           const headUp = (hdx * ux + hdy * uy) / hlen;
           if (headUp < Math.cos(120 * Math.PI / 180)) crashRider(allowFx, false);
@@ -1388,22 +1420,27 @@
       }
     }
 
-    // 공중 각속도 제어: 회전 성분만 줄이므로 선속도(낙하·전진)는 그대로입니다.
+    // 공중 회전: 60° 상한을 없애고, 곡선 트랙에서 받은 각속도(airSpin)로 상한 없이 이어서 돕니다(360° 플립).
     if (!crashed && rider.air) {
       let spun = Math.atan2(rider.by - rider.ay, rider.bx - rider.ax) - angBefore;
       while (spun > Math.PI) spun -= Math.PI * 2;
       while (spun < -Math.PI) spun += Math.PI * 2;
       rider.airRot = (rider.airRot || 0) + spun;
-      if (Math.abs(rider.airRot) > airRotCap) {
-        const over = rider.airRot - Math.sign(rider.airRot) * airRotCap;
-        rotateBody(-over);
-        rider.airRot -= over;
-        dampRiderSpin(1);        // 상한을 넘었으니 회전을 완전히 멈춥니다.
-      } else {
-        dampRiderSpin(airAngDamp);
+      if (rider.airSpin) {
+        rider.airSpin *= 0.997;   // 아주 약한 공기 감쇠 (프레임당 각속도)
+        setBodySpin(rider.airSpin / substeps);
       }
-    } else if (rider.airRot) {
+    } else if (!rider.air) {
       rider.airRot = 0;
+      if (!crashed && surf && !wasAir) {
+        // 지면에서의 자세 각속도(속도÷곡률)를 측정해 두었다가 공중으로 나가는 순간 이어 줍니다.
+        let dAng = Math.atan2(rider.by - rider.ay, rider.bx - rider.ax) - angBefore;
+        while (dAng > Math.PI) dAng -= Math.PI * 2;
+        while (dAng < -Math.PI) dAng += Math.PI * 2;
+        rider.surfSpin = (rider.surfSpin || 0) * 0.5 + dAng * 0.5;
+      } else {
+        rider.surfSpin = 0;
+      }
     }
 
     // Scarf follow (anchored right behind rider's neck)
@@ -1428,30 +1465,46 @@
     }
   }
 
-  // 몸의 회전 성분(각속도)만 factor 만큼 줄입니다. 중심 이동 속도는 건드리지 않습니다.
-  function dampRiderSpin(factor) {
+  // 몸 전체의 회전 성분(각속도)을 정확히 omega(라디안/프레임)로 맞춥니다. 중심 이동 속도는 그대로 보존됩니다.
+  // 양의 omega = 화면 기준 시계 방향(atan2 각도 증가) 회전.
+  function setBodySpin(omega) {
     const pts = [
       ['ax', 'ay', 'pax', 'pay'],
       ['bx', 'by', 'pbx', 'pby'],
       ['hx', 'hy', 'phx', 'phy']
     ];
-    const gx = (rider.ax + rider.bx + rider.hx) / 3;
-    const gy = (rider.ay + rider.by + rider.hy) / 3;
+    let cx = 0, cy = 0, vx = 0, vy = 0;
+    for (const [x, y, px, py] of pts) {
+      cx += rider[x]; cy += rider[y];
+      vx += rider[x] - rider[px]; vy += rider[y] - rider[py];
+    }
+    cx /= 3; cy /= 3; vx /= 3; vy /= 3;
+    for (const [x, y, px, py] of pts) {
+      const rx = rider[x] - cx, ry = rider[y] - cy;
+      rider[px] = rider[x] - (vx - omega * ry);
+      rider[py] = rider[y] - (vy + omega * rx);
+    }
+  }
+  function getBodySpin() {
+    const pts = [
+      ['ax', 'ay', 'pax', 'pay'],
+      ['bx', 'by', 'pbx', 'pby'],
+      ['hx', 'hy', 'phx', 'phy']
+    ];
+    let cx = 0, cy = 0, vx = 0, vy = 0;
+    for (const [x, y, px, py] of pts) {
+      cx += rider[x]; cy += rider[y];
+      vx += rider[x] - rider[px]; vy += rider[y] - rider[py];
+    }
+    cx /= 3; cy /= 3; vx /= 3; vy /= 3;
     let num = 0, den = 0;
     for (const [x, y, px, py] of pts) {
-      const rx = rider[x] - gx, ry = rider[y] - gy;
-      const vx = rider[x] - rider[px], vy = rider[y] - rider[py];
-      num += rx * vy - ry * vx;
+      const rx = rider[x] - cx, ry = rider[y] - cy;
+      const pvx = (rider[x] - rider[px]) - vx, pvy = (rider[y] - rider[py]) - vy;
+      num += rx * pvy - ry * pvx;
       den += rx * rx + ry * ry;
     }
-    if (den < 1e-6) return;
-    const omega = num / den; // 라디안/프레임
-    for (const [x, y, px, py] of pts) {
-      const rx = rider[x] - gx, ry = rider[y] - gy;
-      const vx = rider[x] - rider[px], vy = rider[y] - rider[py];
-      rider[px] = rider[x] - (vx - (-omega * ry) * factor);
-      rider[py] = rider[y] - (vy - (omega * rx) * factor);
-    }
+    return den > 1e-6 ? num / den : 0;
   }
 
   function crashRider(allowFx, isFall) {
@@ -1488,29 +1541,25 @@
     const rlen = Math.hypot(rdx, rdy) || 1;
     const forwardSpd = (vx * rdx + vy * rdy) / rlen;
     wheelAngle += forwardSpd / 7.5;
-    if (currentRider === 'bike' && spd > 1.75 && !crashed && Math.random() < 0.45) {
+    if (currentRider === 'bike' && spd > 1.75 && !crashed && fxRand() < 0.45) {
       particles.push({
-        x: rider.ax + (Math.random() - 0.5) * 4,
-        y: rider.ay + 4 + (Math.random() - 0.5) * 3,
-        vx: -vx * 0.25 + (Math.random() - 0.5) * 0.9,
-        vy: -0.5 - Math.random() * 1.1,
+        x: rider.ax + (fxRand() - 0.5) * 4,
+        y: rider.ay + 4 + (fxRand() - 0.5) * 3,
+        vx: -vx * 0.25 + (fxRand() - 0.5) * 0.9,
+        vy: -0.5 - fxRand() * 1.1,
         life: 1,
         decay: 0.045,
         size: 2.6,
-        color: Math.random() < 0.5 ? '#64748b' : '#94a3b8',
+        color: fxRand() < 0.5 ? '#64748b' : '#94a3b8',
         kind: 'dust'
       });
     }
     if (spd > maxSpeed) maxSpeed = spd;
     trail.push({ x: (rider.ax + rider.bx) / 2, y: (rider.ay + rider.by) / 2 });
     if (trail.length > 36) trail.shift();
-    onionPast.push({
-      ax: rider.ax, ay: rider.ay, pax: rider.pax, pay: rider.pay,
-      bx: rider.bx, by: rider.by, pbx: rider.pbx, pby: rider.pby,
-      hx: rider.hx, hy: rider.hy, phx: rider.phx, phy: rider.phy,
-      scarf: rider.scarf.map(n => ({ x: n.x, y: n.y }))
-    });
-    if (onionPast.length > 40) onionPast.shift();
+    // 어니언 스킨: 모든 라이더 각각의 지나온 잔상을 따로 기록합니다.
+    pushOnionSnap(0, rider);
+    for (let i = 0; i < extraRiders.length; i++) pushOnionSnap(i + 1, extraRiders[i].body);
 
     // Smooth camera follow
     const cx = (rider.ax + rider.bx) / 2 + vx * 8;
@@ -1575,13 +1624,13 @@
         if (seg.type === 'boost') {
           rider[ppx] = rider[px] - (vx - vn * nx + tx * 0.022);
           rider[ppy] = rider[py] - (vy - vn * ny + ty * 0.022);
-          if (allowFx && Math.random() < 0.45) {
+          if (allowFx && fxRand() < 0.45) {
             spawnParticles(cx, cy, '#ef4444', 2, 'spark');
           }
         } else if (seg.type === 'slow') {
           rider[ppx] = rider[px] - (vx - vn * nx) * 0.9935;
           rider[ppy] = rider[py] - (vy - vn * ny) * 0.9935;
-          if (allowFx && Math.random() < 0.35) {
+          if (allowFx && fxRand() < 0.35) {
             spawnParticles(cx, cy, '#60a5fa', 1, 'spark');
           }
         } else if (seg.type === 'bounce') {
@@ -1702,10 +1751,11 @@
 
   let lastRenderTime = 0;
   let physAcc = 0;
+  const FIXED_STEP_MS = 25; // 40fps 고정 물리 스텝 — 화면 주사율(60/120Hz)·기기 성능과 무관하게 같은 스텝으로만 계산
   function render(now = performance.now()) {
-    const dt = lastRenderTime ? Math.min(50, Math.max(0, now - lastRenderTime)) : 16.67;
+    const dt = lastRenderTime ? Math.min(50, Math.max(0, now - lastRenderTime)) : FIXED_STEP_MS;
     lastRenderTime = now;
-    const stepMs = slowMo ? 50 : 25;
+    const stepMs = slowMo ? FIXED_STEP_MS * 2 : FIXED_STEP_MS; // 🐢 저속은 스텝 간격만 2배(0.5배속)
     if (isDown && lastDrawClient && !panStart && (currentTool === 'pen' || currentTool === 'line')) {
       const m = 48;
       let ex = 0, ey = 0;
@@ -1726,14 +1776,16 @@
       }
     }
     if (playing) {
+      // 고정 타임스텝 accumulator: dt가 얼마든 물리는 정확히 stepMs 단위로만 전진합니다.
       physAcc += dt;
       let steps = 0;
-      while (physAcc >= stepMs && steps < 3) {
+      while (physAcc >= stepMs && steps < 12) {
         stepPhysics();
         physAcc -= stepMs;
         steps++;
       }
-      if (steps >= 3) physAcc = 0;
+      // 기기가 한참 멈춰 있었을 때만 밀린 시간을 상한 처리(나머지는 다음 프레임으로 이어감)
+      if (physAcc > stepMs * 8) physAcc = stepMs * 8;
     } else {
       physAcc = 0;
     }
@@ -1989,18 +2041,27 @@
     requestAnimationFrame(render);
   }
 
-  function predictOnionFuture(frames = 45) {
-    if (!rider) return [];
+  // 라이더별 어니언 색: 1번은 기존 파랑/주황, 2~5번은 출발점 깃발 색 계열과 맞춘 고유 색
+  const ONION_PALETTE = [
+    { past: '59, 130, 246',  future: '249, 115, 22' },   // 1번: 파랑 → 주황
+    { past: '16, 185, 129',  future: '132, 204, 22' },   // 2번: 초록 → 라임
+    { past: '168, 85, 247',  future: '236, 72, 153' },   // 3번: 보라 → 분홍
+    { past: '14, 165, 233',  future: '234, 179, 8' },    // 4번: 하늘 → 노랑
+    { past: '100, 116, 139', future: '244, 63, 94' }     // 5번: 슬레이트 → 장미
+  ];
+
+  function predictOnionFuture(frames = 45, bodySource = rider, crashedSource = crashed) {
+    if (!bodySource) return [];
     const savedRider = rider;
     const savedCrashed = crashed;
     const savedLastSurface = lastSurface;
     const out = [];
     try {
       rider = {
-        ...savedRider,
-        scarf: (savedRider.scarf || []).map(n => ({ x: n.x, y: n.y }))
+        ...bodySource,
+        scarf: (bodySource.scarf || []).map(n => ({ x: n.x, y: n.y }))
       };
-      crashed = savedCrashed;
+      crashed = !!crashedSource;
       for (let f = 0; f < frames; f++) {
         stepBody(false);
         out.push({
@@ -2017,71 +2078,85 @@
     return out;
   }
 
+  // 모든 라이더(1번 + 추가 라이더 전원)의 지나온 잔상과 미래 예측 궤적을 각자 색으로 그립니다.
   function drawOnionSkin() {
+    if (!rider) return;
     const savedRider = rider;
-    // 1) Past ghosts (cyan/blue tint)
-    if (onionPast.length > 2) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(59, 130, 246, 0.32)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      onionPast.forEach((p, idx) => {
-        const mx = (p.ax + p.bx) / 2, my = (p.ay + p.by) / 2;
-        if (idx === 0) ctx.moveTo(mx, my); else ctx.lineTo(mx, my);
-      });
-      ctx.stroke();
-      ctx.restore();
-
-      const steps = [8, 16, 24, 32];
-      for (let i = 0; i < steps.length; i++) {
-        const idx = onionPast.length - 1 - steps[i];
-        if (idx < 0) break;
-        const p = onionPast[idx];
+    const savedCrashed = crashed;
+    const multi = extraRiders.length > 0;
+    const drawOne = (srcRider, srcCrashed, idx, past) => {
+      const pal = ONION_PALETTE[idx % ONION_PALETTE.length];
+      // 1) 지나온 잔상(과거 프레임 궤적 + 포즈)
+      if (past && past.length > 2) {
         ctx.save();
-        ctx.globalAlpha = 0.34 - i * 0.06;
-        rider = p;
-        drawRider();
+        ctx.strokeStyle = `rgba(${pal.past}, ${multi ? 0.5 : 0.32})`;
+        ctx.lineWidth = multi ? 2.4 : 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        past.forEach((p, i) => {
+          const mx = (p.ax + p.bx) / 2, my = (p.ay + p.by) / 2;
+          if (i === 0) ctx.moveTo(mx, my); else ctx.lineTo(mx, my);
+        });
+        ctx.stroke();
         ctx.restore();
-      }
-    }
 
-    // 2) Future predicted trajectory (amber/orange dashed path + ghosts)
-    rider = savedRider; // past ghost loop left rider on an old frame; predict from the live frame
-    const future = predictOnionFuture(45);
-    if (future.length) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(249, 115, 22, 0.55)';
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([6, 5]);
-      ctx.beginPath();
-      ctx.moveTo((savedRider.ax + savedRider.bx) / 2, (savedRider.ay + savedRider.by) / 2);
-      for (const f of future) {
-        ctx.lineTo((f.ax + f.bx) / 2, (f.ay + f.by) / 2);
+        const steps = [8, 16, 24, 32];
+        for (let i = 0; i < steps.length; i++) {
+          const pidx = past.length - 1 - steps[i];
+          if (pidx < 0) break;
+          const p = past[pidx];
+          ctx.save();
+          ctx.globalAlpha = 0.34 - i * 0.06;
+          rider = p;
+          crashed = false;
+          drawRider(idx);
+          ctx.restore();
+        }
       }
-      ctx.stroke();
-      ctx.restore();
-
-      const fSteps = [8, 17, 26, 35, 44];
-      for (let i = 0; i < fSteps.length; i++) {
-        const f = future[fSteps[i]];
-        if (!f) continue;
+      // 2) 미래 예측 궤적(이 라이더의 현재 상태에서 45프레임 실제 물리로 예측)
+      rider = srcRider;
+      crashed = !!srcCrashed;
+      const future = predictOnionFuture(45, srcRider, srcCrashed);
+      if (future.length) {
         ctx.save();
-        ctx.globalAlpha = 0.38 - i * 0.06;
-        rider = f;
-        drawRider();
+        ctx.strokeStyle = `rgba(${pal.future}, ${multi ? 0.7 : 0.55})`;
+        ctx.lineWidth = multi ? 2.4 : 2.2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo((srcRider.ax + srcRider.bx) / 2, (srcRider.ay + srcRider.by) / 2);
+        for (const f of future) {
+          ctx.lineTo((f.ax + f.bx) / 2, (f.ay + f.by) / 2);
+        }
+        ctx.stroke();
         ctx.restore();
-      }
 
-      const crashPt = future.find(f => f.crashed);
-      if (crashPt && !savedRider.crashed) {
-        ctx.save();
-        ctx.font = 'bold 16px Pretendard, sans-serif';
-        ctx.fillText('💥', crashPt.hx - 8, crashPt.hy - 8);
-        ctx.restore();
+        const fSteps = [8, 17, 26, 35, 44];
+        for (let i = 0; i < fSteps.length; i++) {
+          const f = future[fSteps[i]];
+          if (!f) continue;
+          ctx.save();
+          ctx.globalAlpha = 0.38 - i * 0.06;
+          rider = f;
+          crashed = false;
+          drawRider(idx);
+          ctx.restore();
+        }
+
+        const crashPt = future.find(f => f.crashed);
+        if (crashPt && !srcCrashed) {
+          ctx.save();
+          ctx.font = 'bold 16px Pretendard, sans-serif';
+          ctx.fillText('💥', crashPt.hx - 8, crashPt.hy - 8);
+          ctx.restore();
+        }
       }
+    };
+    drawOne(savedRider, savedCrashed, 0, onionPasts[0] || []);
+    for (let i = 0; i < extraRiders.length; i++) {
+      drawOne(extraRiders[i].body, extraRiders[i].crashed, i + 1, onionPasts[i + 1] || []);
     }
     rider = savedRider;
+    crashed = savedCrashed;
   }
 
   function drawRider(riderIdx = 0) {
@@ -2740,12 +2815,14 @@
 
     if (currentTool === 'line') {
       previewLine = { x1: w.x, y1: w.y, x2: w.x, y2: w.y };
+      if (!playing) initRider();
       return;
     }
 
     // pen
     snapshot();
     lastPt = w;
+    if (!playing) initRider();
   });
 
   canvas.addEventListener('pointermove', (e) => {
@@ -2837,6 +2914,7 @@
         if (currentType === 'deco') segObj.color = decoColor;
         segments.push(segObj);
         updateHud();
+        if (!playing) initRider();
       }
       previewLine = null;
     }
@@ -2857,7 +2935,10 @@
     const r = 18 / cam.zoom;
     const before = segments.length;
     segments = segments.filter(s => distPtToSeg(wx, wy, s) > r);
-    if (segments.length !== before) updateHud();
+    if (segments.length !== before) {
+      updateHud();
+      if (!playing) initRider();
+    }
   }
 
   // UI wiring
