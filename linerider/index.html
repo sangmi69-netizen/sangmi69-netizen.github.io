@@ -1781,7 +1781,7 @@
         cam.x += ex * panSpd;
         cam.y += ey * panSpd;
         const wEdge = screenToWorld(lastDrawClient.x, lastDrawClient.y);
-        if (currentTool === 'pen') extendPenTo(wEdge);
+        if (currentTool === 'pen') extendPenTo(wEdge, performance.now() / 1000);
         else if (currentTool === 'line' && previewLine) {
           previewLine.x2 = wEdge.x;
           previewLine.y2 = wEdge.y;
@@ -2943,7 +2943,7 @@
 
     // pen
     snapshot();
-    beginPenStroke(w);
+    beginPenStroke(w, penEventTimeSec(e));
     if (!playing) initRider();
   });
 
@@ -2993,43 +2993,230 @@
       if (!evs || !evs.length) evs = [e];
       for (const ev of evs) {
         if (ev.clientX === undefined) continue;
-        extendPenTo(screenToWorld(ev.clientX, ev.clientY));
+        extendPenTo(screenToWorld(ev.clientX, ev.clientY), penEventTimeSec(ev));
       }
     }
   });
 
-  // 자유선(pen) 스트로크: 화면 기준 촘촘한 간격(줌 배율 반영)으로 점을 이어 곡선을 만들고,
-  // 손을 떼면 가벼운 RDP 단순화로 세그먼트 수만 줄입니다(곡선 모양은 그대로 보존).
-  const PEN_MIN_SEG_SCREEN = 3;      // 화면 px 기준 최소 세그먼트 간격
-  const PEN_SIMPLIFY_SCREEN = 0.25;  // 화면 px 기준 곡선 허용 오차 (RDP)
+  // 자유선(pen) 스트로크: 손가락 미세 떨림(1~2px 지터)이 그대로 톱니처럼 남지 않도록
+  //  ① 그리는 동안: One Euro 필터(천천히 그으면 강하게, 빠르게 그으면 지연 없이)로 걸러 실시간 표시
+  //  ② 손을 뗄 때: 화면 기준 균등 재샘플 → 뾰족한 모서리 찾기 → 가우시안 평활(모서리·끝점 보존) → RDP
+  // 로 이중 보정합니다. (예전처럼 5° 이하 조각을 긴 직선 하나로 합치지 않아 원·루프 아래쪽이 납작해지지 않습니다.)
+  const PEN_LIVE_MIN_SCREEN = 6;      // 그리는 동안 선분을 이어 붙이는 최소 간격(화면 px)
+  const PEN_LIVE_MIN_CUTOFF = 1.0;    // One Euro 최소 차단 주파수(Hz) — 천천히 그을 때 떨림을 흡수
+  const PEN_LIVE_BETA = 0.03;         // 속도(화면 px/s)에 비례해 차단 주파수를 올려 빠른 획은 지연 없이 따라감
+  const PEN_LIVE_D_CUTOFF = 1.0;      // One Euro 속도 추정치 저역 필터(Hz)
+  const PEN_RAW_MIN_SCREEN = 1.0;     // 완료 시 평활화에 쓰는 원본 샘플 최소 간격(화면 px)
+  const PEN_STEP_SCREEN = 3.5;        // 완료 시 균등 재샘플 간격(화면 px)
+  const PEN_DETECT_SIGMA = 3.0;       // 모서리 판별용 가벼운 가우시안 폭(화면 px)
+  const PEN_SMOOTH_SIGMA = 8.5;       // 본 평활화 가우시안 폭(화면 px) — 둥근 곡률은 유지하고 떨림만 제거
+  const PEN_CORNER_DEG = 42;          // 이 각도 이상 꺾임은 의도한 뾰족한 모서리로 보고 고정
+  const PEN_CORNER_RATIO = 1.6;       // 넓은 창의 꺾임이 이 배수 넘으면 완만한 곡선으로 판단
+  const PEN_CORNER_EXTRA = 6;
+  const PEN_SIMPLIFY_SCREEN = 1.3;    // RDP 허용 오차(화면 px)
   let penStroke = null;
 
-  function beginPenStroke(w) {
-    penStroke = {
-      startIdx: segments.length,
-      pts: [{ x: Math.round(w.x * 100) / 100, y: Math.round(w.y * 100) / 100 }],
-      type: currentType,
-      color: currentType === 'deco' ? decoColor : null
-    };
-    lastPt = { x: penStroke.pts[0].x, y: penStroke.pts[0].y };
+  function penEventTimeSec(ev) {
+    const now = performance.now();
+    const ts = ev && typeof ev.timeStamp === 'number' ? ev.timeStamp : NaN;
+    const ms = (Number.isFinite(ts) && Math.abs(ts - now) < 5000) ? ts : now;
+    return ms / 1000;
   }
 
-  function extendPenTo(w) {
+  function beginPenStroke(w, tSec) {
+    const p0 = { x: Math.round(w.x * 100) / 100, y: Math.round(w.y * 100) / 100 };
+    const s0 = worldToScreen(p0.x, p0.y);
+    penStroke = {
+      startIdx: segments.length,
+      raw: [p0],                  // 손가락이 실제로 지나간 원본 샘플(세계 좌표)
+      type: currentType,
+      color: currentType === 'deco' ? decoColor : null,
+      lastRawScreen: { x: s0.x, y: s0.y },
+      filter: { t: (typeof tSec === 'number' ? tSec : performance.now() / 1000), x: s0.x, y: s0.y, dx: 0, dy: 0 }
+    };
+    lastPt = { x: p0.x, y: p0.y };
+  }
+
+  // One Euro 필터(화면 px): 손떨림은 저역 통과로 눌러 주고, 빠르게 움직일 때는 차단 주파수를 올려
+  // 손가락을 늦게 따라가는 지연(lag)을 줄입니다.
+  function penLiveFilter(f, sx, sy, t) {
+    let dt = t - f.t;
+    if (!(dt > 1 / 240)) dt = 1 / 240;
+    else if (dt > 0.1) dt = 0.1;
+    const ad = 1 / (1 + 1 / (2 * Math.PI * PEN_LIVE_D_CUTOFF * dt));
+    f.dx += ad * ((sx - f.x) / dt - f.dx);
+    f.dy += ad * ((sy - f.y) / dt - f.dy);
+    const spd = Math.hypot(f.dx, f.dy);
+    const cutoff = PEN_LIVE_MIN_CUTOFF + PEN_LIVE_BETA * spd;
+    const a = 1 / (1 + 1 / (2 * Math.PI * cutoff * dt));
+    f.x += a * (sx - f.x);
+    f.y += a * (sy - f.y);
+    f.t = t;
+    return f;
+  }
+
+  function extendPenTo(w, tSec) {
     if (!lastPt || !penStroke) return;
-    const d = Math.hypot(w.x - lastPt.x, w.y - lastPt.y);
-    const minD = Math.max(0.6, PEN_MIN_SEG_SCREEN / Math.max(0.2, cam.zoom));
+    const zoom = Math.max(0.2, cam.zoom);
+    const sx = (w.x - cam.x) * zoom + window.innerWidth / 2;
+    const sy = (w.y - cam.y) * zoom + window.innerHeight / 2;
+    const lr = penStroke.lastRawScreen;
+    if (Math.hypot(sx - lr.x, sy - lr.y) >= PEN_RAW_MIN_SCREEN) {
+      penStroke.raw.push({ x: w.x, y: w.y });
+      penStroke.lastRawScreen = { x: sx, y: sy };
+    }
+    const t = (typeof tSec === 'number') ? tSec : performance.now() / 1000;
+    const f = penLiveFilter(penStroke.filter, sx, sy, t);
+    const wx = cam.x + (f.x - window.innerWidth / 2) / zoom;
+    const wy = cam.y + (f.y - window.innerHeight / 2) / zoom;
+    const d = Math.hypot(wx - lastPt.x, wy - lastPt.y);
+    const minD = Math.max(0.6, PEN_LIVE_MIN_SCREEN / zoom);
     if (d < minD) return;
-    const nx1 = penStroke.pts[penStroke.pts.length - 1].x, ny1 = penStroke.pts[penStroke.pts.length - 1].y;
-    const nx2 = Math.round(w.x * 100) / 100, ny2 = Math.round(w.y * 100) / 100;
+    const nx1 = lastPt.x, ny1 = lastPt.y;
+    const nx2 = Math.round(wx * 100) / 100, ny2 = Math.round(wy * 100) / 100;
     if (nx1 === nx2 && ny1 === ny2) return;
-    // 거의 같은 방향으로 이어지는 짧은 조각은 합치지 않고 그대로 이어 붙입니다.
-    // (예전에는 5° 이하로 꺾인 조각을 하나로 합쳐 원 아래쪽이 긴 직선으로 납작해졌어요.)
-    const segObj = { x1: nx1, y1: ny1, x2: nx2, y2: ny2, type: currentType };
-    if (currentType === 'deco') segObj.color = decoColor;
+    const segObj = { x1: nx1, y1: ny1, x2: nx2, y2: ny2, type: penStroke.type };
+    if (penStroke.type === 'deco' && penStroke.color) segObj.color = penStroke.color;
     segments.push(segObj);
-    penStroke.pts.push({ x: nx2, y: ny2 });
     lastPt = { x: nx2, y: ny2 };
     updateHud();
+  }
+
+  // --- 완료 시 평활화 도구들 (모두 화면 px 좌표계에서 동작) ---
+  function penResample(pts, step) {
+    const n = pts.length;
+    if (n < 2) return pts.map(p => ({ x: p.x, y: p.y }));
+    const cum = new Float64Array(n);
+    for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    const total = cum[n - 1];
+    if (total < 1e-6) return [{ x: pts[0].x, y: pts[0].y }, { x: pts[n - 1].x, y: pts[n - 1].y }];
+    const count = Math.max(1, Math.round(total / step));
+    const st = total / count;
+    const out = [{ x: pts[0].x, y: pts[0].y }];
+    let j = 0;
+    for (let k = 1; k < count; k++) {
+      const d = st * k;
+      while (j < n - 2 && cum[j + 1] < d) j++;
+      const seg = cum[j + 1] - cum[j];
+      const u = seg < 1e-9 ? 0 : (d - cum[j]) / seg;
+      out.push({ x: pts[j].x + (pts[j + 1].x - pts[j].x) * u, y: pts[j].y + (pts[j + 1].y - pts[j].y) * u });
+    }
+    out.push({ x: pts[n - 1].x, y: pts[n - 1].y });
+    return out;
+  }
+
+  // 고정점(pins) 사이의 구간만 가우시안으로 평활합니다. 구간 끝(고정점 또는 시작·끝)에서는
+  // 반사 경계로 이어 곡선이 안쪽으로 꺾이거나 눌리지 않게 합니다. 고정점 자체는 그대로 둡니다.
+  function penGaussSmooth(pts, pins, sigmaIdx) {
+    const n = pts.length;
+    const out = pts.map(p => ({ x: p.x, y: p.y }));
+    if (sigmaIdx <= 0 || n < 3) return out;
+    const r = Math.max(1, Math.ceil(sigmaIdx * 3));
+    const ker = new Float64Array(2 * r + 1);
+    let ksum = 0;
+    for (let k = -r; k <= r; k++) { const w = Math.exp(-0.5 * (k / sigmaIdx) * (k / sigmaIdx)); ker[k + r] = w; ksum += w; }
+    for (let k = 0; k < ker.length; k++) ker[k] /= ksum;
+    let i = 0;
+    while (i < n) {
+      if (pins[i]) { i++; continue; }
+      let j = i;
+      while (j < n && !pins[j]) j++;
+      const Lp = i - 1, Rp = j;
+      for (let k = i; k < j; k++) {
+        let sx = 0, sy = 0, sw = 0;
+        for (let o = -r; o <= r; o++) {
+          let idx = k + o;
+          if (idx <= Lp) idx = 2 * Lp - idx;
+          if (idx >= Rp) idx = 2 * Rp - idx;
+          if (idx <= Lp) idx = (Lp < 0) ? i : Lp;
+          if (idx >= Rp) idx = (Rp >= n) ? j - 1 : Rp;
+          idx = Math.max(0, Math.min(n - 1, idx));
+          const w = ker[o + r];
+          sx += pts[idx].x * w; sy += pts[idx].y * w; sw += w;
+        }
+        out[k] = { x: sx / sw, y: sy / sw };
+      }
+      i = j;
+    }
+    return out;
+  }
+
+  // a..b 구간 점들에 직선을 맞춰(주성분 방향) 진행 방향 벡터를 구합니다.
+  function penFitDir(pts, a, b) {
+    let mx = 0, my = 0;
+    const cnt = b - a + 1;
+    for (let i = a; i <= b; i++) { mx += pts[i].x; my += pts[i].y; }
+    mx /= cnt; my /= cnt;
+    let cxx = 0, cyy = 0, cxy = 0;
+    for (let i = a; i <= b; i++) {
+      const dx = pts[i].x - mx, dy = pts[i].y - my;
+      cxx += dx * dx; cyy += dy * dy; cxy += dx * dy;
+    }
+    const th = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+    let ux = Math.cos(th), uy = Math.sin(th);
+    if (ux * (pts[b].x - pts[a].x) + uy * (pts[b].y - pts[a].y) < 0) { ux = -ux; uy = -uy; }
+    return { x: ux, y: uy };
+  }
+
+  function penDirAngle(u, v) {
+    const c = Math.max(-1, Math.min(1, u.x * v.x + u.y * v.y));
+    return Math.acos(c) * 180 / Math.PI;
+  }
+
+  // 모서리 찾기: 점 i 양옆을 조금 건너뛴 두 구간(i-4..i-2, i+2..i+4)에 각각 직선을 맞춰 꺾임 각을 잽니다.
+  // 완만한 원·곡선은 더 먼 구간(i-11..i-8, i+8..i+11)의 꺾임이 훨씬 커지므로 모서리에서 제외됩니다.
+  // 뽀족한 꼭짓점은 양옆 직선을 연장한 교점으로 정해 손가락 떨림에 덜 흔들리게 합니다.
+  function penDetectCorners(det, pts) {
+    const n = det.length;
+    const pins = new Array(n).fill(false);
+    const apex = {};
+    pins[0] = true; pins[n - 1] = true;
+    const s1 = 2, w1 = 2, s2 = 4, w2 = 3;
+    const lo = Math.max(2 * s1 + w1, 2 * s2 + w2);
+    if (n < 2 * lo + 1) return { pins, apex };
+    const A = new Float64Array(n), W = new Float64Array(n);
+    for (let i = lo; i < n - lo; i++) {
+      A[i] = penDirAngle(penFitDir(det, i - s1 - w1, i - s1), penFitDir(det, i + s1, i + s1 + w1));
+      W[i] = penDirAngle(penFitDir(det, i - 2 * s2 - w2, i - 2 * s2), penFitDir(det, i + 2 * s2, i + 2 * s2 + w2));
+    }
+    const cand = new Array(n).fill(false);
+    for (let i = lo; i < n - lo; i++) {
+      if (A[i] >= PEN_CORNER_DEG && W[i] <= A[i] * PEN_CORNER_RATIO + PEN_CORNER_EXTRA) cand[i] = true;
+    }
+    let i = lo;
+    while (i < n - lo) {
+      if (!cand[i]) { i++; continue; }
+      let j = i;
+      while (j + 1 < n - lo && cand[j + 1]) j++;
+      // 후보가 이어지는 구간의 무게 중심을 모서리 위치로 잡고, 그 주변에서 실제로 가장 꺾인 점을 고릅니다.
+      let wsum = 0, csum = 0;
+      for (let t = i; t <= j; t++) { wsum += A[t]; csum += t * A[t]; }
+      let bi = Math.round(csum / wsum);
+      let best = -1, bt = bi;
+      for (let t = Math.max(1, bi - 1); t <= Math.min(n - 2, bi + 1); t++) {
+        const ax = pts[t].x - pts[t - 1].x, ay = pts[t].y - pts[t - 1].y;
+        const bx = pts[t + 1].x - pts[t].x, by = pts[t + 1].y - pts[t].y;
+        const la = Math.hypot(ax, ay) || 1, lb = Math.hypot(bx, by) || 1;
+        const ang = Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by) / (la * lb))));
+        if (ang > best) { best = ang; bt = t; }
+      }
+      pins[bt] = true;
+      // 양옆에 맞춘 두 직선의 교점을 꼭짓점으로: 떨림으로 꼭짓점이 옆점 위에 찍혀도
+      // 꺾임 각과 위치가 의도한 모서리에 가깝게 남습니다.
+      if (bt - s1 - w1 >= 0 && bt + s1 + w1 <= n - 1) {
+        const uL = penFitDir(det, bt - s1 - w1, bt - s1);
+        const uR = penFitDir(det, bt + s1, bt + s1 + w1);
+        const pL = det[bt - s1], pR = det[bt + s1];
+        const den = uL.x * uR.y - uL.y * uR.x;
+        if (Math.abs(den) > 0.12) {
+          const t = ((pR.x - pL.x) * uR.y - (pR.y - pL.y) * uR.x) / den;
+          const ax2 = pL.x + t * uL.x, ay2 = pL.y + t * uL.y;
+          if (Math.hypot(ax2 - det[bt].x, ay2 - det[bt].y) <= 12) apex[bt] = { x: ax2, y: ay2 };
+        }
+      }
+      i = j + 1;
+    }
+    return { pins, apex };
   }
 
   // Ramer–Douglas–Peucker: 시작·끝점은 그대로 두고, 허용 오차(화면 px) 안의 불필요한 중간 점만 덜어냅니다.
@@ -3069,21 +3256,72 @@
     return out;
   }
 
+  // 완료된 자유선 원본(세계 좌표)을 매끈한 화면 좌표 꼭짓점 목록으로 바꿉니다.
+  function penSmoothPath(rawWorld) {
+    const m = rawWorld.length;
+    if (m < 3) return null;
+    const scr = rawWorld.map(p => worldToScreen(p.x, p.y));
+    // 노이즈 때문에 부풀려진 호 길이를 [1,2,1]/4 가벼운 평활로 바로잡은 뒤 화면 3.5px 간격으로 균등 재샘플
+    const light = new Array(m);
+    light[0] = { x: scr[0].x, y: scr[0].y };
+    for (let i = 1; i < m - 1; i++) {
+      light[i] = {
+        x: 0.25 * scr[i - 1].x + 0.5 * scr[i].x + 0.25 * scr[i + 1].x,
+        y: 0.25 * scr[i - 1].y + 0.5 * scr[i].y + 0.25 * scr[i + 1].y
+      };
+    }
+    light[m - 1] = { x: scr[m - 1].x, y: scr[m - 1].y };
+    const pts = penResample(light, PEN_STEP_SCREEN);
+    const n = pts.length;
+    if (n < 3) return null;
+    const det = penGaussSmooth(pts, new Array(n).fill(false), PEN_DETECT_SIGMA / PEN_STEP_SCREEN);
+    const cornerInfo = penDetectCorners(det, pts);
+    const pins = cornerInfo.pins;
+    pins[0] = false; pins[n - 1] = false;   // 시작·끝은 아래에서 따로 매끄럽게 보정
+    const sm = penGaussSmooth(pts, pins, PEN_SMOOTH_SIGMA / PEN_STEP_SCREEN);
+    for (const key in cornerInfo.apex) { const k = +key; sm[k] = { x: cornerInfo.apex[k].x, y: cornerInfo.apex[k].y }; }
+    // 평활이 양 끝을 곡선 안쪽으로 살짝 당기므로, 매끄러운 구간의 진행 방향(직선 맞춤)을 따라
+    // 원래 시작·끝 위치 방향으로 되돌립니다. 손가락 끝점 좌표의 떨림은 기대 위치(약 2칸)와
+    // 반반 섞어 줄이고, 수직 방향 떨림은 그대로 걸러집니다.
+    const maxBack = 3.5 * PEN_STEP_SCREEN;
+    if (n >= 4) {
+      const d0 = penFitDir(sm, 1, Math.min(n - 2, 5));
+      let t0 = (scr[0].x - sm[1].x) * d0.x + (scr[0].y - sm[1].y) * d0.y;
+      t0 = 0.5 * t0 - 1.0 * PEN_STEP_SCREEN;
+      t0 = Math.max(-maxBack, Math.min(-0.2 * PEN_STEP_SCREEN, t0));
+      sm[0] = { x: sm[1].x + d0.x * t0, y: sm[1].y + d0.y * t0 };
+      const d1 = penFitDir(sm, Math.max(1, n - 6), n - 2);
+      let t1 = (scr[m - 1].x - sm[n - 2].x) * d1.x + (scr[m - 1].y - sm[n - 2].y) * d1.y;
+      t1 = 0.5 * t1 + 1.0 * PEN_STEP_SCREEN;
+      t1 = Math.max(0.2 * PEN_STEP_SCREEN, Math.min(maxBack, t1));
+      sm[n - 1] = { x: sm[n - 2].x + d1.x * t1, y: sm[n - 2].y + d1.y * t1 };
+    } else {
+      sm[0] = { x: sm[1].x + 2 * (sm[1].x - sm[2].x), y: sm[1].y + 2 * (sm[1].y - sm[2].y) };
+      sm[n - 1] = { x: sm[n - 2].x + 2 * (sm[n - 2].x - sm[n - 3].x), y: sm[n - 2].y + 2 * (sm[n - 2].y - sm[n - 3].y) };
+    }
+    return simplifyRDP(sm, PEN_SIMPLIFY_SCREEN);
+  }
+
   function finalizePenStroke() {
     if (!penStroke) return;
     const st = penStroke;
     penStroke = null;
-    const pts = st.pts || [];
-    if (pts.length < 3) return;
-    const tol = PEN_SIMPLIFY_SCREEN / Math.max(0.2, cam.zoom);
-    const simp = simplifyRDP(pts, tol);
-    const newCount = Math.max(0, simp.length - 1);
+    const raw = st.raw || [];
     const oldCount = segments.length - st.startIdx;
-    if (newCount < 1 || newCount >= oldCount) return;
+    if (!oldCount || raw.length < 3) return;
+    const smoothScr = penSmoothPath(raw);
+    if (!smoothScr || smoothScr.length < 2) return;
+    const worldPts = smoothScr.map(p => screenToWorld(p.x, p.y));
+    const newCount = worldPts.length - 1;
+    if (newCount < 1) return;
     segments.length = st.startIdx;
     for (let i = 0; i < newCount; i++) {
-      const a = simp[i], b = simp[i + 1];
-      const segObj = { x1: a.x, y1: a.y, x2: b.x, y2: b.y, type: st.type };
+      const a = worldPts[i], b = worldPts[i + 1];
+      const segObj = {
+        x1: Math.round(a.x * 100) / 100, y1: Math.round(a.y * 100) / 100,
+        x2: Math.round(b.x * 100) / 100, y2: Math.round(b.y * 100) / 100,
+        type: st.type
+      };
       if (st.type === 'deco' && st.color) segObj.color = st.color;
       segments.push(segObj);
     }
