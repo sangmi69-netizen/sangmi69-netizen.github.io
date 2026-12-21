@@ -2102,18 +2102,21 @@
         if (!multi) return;
         const mx = (p.ax + p.bx) / 2, my = (p.ay + p.by) / 2;
         ctx.save();
-        ctx.globalAlpha = Math.max(0.06, base - i * 0.045);
-        ctx.fillStyle = `rgb(${idRgb})`;
+        const a = Math.max(0.12, base - i * 0.04);
+        ctx.fillStyle = `rgba(${idRgb}, ${a * 0.35})`;
+        ctx.strokeStyle = `rgba(${idRgb}, ${a + 0.35})`;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.arc(mx, my - 8, 24, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
         ctx.restore();
       };
       // 1) 지나온 잔상(과거 프레임 궤적 + 포즈)
       if (past && past.length > 2) {
         ctx.save();
-        ctx.strokeStyle = `rgba(${pastCol}, ${multi ? 0.62 : 0.5})`;
-        ctx.lineWidth = multi ? 3.2 : 2.4;
+        ctx.strokeStyle = `rgba(${pastCol}, ${multi ? 0.78 : 0.5})`;
+        ctx.lineWidth = multi ? 3.4 : 2.4;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
         past.forEach((p, i) => {
@@ -2143,8 +2146,8 @@
       const future = predictOnionFuture(45, srcRider, srcCrashed);
       if (future.length) {
         ctx.save();
-        ctx.strokeStyle = `rgba(${futureCol}, ${multi ? 0.95 : 0.7})`;
-        ctx.lineWidth = multi ? 3.4 : 2.6;
+        ctx.strokeStyle = `rgba(${futureCol}, ${multi ? 1 : 0.7})`;
+        ctx.lineWidth = multi ? 3.8 : 2.6;
         ctx.setLineDash(multi ? [9, 5] : [7, 5]);
         ctx.beginPath();
         ctx.moveTo((srcRider.ax + srcRider.bx) / 2, (srcRider.ay + srcRider.by) / 2);
