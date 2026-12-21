@@ -579,7 +579,7 @@
       <button class="tool-btn" id="btnRedo" title="다시 실행 (다음)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
       <button class="tool-btn" id="btnZoomFit" title="화면 맞추기">🎯 전체보기</button>
       <button class="tool-btn" id="btnSlowMo" title="저속 재생 (어니언과 함께 천천히 보기)">🐢 저속</button>
-      <button class="tool-btn" id="btnOnion" title="어니언 스킨 (앞뒤 잔상·예측 궤적)">👻 어니언</button>
+      <button class="tool-btn" id="btnOnion" title="어니언 스킨 (앞뒤 잔상)">👻 어니언</button>
       <button class="tool-btn danger" id="btnClear" title="모두 지우기">🗑️</button>
     </div>
   </div>
@@ -648,7 +648,7 @@
     <div style="font-size:13.5px;line-height:1.65;display:flex;flex-direction:column;gap:12px;">
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">1. 길 그리기 &amp; 달리기</div>
-        <div>• 아래 도구에서 <b>✏️ 자유선</b>이나 <b>📏 직선</b>을 골라 트랙을 그린 뒤 <b>▶ 달리기</b>를 누르세요. (선은 <b>왼쪽→오른쪽</b>으로 그리면 위쪽이 바닥이 되고, <b>반시계 방향</b>으로 원을 그리면 바깥 벽을 통과해 한 바퀴 루프를 돌 수 있어요!)<br>• 그리다가 <b>화면 가장자리(오른쪽 등)</b>로 가져가면 화면이 자동으로 따라 이동해 선을 길게 이어 그릴 수 있어요.<br>• 아래 <b>⏱️ 재생바</b>를 끌어 원하는 시간으로 바로 이동해 중간부터 재생하거나 수정할 수 있어요.<br>• <b>🖐️ 이동</b>으로 화면을 옮기고, 두 손가락(또는 마우스 휠)으로 확대·축소하며 <b>🎯 전체보기</b>로 한눈에 맞출 수 있어요.<br>• <b>🐢 저속</b>을 켜면 1/2 속도(0.5배속)로 천천히 재생(음악 속도도 함께 느려짐)되고, <b>👻 어니언</b>을 함께 켜면 지나온 잔상과 앞으로의 궤적이 반투명하게 보여 정밀하게 선을 그릴 수 있어요. 라이더가 여러 명이면 각 라이더의 잔상·예측 궤적이 각자 다른 색으로 함께 보여요.<br>• 곡선 램프나 루프를 빠져나올 때는 그 회전을 그대로 이어받아 공중에서 360° 플립이 돼요(60° 상한 없음). 루프는 반시계 방향으로 그리면 한 바퀴 돌아 나와요.<br>• <b>🚩 출발점</b>으로 시작 위치를 옮기며, 라이더가 2명 이상일 때는 아래에 뜨는 <b>🚩1 · 🚩2 ...</b> 번호로 각자 다른 출발점을 지정할 수 있어요.</div>
+        <div>• 아래 도구에서 <b>✏️ 자유선</b>이나 <b>📏 직선</b>을 골라 트랙을 그린 뒤 <b>▶ 달리기</b>를 누르세요. (선은 <b>왼쪽→오른쪽</b>으로 그리면 위쪽이 바닥이 되고, <b>반시계 방향</b>으로 원을 그리면 바깥 벽을 통과해 한 바퀴 루프를 돌 수 있어요!)<br>• 그리다가 <b>화면 가장자리(오른쪽 등)</b>로 가져가면 화면이 자동으로 따라 이동해 선을 길게 이어 그릴 수 있어요.<br>• 아래 <b>⏱️ 재생바</b>를 끌어 원하는 시간으로 바로 이동해 중간부터 재생하거나 수정할 수 있어요.<br>• <b>🖐️ 이동</b>으로 화면을 옮기고, 두 손가락(또는 마우스 휠)으로 확대·축소하며 <b>🎯 전체보기</b>로 한눈에 맞출 수 있어요.<br>• <b>🐢 저속</b>을 켜면 1/2 속도(0.5배속)로 천천히 재생(음악 속도도 함께 느려짐)되고, <b>👻 어니언</b>을 함께 켜면 지나온 잔상과 다가올 잔상이 매 프레임 반투명하게 겹쳐 보여 정밀하게 선을 그릴 수 있어요. 라이더가 여러 명이면 모든 라이더 각각의 잔상이 함께 보여요.<br>• 곡선 램프나 루프를 빠져나올 때는 그 회전을 그대로 이어받아 공중에서 360° 플립이 돼요(60° 상한 없음). 루프는 반시계 방향으로 그리면 한 바퀴 돌아 나와요.<br>• <b>🚩 출발점</b>으로 시작 위치를 옮기며, 라이더가 2명 이상일 때는 아래에 뜨는 <b>🚩1 · 🚩2 ...</b> 번호로 각자 다른 출발점을 지정할 수 있어요.</div>
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">2. 5가지 색상별 레일 효과</div>
@@ -861,6 +861,12 @@
 
   const canvas = document.getElementById('stage');
   const ctx = canvas.getContext('2d');
+  // 어니언 잔상용 라이더 스프라이트 캐시 — 같은 라이더 그림을 프레임마다 수십 번 다시 그리는 대신
+  // 한 번 캔버스에 그려 두고 회전·반투명으로 찍어 씁니다. (잔상 전용 — 실제 라이더·물리와 무관)
+  const ghostSpriteCache = new Map();
+  let ghostSpriteEpoch = 0;
+  const GHOST_SPRITE_WORLD = 96; // 스프라이트 한 변(월드 px), 라이더 중심이 (0,0)
+  const CLASSIC_SCARF_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#ef4444', '#3b82f6'];
   let dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
 
   // State
@@ -987,10 +993,11 @@
     if (customRiderDataUrl) {
       localStorage.setItem('lr_custom_rider', customRiderDataUrl);
       const img = new Image();
-      img.onload = () => { customRiderImg = img; };
+      img.onload = () => { customRiderImg = img; ghostSpriteEpoch++; ghostSpriteCache.clear(); };
       img.src = customRiderDataUrl;
     } else {
       customRiderImg = null;
+      ghostSpriteEpoch++; ghostSpriteCache.clear();
     }
   }
   if (customRiderDataUrl) setCustomRiderDataUrl(customRiderDataUrl);
@@ -1002,10 +1009,11 @@
     if (customRider2DataUrl) {
       localStorage.setItem('lr_custom_rider_2', customRider2DataUrl);
       const img = new Image();
-      img.onload = () => { customRider2Img = img; };
+      img.onload = () => { customRider2Img = img; ghostSpriteEpoch++; ghostSpriteCache.clear(); };
       img.src = customRider2DataUrl;
     } else {
       customRider2Img = null;
+      ghostSpriteEpoch++; ghostSpriteCache.clear();
     }
   }
   if (customRider2DataUrl) setCustomRider2DataUrl(customRider2DataUrl);
@@ -1069,6 +1077,8 @@
   }
   // 라이더별 어니언 스킨 기록: onionPasts[0] = 1번 라이더, onionPasts[i] = (i+1)번 라이더
   let onionPasts = [[]];
+  // 다가올 잔상 예측 캐시(프레임이 바뀔 때만 다시 계산 — 렌더링이 물리보다 빨라도 같은 계산을 반복하지 않음)
+  let onionPredCache = [];
   // 시각 효과(파티클·먼지) 전용 결정론적 난수 — 실행마다 같은 효과가 나오고 물리에는 관여하지 않음
   let fxSeed = 0x9e3779b9;
   function fxRand() {
@@ -1142,6 +1152,7 @@
     notesHit = f.notesHit;
     trail = f.trail.slice();
     onionPasts = Array.from({ length: Math.max(1, extraRiders.length + 1) }, () => []);
+    onionPredCache = [];
     cam.x = (rider.ax + rider.bx) / 2;
     cam.y = (rider.ay + rider.by) / 2;
     const sec = i * 0.025;
@@ -1217,6 +1228,7 @@
     particles = [];
     trail = [];
     onionPasts = Array.from({ length: Math.max(1, riderCount) }, () => []);
+    onionPredCache = [];
     maxSpeed = 0;
     notesHit = 0;
     wheelAngle = 0;
@@ -1233,6 +1245,7 @@
     dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
     canvas.width = Math.floor(window.innerWidth * dpr);
     canvas.height = Math.floor(window.innerHeight * dpr);
+    if (typeof ghostSpriteCache !== 'undefined' && ghostSpriteCache) ghostSpriteCache.clear();
   }
   window.addEventListener('resize', resize);
   resize();
@@ -1843,32 +1856,74 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     const playDarkLine = '#111827';
-    for (const s of segments) {
-      const info = LINE_TYPES[s.type] || LINE_TYPES.classic;
+    // 끝점이 이어진 자유선 구간을 하나의 길로 보고, 완만한 꼭짓점은 중점 2차 곡선으로 이어
+    // 매끈한 곡선으로 그립니다. 뾰족하게 꺾인 곳(약 32° 이상)은 그대로 꺾어 둡니다.
+    const traceSegRun = (s0, s1) => {
+      const first = segments[s0];
+      ctx.moveTo(first.x1, first.y1);
+      if (s0 === s1) { ctx.lineTo(first.x2, first.y2); return; }
+      let sharp = null;
+      for (let i = s0 + 1; i <= s1; i++) {
+        const a = segments[i - 1], b = segments[i];
+        const ax = a.x2 - a.x1, ay = a.y2 - a.y1;
+        const bx = b.x2 - b.x1, by = b.y2 - b.y1;
+        const la = Math.hypot(ax, ay) || 1, lb = Math.hypot(bx, by) || 1;
+        const cos = Math.max(-1, Math.min(1, (ax * bx + ay * by) / (la * lb)));
+        if (Math.acos(cos) > 0.56) { if (!sharp) sharp = new Uint8Array(s1 - s0 + 1); sharp[i - s0] = 1; }
+      }
+      let i = s0;
+      while (i <= s1) {
+        let j = i;
+        while (j + 1 <= s1 && !(sharp && sharp[j + 1 - s0])) j++;
+        if (j > i) {
+          let prev = segments[i];
+          for (let k = i + 1; k <= j; k++) {
+            const cur = segments[k];
+            ctx.quadraticCurveTo(prev.x2, prev.y2, (prev.x2 + cur.x2) / 2, (prev.y2 + cur.y2) / 2);
+            prev = cur;
+          }
+          ctx.lineTo(prev.x2, prev.y2);
+        } else {
+          ctx.lineTo(segments[i].x2, segments[i].y2);
+        }
+        i = j + 1;
+      }
+    };
+    let runStart = 0;
+    while (runStart < segments.length) {
+      const first = segments[runStart];
+      let runEnd = runStart;
+      while (runEnd + 1 < segments.length) {
+        const a = segments[runEnd], b = segments[runEnd + 1];
+        if (b.type !== a.type) break;
+        if (b.x1 !== a.x2 || b.y1 !== a.y2) break;
+        if (a.type === 'deco' && (a.color || '') !== (b.color || '')) break;
+        runEnd++;
+      }
+      const info = LINE_TYPES[first.type] || LINE_TYPES.classic;
       ctx.save();
-      if (s.type === 'deco') {
+      if (first.type === 'deco') {
         ctx.globalAlpha = playing ? 0.88 : 0.72;
-        ctx.strokeStyle = s.color || getLineColor('deco');
+        ctx.strokeStyle = first.color || getLineColor('deco');
       } else {
-        ctx.strokeStyle = (playing && playLineMode === 'dark') ? playDarkLine : getLineColor(s.type);
+        ctx.strokeStyle = (playing && playLineMode === 'dark') ? playDarkLine : getLineColor(first.type);
       }
       ctx.lineWidth = info.width;
       ctx.beginPath();
-      ctx.moveTo(s.x1, s.y1);
-      ctx.lineTo(s.x2, s.y2);
+      traceSegRun(runStart, runEnd);
       ctx.stroke();
 
       // Subtle direction/effect accent (shown only while editing)
-      if (!playing && s.type === 'boost') {
+      if (!playing && first.type === 'boost') {
         ctx.strokeStyle = 'rgba(255,255,255,0.55)';
         ctx.lineWidth = 1.6;
         ctx.setLineDash([6, 8]);
         ctx.beginPath();
-        ctx.moveTo(s.x1, s.y1);
-        ctx.lineTo(s.x2, s.y2);
+        traceSegRun(runStart, runEnd);
         ctx.stroke();
       }
       ctx.restore();
+      runStart = runEnd + 1;
     }
 
     // Eraser area indicator (matches eraseAt radius = 18 / cam.zoom)
@@ -2041,16 +2096,22 @@
     requestAnimationFrame(render);
   }
 
-  // 라이더별 어니언 색: 1번은 기존 파랑/주황, 2~5번은 출발점 깃발 색 계열과 맞춘 고유 색
-  const ONION_PALETTE = [
-    { past: '59, 130, 246',  future: '249, 115, 22' },   // 1번: 파랑 → 주황
-    { past: '16, 185, 129',  future: '132, 204, 22' },   // 2번: 초록 → 라임
-    { past: '168, 85, 247',  future: '236, 72, 153' },   // 3번: 보라 → 분홍
-    { past: '14, 165, 233',  future: '234, 179, 8' },    // 4번: 하늘 → 노랑
-    { past: '100, 116, 139', future: '244, 63, 94' }     // 5번: 슬레이트 → 장미
-  ];
+  // 어니언 스킨 설정 — linerider.com 스타일:
+  // 원형 테두리(halo)나 점선 궤적 없이, 지나온 프레임과 다가올 프레임의 라이더 본체를
+  // 매 프레임 반투명 잔상으로 촘촘히 겹쳐 그리고, 현재에서 멀어질수록 부드럽게 옅어집니다.
+  const ONION_PAST_DRAW = 28;      // 지나온 잔상으로 그릴 최근 프레임 수
+  const ONION_FUTURE_FRAMES = 30;  // 앞으로 예측해 그릴 프레임 수
+  const ONION_PAST_MAX_ALPHA = 0.26;
+  const ONION_FUTURE_MAX_ALPHA = 0.22;
+  const ONION_MIN_ALPHA = 0.055;
 
-  function predictOnionFuture(frames = 45, bodySource = rider, crashedSource = crashed) {
+  function onionGhostAlpha(k, total, maxA) {
+    // k = 1(현재에 가장 가까운 프레임) … total(가장 먼 프레임)
+    const t = Math.max(0, Math.min(1, (k - 1) / Math.max(1, total - 1)));
+    return ONION_MIN_ALPHA + (maxA - ONION_MIN_ALPHA) * Math.pow(1 - t, 1.15);
+  }
+
+  function predictOnionFuture(frames = ONION_FUTURE_FRAMES, bodySource = rider, crashedSource = crashed) {
     if (!bodySource) return [];
     const savedRider = rider;
     const savedCrashed = crashed;
@@ -2078,105 +2139,134 @@
     return out;
   }
 
-  function hexToRgbStr(hex) {
-    const h = String(hex || '#888888').replace('#', '');
-    const v = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
-    const n = parseInt(v, 16) || 0;
-    return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+  // 모든 라이더(1번 + 추가 라이더 전원)의 지나온 잔상과 다가올 잔상을 그립니다.
+  // linerider.com 어니언 스킨처럼 매 프레임 라이더 본체를 그대로 반투명하게 겹쳐 그리고,
+  // 현재 지점에서 멀어질수록 알파를 줄여 얇고 깔끔한 잔상 리본으로 보이게 합니다.
+  // 두 프레임 포즈 사이의 반 프레임 중간 자세 — 매 프레임 잔상 사이를 촘촘히 메워
+  // linerider.com처럼 얇고 매끈한 잔상 리본을 만듭니다(물리에는 관여하지 않음).
+  function onionMidPose(a, b) {
+    if (!a || !b) return null;
+    const mix = (x, y) => x + (y - x) * 0.5;
+    const sa = a.scarf || [], sb = b.scarf || [];
+    const n = Math.min(sa.length, sb.length);
+    const scarf = [];
+    for (let i = 0; i < n; i++) scarf.push({ x: mix(sa[i].x, sb[i].x), y: mix(sa[i].y, sb[i].y) });
+    return {
+      ax: mix(a.ax, b.ax), ay: mix(a.ay, b.ay),
+      bx: mix(a.bx, b.bx), by: mix(a.by, b.by),
+      hx: mix(a.hx, b.hx), hy: mix(a.hy, b.hy),
+      scarf
+    };
   }
 
-  // 모든 라이더(1번 + 추가 라이더 전원)의 지나온 잔상과 미래 예측 궤적을 각자 색으로 그립니다.
-  // 1명일 때는 기존 색(과거 파랑 / 미래 주황), 여러 명일 때는 1~5번이 출발점 깃발 색과 같은 고유 색을 쓰고
-  // 잔상 포즈 뒤에 같은 색의 반투명 원(halo)을 깔아 어느 라이더의 잔상인지 한눈에 보입니다.
+  // 잔상용 라이더 스프라이트(캐시) — 라이더 종류·커스텀 이미지가 바뀌면 새로 만듭니다.
+  function getGhostSprite(activeRider) {
+    const key = `${activeRider}|${ghostSpriteEpoch}`;
+    let spr = ghostSpriteCache.get(key);
+    if (spr) return spr;
+    const scale = Math.max(2, Math.min(4, (window.devicePixelRatio || 1) * 2));
+    const c = document.createElement('canvas');
+    c.width = Math.round(GHOST_SPRITE_WORLD * scale);
+    c.height = Math.round(GHOST_SPRITE_WORLD * scale);
+    const g2 = c.getContext('2d');
+    const savedRider = rider;
+    try {
+      rider = {
+        ax: -16, ay: 0, bx: 16, by: 0, hx: -2, hy: -24,
+        pax: -16, pay: 0, pbx: 16, pby: 0, phx: -2, phy: -24,
+        scarf: []
+      };
+      g2.save();
+      g2.lineCap = 'round';
+      g2.lineJoin = 'round';
+      g2.translate(c.width / 2, c.height / 2);
+      g2.scale(scale, scale);
+      drawRider(0, g2, activeRider);
+      g2.restore();
+    } finally {
+      rider = savedRider;
+    }
+    ghostSpriteCache.set(key, c);
+    return c;
+  }
+
   function drawOnionSkin() {
     if (!rider) return;
     const savedRider = rider;
     const savedCrashed = crashed;
-    const multi = extraRiders.length > 0;
+    const baseAlpha = ctx.globalAlpha;
+    // 여러 명일 때 추가 라이더의 커스텀 이미지 교대(1·3·5번 / 2·4번) 규칙은 drawRider와 같습니다.
+    const activeRiderFor = (idx) => {
+      let ar = getActiveRiderAtFrame(currentFrameIdx);
+      if (idx > 0) {
+        if (ar === 'custom' && customRider2Img && customRider2Img.complete && customRider2Img.naturalWidth > 0 && (idx % 2 === 1)) ar = 'custom2';
+        else if (ar === 'custom2' && customRiderImg && customRiderImg.complete && customRiderImg.naturalWidth > 0 && (idx % 2 === 1)) ar = 'custom';
+      }
+      return ar;
+    };
+    const drawGhost = (pose, idx, alpha) => {
+      if (!pose) return;
+      const ax = pose.ax, ay = pose.ay, bx = pose.bx, by = pose.by;
+      const midX = (ax + bx) / 2, midY = (ay + by) / 2;
+      const spdNow = Math.hypot(bx - (pose.pbx ?? bx), by - (pose.pby ?? by));
+      const speedLean = Math.min(1, Math.max(0, (spdNow - 0.8) / 1.4)) * (4 * Math.PI / 180);
+      const angle = Math.atan2(by - ay, bx - ax) + speedLean;
+      const ar = activeRiderFor(idx);
+      const spr = getGhostSprite(ar);
+      ctx.save();
+      ctx.globalAlpha = baseAlpha * alpha;
+      ctx.translate(midX, midY);
+      ctx.rotate(angle);
+      ctx.drawImage(spr, -GHOST_SPRITE_WORLD / 2, -GHOST_SPRITE_WORLD / 2, GHOST_SPRITE_WORLD, GHOST_SPRITE_WORLD);
+      ctx.restore();
+      // 클래식 썰매 스카프는 월드 좌표라 따로 옅게 찍습니다.
+      if (ar === 'sled' && pose.scarf && pose.scarf.length) {
+        ctx.save();
+        ctx.globalAlpha = baseAlpha * alpha;
+        for (let i = 0; i < pose.scarf.length; i++) {
+          const n = pose.scarf[i];
+          ctx.fillStyle = CLASSIC_SCARF_COLORS[i % CLASSIC_SCARF_COLORS.length];
+          ctx.fillRect(n.x - 2.2, n.y - 2.2, 4.4, 4.4);
+        }
+        ctx.restore();
+      }
+    };
     const drawOne = (srcRider, srcCrashed, idx, past) => {
-      const pal = ONION_PALETTE[idx % ONION_PALETTE.length];
-      const idRgb = multi ? hexToRgbStr(SPAWN_COLORS[idx % SPAWN_COLORS.length]) : null;
-      const pastCol = multi ? idRgb : pal.past;
-      const futureCol = multi ? idRgb : pal.future;
-      const halo = (p, i, base) => {
-        if (!multi) return;
-        const mx = (p.ax + p.bx) / 2, my = (p.ay + p.by) / 2;
-        ctx.save();
-        const a = Math.max(0.12, base - i * 0.04);
-        ctx.fillStyle = `rgba(${idRgb}, ${a * 0.35})`;
-        ctx.strokeStyle = `rgba(${idRgb}, ${a + 0.35})`;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(mx, my - 8, 24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      };
-      // 1) 지나온 잔상(과거 프레임 궤적 + 포즈)
-      if (past && past.length > 2) {
-        ctx.save();
-        ctx.strokeStyle = `rgba(${pastCol}, ${multi ? 0.78 : 0.5})`;
-        ctx.lineWidth = multi ? 3.4 : 2.4;
-        ctx.setLineDash([5, 4]);
-        ctx.beginPath();
-        past.forEach((p, i) => {
-          const mx = (p.ax + p.bx) / 2, my = (p.ay + p.by) / 2;
-          if (i === 0) ctx.moveTo(mx, my); else ctx.lineTo(mx, my);
-        });
-        ctx.stroke();
-        ctx.restore();
-
-        const steps = [8, 16, 24, 32];
-        for (let i = 0; i < steps.length; i++) {
-          const pidx = past.length - 1 - steps[i];
-          if (pidx < 0) break;
-          const p = past[pidx];
-          halo(p, i, 0.22);
-          ctx.save();
-          ctx.globalAlpha = 0.38 - i * 0.06;
-          rider = p;
-          crashed = false;
-          drawRider(idx);
-          ctx.restore();
+      // 1) 지나온 잔상 — 먼 프레임부터 그려 가까운 잔상이 위에 겹치도록 (중간 자세 포함)
+      if (past && past.length > 1) {
+        const maxK = Math.min(ONION_PAST_DRAW, past.length - 1); // past의 마지막 항목은 현재 프레임 자신
+        const poseAt = (k) => past[past.length - 1 - k]; // k=0 현재, k=1 한 프레임 전 ...
+        for (let k = maxK; k >= 1; k--) {
+          const pk = poseAt(k), pk1 = poseAt(k - 1);
+          if (!pk) continue;
+          drawGhost(pk, idx, onionGhostAlpha(k, maxK, ONION_PAST_MAX_ALPHA));
+          const mid = onionMidPose(pk, pk1);
+          if (mid) drawGhost(mid, idx, onionGhostAlpha(k - 0.5, maxK, ONION_PAST_MAX_ALPHA));
         }
       }
-      // 2) 미래 예측 궤적(이 라이더의 현재 상태에서 45프레임 실제 물리로 예측)
-      rider = srcRider;
-      crashed = !!srcCrashed;
-      const future = predictOnionFuture(45, srcRider, srcCrashed);
-      if (future.length) {
+      // 2) 다가올 잔상 — 현재 상태에서 실제 물리로 예측한 프레임들 (먼 프레임부터, 중간 자세 포함)
+      const predCached = onionPredCache[idx];
+      let future;
+      if (predCached && predCached.rRef === srcRider && predCached.frame === currentFrameIdx && predCached.crashed === !!srcCrashed) {
+        future = predCached.out;
+      } else {
+        future = predictOnionFuture(ONION_FUTURE_FRAMES, srcRider, srcCrashed);
+        onionPredCache[idx] = { rRef: srcRider, frame: currentFrameIdx, crashed: !!srcCrashed, out: future };
+      }
+      for (let k = future.length; k >= 1; k--) {
+        const f = future[k - 1];
+        if (!f) continue;
+        drawGhost(f, idx, onionGhostAlpha(k, future.length, ONION_FUTURE_MAX_ALPHA));
+        const prevF = k >= 2 ? future[k - 2] : srcRider;
+        const mid = onionMidPose(f, prevF);
+        if (mid) drawGhost(mid, idx, onionGhostAlpha(k - 0.5, future.length, ONION_FUTURE_MAX_ALPHA));
+      }
+      const crashPt = future.find(f => f.crashed);
+      if (crashPt && !srcCrashed) {
         ctx.save();
-        ctx.strokeStyle = `rgba(${futureCol}, ${multi ? 1 : 0.7})`;
-        ctx.lineWidth = multi ? 3.8 : 2.6;
-        ctx.setLineDash(multi ? [9, 5] : [7, 5]);
-        ctx.beginPath();
-        ctx.moveTo((srcRider.ax + srcRider.bx) / 2, (srcRider.ay + srcRider.by) / 2);
-        for (const f of future) {
-          ctx.lineTo((f.ax + f.bx) / 2, (f.ay + f.by) / 2);
-        }
-        ctx.stroke();
+        ctx.font = 'bold 16px Pretendard, sans-serif';
+        ctx.fillText('💥', crashPt.hx - 8, crashPt.hy - 8);
         ctx.restore();
-
-        const fSteps = [8, 17, 26, 35, 44];
-        for (let i = 0; i < fSteps.length; i++) {
-          const f = future[fSteps[i]];
-          if (!f) continue;
-          halo(f, i, 0.26);
-          ctx.save();
-          ctx.globalAlpha = 0.42 - i * 0.06;
-          rider = f;
-          crashed = false;
-          drawRider(idx);
-          ctx.restore();
-        }
-
-        const crashPt = future.find(f => f.crashed);
-        if (crashPt && !srcCrashed) {
-          ctx.save();
-          ctx.font = 'bold 16px Pretendard, sans-serif';
-          ctx.fillText('💥', crashPt.hx - 8, crashPt.hy - 8);
-          ctx.restore();
-        }
       }
     };
     drawOne(savedRider, savedCrashed, 0, onionPasts[0] || []);
@@ -2185,9 +2275,11 @@
     }
     rider = savedRider;
     crashed = savedCrashed;
+    ctx.globalAlpha = baseAlpha;
   }
 
-  function drawRider(riderIdx = 0) {
+  function drawRider(riderIdx = 0, gtx = null, forcedRider = null) {
+    const g = gtx || ctx; // 필요하면 다른 캔버스(잔상 스프라이트)에 그릴 수 있게 컨텍스트를 고릅니다.
     const ax = rider.ax, ay = rider.ay, bx = rider.bx, by = rider.by, hx = rider.hx, hy = rider.hy;
     const dx = bx - ax, dy = by - ay;
     const len = Math.hypot(dx, dy) || 1;
@@ -2198,7 +2290,7 @@
     const speedLean = Math.min(1, Math.max(0, (spdNow - 0.8) / 1.4)) * (4 * Math.PI / 180);
     const angle = Math.atan2(dy, dx) + speedLean;
     const midX = (ax + bx) / 2, midY = (ay + by) / 2;
-    let activeRider = getActiveRiderAtFrame(currentFrameIdx);
+    let activeRider = forcedRider || getActiveRiderAtFrame(currentFrameIdx);
     if (riderIdx > 0) {
       if (activeRider === 'custom' && customRider2Img && customRider2Img.complete && customRider2Img.naturalWidth > 0 && (riderIdx % 2 === 1)) {
         activeRider = 'custom2';
@@ -2208,19 +2300,19 @@
     }
 
     if (activeRider === 'custom' && customRiderImg && customRiderImg.complete && customRiderImg.naturalWidth > 0) {
-      ctx.save();
-      ctx.translate(midX, midY);
-      ctx.rotate(angle);
-      ctx.drawImage(customRiderImg, -22, -40, 44, 44);
-      ctx.restore();
+      g.save();
+      g.translate(midX, midY);
+      g.rotate(angle);
+      g.drawImage(customRiderImg, -22, -40, 44, 44);
+      g.restore();
       return;
     }
     if (activeRider === 'custom2' && customRider2Img && customRider2Img.complete && customRider2Img.naturalWidth > 0) {
-      ctx.save();
-      ctx.translate(midX, midY);
-      ctx.rotate(angle);
-      ctx.drawImage(customRider2Img, -22, -40, 44, 44);
-      ctx.restore();
+      g.save();
+      g.translate(midX, midY);
+      g.rotate(angle);
+      g.drawImage(customRider2Img, -22, -40, 44, 44);
+      g.restore();
       return;
     }
 
@@ -2229,127 +2321,127 @@
       const cx = midX - uy * (r - 4);
       const cy = midY + ux * (r - 4);
       const roll = rider.wheelAngle || 0;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(roll);
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(roll);
       // Ball body
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      g.fillStyle = '#ffffff';
+      g.strokeStyle = '#1e293b';
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.arc(0, 0, r, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
       // Subtle shading
-      ctx.fillStyle = 'rgba(15,23,42,0.08)';
-      ctx.beginPath();
-      ctx.arc(2.5, 2.5, r - 2, 0, Math.PI * 2);
-      ctx.fill();
+      g.fillStyle = 'rgba(15,23,42,0.08)';
+      g.beginPath();
+      g.arc(2.5, 2.5, r - 2, 0, Math.PI * 2);
+      g.fill();
       // Center pentagon
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath();
+      g.fillStyle = '#1e293b';
+      g.beginPath();
       for (let i = 0; i < 5; i++) {
         const a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
         const px = Math.cos(a) * 5.2;
         const py = Math.sin(a) * 5.2;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        if (i === 0) g.moveTo(px, py);
+        else g.lineTo(px, py);
       }
-      ctx.closePath();
-      ctx.fill();
+      g.closePath();
+      g.fill();
       // Seam lines & outer patches
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 1.15;
+      g.strokeStyle = '#1e293b';
+      g.lineWidth = 1.15;
       for (let i = 0; i < 5; i++) {
         const a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 5.0, Math.sin(a) * 5.0);
-        ctx.lineTo(Math.cos(a) * (r - 1.5), Math.sin(a) * (r - 1.5));
-        ctx.stroke();
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.arc(Math.cos(a) * (r - 1.8), Math.sin(a) * (r - 1.8), 2.8, 0, Math.PI * 2);
-        ctx.fill();
+        g.beginPath();
+        g.moveTo(Math.cos(a) * 5.0, Math.sin(a) * 5.0);
+        g.lineTo(Math.cos(a) * (r - 1.5), Math.sin(a) * (r - 1.5));
+        g.stroke();
+        g.fillStyle = '#1e293b';
+        g.beginPath();
+        g.arc(Math.cos(a) * (r - 1.8), Math.sin(a) * (r - 1.8), 2.8, 0, Math.PI * 2);
+        g.fill();
       }
-      ctx.restore();
+      g.restore();
       return;
     }
 
     if (activeRider === 'car') {
       // Sports Car
-      ctx.save();
-      ctx.translate(midX, midY);
-      ctx.rotate(angle);
+      g.save();
+      g.translate(midX, midY);
+      g.rotate(angle);
 
       // Spoiler & sleek red chassis
-      ctx.fillStyle = '#dc2626';
-      ctx.beginPath();
-      ctx.moveTo(-22, -4);
-      ctx.lineTo(-24, -14);
-      ctx.lineTo(-17, -14);
-      ctx.lineTo(-15, -8);
-      ctx.lineTo(-6, -15);
-      ctx.lineTo(7, -15);
-      ctx.lineTo(18, -8);
-      ctx.lineTo(23, -5);
-      ctx.lineTo(23, 0);
-      ctx.lineTo(-22, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#7f1d1d';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
+      g.fillStyle = '#dc2626';
+      g.beginPath();
+      g.moveTo(-22, -4);
+      g.lineTo(-24, -14);
+      g.lineTo(-17, -14);
+      g.lineTo(-15, -8);
+      g.lineTo(-6, -15);
+      g.lineTo(7, -15);
+      g.lineTo(18, -8);
+      g.lineTo(23, -5);
+      g.lineTo(23, 0);
+      g.lineTo(-22, 0);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = '#7f1d1d';
+      g.lineWidth = 1.6;
+      g.stroke();
 
       // Racing stripe & windshield
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.moveTo(-5, -13);
-      ctx.lineTo(6, -13);
-      ctx.lineTo(14, -8);
-      ctx.lineTo(-8, -8);
-      ctx.closePath();
-      ctx.fill();
+      g.fillStyle = '#38bdf8';
+      g.beginPath();
+      g.moveTo(-5, -13);
+      g.lineTo(6, -13);
+      g.lineTo(14, -8);
+      g.lineTo(-8, -8);
+      g.closePath();
+      g.fill();
 
       // Headlight glow
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.arc(21, -3, 2.5, 0, Math.PI * 2);
-      ctx.fill();
+      g.fillStyle = '#fef08a';
+      g.beginPath();
+      g.arc(21, -3, 2.5, 0, Math.PI * 2);
+      g.fill();
 
       // Wheels
       for (const wx of [-14, 14]) {
-        ctx.save();
-        ctx.translate(wx, 0);
-        ctx.rotate(wheelAngle);
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(0, 0, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#f1f5f9';
-        ctx.beginPath();
-        ctx.arc(0, 0, 4.3, 0, Math.PI * 2);
-        ctx.fill();
+        g.save();
+        g.translate(wx, 0);
+        g.rotate(wheelAngle);
+        g.fillStyle = '#0f172a';
+        g.beginPath();
+        g.arc(0, 0, 7, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#f1f5f9';
+        g.beginPath();
+        g.arc(0, 0, 4.3, 0, Math.PI * 2);
+        g.fill();
         // 3-spoke asymmetrical racing rim + red brake/valve dot so rotation is clearly visible
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 1.4;
+        g.strokeStyle = '#334155';
+        g.lineWidth = 1.4;
         for (let i = 0; i < 3; i++) {
           const a = (i * Math.PI * 2) / 3;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(Math.cos(a) * 4.2, Math.sin(a) * 4.2);
-          ctx.stroke();
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.lineTo(Math.cos(a) * 4.2, Math.sin(a) * 4.2);
+          g.stroke();
         }
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.arc(3.1, 0, 1.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(0, 0, 1.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        g.fillStyle = '#ef4444';
+        g.beginPath();
+        g.arc(3.1, 0, 1.3, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#0f172a';
+        g.beginPath();
+        g.arc(0, 0, 1.3, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
       }
-      ctx.restore();
+      g.restore();
       return;
     }
 
@@ -2359,55 +2451,55 @@
       const lean = Math.min(1, curSpd / 8);
       const bob = Math.sin(wheelAngle * 1.15) * 1.1;
 
-      ctx.save();
-      ctx.translate(midX, midY);
-      ctx.rotate(angle);
+      g.save();
+      g.translate(midX, midY);
+      g.rotate(angle);
 
       // Knobby BMX Wheels
       for (const wx of [-15, 15]) {
-        ctx.save();
-        ctx.translate(wx, 0);
-        ctx.rotate(wheelAngle);
+        g.save();
+        g.translate(wx, 0);
+        g.rotate(wheelAngle);
         // White wheel interior
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
-        ctx.fill();
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(0, 0, 7.2, 0, Math.PI * 2);
+        g.fill();
         // 10 thin radial spokes
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 0.9;
+        g.strokeStyle = '#94a3b8';
+        g.lineWidth = 0.9;
         for (let i = 0; i < 10; i++) {
           const a = (i * Math.PI * 2) / 10;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(Math.cos(a) * 6.5, Math.sin(a) * 6.5);
-          ctx.stroke();
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.lineTo(Math.cos(a) * 6.5, Math.sin(a) * 6.5);
+          g.stroke();
         }
         // Thick black tire + knobby treads around outer rim
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = '#0f172a';
+        g.strokeStyle = '#0f172a';
+        g.lineWidth = 2.6;
+        g.beginPath();
+        g.arc(0, 0, 7.2, 0, Math.PI * 2);
+        g.stroke();
+        g.fillStyle = '#0f172a';
         for (let i = 0; i < 14; i++) {
           const a = (i * Math.PI * 2) / 14;
-          ctx.save();
-          ctx.rotate(a);
-          ctx.fillRect(7.6, -0.8, 1.5, 1.6);
-          ctx.restore();
+          g.save();
+          g.rotate(a);
+          g.fillRect(7.6, -0.8, 1.5, 1.6);
+          g.restore();
         }
         // Small red rim marker so rotation is super crisp
-        ctx.fillStyle = '#dc2626';
-        ctx.beginPath();
-        ctx.arc(4.8, 0, 1.2, 0, Math.PI * 2);
-        ctx.fill();
+        g.fillStyle = '#dc2626';
+        g.beginPath();
+        g.arc(4.8, 0, 1.2, 0, Math.PI * 2);
+        g.fill();
         // Center hub
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.arc(0, 0, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        g.fillStyle = '#1e293b';
+        g.beginPath();
+        g.arc(0, 0, 1.8, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
       }
 
       // Back leg (black pants + white shoe)
@@ -2423,22 +2515,22 @@
         const kneeAng = base - Math.acos(cosA);
         const kx = hipX + Math.cos(kneeAng) * l1;
         const ky = hipY + Math.sin(kneeAng) * l1;
-        ctx.strokeStyle = legColor;
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(hipX, hipY);
-        ctx.lineTo(kx, ky);
-        ctx.lineTo(px, py);
-        ctx.stroke();
-        ctx.fillStyle = shoeColor;
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.ellipse(px + 1.5, py, 2.9, 1.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        g.strokeStyle = legColor;
+        g.lineWidth = 3;
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        g.beginPath();
+        g.moveTo(hipX, hipY);
+        g.lineTo(kx, ky);
+        g.lineTo(px, py);
+        g.stroke();
+        g.fillStyle = shoeColor;
+        g.strokeStyle = '#334155';
+        g.lineWidth = 0.9;
+        g.beginPath();
+        g.ellipse(px + 1.5, py, 2.9, 1.5, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
       };
       const pBackX = crankX - Math.cos(crankAng) * crankR;
       const pBackY = crankY - Math.sin(crankAng) * crankR;
@@ -2447,53 +2539,53 @@
       drawLeg(pBackX, pBackY, '#334155', '#e2e8f0');
 
       // Red BMX main frame
-      ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 2.8;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-15, 0);
-      ctx.lineTo(-5, -10.5);
-      ctx.lineTo(8, -12);
-      ctx.lineTo(-2, -0.5);
-      ctx.lineTo(-15, 0);
-      ctx.moveTo(-5, -10.5);
-      ctx.lineTo(-2, -0.5);
-      ctx.stroke();
+      g.strokeStyle = '#dc2626';
+      g.lineWidth = 2.8;
+      g.lineJoin = 'round';
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-15, 0);
+      g.lineTo(-5, -10.5);
+      g.lineTo(8, -12);
+      g.lineTo(-2, -0.5);
+      g.lineTo(-15, 0);
+      g.moveTo(-5, -10.5);
+      g.lineTo(-2, -0.5);
+      g.stroke();
 
       // Silver front fork & BMX handlebar
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.moveTo(15, 0);
-      ctx.lineTo(8, -12);
-      ctx.lineTo(6.8, -16.5);
-      ctx.lineTo(10, -16.5);
-      ctx.stroke();
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      g.strokeStyle = '#e2e8f0';
+      g.lineWidth = 3.2;
+      g.beginPath();
+      g.moveTo(15, 0);
+      g.lineTo(8, -12);
+      g.lineTo(6.8, -16.5);
+      g.lineTo(10, -16.5);
+      g.stroke();
+      g.strokeStyle = '#94a3b8';
+      g.lineWidth = 1;
+      g.stroke();
 
       // Black seat
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(-6.5, -11.5);
-      ctx.lineTo(-3.5, -11.5);
-      ctx.stroke();
+      g.strokeStyle = '#0f172a';
+      g.lineWidth = 2.6;
+      g.beginPath();
+      g.moveTo(-6.5, -11.5);
+      g.lineTo(-3.5, -11.5);
+      g.stroke();
 
       // Rotating crank & pedals
-      ctx.save();
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(pBackX, pBackY);
-      ctx.lineTo(pFrontX, pFrontY);
-      ctx.stroke();
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(pFrontX - 1.5, pFrontY - 1.2, 3, 2.4);
-      ctx.fillRect(pBackX - 1.5, pBackY - 1.2, 3, 2.4);
-      ctx.restore();
+      g.save();
+      g.strokeStyle = '#475569';
+      g.lineWidth = 1.8;
+      g.beginPath();
+      g.moveTo(pBackX, pBackY);
+      g.lineTo(pFrontX, pFrontY);
+      g.stroke();
+      g.fillStyle = '#0f172a';
+      g.fillRect(pFrontX - 1.5, pFrontY - 1.2, 3, 2.4);
+      g.fillRect(pBackX - 1.5, pBackY - 1.2, 3, 2.4);
+      g.restore();
 
       // Front leg (black pants + white shoe)
       drawLeg(pFrontX, pFrontY, '#0f172a', '#ffffff');
@@ -2501,272 +2593,272 @@
       // Rider torso (red jersey leaning forward with speed + white highlight)
       const shX = 3.5 + lean * 2.8;
       const shY = -20.5 + lean * 2.5 + bob;
-      ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 6.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(hipX, hipY);
-      ctx.lineTo(shX, shY);
-      ctx.stroke();
+      g.strokeStyle = '#dc2626';
+      g.lineWidth = 6.2;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(hipX, hipY);
+      g.lineTo(shX, shY);
+      g.stroke();
       // Subtle white highlight stripe on back
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(hipX - 1.2, hipY - 1.5);
-      ctx.lineTo(shX - 1.5, shY - 1.2);
-      ctx.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.45)';
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(hipX - 1.2, hipY - 1.5);
+      g.lineTo(shX - 1.5, shY - 1.2);
+      g.stroke();
 
       // Arm (red sleeve + black glove gripping handlebar)
-      ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.moveTo(shX, shY);
-      ctx.lineTo(9.2, -16);
-      ctx.stroke();
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(9.4, -16, 1.7, 0, Math.PI * 2);
-      ctx.fill();
+      g.strokeStyle = '#dc2626';
+      g.lineWidth = 3.2;
+      g.beginPath();
+      g.moveTo(shX, shY);
+      g.lineTo(9.2, -16);
+      g.stroke();
+      g.fillStyle = '#0f172a';
+      g.beginPath();
+      g.arc(9.4, -16, 1.7, 0, Math.PI * 2);
+      g.fill();
 
       // Red full-face helmet + black goggle visor
       const hmx = shX + 4.8;
       const hmy = shY - 4.2;
-      ctx.fillStyle = '#dc2626';
-      ctx.beginPath();
-      ctx.arc(hmx, hmy, 5.8, 0, Math.PI * 2);
-      ctx.fill();
+      g.fillStyle = '#dc2626';
+      g.beginPath();
+      g.arc(hmx, hmy, 5.8, 0, Math.PI * 2);
+      g.fill();
       // Helmet highlight
-      ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.beginPath();
-      ctx.arc(hmx - 1.8, hmy - 2.2, 1.6, 0, Math.PI * 2);
-      ctx.fill();
+      g.fillStyle = 'rgba(255,255,255,0.4)';
+      g.beginPath();
+      g.arc(hmx - 1.8, hmy - 2.2, 1.6, 0, Math.PI * 2);
+      g.fill();
       // Black goggle visor facing right
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.ellipse(hmx + 3.4, hmy + 0.5, 2.2, 1.3, 0.25, 0, Math.PI * 2);
-      ctx.fill();
+      g.fillStyle = '#0f172a';
+      g.beginPath();
+      g.ellipse(hmx + 3.4, hmy + 0.5, 2.2, 1.3, 0.25, 0, Math.PI * 2);
+      g.fill();
 
-      ctx.restore();
+      g.restore();
       return;
     }
 
     if (activeRider === 'poodle') {
       // Cute Poodle on mini skateboard
-      ctx.save();
-      ctx.translate(midX, midY);
-      ctx.rotate(angle);
+      g.save();
+      g.translate(midX, midY);
+      g.rotate(angle);
 
       // Mini board
-      ctx.strokeStyle = '#ec4899';
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-16, -2); ctx.lineTo(16, -2);
-      ctx.stroke();
+      g.strokeStyle = '#ec4899';
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-16, -2); g.lineTo(16, -2);
+      g.stroke();
       for (const wx of [-11, 11]) {
-        ctx.fillStyle = '#334155';
-        ctx.beginPath();
-        ctx.arc(wx, 1.5, 3.2, 0, Math.PI * 2);
-        ctx.fill();
+        g.fillStyle = '#334155';
+        g.beginPath();
+        g.arc(wx, 1.5, 3.2, 0, Math.PI * 2);
+        g.fill();
       }
 
       // Poodle fluffy body (cream-apricot)
-      ctx.fillStyle = '#fde68a';
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 1.4;
+      g.fillStyle = '#fde68a';
+      g.strokeStyle = '#d97706';
+      g.lineWidth = 1.4;
       // Legs
       for (const lx of [-8, 8]) {
-        ctx.beginPath();
-        ctx.roundRect(lx - 2.5, -10, 5, 7, 2.5);
-        ctx.fill();
-        ctx.stroke();
+        g.beginPath();
+        g.roundRect(lx - 2.5, -10, 5, 7, 2.5);
+        g.fill();
+        g.stroke();
       }
       // Fluffy torso
-      ctx.beginPath();
-      ctx.arc(-5, -12, 6.5, 0, Math.PI * 2);
-      ctx.arc(2, -13, 7, 0, Math.PI * 2);
-      ctx.arc(8, -12, 6, 0, Math.PI * 2);
-      ctx.fill();
+      g.beginPath();
+      g.arc(-5, -12, 6.5, 0, Math.PI * 2);
+      g.arc(2, -13, 7, 0, Math.PI * 2);
+      g.arc(8, -12, 6, 0, Math.PI * 2);
+      g.fill();
 
       // Fluffy pom-pom tail
       const wag = Math.sin(performance.now() * 0.02) * 2;
-      ctx.beginPath();
-      ctx.arc(-13, -15 + wag, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      g.beginPath();
+      g.arc(-13, -15 + wag, 4.2, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
 
       // Head + top puff
-      ctx.beginPath();
-      ctx.arc(10, -21, 6.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(10, -27, 4.2, 0, Math.PI * 2);
-      ctx.fill();
+      g.beginPath();
+      g.arc(10, -21, 6.8, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.arc(10, -27, 4.2, 0, Math.PI * 2);
+      g.fill();
 
       // Floppy ear
-      ctx.fillStyle = '#fbbf24';
-      ctx.beginPath();
-      ctx.ellipse(5, -19, 3.2, 5.5, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      g.fillStyle = '#fbbf24';
+      g.beginPath();
+      g.ellipse(5, -19, 3.2, 5.5, 0.2, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
 
       // Eye & nose
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath();
-      ctx.arc(12.5, -21.5, 1.3, 0, Math.PI * 2);
-      ctx.arc(16.2, -19.5, 1.5, 0, Math.PI * 2);
-      ctx.fill();
+      g.fillStyle = '#1e293b';
+      g.beginPath();
+      g.arc(12.5, -21.5, 1.3, 0, Math.PI * 2);
+      g.arc(16.2, -19.5, 1.5, 0, Math.PI * 2);
+      g.fill();
 
-      ctx.restore();
+      g.restore();
       return;
     }
 
     // Classic sled (Original Line Rider Bosh style)
-    const scarfColors = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#ef4444', '#3b82f6'];
-    ctx.save();
+    const scarfColors = CLASSIC_SCARF_COLORS;
+    g.save();
     for (let i = 0; i < rider.scarf.length; i++) {
       const n = rider.scarf[i];
-      ctx.fillStyle = scarfColors[i % scarfColors.length];
-      ctx.fillRect(n.x - 2.2, n.y - 2.2, 4.4, 4.4);
+      g.fillStyle = scarfColors[i % scarfColors.length];
+      g.fillRect(n.x - 2.2, n.y - 2.2, 4.4, 4.4);
     }
-    ctx.restore();
+    g.restore();
 
-    ctx.save();
-    ctx.translate(midX, midY);
-    ctx.rotate(angle);
+    g.save();
+    g.translate(midX, midY);
+    g.rotate(angle);
 
     // Sled runner (bottom rail + curled front loop)
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-17, 0);
-    ctx.lineTo(13, 0);
-    ctx.arc(13, -6, 6, Math.PI * 0.5, -Math.PI * 0.85, true);
-    ctx.stroke();
+    g.strokeStyle = '#0f172a';
+    g.lineWidth = 2.2;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(-17, 0);
+    g.lineTo(13, 0);
+    g.arc(13, -6, 6, Math.PI * 0.5, -Math.PI * 0.85, true);
+    g.stroke();
 
     // Inner curled highlight for classic sled loop
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(13, -6, 4.5, Math.PI * 0.4, -Math.PI * 0.7, true);
-    ctx.stroke();
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.arc(13, -6, 4.5, Math.PI * 0.4, -Math.PI * 0.7, true);
+    g.stroke();
 
     // Sled vertical struts
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-11, 0); ctx.lineTo(-11, -5.5);
-    ctx.moveTo(7, 0); ctx.lineTo(7, -5.5);
-    ctx.stroke();
+    g.strokeStyle = '#0f172a';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(-11, 0); g.lineTo(-11, -5.5);
+    g.moveTo(7, 0); g.lineTo(7, -5.5);
+    g.stroke();
 
     // Sled deck (white board with dark outline)
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.rect(-15, -7.5, 27, 3);
-    ctx.fill();
-    ctx.stroke();
+    g.fillStyle = '#ffffff';
+    g.strokeStyle = '#0f172a';
+    g.lineWidth = 1.8;
+    g.beginPath();
+    g.rect(-15, -7.5, 27, 3);
+    g.fill();
+    g.stroke();
 
     // Rider body (white jacket with black outline, seated)
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-9, -7.5);
-    ctx.lineTo(-9, -18.5);
-    ctx.lineTo(-2, -18.5);
-    ctx.lineTo(-2, -7.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    g.fillStyle = '#ffffff';
+    g.strokeStyle = '#0f172a';
+    g.lineWidth = 2;
+    g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(-9, -7.5);
+    g.lineTo(-9, -18.5);
+    g.lineTo(-2, -18.5);
+    g.lineTo(-2, -7.5);
+    g.closePath();
+    g.fill();
+    g.stroke();
 
     // Rider leg & shoe (bent knee resting on sled)
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-4, -9);
-    ctx.lineTo(2, -11);
-    ctx.lineTo(5, -4);
-    ctx.lineTo(1, -3);
-    ctx.lineTo(-1, -7.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    g.fillStyle = '#ffffff';
+    g.strokeStyle = '#0f172a';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(-4, -9);
+    g.lineTo(2, -11);
+    g.lineTo(5, -4);
+    g.lineTo(1, -3);
+    g.lineTo(-1, -7.5);
+    g.closePath();
+    g.fill();
+    g.stroke();
     // Shoe
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.ellipse(5.5, -2.5, 3.2, 1.8, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.ellipse(5.5, -2.5, 3.2, 1.8, 0, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
 
     // Rider arm reaching forward to grip front loop
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-4, -15);
-    ctx.lineTo(2, -12.5);
-    ctx.lineTo(9, -10.5);
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(9.2, -10.5, 1.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    g.strokeStyle = '#0f172a';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(-4, -15);
+    g.lineTo(2, -12.5);
+    g.lineTo(9, -10.5);
+    g.stroke();
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(9.2, -10.5, 1.8, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
 
     // Red scarf collar at neck
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(-7.5, -19.5, 5.5, 2.5);
+    g.fillStyle = '#ef4444';
+    g.fillRect(-7.5, -19.5, 5.5, 2.5);
 
     // Rider head (white face profile facing right with small nose & dot eye)
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(-5, -23.5, 4.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    g.fillStyle = '#ffffff';
+    g.strokeStyle = '#0f172a';
+    g.lineWidth = 1.8;
+    g.beginPath();
+    g.arc(-5, -23.5, 4.8, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
     // Small nose & eye
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(-0.5, -24.2);
-    ctx.lineTo(1.3, -23.2);
-    ctx.lineTo(-0.5, -22.2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(-2.6, -24.2, 0.9, 0, Math.PI * 2);
-    ctx.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.moveTo(-0.5, -24.2);
+    g.lineTo(1.3, -23.2);
+    g.lineTo(-0.5, -22.2);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#0f172a';
+    g.beginPath();
+    g.arc(-2.6, -24.2, 0.9, 0, Math.PI * 2);
+    g.fill();
 
     // Classic black beanie with white brim & pom-pom
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(-5.2, -24.5, 5, Math.PI * 1.02, Math.PI * 1.98);
-    ctx.closePath();
-    ctx.fill();
+    g.fillStyle = '#0f172a';
+    g.beginPath();
+    g.arc(-5.2, -24.5, 5, Math.PI * 1.02, Math.PI * 1.98);
+    g.closePath();
+    g.fill();
     // Beanie white trim
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(-10, -24.8);
-    ctx.lineTo(-0.4, -24.8);
-    ctx.stroke();
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 1.3;
+    g.beginPath();
+    g.moveTo(-10, -24.8);
+    g.lineTo(-0.4, -24.8);
+    g.stroke();
     // Pom-pom
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(-5.4, -30.6, 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    g.fillStyle = '#ffffff';
+    g.strokeStyle = '#0f172a';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(-5.4, -30.6, 2, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
 
-    ctx.restore();
+    g.restore();
   }
 
   // Pointer drawing
@@ -2797,6 +2889,8 @@
       isDown = false;
       lastDrawClient = null;
       previewLine = null;
+      finalizePenStroke();
+      lastPt = null;
       return;
     }
 
@@ -2849,7 +2943,7 @@
 
     // pen
     snapshot();
-    lastPt = w;
+    beginPenStroke(w);
     if (!playing) initRider();
   });
 
@@ -2890,36 +2984,110 @@
     }
 
     if (currentTool === 'pen' && lastPt) {
-      extendPenTo(w);
+      // getCoalescedEvents를 쓰면 프레임 사이에 묶여 있던 손가락 샘플까지 모두 받아
+      // 선이 촘촘하고 매끈하게 따라옵니다. (미지원 브라우저는 일반 이벤트로 대체)
+      let evs = [];
+      if (typeof e.getCoalescedEvents === 'function') {
+        try { evs = e.getCoalescedEvents(); } catch (_) { evs = []; }
+      }
+      if (!evs || !evs.length) evs = [e];
+      for (const ev of evs) {
+        if (ev.clientX === undefined) continue;
+        extendPenTo(screenToWorld(ev.clientX, ev.clientY));
+      }
     }
   });
 
+  // 자유선(pen) 스트로크: 화면 기준 촘촘한 간격(줌 배율 반영)으로 점을 이어 곡선을 만들고,
+  // 손을 떼면 가벼운 RDP 단순화로 세그먼트 수만 줄입니다(곡선 모양은 그대로 보존).
+  const PEN_MIN_SEG_SCREEN = 3;      // 화면 px 기준 최소 세그먼트 간격
+  const PEN_SIMPLIFY_SCREEN = 0.25;  // 화면 px 기준 곡선 허용 오차 (RDP)
+  let penStroke = null;
+
+  function beginPenStroke(w) {
+    penStroke = {
+      startIdx: segments.length,
+      pts: [{ x: Math.round(w.x * 100) / 100, y: Math.round(w.y * 100) / 100 }],
+      type: currentType,
+      color: currentType === 'deco' ? decoColor : null
+    };
+    lastPt = { x: penStroke.pts[0].x, y: penStroke.pts[0].y };
+  }
+
   function extendPenTo(w) {
-    if (!lastPt) return;
+    if (!lastPt || !penStroke) return;
     const d = Math.hypot(w.x - lastPt.x, w.y - lastPt.y);
-    if (d >= 16) {
-      const nx1 = Math.round(lastPt.x), ny1 = Math.round(lastPt.y);
-      const nx2 = Math.round(w.x), ny2 = Math.round(w.y);
-      const prev = segments[segments.length - 1];
-      let merged = false;
-      if (prev && prev.type === currentType && prev.x2 === nx1 && prev.y2 === ny1 && (currentType !== 'deco' || (prev.color || '#a855f7') === decoColor)) {
-        const v1x = prev.x2 - prev.x1, v1y = prev.y2 - prev.y1;
-        const v2x = nx2 - nx1, v2y = ny2 - ny1;
-        const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
-        if (l1 > 0 && l2 > 0 && (v1x * v2x + v1y * v2y) / (l1 * l2) > 0.996 && l1 + l2 < 180) {
-          prev.x2 = nx2;
-          prev.y2 = ny2;
-          merged = true;
+    const minD = Math.max(0.6, PEN_MIN_SEG_SCREEN / Math.max(0.2, cam.zoom));
+    if (d < minD) return;
+    const nx1 = penStroke.pts[penStroke.pts.length - 1].x, ny1 = penStroke.pts[penStroke.pts.length - 1].y;
+    const nx2 = Math.round(w.x * 100) / 100, ny2 = Math.round(w.y * 100) / 100;
+    if (nx1 === nx2 && ny1 === ny2) return;
+    // 거의 같은 방향으로 이어지는 짧은 조각은 합치지 않고 그대로 이어 붙입니다.
+    // (예전에는 5° 이하로 꺾인 조각을 하나로 합쳐 원 아래쪽이 긴 직선으로 납작해졌어요.)
+    const segObj = { x1: nx1, y1: ny1, x2: nx2, y2: ny2, type: currentType };
+    if (currentType === 'deco') segObj.color = decoColor;
+    segments.push(segObj);
+    penStroke.pts.push({ x: nx2, y: ny2 });
+    lastPt = { x: nx2, y: ny2 };
+    updateHud();
+  }
+
+  // Ramer–Douglas–Peucker: 시작·끝점은 그대로 두고, 허용 오차(화면 px) 안의 불필요한 중간 점만 덜어냅니다.
+  function simplifyRDP(pts, tol) {
+    if (!pts || pts.length < 3) return pts ? pts.slice() : [];
+    const keep = new Uint8Array(pts.length);
+    keep[0] = 1; keep[pts.length - 1] = 1;
+    const stack = [[0, pts.length - 1]];
+    const tolSq = tol * tol;
+    while (stack.length) {
+      const [i0, i1] = stack.pop();
+      if (i1 - i0 < 2) continue;
+      const a = pts[i0], b = pts[i1];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const lenSq = dx * dx + dy * dy;
+      let maxD = -1, maxI = -1;
+      for (let i = i0 + 1; i < i1; i++) {
+        const p = pts[i];
+        let d2;
+        if (lenSq < 1e-9) {
+          d2 = (p.x - a.x) * (p.x - a.x) + (p.y - a.y) * (p.y - a.y);
+        } else {
+          let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq;
+          t = Math.max(0, Math.min(1, t));
+          const qx = a.x + dx * t, qy = a.y + dy * t;
+          d2 = (p.x - qx) * (p.x - qx) + (p.y - qy) * (p.y - qy);
         }
+        if (d2 > maxD) { maxD = d2; maxI = i; }
       }
-      if (!merged) {
-        const segObj = { x1: nx1, y1: ny1, x2: nx2, y2: ny2, type: currentType };
-        if (currentType === 'deco') segObj.color = decoColor;
-        segments.push(segObj);
+      if (maxD > tolSq) {
+        keep[maxI] = 1;
+        stack.push([i0, maxI], [maxI, i1]);
       }
-      lastPt = { x: nx2, y: ny2 };
-      updateHud();
     }
+    const out = [];
+    for (let i = 0; i < pts.length; i++) if (keep[i]) out.push(pts[i]);
+    return out;
+  }
+
+  function finalizePenStroke() {
+    if (!penStroke) return;
+    const st = penStroke;
+    penStroke = null;
+    const pts = st.pts || [];
+    if (pts.length < 3) return;
+    const tol = PEN_SIMPLIFY_SCREEN / Math.max(0.2, cam.zoom);
+    const simp = simplifyRDP(pts, tol);
+    const newCount = Math.max(0, simp.length - 1);
+    const oldCount = segments.length - st.startIdx;
+    if (newCount < 1 || newCount >= oldCount) return;
+    segments.length = st.startIdx;
+    for (let i = 0; i < newCount; i++) {
+      const a = simp[i], b = simp[i + 1];
+      const segObj = { x1: a.x, y1: a.y, x2: b.x, y2: b.y, type: st.type };
+      if (st.type === 'deco' && st.color) segObj.color = st.color;
+      segments.push(segObj);
+    }
+    updateHud();
   }
 
   function endPointer(e) {
@@ -2927,6 +3095,7 @@
     if (activePointers.size < 2) lastPinchDist = null;
     lastDrawClient = null;
 
+    finalizePenStroke();
     if (!isDown) return;
     isDown = false;
     panStart = null;
@@ -3114,7 +3283,7 @@
   btnOnion.addEventListener('click', () => {
     onionSkin = !onionSkin;
     btnOnion.classList.toggle('active', onionSkin);
-    toast(onionSkin ? '👻 어니언 스킨 켜짐 (지나온 잔상 + 앞으로의 궤적)' : '어니언 스킨 꺼짐');
+    toast(onionSkin ? '👻 어니언 스킨 켜짐 (지나온 잔상 + 다가올 잔상)' : '어니언 스킨 꺼짐');
   });
 
   document.getElementById('btnClear').addEventListener('click', () => openModal('clearModal'));
