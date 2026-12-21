@@ -2078,7 +2078,16 @@
     return out;
   }
 
+  function hexToRgbStr(hex) {
+    const h = String(hex || '#888888').replace('#', '');
+    const v = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+    const n = parseInt(v, 16) || 0;
+    return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+  }
+
   // 모든 라이더(1번 + 추가 라이더 전원)의 지나온 잔상과 미래 예측 궤적을 각자 색으로 그립니다.
+  // 1명일 때는 기존 색(과거 파랑 / 미래 주황), 여러 명일 때는 1~5번이 출발점 깃발 색과 같은 고유 색을 쓰고
+  // 잔상 포즈 뒤에 같은 색의 반투명 원(halo)을 깔아 어느 라이더의 잔상인지 한눈에 보입니다.
   function drawOnionSkin() {
     if (!rider) return;
     const savedRider = rider;
@@ -2086,10 +2095,24 @@
     const multi = extraRiders.length > 0;
     const drawOne = (srcRider, srcCrashed, idx, past) => {
       const pal = ONION_PALETTE[idx % ONION_PALETTE.length];
+      const idRgb = multi ? hexToRgbStr(SPAWN_COLORS[idx % SPAWN_COLORS.length]) : null;
+      const pastCol = multi ? idRgb : pal.past;
+      const futureCol = multi ? idRgb : pal.future;
+      const halo = (p, i, base) => {
+        if (!multi) return;
+        const mx = (p.ax + p.bx) / 2, my = (p.ay + p.by) / 2;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.06, base - i * 0.045);
+        ctx.fillStyle = `rgb(${idRgb})`;
+        ctx.beginPath();
+        ctx.arc(mx, my - 8, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
       // 1) 지나온 잔상(과거 프레임 궤적 + 포즈)
       if (past && past.length > 2) {
         ctx.save();
-        ctx.strokeStyle = `rgba(${pal.past}, ${multi ? 0.72 : 0.5})`;
+        ctx.strokeStyle = `rgba(${pastCol}, ${multi ? 0.62 : 0.5})`;
         ctx.lineWidth = multi ? 3.2 : 2.4;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
@@ -2105,6 +2128,7 @@
           const pidx = past.length - 1 - steps[i];
           if (pidx < 0) break;
           const p = past[pidx];
+          halo(p, i, 0.22);
           ctx.save();
           ctx.globalAlpha = 0.38 - i * 0.06;
           rider = p;
@@ -2119,9 +2143,9 @@
       const future = predictOnionFuture(45, srcRider, srcCrashed);
       if (future.length) {
         ctx.save();
-        ctx.strokeStyle = `rgba(${pal.future}, ${multi ? 0.9 : 0.7})`;
-        ctx.lineWidth = multi ? 3.2 : 2.6;
-        ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = `rgba(${futureCol}, ${multi ? 0.95 : 0.7})`;
+        ctx.lineWidth = multi ? 3.4 : 2.6;
+        ctx.setLineDash(multi ? [9, 5] : [7, 5]);
         ctx.beginPath();
         ctx.moveTo((srcRider.ax + srcRider.bx) / 2, (srcRider.ay + srcRider.by) / 2);
         for (const f of future) {
@@ -2134,6 +2158,7 @@
         for (let i = 0; i < fSteps.length; i++) {
           const f = future[fSteps[i]];
           if (!f) continue;
+          halo(f, i, 0.26);
           ctx.save();
           ctx.globalAlpha = 0.42 - i * 0.06;
           rider = f;
