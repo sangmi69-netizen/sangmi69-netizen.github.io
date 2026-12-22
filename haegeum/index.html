@@ -361,15 +361,19 @@ html,body,#app,#stage,#scene,#scene *,#badge,#hint,#notehud,#toast{
           <stop offset="62%" stop-color="#000000" stop-opacity=".22"/>
           <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
         </radialGradient>
-        <!-- 두 줄 터치 칸: 중현(왼쪽·따뜻한 호박색) / 유현(오른쪽·맑은 하늘색) — 줄 쪽에서 바깥으로 옅게 번진다 -->
-        <linearGradient id="laneFade0" x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffb45a" stop-opacity=".24"/>
-          <stop offset="42%" stop-color="#ffb45a" stop-opacity=".10"/>
+        <!-- 두 줄 터치 칸: 중현(왼쪽·따뜻한 호박색) / 유현(오른쪽·맑은 하늘색) — 각 줄 선 자리에서 바깥으로 옅게 번진다 -->
+        <linearGradient id="laneFade0" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0%" stop-color="#ffb45a" stop-opacity=".035"/>
+          <stop offset="9%" stop-color="#ffb45a" stop-opacity=".09"/>
+          <stop offset="22%" stop-color="#ffb45a" stop-opacity=".19"/>
+          <stop offset="48%" stop-color="#ffb45a" stop-opacity=".08"/>
           <stop offset="100%" stop-color="#ffb45a" stop-opacity="0"/>
         </linearGradient>
-        <linearGradient id="laneFade1" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#8fd8ff" stop-opacity=".24"/>
-          <stop offset="42%" stop-color="#8fd8ff" stop-opacity=".10"/>
+        <linearGradient id="laneFade1" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#8fd8ff" stop-opacity=".035"/>
+          <stop offset="6%" stop-color="#8fd8ff" stop-opacity=".11"/>
+          <stop offset="14%" stop-color="#8fd8ff" stop-opacity=".19"/>
+          <stop offset="44%" stop-color="#8fd8ff" stop-opacity=".07"/>
           <stop offset="100%" stop-color="#8fd8ff" stop-opacity="0"/>
         </linearGradient>
         <radialGradient id="laneGlow0" cx="50%" cy="50%" r="62%">
@@ -387,6 +391,24 @@ html,body,#app,#stage,#scene,#scene *,#badge,#hint,#notehud,#toast{
           <stop offset="45%" stop-color="#f5c87e" stop-opacity=".55"/>
           <stop offset="100%" stop-color="#f5c87e" stop-opacity="0"/>
         </radialGradient>
+        <radialGradient id="dotG0" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff7e8" stop-opacity=".96"/>
+          <stop offset="42%" stop-color="#ffbe6c" stop-opacity=".62"/>
+          <stop offset="100%" stop-color="#ff9f45" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="dotG1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f2fbff" stop-opacity=".96"/>
+          <stop offset="42%" stop-color="#8fd8ff" stop-opacity=".62"/>
+          <stop offset="100%" stop-color="#5fc0ff" stop-opacity="0"/>
+        </radialGradient>
+        <!-- 실사 사진 속 겹쳐 뭉친 명주실 한 가닥을 연주 구간에서 가려, 좌우로 벌린 두 줄만 깔끔하게 보이게 한다 -->
+        <mask id="threadCut" maskUnits="userSpaceOnUse" x="0" y="0" width="718" height="2904">
+          <rect x="0" y="0" width="718" height="2904" fill="#fff"/>
+          <path id="threadCutPath" fill="none" stroke="#000" stroke-width="46" stroke-linecap="butt" filter="url(#cutSoft)"/>
+        </mask>
+        <filter id="cutSoft" filterUnits="userSpaceOnUse" x="0" y="780" width="718" height="1700">
+          <feGaussianBlur stdDeviation="2.2"/>
+        </filter>
         <filter id="photoShadow" filterUnits="userSpaceOnUse" x="-100" y="-60" width="920" height="3060">
           <feGaussianBlur in="SourceAlpha" stdDeviation="18" result="blur"/>
           <feOffset in="blur" dx="24" dy="14" result="off"/>
@@ -411,6 +433,8 @@ html,body,#app,#stage,#scene,#scene *,#badge,#hint,#notehud,#toast{
       <g id="world">
         <g id="backG"></g>
         <g id="photoG"></g>
+        <!-- 중현(왼쪽 줄)은 활 뒤(아래) 레이어: 활이 중현 뒤·유현 앞을 지나간다 -->
+        <g id="backStrG" pointer-events="none"></g>
         <g id="bowG"></g>
         <g id="frontStrG"></g>
         <g id="overlayG"></g>
@@ -418,7 +442,7 @@ html,body,#app,#stage,#scene,#scene *,#badge,#hint,#notehud,#toast{
     </svg>
   </div>
 
-  <div id="badge"><span>음악교사 이상미</span><div class="upd">2026.12.22. 업데이트</div></div>
+  <div id="badge"><span>음악교사 이상미</span><div class="upd">2026.12.23. 업데이트</div></div>
 
   <div id="ui">
     <div id="topBtns">
@@ -654,7 +678,13 @@ var GEO = {
   laneOuterL: 210,            /* 중현: 왼쪽 210로컬 (390px 화면 100%에서 47px) */
   laneOuterR: 420,            /* 유현: 오른쪽 420로컬 (390px 화면 100%에서 95px) */
   bowStrip: 96,               /* 활 판 안에서 '줄을 짚은 것'으로 보는 줄 좌우 폭(로컬) */
-  strHalf: 6.5,
+  /* 두 줄 시각 간격: 실사 사진의 명주실 중심선(strCenterX)을 가운데 두고 중현(왼쪽)·유현(오른쪽)을
+     좌우로 벌린다. 연주 구간에서 반간격 38로컬 → 두 줄 간격 76로컬 = 390×844 100%에서 약 17px.
+     감잡이(위)·원산(아래) 부근에서는 사진 속 매듭·명주실에 자연스럽게 모이도록 반간격을 줄인다. */
+  strHalf: 38,
+  strSep: [[820, 8], [866, 10], [920, 38], [2330, 38], [2432, 12], [2584, 8], [2760, 6]],
+  strCutTop: 886,             /* 사진 속 겹쳐 뭉친 명주실을 가리는 구간(감잡이 바로 아래) */
+  strCutBot: 2428,            /* 원산 위 몸통이 시작되는 자리에서 끝 */
   strPoly: [-2.01740991e-6, -2.15908358e-2, 198.404092],
   strTop: 820,
   strBot: 2760,
@@ -672,12 +702,25 @@ var GEO = {
 };
 
 function strCenterX(y){ return (GEO.strPoly[0]*y + GEO.strPoly[1])*y + GEO.strPoly[2]; }
-function strXAt(s, y){ return strCenterX(y) + (s === 0 ? -GEO.strHalf : GEO.strHalf); }
+/* y에서 두 줄의 반간격 — 구간 사이는 부드럽게 변화 */
+function strSepAt(y){
+  var a = GEO.strSep, i, t;
+  if(y <= a[0][0]) return a[0][1];
+  for(i=1; i<a.length; i++){
+    if(y <= a[i][0]){
+      t = (y - a[i-1][0]) / (a[i][0] - a[i-1][0]);
+      t = t * t * (3 - 2 * t);
+      return a[i-1][1] + (a[i][1] - a[i-1][1]) * t;
+    }
+  }
+  return a[a.length-1][1];
+}
+function strXAt(s, y){ return strCenterX(y) + (s === 0 ? -1 : 1) * strSepAt(y); }
 function laneOuterFor(s){ return (s === 0) ? GEO.laneOuterL : GEO.laneOuterR; }
 /* 줄마다 구분되는 색 — 중현은 따뜻한 호박색(굵고 낮은 소리), 유현은 맑은 하늘색(가늘고 높은 소리) */
 var STR_COL = [
-  { main:"#ffb45a", hi:"#ffe9cc", lbl:"#ffcf94", lblOn:"#fff2da", head:"rgba(255,196,124,.95)" },
-  { main:"#8fd8ff", hi:"#e6f6ff", lbl:"#b9e4ff", lblOn:"#f2fbff", head:"rgba(170,226,255,.95)" }
+  { main:"#ffb45a", hi:"#ffe9cc", lbl:"#ffcf94", lblOn:"#fff2da", head:"rgba(255,196,124,.95)", w:5.4 },
+  { main:"#8fd8ff", hi:"#e6f6ff", lbl:"#b9e4ff", lblOn:"#f2fbff", head:"rgba(170,226,255,.95)", w:4.0 }
 ];
 
 /* ══════════════════════════════════════════════════════════
@@ -743,6 +786,7 @@ var stage = document.getElementById("stage");
 var world = document.getElementById("world");
 var backG = document.getElementById("backG");
 var photoG = document.getElementById("photoG");
+var backStrG = document.getElementById("backStrG");
 var bowG = document.getElementById("bowG");
 var frontStrG = document.getElementById("frontStrG");
 var overlayG = document.getElementById("overlayG");
@@ -1062,10 +1106,17 @@ function buildScene(){
   el("ellipse", {cx:330, cy:2880, rx:310, ry:64, fill:"url(#floorG)"}, backG);
   el("ellipse", {cx:390, cy:2856, rx:280, ry:42, fill:"url(#bodyShadow)"}, backG);
 
-  /* 실사 해금 사진 누끼 */
-  var im = imgEl(IMG.file + "?v=" + IMG.ver, 0, 0, IMG.w, IMG.h, photoG);
+  /* 실사 해금 사진 누끼 — 사진 속 겹쳐 뭉친 명주실은 마스크로 가려, 좌우로 벌린 두 줄만 보이게 한다.
+     마스크는 그룹에, 그림자 필터는 사진에 따로 건다(둘을 한 요소에 같이 걸면 일부 브라우저에서 깨질 수 있음) */
+  var imWrap = el("g", {mask:"url(#threadCut)"}, photoG);
+  var im = imgEl(IMG.file + "?v=" + IMG.ver, 0, 0, IMG.w, IMG.h, imWrap);
   im.setAttribute("id", "haegeumImg");
   im.setAttribute("filter", "url(#photoShadow)");
+  var cutPts = [], cutY;
+  for(cutY = GEO.strCutTop; cutY <= GEO.strCutBot; cutY += 18) cutPts.push([strCenterX(cutY), cutY]);
+  cutPts.push([strCenterX(GEO.strCutBot), GEO.strCutBot]);
+  var cutPath = document.getElementById("threadCutPath");
+  if(cutPath) cutPath.setAttribute("d", ptsToPath(cutPts));
 
   /* 말총 활 사진 (두 줄 뒤 레이어) */
   var bh = GEO.bowW * (145 / 1838);
@@ -1110,14 +1161,21 @@ function drawFrontSegment(){
 
 function buildStrings(parentG){
   strEls = [[], []];
+  if(backStrG) while(backStrG.firstChild) backStrG.removeChild(backStrG.firstChild);
   for(var s=0; s<2; s++){
     var restD = stringPath(s, null, 0);
     var col = STR_COL[s];
-    var rest = el("path", {d:restD, fill:"none", stroke:col.main, "stroke-width":4.8, "stroke-linecap":"round", opacity:".36"}, parentG);
-    var glow = el("path", {d:restD, fill:"none", stroke:col.main, "stroke-width":22, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0", filter:"url(#glowBlur)"}, parentG);
-    var core = el("path", {d:restD, fill:"none", stroke:"#fffaf0", "stroke-width":6.4, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0"}, parentG);
-    var hi = el("path", {d:restD, fill:"none", stroke:col.hi, "stroke-width":1.8, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0"}, parentG);
-    strEls[s] = { rest:rest, glow:glow, core:core, hi:hi };
+    /* 중현(s=0)은 활 뒤 레이어, 유현(s=1)은 활 앞 레이어 — 활털이 두 줄 사이로 지나간다 */
+    var g = el("g", {}, (s === 0 && backStrG) ? backStrG : parentG);
+    /* 어두운 테두리(사진 매듭·나무판 위에서도 또렷) → 은은한 빛무리 → 평상시 줄
+       중현은 굵은 명주실(col.w 5.4), 유현은 가는 명주실(col.w 4.0) */
+    var casing = el("path", {d:restD, fill:"none", stroke:"rgba(12,7,3,.60)", "stroke-width":(col.w + 5.0).toFixed(1), "stroke-linecap":"round", "stroke-linejoin":"round"}, g);
+    var halo = el("path", {d:restD, fill:"none", stroke:col.main, "stroke-width":14, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:".15", filter:"url(#glowBlur)"}, g);
+    var rest = el("path", {d:restD, fill:"none", stroke:col.main, "stroke-width":col.w, "stroke-linecap":"round", opacity:".74"}, g);
+    var glow = el("path", {d:restD, fill:"none", stroke:col.main, "stroke-width":24, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0", filter:"url(#glowBlur)"}, g);
+    var core = el("path", {d:restD, fill:"none", stroke:"#fffaf0", "stroke-width":(col.w + 1.6).toFixed(1), "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0"}, g);
+    var hi = el("path", {d:restD, fill:"none", stroke:col.hi, "stroke-width":1.8, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0"}, g);
+    strEls[s] = { casing:casing, halo:halo, rest:rest, glow:glow, core:core, hi:hi };
   }
   drawString(0); drawString(1);
 }
@@ -1126,13 +1184,13 @@ function stringPath(s, yPress, amp){
   var top = GEO.strTop, bot = GEO.strBot;
   var pts = [], y;
   if(yPress === null || yPress === undefined){
-    for(y=top; y<bot; y+=36) pts.push([strXAt(s, y), y]);
+    for(y=top; y<bot; y+=20) pts.push([strXAt(s, y), y]);
     pts.push([strXAt(s, bot), bot]);
     return ptsToPath(pts);
   }
   var p = clamp(yPress, top + 20, GEO.wonsanY - 26);
   var b = GEO.wonsanY - 4;
-  for(y=top; y<p; y+=30) pts.push([strXAt(s, y), y]);
+  for(y=top; y<p; y+=20) pts.push([strXAt(s, y), y]);
   pts.push([strXAt(s, p), p]);
   var steps = 12;
   for(var i=1; i<=steps; i++){
@@ -1141,7 +1199,7 @@ function stringPath(s, yPress, amp){
     var disp = amp * Math.sin(Math.PI * t);
     pts.push([strXAt(s, yy) + disp, yy]);
   }
-  for(y=b + 30; y<bot; y+=30) pts.push([strXAt(s, y), y]);
+  for(y=b + 20; y<bot; y+=20) pts.push([strXAt(s, y), y]);
   pts.push([strXAt(s, bot), bot]);
   return ptsToPath(pts);
 }
@@ -1150,14 +1208,18 @@ function drawString(s){
   var seg = null;
   for(var i=0; i<active.length; i++){ if(active[i].s === s){ seg = active[i]; break; } }
   var amp = 0;
-  if(seg) amp = Math.sin(vibPhase) * (4.4 + 4.4 * (seg.nong || 0));
+  if(seg) amp = Math.sin(vibPhase) * (5.4 + 5.2 * (seg.nong || 0));
   var d = stringPath(s, seg ? seg.pressY : null, amp);
   var E = strEls[s];
   if(!E) return;
+  E.casing.setAttribute("d", d);
+  E.halo.setAttribute("d", d);
   E.rest.setAttribute("d", d);
   E.glow.setAttribute("d", d); E.core.setAttribute("d", d); E.hi.setAttribute("d", d);
   var on = !!seg;
-  E.glow.setAttribute("opacity", on ? "0.72" : "0");
+  E.halo.setAttribute("opacity", on ? "0.34" : "0.15");
+  E.rest.setAttribute("opacity", on ? "0.95" : "0.74");
+  E.glow.setAttribute("opacity", on ? "0.76" : "0");
   E.core.setAttribute("opacity", on ? "0.95" : "0");
   E.hi.setAttribute("opacity", on ? "0.68" : "0");
 }
@@ -1207,9 +1269,9 @@ function buildOverlay(){
     }
     for(var b=0; b<=n; b++){
       var by = GEO.playTop + b * h;
-      var xin = strCenterX(by) + sign * GEO.laneInner;
+      var xin = strXAt(s, by);
       var xout = strCenterX(by) + sign * outer;
-      el("line", {x1:xin.toFixed(1), y1:by.toFixed(1), x2:xout.toFixed(1), y2:by.toFixed(1), stroke:col.main, "stroke-opacity":".13", "stroke-width":1.2}, marksG);
+      el("line", {x1:xin.toFixed(1), y1:by.toFixed(1), x2:xout.toFixed(1), y2:by.toFixed(1), stroke:col.main, "stroke-opacity":".16", "stroke-width":1.2}, marksG);
     }
     var edgePts = [];
     for(var ey=GEO.playTop; ey<=GEO.playTop+GEO.playH; ey+=40) edgePts.push([strCenterX(ey) + sign * outer, ey]);
@@ -1523,8 +1585,8 @@ function showPress(s, row, d){
   var yy = rowY(row);
   var sx = strXAt(s, yy);
   var r = h * 0.105;
-  var dotGlow = el("circle", {cx:sx, cy:yy, r:r * 2.6, fill:"url(#dotG)"}, g);
-  var dot = el("circle", {cx:sx, cy:yy, r:r, fill:"#fff6e2", opacity:".88"}, g);
+  var dotGlow = el("circle", {cx:sx, cy:yy, r:r * 2.8, fill:"url(#dotG" + s + ")"}, g);
+  var dot = el("circle", {cx:sx, cy:yy, r:r, fill:"#fffaf0", stroke:STR_COL[s].main, "stroke-width":2.4, opacity:".96"}, g);
   g.__p = p1; g.__dot = dot; g.__dotGlow = dotGlow; g.__s = s; g.__r = row;
   highlightLabel(s, row, true);
   return g;
@@ -2409,7 +2471,7 @@ function audit(){
 window.__hg = {
   S: S, L: L, GEO: GEO, IMG: IMG, cfg: CFG, body: BODY, bodyDb: bodyDb, eqDb: eqDb,
   rows: function(s){ return ROWS[s]; },
-  rowY: rowY, rowH: rowH, rowCount: rowCount, strCenterX: strCenterX, strXAt: strXAt,
+  rowY: rowY, rowH: rowH, rowCount: rowCount, strCenterX: strCenterX, strXAt: strXAt, strSepAt: strSepAt,
   active: function(){ return active.map(function(a){ return {id:a.id, s:a.s, r:a.r, midi:(a.voice ? a.voice.midi : a.midi), alive:(a.voice ? a.voice.alive : false), nong:a.nong||0}; }); },
   notes: function(s){ return ROWS[s].map(function(d){ return {r:d.r, yul:d.yul, sol:d.sol, note:d.note, midi:d.midi, freq:+midiHz(d.midi).toFixed(2)}; }); },
   labels: function(){ return labelEls.map(function(t){ return {s:+t.getAttribute("data-s"), r:+t.getAttribute("data-r"), text:t.textContent, x:+t.getAttribute("x"), y:+t.getAttribute("y"), font:+t.getAttribute("font-size")}; }); },
