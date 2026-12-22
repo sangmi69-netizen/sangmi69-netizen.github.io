@@ -504,6 +504,28 @@
     border-color: #94a3b8;
     box-shadow: 0 0 0 1px rgba(100, 116, 139, 0.45);
   }
+  /* 재생선 '무색': 투명 체커보드 + 사선 지움 표시 */
+  .pl-btn-dot.none, .swatch-dot.none {
+    border-style: dashed;
+    border-color: #64748b;
+    box-shadow: none;
+    background:
+      linear-gradient(135deg, transparent 42%, #ef4444 42%, #ef4444 58%, transparent 58%),
+      repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 5px 5px;
+  }
+  .swatch-dot.none {
+    background:
+      linear-gradient(135deg, transparent 42%, #ef4444 42%, #ef4444 58%, transparent 58%),
+      repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 6px 6px;
+  }
+  .playline-opt .pl-chip.none {
+    border-style: dashed;
+    border-color: #64748b;
+    box-shadow: none;
+    background:
+      linear-gradient(135deg, transparent 42%, #ef4444 42%, #ef4444 58%, transparent 58%),
+      repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 8px 8px;
+  }
 
   /* 재생선 색상 팔레트 팝오버 */
   .playline-pop {
@@ -538,6 +560,7 @@
   }
   .playline-opt:active { transform: scale(0.95); }
   .playline-opt.wide { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 6px; padding: 6px 8px; }
+  .playline-opt.half { grid-column: span 2; flex-direction: row; justify-content: center; gap: 5px; padding: 6px 4px; }
   .playline-opt.active {
     border-color: var(--accent);
     background: var(--surface-solid);
@@ -644,7 +667,7 @@
     <input type="color" id="playLineCustom" value="#111827" aria-label="재생선 색 직접 고르기" />
     <span id="playLineCustomHex" style="font-variant-numeric:tabular-nums;">#111827</span>
   </div>
-  <p class="playline-pop-note">달리기를 눌렀을 때 <b>기본·가속·감속·점프</b> 선에 이 색이 입혀지고, <b>원래색</b>은 선 종류별 색 그대로예요. 꾸미기 선은 고른 색 그대로 보여요.</p>
+  <p class="playline-pop-note">달리기를 눌렀을 때 <b>기본·가속·감속·점프</b> 선에 이 색이 입혀지고, <b>원래색</b>은 선 종류별 색 그대로예요. <b>무색</b>은 재생 중에 그 선들을 아예 보이지 않게 숨겨요(충돌은 그대로!). 꾸미기 선은 고른 색 그대로 보여요.</p>
 </div>
 
 <div class="effect-badge" id="effectBadge"></div>
@@ -747,7 +770,7 @@
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">2. 5가지 색상별 레일 효과</div>
-        <div>• ⚫ <b>기본</b> · 🔴 <b>⚡가속</b> · 🔵 <b>❄️감속</b> · 🟢 <b>🦘점프</b> (달리기 재생 중에는 위쪽 <b>재생선</b>에서 고른 색으로 보여요. <b>원래색</b>이면 선 종류별 색 그대로!)<br>• 🎨 <b>재생선</b>: 버튼을 누르면 검정·흰색 포함 여러 색 팔레트가 열려요. 직접 색상도 고를 수 있고, 고른 색은 버튼 점과 <b>기본</b> 점에 바로 표시돼요!<br>• 🎨 <b>꾸미기</b>: 원하는 선 색상을 고를 수 있고, <b>달리기 재생 중에도 그 색상 그대로</b> 보여요!</div>
+        <div>• ⚫ <b>기본</b> · 🔴 <b>⚡가속</b> · 🔵 <b>❄️감속</b> · 🟢 <b>🦘점프</b> (달리기 재생 중에는 위쪽 <b>재생선</b>에서 고른 색으로 보여요. <b>원래색</b>이면 선 종류별 색 그대로, <b>무색</b>이면 재생 중에 선이 보이지 않아요! 편집할 때는 그대로 보여요.)<br>• 🎨 <b>재생선</b>: 버튼을 누르면 <b>원래색·무색</b>과 검정·흰색 포함 여러 색 팔레트가 열려요. 직접 색상도 고를 수 있고, 고른 색은 버튼 점과 <b>기본</b> 점에 바로 표시돼요!<br>• 🎨 <b>꾸미기</b>: 원하는 선 색상을 고를 수 있고, <b>달리기 재생 중에도 그 색상 그대로</b> 보여요!</div>
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">3. 캐릭터 · 라이더 개수 &amp; 음악 · 녹화</div>
@@ -1132,9 +1155,10 @@
   let slowTick = 0;
   let rescue = null;
   let canvasBg = localStorage.getItem('lr_bg') || '';
-  // 재생선 색: 'color'(원래색) 또는 6자리 hex 색상. 예전 저장값 'dark'는 기존 검정(#111827)으로 이어 받습니다.
+  // 재생선 색: 'color'(원래색), 'none'(무색 — 재생 중 레일 숨김) 또는 6자리 hex 색상. 예전 저장값 'dark'는 기존 검정(#111827)으로 이어 받습니다.
   const PLAY_LINE_PALETTE = [
     { id: 'color', name: '원래색', hex: null, rainbow: true },
+    { id: 'none', name: '무색', hex: null, none: true },
     { id: '#111827', name: '검정', hex: '#111827' },
     { id: '#ffffff', name: '흰색', hex: '#ffffff', light: true },
     { id: '#6b7280', name: '회색', hex: '#6b7280' },
@@ -1150,6 +1174,7 @@
   ];
   function normalizePlayLineMode(v) {
     if (v === 'color') return 'color';
+    if (v === 'none') return 'none';
     if (v === 'dark') return '#111827';
     if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) return v.trim().toLowerCase();
     return null;
@@ -1158,6 +1183,7 @@
     return /^#[0-9a-f]{6}$/.test(playLineMode) ? playLineMode : null;
   }
   function playLineName() {
+    if (playLineMode === 'none') return '무색';
     const hex = playLineHex();
     if (!hex) return '원래색';
     const hit = PLAY_LINE_PALETTE.find(p => p.hex === hex);
@@ -1997,8 +2023,11 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     // 재생 중이고 재생선이 색상 지정일 때는 기본·가속·감속·점프 선을 그 색으로 통일해서 그립니다.
+    // 재생선이 '무색'이면 재생 중에 레일(기본·가속·감속·점프)을 본선·대비 테두리까지 아예 그리지 않습니다.
+    // 물리 충돌은 그대로이고, 꾸미기 선은 원래대로 보이며, 편집 중(!playing)에는 선이 그대로 보입니다.
     const playCustomHex = (playing && playLineMode !== 'color' && /^#[0-9a-f]{6}$/.test(playLineMode)) ? playLineMode : null;
     const playCustomHalo = playCustomHex ? playLineHaloColor(playCustomHex) : null;
+    const playHideRails = playing && playLineMode === 'none';
     // 끝점이 이어진 자유선 구간을 하나의 길로 보고, 완만한 꼭짓점은 중점 2차 곡선으로 이어
     // 매끈한 곡선으로 그립니다. 뾰족하게 꺾인 곳(약 32° 이상)은 그대로 꺾어 둡니다.
     const traceSegRun = (s0, s1) => {
@@ -2044,6 +2073,7 @@
         runEnd++;
       }
       const info = LINE_TYPES[first.type] || LINE_TYPES.classic;
+      if (playHideRails && first.type !== 'deco') { runStart = runEnd + 1; continue; }
       ctx.save();
       if (first.type === 'deco') {
         ctx.globalAlpha = playing ? 0.88 : 0.72;
@@ -4459,12 +4489,14 @@
       PLAY_LINE_PALETTE.forEach(p => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'playline-opt' + (p.rainbow ? ' wide' : '');
+        b.className = 'playline-opt' + ((p.rainbow || p.none) ? ' half' : '');
         b.dataset.playline = p.id;
-        b.title = p.rainbow ? '원래 선 색 그대로 (가속 빨강 · 감속 파랑 · 점프 초록 · 음표 노랑)' : `${p.name} ${p.hex.toUpperCase()}`;
+        b.title = p.rainbow ? '원래 선 색 그대로 (가속 빨강 · 감속 파랑 · 점프 초록 · 음표 노랑)'
+          : p.none ? '재생 중에 기본·가속·감속·점프 선을 보이지 않게 숨깁니다 (충돌은 그대로, 꾸미기 선은 그대로 보여요)'
+          : `${p.name} ${p.hex.toUpperCase()}`;
         const chip = document.createElement('span');
-        chip.className = 'pl-chip' + (p.rainbow ? ' rainbow' : '') + (p.light ? ' light' : '');
-        if (!p.rainbow) chip.style.background = p.hex;
+        chip.className = 'pl-chip' + (p.rainbow ? ' rainbow' : '') + (p.none ? ' none' : '') + (p.light ? ' light' : '');
+        if (!p.rainbow && !p.none) chip.style.background = p.hex;
         const nm = document.createElement('span');
         nm.textContent = p.name;
         b.appendChild(chip);
@@ -4480,25 +4512,28 @@
   function updatePlayLineModeBtn() {
     const btn = document.getElementById('btnPlayLineMode');
     const hex = playLineHex();
+    const none = playLineMode === 'none';
     if (btn) {
       const dot = document.getElementById('playLineDot');
       const lbl = document.getElementById('playLineLabel');
       if (dot) {
-        dot.classList.toggle('rainbow', !hex);
+        dot.classList.toggle('rainbow', playLineMode === 'color');
+        dot.classList.toggle('none', none);
         dot.classList.toggle('light', hex === '#ffffff');
         dot.style.background = hex || '';
       }
       if (lbl) lbl.textContent = `재생선: ${playLineName()}`;
-      btn.title = (hex ? `재생선: ${playLineName()}` : '재생선: 원래색') + ' — 눌러서 색 고르기';
+      btn.title = (hex ? `재생선: ${playLineName()}` : none ? '재생선: 무색' : '재생선: 원래색') + ' — 눌러서 색 고르기';
     }
-    // 상단 '기본' 선 점 표시도 재생선 색을 따라갑니다(원래색이면 기본 레일 색).
+    // 상단 '기본' 선 점 표시도 재생선 색을 따라갑니다(원래색이면 기본 레일 색, 무색이면 투명 체커보드).
     const classicDot = document.querySelector('.swatch[data-type="classic"] .swatch-dot');
     if (classicDot) {
-      classicDot.style.background = hex || '#1e293b';
+      classicDot.classList.toggle('none', none);
       classicDot.classList.toggle('light', hex === '#ffffff');
+      classicDot.style.background = none ? '' : (hex || '#1e293b');
     }
     const classicSw = document.querySelector('.swatch[data-type="classic"]');
-    if (classicSw) classicSw.title = hex ? `기본 레일 (달리기 중 재생선: ${playLineName()})` : '기본 레일';
+    if (classicSw) classicSw.title = none ? '기본 레일 (달리기 중 재생선: 무색 — 선 숨김)' : hex ? `기본 레일 (달리기 중 재생선: ${playLineName()})` : '기본 레일';
     if (playLineCustom) {
       const cur = hex || '#111827';
       if (playLineCustom.value.toLowerCase() !== cur) playLineCustom.value = cur;
@@ -4516,7 +4551,9 @@
       const hex = playLineHex();
       toast(hex
         ? `🎨 재생선 색: ${playLineName()} — 달리기 때 트랙 선이 이 색으로 보여요!`
-        : '🌈 재생할 때도 원래 선색(가속·감속·점프) 그대로 보여요!');
+        : playLineMode === 'none'
+          ? '🙈 재생선: 무색 — 달리기 때 선이 안 보여요!'
+          : '🌈 재생할 때도 원래 선색(가속·감속·점프) 그대로 보여요!');
     }
   }
   function positionPlayLinePop() {
