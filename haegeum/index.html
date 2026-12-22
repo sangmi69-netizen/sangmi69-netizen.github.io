@@ -361,17 +361,26 @@ html,body,#app,#stage,#scene,#scene *,#badge,#hint,#notehud,#toast{
           <stop offset="62%" stop-color="#000000" stop-opacity=".22"/>
           <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
         </radialGradient>
-        <linearGradient id="laneFade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#f6d6a0" stop-opacity="0"/>
-          <stop offset="10%" stop-color="#f6d6a0" stop-opacity=".030"/>
-          <stop offset="50%" stop-color="#f6d6a0" stop-opacity=".045"/>
-          <stop offset="90%" stop-color="#f6d6a0" stop-opacity=".030"/>
-          <stop offset="100%" stop-color="#f6d6a0" stop-opacity="0"/>
+        <!-- 두 줄 터치 칸: 중현(왼쪽·따뜻한 호박색) / 유현(오른쪽·맑은 하늘색) — 줄 쪽에서 바깥으로 옅게 번진다 -->
+        <linearGradient id="laneFade0" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffb45a" stop-opacity=".24"/>
+          <stop offset="42%" stop-color="#ffb45a" stop-opacity=".10"/>
+          <stop offset="100%" stop-color="#ffb45a" stop-opacity="0"/>
         </linearGradient>
-        <radialGradient id="laneGlow" cx="50%" cy="50%" r="62%">
-          <stop offset="0%" stop-color="#ffd79a" stop-opacity=".30"/>
-          <stop offset="60%" stop-color="#f0b96a" stop-opacity=".10"/>
-          <stop offset="100%" stop-color="#f0b96a" stop-opacity="0"/>
+        <linearGradient id="laneFade1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#8fd8ff" stop-opacity=".24"/>
+          <stop offset="42%" stop-color="#8fd8ff" stop-opacity=".10"/>
+          <stop offset="100%" stop-color="#8fd8ff" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="laneGlow0" cx="50%" cy="50%" r="62%">
+          <stop offset="0%" stop-color="#ffc474" stop-opacity=".42"/>
+          <stop offset="60%" stop-color="#ff9f45" stop-opacity=".15"/>
+          <stop offset="100%" stop-color="#ff9f45" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="laneGlow1" cx="50%" cy="50%" r="62%">
+          <stop offset="0%" stop-color="#b8e8ff" stop-opacity=".42"/>
+          <stop offset="60%" stop-color="#7fcfff" stop-opacity=".15"/>
+          <stop offset="100%" stop-color="#7fcfff" stop-opacity="0"/>
         </radialGradient>
         <radialGradient id="dotG" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#fff4d8" stop-opacity=".95"/>
@@ -409,7 +418,7 @@ html,body,#app,#stage,#scene,#scene *,#badge,#hint,#notehud,#toast{
     </svg>
   </div>
 
-  <div id="badge"><span>음악교사 이상미</span><div class="upd">2026.12.21. 업데이트</div></div>
+  <div id="badge"><span>음악교사 이상미</span><div class="upd">2026.12.22. 업데이트</div></div>
 
   <div id="ui">
     <div id="topBtns">
@@ -640,6 +649,11 @@ var GEO = {
   playH: 1560,
   laneInner: 0,
   laneOuter: 126,
+  /* 두 줄 터치 칸 바깥 경계(줄 중심에서 바깥쪽으로, 로컬 좌표) — 이름표 기둥까지 넓게 덮어
+     왼쪽 절반=중현, 오른쪽 절반=유현으로 누가 봐도 구분되게 한다 */
+  laneOuterL: 210,            /* 중현: 왼쪽 210로컬 (390px 화면 100%에서 47px) */
+  laneOuterR: 420,            /* 유현: 오른쪽 420로컬 (390px 화면 100%에서 95px) */
+  bowStrip: 96,               /* 활 판 안에서 '줄을 짚은 것'으로 보는 줄 좌우 폭(로컬) */
   strHalf: 6.5,
   strPoly: [-2.01740991e-6, -2.15908358e-2, 198.404092],
   strTop: 820,
@@ -659,6 +673,12 @@ var GEO = {
 
 function strCenterX(y){ return (GEO.strPoly[0]*y + GEO.strPoly[1])*y + GEO.strPoly[2]; }
 function strXAt(s, y){ return strCenterX(y) + (s === 0 ? -GEO.strHalf : GEO.strHalf); }
+function laneOuterFor(s){ return (s === 0) ? GEO.laneOuterL : GEO.laneOuterR; }
+/* 줄마다 구분되는 색 — 중현은 따뜻한 호박색(굵고 낮은 소리), 유현은 맑은 하늘색(가늘고 높은 소리) */
+var STR_COL = [
+  { main:"#ffb45a", hi:"#ffe9cc", lbl:"#ffcf94", lblOn:"#fff2da", head:"rgba(255,196,124,.95)" },
+  { main:"#8fd8ff", hi:"#e6f6ff", lbl:"#b9e4ff", lblOn:"#f2fbff", head:"rgba(170,226,255,.95)" }
+];
 
 /* ══════════════════════════════════════════════════════════
    2. 음정 (기존 구현 100% 보존)
@@ -1084,18 +1104,19 @@ function drawFrontSegment(){
   for(var y=y0; y<=y1; y+=4) pts.push([strXAt(1, y), y]);
   var d = ptsToPath(pts);
   el("path", {d:d, fill:"none", stroke:"rgba(18,10,5,.45)", "stroke-width":10.5, "stroke-linecap":"round"}, frontStrG);
-  el("path", {d:d, fill:"none", stroke:"#efe0b8", "stroke-width":6.3, "stroke-linecap":"round"}, frontStrG);
-  el("path", {d:d, fill:"none", stroke:"#fffaf0", "stroke-width":1.7, opacity:".55", "stroke-linecap":"round"}, frontStrG);
+  el("path", {d:d, fill:"none", stroke:"#cdeeff", "stroke-width":6.3, "stroke-linecap":"round"}, frontStrG);
+  el("path", {d:d, fill:"none", stroke:"#f4fbff", "stroke-width":1.7, opacity:".60", "stroke-linecap":"round"}, frontStrG);
 }
 
 function buildStrings(parentG){
   strEls = [[], []];
   for(var s=0; s<2; s++){
     var restD = stringPath(s, null, 0);
-    var rest = el("path", {d:restD, fill:"none", stroke:"#f5e8c8", "stroke-width":5.4, "stroke-linecap":"round", opacity:".24"}, parentG);
-    var glow = el("path", {d:restD, fill:"none", stroke:"#ffd38a", "stroke-width":22, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0", filter:"url(#glowBlur)"}, parentG);
-    var core = el("path", {d:restD, fill:"none", stroke:"#fff6dc", "stroke-width":6.4, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0"}, parentG);
-    var hi = el("path", {d:restD, fill:"none", stroke:"#fffaf0", "stroke-width":1.8, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0"}, parentG);
+    var col = STR_COL[s];
+    var rest = el("path", {d:restD, fill:"none", stroke:col.main, "stroke-width":4.8, "stroke-linecap":"round", opacity:".36"}, parentG);
+    var glow = el("path", {d:restD, fill:"none", stroke:col.main, "stroke-width":22, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0", filter:"url(#glowBlur)"}, parentG);
+    var core = el("path", {d:restD, fill:"none", stroke:"#fffaf0", "stroke-width":6.4, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0"}, parentG);
+    var hi = el("path", {d:restD, fill:"none", stroke:col.hi, "stroke-width":1.8, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0"}, parentG);
     strEls[s] = { rest:rest, glow:glow, core:core, hi:hi };
   }
   drawString(0); drawString(1);
@@ -1143,7 +1164,7 @@ function drawString(s){
 
 function lanePolyD(s, y0, y1, inner, outer){
   inner = (inner === undefined) ? GEO.laneInner : inner;
-  outer = (outer === undefined) ? GEO.laneOuter : outer;
+  outer = (outer === undefined) ? laneOuterFor(s) : outer;
   var sign = (s === 0) ? -1 : 1;
   var xo0 = strCenterX(y0) + sign * outer, xi0 = strCenterX(y0) + sign * inner;
   var xi1 = strCenterX(y1) + sign * inner, xo1 = strCenterX(y1) + sign * outer;
@@ -1168,9 +1189,11 @@ function buildOverlay(){
 
   for(var s=0; s<2; s++){
     var sign = (s === 0) ? -1 : 1;
+    var col = STR_COL[s];
+    var outer = laneOuterFor(s);
     var laneD = lanePolyD(s, GEO.playTop, GEO.playTop + GEO.playH);
     var lane = el("path", {
-      d:laneD, fill:"url(#laneFade)", stroke:"none", class:"lane", "data-lane":s
+      d:laneD, fill:"url(#laneFade" + s + ")", stroke:"none", class:"lane", "data-lane":s
     }, lanesG);
     lane.style.touchAction = "none";
     lane.style.cursor = "pointer";
@@ -1180,18 +1203,18 @@ function buildOverlay(){
     /* 줄 위 점 · 칸 경계 */
     for(var r=0; r<n; r++){
       var yy = rowY(r);
-      el("circle", {cx:strXAt(s, yy), cy:yy, r:4.3, fill:"url(#dotG)", opacity:".52"}, marksG);
+      el("circle", {cx:strXAt(s, yy), cy:yy, r:5.2, fill:col.main, opacity:".80"}, marksG);
     }
     for(var b=0; b<=n; b++){
       var by = GEO.playTop + b * h;
       var xin = strCenterX(by) + sign * GEO.laneInner;
-      var xout = strCenterX(by) + sign * GEO.laneOuter;
-      el("line", {x1:xin.toFixed(1), y1:by.toFixed(1), x2:xout.toFixed(1), y2:by.toFixed(1), stroke:"rgba(246,214,160,.11)", "stroke-width":1.2}, marksG);
+      var xout = strCenterX(by) + sign * outer;
+      el("line", {x1:xin.toFixed(1), y1:by.toFixed(1), x2:xout.toFixed(1), y2:by.toFixed(1), stroke:col.main, "stroke-opacity":".13", "stroke-width":1.2}, marksG);
     }
     var edgePts = [];
-    for(var ey=GEO.playTop; ey<=GEO.playTop+GEO.playH; ey+=40) edgePts.push([strCenterX(ey) + sign * GEO.laneOuter, ey]);
-    edgePts.push([strCenterX(GEO.playTop+GEO.playH) + sign * GEO.laneOuter, GEO.playTop+GEO.playH]);
-    el("path", {d:ptsToPath(edgePts), fill:"none", stroke:"rgba(246,214,160,.14)", "stroke-width":1.2}, marksG);
+    for(var ey=GEO.playTop; ey<=GEO.playTop+GEO.playH; ey+=40) edgePts.push([strCenterX(ey) + sign * outer, ey]);
+    edgePts.push([strCenterX(GEO.playTop+GEO.playH) + sign * outer, GEO.playTop+GEO.playH]);
+    el("path", {d:ptsToPath(edgePts), fill:"none", stroke:col.main, "stroke-opacity":".26", "stroke-width":1.4}, marksG);
 
     /* 이름표 8칸 */
     for(var r2=0; r2<n; r2++){
@@ -1201,22 +1224,24 @@ function buildOverlay(){
         x:GEO.labelX[s], y:rowY(r2),
         "text-anchor":"middle", "dominant-baseline":"central",
         "font-size": (txtStr.length > 1 ? fs * 0.82 : fs),
-        "font-weight":"600", fill:"#d8bd91", class:"lbl", "data-s":s, "data-r":r2
+        "font-weight":"600", fill:col.lbl, class:"lbl", "data-s":s, "data-r":r2
       }, labG);
       txt.textContent = txtStr;
       txt.__xy = [GEO.labelX[s], rowY(r2)];
       labelEls.push(txt);
     }
 
-    /* 줄 이름 (위쪽) */
+    /* 줄 이름 (위쪽) + 줄 색 밑줄 */
     var hx = GEO.labelX[s], hy = GEO.playTop - 48;
     var head = el("text", {
       x:hx, y:hy, "text-anchor":"middle", "dominant-baseline":"central",
-      "font-size":56, "font-weight":"700", fill:"rgba(240,205,146,.65)", "letter-spacing":"3"
+      "font-size":56, "font-weight":"700", fill:col.head, "letter-spacing":"3"
     }, labG);
     head.textContent = (s === 0) ? "중현" : "유현";
     head.__xy = [hx, hy];
     headEls.push(head);
+    el("line", {x1:(hx - 42).toFixed(1), y1:(hy + 39).toFixed(1), x2:(hx + 42).toFixed(1), y2:(hy + 39).toFixed(1),
+      stroke:col.main, "stroke-width":8, "stroke-linecap":"round", opacity:".88"}, labG);
   }
 
   /* 활 판 (활 긋기 모드) — 활이 지나는 자리 */
@@ -1365,7 +1390,25 @@ function onBowPadDown(ev){
   if(S.move) return;
   ev.preventDefault();
   if(S.mode !== "bow") return;
+  if(ev.pointerType === "mouse" && ev.button !== 0) return;
   var pt = toLocal(ev);
+  var cx = strCenterX(pt.y);
+  var onString = Math.abs(pt.x - cx) <= GEO.bowStrip;
+  /* 활 판이 두 줄 위를 덮고 있어도 줄 위를 누르면 그 줄을 짚는다:
+     - 짚고 있는 줄이 없으면: 누른 자리 쪽 줄(왼쪽=중현, 오른쪽=유현)을 누른 y 높이 음으로 짚고,
+       같은 손가락으로 이어서 좌우로 밀면 바로 활이 그어진다.
+     - 이미 다른 손가락이 활을 긋는 중이면 이 손가락은 줄을 짚는다(두 줄 동시 연주 가능).
+     - 그 밖에는 활만 긋는다(짚은 줄이 있을 때 두 번째 손가락이 활을 긋는 경우). */
+  if(onString){
+    var y = clamp(pt.y, GEO.playTop + 1, GEO.playTop + GEO.playH - 1);
+    var str = (pt.x < cx) ? 0 : 1;
+    if(!active.length){
+      startNote(ev.pointerId, str, rowAtY(y), pt);
+    }else if(bowState.id !== null && bowState.id !== ev.pointerId){
+      startNote(ev.pointerId, str, rowAtY(y), pt);
+      return;
+    }
+  }
   bowState.id = ev.pointerId;
   bowState.lastX = pt.x;
   bowState.lastT = performance.now();
@@ -1421,16 +1464,17 @@ function findById(id){
 
 function onPointerMove(ev){
   var it = findById(ev.pointerId);
+  var pt = null;
   if(it){
     if(ev.cancelable) ev.preventDefault();
-    var pt = toLocal(ev);
+    pt = toLocal(ev);
     var y = Math.max(GEO.playTop + 1, Math.min(GEO.playTop + GEO.playH - 1, pt.y));
     var m = midiAtY(y, it.s);
     it.pressY = y;
     if(it.voice) it.voice.setMidi(m);
     it.midi = m;
     var dx = Math.abs(pt.x - it.x0);
-    var nong = Math.min(1, Math.max(0, (dx - 16) / 170));
+    var nong = (bowState.id === ev.pointerId) ? (it.nong || 0) : Math.min(1, Math.max(0, (dx - 16) / 170));
     it.nong = nong;
     if(it.voice) it.voice.setNong(nong);
     var rowNow = rowAtY(y);
@@ -1446,19 +1490,19 @@ function onPointerMove(ev){
     hudEl.classList.add("on");
     if(hudTimer) clearTimeout(hudTimer);
     hudTimer = setTimeout(fadeHud, 900);
-    return;
   }
+  /* 활 긋기 모드: 활이 손가락을 1:1로 따라 좌우로 밀리고 당겨진다.
+     한 손가락이 줄을 짚으면서 동시에 활을 그을 수도 있다(짚음+활) */
   if(bowState.id === ev.pointerId){
     if(ev.cancelable) ev.preventDefault();
-    var p2 = toLocal(ev);
+    var p2 = pt || toLocal(ev);
     bowState.cx = p2.x; bowState.cy = p2.y;
-    /* 활 긋기 모드: 활이 손가락을 1:1로 따라 좌우로 밀리고 당겨진다 */
     BOW.x = clamp(bowState.shift0 + (p2.x - bowState.grabX), BOW_MIN, BOW_MAX);
   }
 }
 
 function onPointerUp(ev){
-  if(findById(ev.pointerId)){ endNote(ev.pointerId); return; }
+  if(findById(ev.pointerId)) endNote(ev.pointerId);
   if(bowState.id === ev.pointerId){ bowState.id = null; bowState.vel = 0; }
 }
 
@@ -1473,8 +1517,8 @@ function showPress(s, row, d){
   var y0 = rowY(row) - h/2 + 6;
   var y1 = rowY(row) + h/2 - 6;
   var p1 = el("path", {
-    d:lanePolyD(s, y0, y1, GEO.laneInner + 2, GEO.laneOuter - 5),
-    fill:"url(#laneGlow)", stroke:"rgba(250,214,158,.38)", "stroke-width":2.2
+    d:lanePolyD(s, y0, y1, GEO.laneInner + 2, laneOuterFor(s) - 6),
+    fill:"url(#laneGlow" + s + ")", stroke:STR_COL[s].main, "stroke-opacity":".55", "stroke-width":2.2
   }, g);
   var yy = rowY(row);
   var sx = strXAt(s, yy);
@@ -1488,7 +1532,7 @@ function showPress(s, row, d){
 function movePress(g, row, y){
   if(!g) return;
   var h = rowH();
-  g.__p.setAttribute("d", lanePolyD(g.__s, rowY(row)-h/2+6, rowY(row)+h/2-6, GEO.laneInner+2, GEO.laneOuter-5));
+  g.__p.setAttribute("d", lanePolyD(g.__s, rowY(row)-h/2+6, rowY(row)+h/2-6, GEO.laneInner+2, laneOuterFor(g.__s)-6));
   var sx = strXAt(g.__s, Math.max(GEO.playTop, Math.min(GEO.wonsanY - 30, y)));
   g.__dot.setAttribute("cx", sx); g.__dot.setAttribute("cy", y);
   g.__dotGlow.setAttribute("cx", sx); g.__dotGlow.setAttribute("cy", y);
@@ -1506,7 +1550,7 @@ function highlightLabel(s, r, on){
   for(var i=0;i<labelEls.length;i++){
     var t = labelEls[i];
     if(parseInt(t.getAttribute("data-s"),10) === s && parseInt(t.getAttribute("data-r"),10) === r){
-      t.setAttribute("fill", on ? "#ffe9bd" : "#d8bd91");
+      t.setAttribute("fill", on ? STR_COL[s].lblOn : STR_COL[s].lbl);
       t.style.fontWeight = on ? "800" : "600";
     }
   }
@@ -1516,9 +1560,10 @@ function resetLabels(){
   for(var i=0;i<active.length;i++) pressed[active[i].s + ":" + active[i].r] = 1;
   for(var j=0;j<labelEls.length;j++){
     var t = labelEls[j];
+    var s = parseInt(t.getAttribute("data-s"), 10);
     var key = t.getAttribute("data-s") + ":" + t.getAttribute("data-r");
     if(!pressed[key]){
-      t.setAttribute("fill", "#d8bd91");
+      t.setAttribute("fill", STR_COL[s].lbl);
       t.style.fontWeight = "600";
     }
   }
