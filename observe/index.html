@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <title>관찰 톡</title>
-<meta name="build-date" content="2026.12.13">
+<meta name="build-date" content="2026.12.22">
 <style>
 /* VOICE: 차분하고 실무적인 담임 교무수첩
    IDEA: 빨간 여백선이 그어진 교무수첩 한 쪽
@@ -243,6 +243,47 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 /* 맨 아래 안내 — 외부 전송 없음·초안 참고용 */
 .footnote{margin:10px 2px 0;font-size:12px;line-height:1.55;color:var(--mute);text-align:center;word-break:keep-all;text-wrap:pretty}
 @media(max-width:600px){.footnote{font-size:11.5px;margin-top:8px}}
+
+/* ── 헤더 도구 버튼(사용법·저작권 안내) ── */
+header.band{position:relative;z-index:2}
+.top .tools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px;align-self:center}
+.top .helpbtn{background:#f0f7f8;border-color:#b9d4d9;color:#2c5c66}
+.top .helpbtn:hover{background:#e2f0f2}
+@media(max-width:600px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}
+  .top h1{grid-column:1;grid-row:1}
+  .top .hname{grid-column:2;grid-row:1;margin-inline-start:0;justify-self:end;align-self:center}
+  .top .tools{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:6px}
+  .top .stats{grid-column:1/-1;grid-row:3;margin-inline-start:0}
+  .pinwrap .pinmenu{left:-17px}
+}
+
+/* ── 📖 사용법 · © 저작권 안내 모달 ── */
+.ov .manual{display:flex;flex-direction:column;width:min(700px,100%);max-height:90vh;padding:0;overflow:hidden;background:#fffdf7;color:#1b2130}
+.ov .manual.crmodal{width:min(600px,100%)}
+@media(max-width:600px){.ov .manual{border-radius:16px 16px 0 0;max-height:92vh}}
+.mhead{flex:none;display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--rule);background:#fffdf7}
+.mhead h2{margin:0;font-size:21px;line-height:1.3;color:#1b2130}
+.mhead .mclose{margin-inline-start:auto;flex:none;white-space:nowrap;background:#fff;color:#1b2130;border-color:#ccd6e2}
+.mbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 18px 20px;font-size:14.5px;line-height:1.62;color:#1b2130;background:#fffdf7}
+.mbody h3{font:700 17px/1.35 "AppleMyungjo","Batang","Nanum Myeongjo",serif;margin:18px 0 6px;padding-top:14px;border-top:1px solid var(--rule);color:#1b2130}
+.mbody h3:first-of-type{margin-top:10px}
+.mbody p{margin:6px 0}
+.mbody ul,.mbody ol{margin:4px 0;padding-inline-start:19px}
+.mbody li{margin:3px 0}
+.mbody .ui{display:inline-block;font-size:.9em;font-weight:700;line-height:1.45;padding:0 5px;border:1px solid var(--rule);border-radius:5px;background:var(--chip);color:#1b2130;white-space:nowrap}
+.mbody .muted{color:#5d6577;font-size:13px}
+.mstep{background:#eef7f8;border:1px solid #c9e0e4;border-radius:12px;padding:10px 14px 8px;margin:12px 0 4px}
+.mstep>b{display:block;font-size:15px;color:#1f4b54;margin-bottom:4px}
+.mstep ol{margin:2px 0 0;padding-inline-start:20px}
+.mstep li{margin:4px 0}
+.mbox{background:#f2f5fa;border:1px solid var(--rule);border-radius:10px;padding:8px 12px;margin:8px 0}
+.mbox ul{margin:2px 0}
+.mnote{background:#fff7df;border:1px solid #f0d68b;border-radius:10px;padding:8px 12px;margin:8px 0}
+.crlist{padding-inline-start:22px;margin:12px 0 6px;font-size:16px;line-height:1.72;color:#1b2130}
+.crlist li{margin:0 0 12px;padding-inline-start:2px}
+.crlist li::marker{font-weight:700}
+@media(max-width:600px){.mhead{padding:12px 14px}.mhead h2{font-size:19px}.mbody{padding:4px 14px 18px;font-size:14px}.crlist{font-size:15.5px;line-height:1.65}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="bg" aria-hidden="true"></div>
 <div id="lock" class="on" role="dialog" aria-modal="true" aria-labelledby="lT">
@@ -254,10 +295,10 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
 </div>
 <header class="band"><div class="wrap">
   <div class="top"><h1>관찰 톡</h1>
-    <span class="pinwrap"><button class="btn sm lockbtn" id="pinBtn" aria-expanded="false" aria-controls="pinMenu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="pinLbl">암호 설정</span></button>
+    <span class="tools"><span class="pinwrap"><button class="btn sm lockbtn" id="pinBtn" aria-expanded="false" aria-controls="pinMenu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="pinLbl">암호 설정</span></button>
       <div class="pinmenu" id="pinMenu" hidden><h2>앱 잠금 암호 <span class="muted">(선택)</span></h2><p id="pinState"></p>
       <div class="row"><button class="btn sm pri" id="pinSet">암호 설정</button><button class="btn sm" id="pinChange">암호 변경</button><button class="btn sm" id="pinOff">암호 해제</button><button class="btn sm" id="pinNow">지금 잠그기</button></div>
-      <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><span class="hname">음악교사 이상미<span class="hupd">(<span id="hupd">2026.12.13</span>.업데이트)</span></span><span class="stats" id="stats"></span></div>
+      <p class="muted">설정하면 앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어요. 휴대폰을 다른 사람이 봐도 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않아요.</p></div></span><button type="button" class="btn sm helpbtn" id="hBtn" aria-haspopup="dialog" aria-controls="hOv">📖 사용법</button><button type="button" class="btn sm helpbtn" id="crBtn" aria-haspopup="dialog" aria-controls="crOv">© 저작권</button></span><span class="hname">음악교사 이상미<span class="hupd">(<span id="hupd">2026.12.22</span>.업데이트)</span></span><span class="stats" id="stats"></span></div>
   <nav id="nav"><a href="#write">기록하기</a><a href="#students">개인별 초안</a><a href="#drafts">학급별 초안</a><a href="#counsel">학부모 상담</a><a href="#result">관찰 결과표</a><a href="#roster">학급 명단</a><a href="#tel">학생 연락처</a><a href="#ptel">보호자 연락처</a></nav>
   <div class="note" id="note"></div>
 </div></header>
@@ -439,6 +480,121 @@ details.gdrop ul{margin:6px 0 0;padding-inline-start:18px}
     <div class="lab">교사 의견 · 조치 계획</div><textarea id="cAct" style="min-height:80px" placeholder="예) 학교에서 아침 컨디션을 살피고, 2주 뒤 생활 변화를 전화로 공유하기로 함."></textarea>
     <div class="lab">후속 상담 예정일 <span class="muted">(선택)</span></div><input type="date" id="cNext">
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="cCancel">취소</button><button class="btn pri" id="cSave">상담 기록 저장</button></div>
+</div></div>
+<div class="ov" id="hOv"><div class="modal manual" role="dialog" aria-modal="true" aria-labelledby="hT">
+  <div class="mhead"><h2 id="hT">📖 관찰 톡 사용법</h2><button type="button" class="btn sm mclose" id="hClose">닫기 ✕</button></div>
+  <div class="mbody">
+    <p>담임 관찰 기록부터 2026학년도 학교생활기록부 행동특성 및 종합의견 초안까지 한 곳에서 정리하는 교사용 도구입니다. 입력한 내용은 이 기기의 브라우저에만 저장됩니다.</p>
+    <div class="mstep"><b>한눈에 보는 시작 순서</b><ol>
+      <li><b>명단 등록</b> — <span class="ui">학급 명단</span> 탭에서 학급 이름과 명단을 붙여넣고 <span class="ui">명단 저장</span></li>
+      <li><b>관찰 기록</b> — <span class="ui">기록하기</span> 탭에서 학생 번호를 누르고 메모한 뒤 <span class="ui">관찰</span>·<span class="ui">칭찬</span>·<span class="ui">지도필요</span> 중 고르고 <span class="ui">저장</span></li>
+      <li><b>행발 초안</b> — <span class="ui">개인별 초안</span> 또는 <span class="ui">학급별 초안</span> 탭에서 기간·분량·어조를 고르고 <span class="ui">기록으로 초안 만들기</span> / <span class="ui">전체 학생 초안 만들기</span></li>
+      <li><b>확인·복사</b> — 자가점검 칩을 확인하고 초안을 고친 뒤 <span class="ui">복사</span>·<span class="ui">전체 복사</span> (표로 볼 때는 <span class="ui">관찰 결과표</span>)</li>
+    </ol></div>
+
+    <h3>1. 기록하기</h3>
+    <ul>
+      <li><b>날짜</b>는 기본 오늘이고, <span class="ui">오늘</span> 버튼으로 되돌립니다. 오늘 이후 날짜는 고를 수 없습니다. 날짜를 바꾸면 오른쪽 기록 창에 그 날의 기록이 보입니다.</li>
+      <li>학생 <b>번호를 누르면</b> 바로 관찰 메모 창이 열립니다. 관찰 내용을 적고 구분(<span class="ui">관찰</span> <span class="ui">칭찬</span> <span class="ui">지도필요</span>)을 고른 뒤 <span class="ui">저장</span>하세요. 같은 학생의 최근 기록 3건이 함께 보입니다.</li>
+      <li><span class="ui">여러 명 함께 기록</span>을 누른 뒤 학생들을 고르고(<span class="ui">전체 선택</span>·<span class="ui">선택 해제</span>) <span class="ui">N명 함께 기록하기</span>를 누르면 같은 날짜·구분·내용이 한 번에 저장됩니다.</li>
+      <li>학생 칸 오른쪽 위 숫자는 이번 학년도 기록 수입니다. 평균보다 기록이 크게 적은 학생은 빨간 숫자로 표시됩니다.</li>
+      <li>기록 목록의 <span class="ui">수정</span>·<span class="ui">삭제</span>로 고치거나 지울 수 있고, 삭제 직후에는 <span class="ui">되돌리기</span>가 있습니다.</li>
+      <li>맨 위 통계(<b>학생·이번 학년도·최근 7일</b>)에서 전체 기록 수를 볼 수 있습니다. 이번 학년도는 3월 1일부터 다음 해 2월 말까지입니다.</li>
+    </ul>
+
+    <h3>2. 개인별 초안</h3>
+    <ul>
+      <li>위에서 학생(◀ ▶ 또는 목록)과 기간(<span class="ui">이번 학년도</span> <span class="ui">1학기</span> <span class="ui">2학기</span>)을 고릅니다.</li>
+      <li><b>분량</b> <span class="ui">간략 · 150자</span> <span class="ui">표준 · 250자</span> <span class="ui">최대 · 300자</span> / <b>어조</b> <span class="ui">담백</span> <span class="ui">따뜻</span> <span class="ui">간결</span>을 고르면 그에 맞춰 문장을 만듭니다.</li>
+      <li><span class="ui">부정적인 내용 빼고 쓰기</span>를 체크하면 지도가 필요했던 기록과 부정 표현을 빼고 초안을 만듭니다. 끄면 지도가 필요했던 기록도 노력·변화 중심의 문장으로 살려 넣습니다.</li>
+      <li><span class="ui">기록으로 초안 만들기</span>는 이 학생의 관찰 기록만으로 초안을 만듭니다. 이미 초안이 있으면 <span class="ui">덮어쓰기 한 번 더</span>로 확인하며, 다시 누를 때마다 표현이 조금씩 달라집니다.</li>
+      <li><span class="ui">문장 골라 지우기</span>에서 문장별로 체크해 <span class="ui">선택한 문장 지우기</span>를 누르면 고른 문장이 빠집니다. 추측·당부 표현이나 부정적 표현이 의심되는 문장은 미리 체크되어 있습니다.</li>
+      <li><span class="ui">개인별 초안 비우기</span>는 두 번 눌러 확인하며, 관찰 기록과 명단은 그대로 두고 이 학생의 저장된 초안만 지웁니다. 직후 <span class="ui">되돌리기</span>할 수 있습니다.</li>
+      <li>초안 상자에서 직접 고칠 수 있습니다. 입력이 멈추면 자동으로 저장되고(<span class="ui">자동 저장됨</span>) <span class="ui">복사</span>로 전체를 복사합니다.</li>
+      <li>상자 아래에 <b>N자 / 300자 · N/900바이트</b>, 게이지, <span class="ui">기재 지침 자가점검</span> 칩, 생성 요약(관찰 문장·키워드 반영·변화 문장·제외·중복·바꿔 넣은 표현)이 나옵니다. <span class="ui">기재 지침으로 뺀 기록 N건 보기</span>로 뺀 기록을 확인할 수 있습니다.</li>
+      <li>왼쪽 <b>기록 요약</b>은 칭찬·관찰·지도필요의 수를 막대로 보여 주고, 아래 기록 목록에서 <b>내용 검색</b>을 할 수 있습니다. <b>학부모 상담</b>은 교사 참고용으로만 보이며 행발 초안에 쓰이지 않습니다.</li>
+    </ul>
+
+    <h3>3. 학급별 초안</h3>
+    <ul>
+      <li><b>기간</b>·<b>분량</b>·<b>어조</b>를 고르고 <span class="ui">전체 학생 초안 만들기</span>를 누르면 한 번에 만듭니다. <span class="ui">이미 초안이 있는 학생은 건너뛰기</span>는 기본으로 체크되어 있고, 만드는 동안 버튼을 다시 누르면 멈춥니다.</li>
+      <li>학생 카드의 <span class="ui">초안 만들기</span>(기간 안에 기록이 있어야 누를 수 있음)·<span class="ui">복사</span>·<span class="ui">고치기</span>/<span class="ui">접기</span>를 쓸 수 있습니다. <span class="ui">고치기</span>로 펼쳐 직접 고치면 자동 저장되고 글자 수·바이트 게이지가 보입니다.</li>
+      <li><span class="ui">전체 초안 비우기</span>는 두 번 눌러 확인하며, 관찰 기록과 명단은 그대로 두고 저장된 초안만 지웁니다.</li>
+      <li><span class="ui">CSV로 내려받기</span>(번호·이름·글자수·바이트·초안), <span class="ui">TXT로 내려받기</span>, <span class="ui">전체 복사</span>가 있습니다. 전체 복사한 뒤 스프레드시트에 붙이면 <b>A열 번호 · B열 이름 · C열 초안</b>으로 한 학생이 한 줄씩 들어갑니다.</li>
+      <li>기록이 비슷해도 학생끼리 문장이 겹치지 않게 만들고, 글자 그대로 같은 초안이 남으면 알려 줍니다. 그때는 <span class="ui">고치기</span>로 표현을 다듬어 주세요.</li>
+    </ul>
+
+    <h3>4. 학부모 상담</h3>
+    <ul>
+      <li>번호를 누르면 상담 기록 창이 열립니다. 날짜·시간, 상담자(<span class="ui">어머니</span> <span class="ui">아버지</span> <span class="ui">보호자</span> <span class="ui">기타</span>), 상담 방법(<span class="ui">대면</span> <span class="ui">전화</span> <span class="ui">문자·메신저</span> <span class="ui">온라인</span>), 신청(<span class="ui">학부모 신청</span> <span class="ui">교사 요청</span> <span class="ui">정기 상담</span>), 상담 주제(여러 개 선택), 상담 내용·학부모 의견, 교사 의견·조치 계획, 후속 상담 예정일(선택)을 적고 <span class="ui">상담 기록 저장</span>을 누릅니다.</li>
+      <li>목록에서 <span class="ui">수정</span>·<span class="ui">삭제</span>로 관리하고, 학생 필터와 <b>내용 검색</b>으로 찾습니다. 오늘 이후의 후속 상담 예정은 <b>다가오는 후속 상담</b>에 모입니다.</li>
+      <li><span class="ui">결과표로 보기 · 복사</span>를 누르면 관찰 결과표의 <b>학부모 상담</b> 표로 바로 넘어갑니다.</li>
+      <li>상담 기록은 교사 참고용이며 행발 초안에는 쓰이지 않습니다.</li>
+    </ul>
+
+    <h3>5. 관찰 결과표</h3>
+    <ul>
+      <li>학생(전체 또는 한 명), 표 형식(<span class="ui">학생별 종합</span> <span class="ui">기록 목록</span> <span class="ui">학부모 상담</span>), 기간(날짜 또는 <span class="ui">1학기</span> <span class="ui">2학기</span> <span class="ui">학년도 전체</span>), 검색, <span class="ui">지도필요 기록이 있는 학생만</span>을 고르고 <span class="ui">결과표 만들기</span>를 누릅니다.</li>
+      <li><b>학생별 종합</b>에는 번호·이름·기록 수·칭찬·지도필요·학부모 상담·누적 관찰 기록·행동특성 및 종합의견(초안)·초안 글자 수·기재요령 점검이 한 표에 나옵니다.</li>
+      <li>칸 선택은 PC에서는 드래그, 휴대폰에서는 시작 칸과 끝 칸을 차례로 누릅니다. 위쪽 글자(A·B…)나 왼쪽 행 번호를 누르면 열·행 전체가 선택되고, Shift를 누른 채 누르면 범위가 넓어집니다.</li>
+      <li><span class="ui">전체 선택</span>·<span class="ui">선택 영역 복사</span>·<span class="ui">표 전체 복사</span>로 복사하며(Ctrl/⌘+C도 가능), 엑셀·한글·나이스에 표로 붙여넣습니다. 자동 복사가 막히면 아래 칸의 내용을 길게 눌러 복사하세요.</li>
+      <li><span class="ui">저장된 초안 일괄 정리</span>는 모든 초안에서 추측·당부 문장(부정적인 내용 빼기가 켜져 있으면 부정 문장도)을 한 번에 빼며, 직후 <span class="ui">되돌리기</span>할 수 있습니다.</li>
+      <li>표를 붙여넣은 뒤에는 글자가 깨지지 않았는지 꼭 확인해 주세요.</li>
+    </ul>
+
+    <h3>6. 학급 명단 · 백업 · 새 학년도</h3>
+    <ul>
+      <li><b>학급 이름</b>, <b>행발 초안 글자 수 기준</b>(100~300, 기본 300), <b>명단</b>(한 줄에 한 명, 번호와 이름)을 적고 <span class="ui">명단 저장</span>을 누릅니다. 엑셀·나이스에서 번호·이름 두 열을 복사해 그대로 붙여넣어도 되고, 번호를 빼면 순서대로 번호가 붙습니다.</li>
+      <li>이름이나 번호가 바뀐 학생의 연락처는 비워집니다.</li>
+      <li><span class="ui">백업 파일 내려받기</span>는 <b>관찰톡_백업_날짜.json</b> 파일을 내려받습니다. <span class="ui">백업 파일 불러오기</span>로 다른 기기로 옮기거나 되돌릴 수 있으며, 불러오면 지금 기기의 명단과 기록이 백업 파일 내용으로 바뀝니다(직후 <span class="ui">되돌리기</span> 가능). 마지막 백업 날짜가 표시되고, 백업이 없거나 2주가 넘으면 위쪽에 안내가 나옵니다.</li>
+      <li><b>새 학년도 시작하기</b>: 지난 학년도의 관찰 기록·학부모 상담 기록·행발 초안을 모두 지웁니다. 지운 기록은 되살릴 수 없습니다. <span class="ui">학급 명단과 학급 이름도 함께 지우기</span>를 고를 수 있고, 확인란에 <b>삭제</b>를 입력해야 <span class="ui">모든 기록 지우기</span>를 누를 수 있습니다. 지우기 전에 <span class="ui">표 전체 복사</span>로 필요한 내용을 옮겨 두세요.</li>
+    </ul>
+
+    <h3>7. 학생 연락처 · 보호자 연락처</h3>
+    <ul>
+      <li>한 줄에 한 학생씩 번호·이름·전화번호와 <span class="ui">문자</span>가 보입니다. 전화번호를 누르면 전화 연결(tel:), <span class="ui">문자</span>를 누르면 문자 연결(sms:)이 열립니다.</li>
+      <li><span class="ui">붙여넣기·수정</span>을 누르고 <b>1 김민준 010-1234-5678</b>처럼 한 줄에 한 명 붙여넣은 뒤 <span class="ui">저장</span>합니다. 엑셀의 번호·전화번호 두 열이나 전화번호 열만 붙여넣어도 되고, 번호·이름 없이 전화번호만 있으면 명단 순서대로 넣습니다.</li>
+      <li>학급 명단이 비어 있으면 붙여넣은 이름·번호로 학급 명단도 함께 만듭니다. 보호자 연락처도 이름은 학생 이름 그대로 적고 번호만 다르게 넣습니다(학부모 이름은 넣지 않습니다).</li>
+    </ul>
+
+    <h3>8. 앱 잠금(암호 설정)</h3>
+    <ul>
+      <li>맨 위 <span class="ui">암호 설정</span>을 누르면 <b>앱 잠금 암호(선택)</b> 메뉴가 열립니다. <span class="ui">암호 설정</span> <span class="ui">암호 변경</span> <span class="ui">암호 해제</span> <span class="ui">지금 잠그기</span>가 있고, 4자리 숫자를 두 번 입력해 정합니다(https 주소에서 설정 가능).</li>
+      <li>앱을 열 때마다, 그리고 다른 화면에 5분 넘게 있다가 돌아올 때 4자리 숫자를 물어봅니다.</li>
+      <li>잠금은 남이 화면을 봤을 때 학생 기록이 바로 보이지 않게 가리는 잠금이며, 저장된 데이터 자체를 암호화하지는 않습니다.</li>
+      <li>암호를 잊었으면 <span class="ui">암호를 잊었어요</span>를 누르고 화면을 연 채 5분 기다리면 <span class="ui">암호 해제하고 열기</span>가 나타납니다. 관찰 기록은 지워지지 않습니다.</li>
+    </ul>
+
+    <h3>보안 · 저장 안내</h3>
+    <div class="mbox"><ul>
+      <li><b>이 기기에만 저장</b> — 명단·관찰 기록·상담 기록·초안·연락처·잠금 설정은 모두 이 기기의 브라우저 저장소(localStorage, <b>gwanchaltok-data-v1</b>)에만 저장됩니다. 외부 서버나 인터넷으로 전송되지 않고, 제작자나 다른 선생님도 볼 수 없습니다.</li>
+      <li><b>기기마다 따로</b> — 같은 주소를 여러 선생님이 열어도 각자 브라우저에 저장된 자기 반 자료만 보이며, 처음에는 빈 상태로 시작합니다.</li>
+      <li><b>사라질 수 있어요</b> — 휴대폰을 바꾸거나 브라우저의 방문 기록·웹사이트 데이터를 지우거나 홈 화면 아이콘을 지우면 기록이 사라질 수 있습니다. <span class="ui">학급 명단</span> 탭의 <span class="ui">백업 파일 내려받기</span>로 자주 백업해 두세요. 백업 파일에는 학생 정보가 들어 있으니 안전하게 보관해 주세요.</li>
+      <li><b>초안은 이 기기에서만</b> — 외부 AI 서비스에 보내지 않고 이 기기의 기록만으로 문장을 만듭니다.</li>
+    </ul></div>
+
+    <h3>참고 · 유의 사항</h3>
+    <div class="mnote"><ul>
+      <li><b>2026학년도 중학교 학교생활기록부 기재요령</b>이 기준입니다.</li>
+      <li>분량은 <b>최대 300자·900바이트</b>가 기본입니다. <b>글자 수</b>는 공백을 포함한 글자 수, <b>바이트</b>는 UTF-8 기준(한글 한 글자 3바이트)입니다. 글자 수 기준은 <span class="ui">학급 명단</span>에서 100~300 사이로 바꿀 수 있고, 나이스 입력 한도인 900바이트는 그대로입니다.</li>
+      <li><b>초안은 참고용입니다.</b> 그대로 입력하지 말고 학생의 실제 수행과 맞는지, 허위·과장은 없는지 교사가 직접 확인·수정해 주세요(기재요령 p.19). 초안은 AI가 만들어 보낸 글이 아니라 이 기기의 기록으로 만든 초안 문장입니다.</li>
+      <li><b>자가점검 칩</b> — 노란 칩은 기재 금지·주의 표현(대회·수상, 방과후학교, 자격증·급수, 상호명·플랫폼, 기관명, 한글 외 문자, 부모·가정, 추측·과장 표현 등), <b>↔ 대체 표현</b> 칩은 바로 바꿔 쓸 말, 빨간 칩은 글자 수·바이트 초과, 학생 이름, 특수문자·느낌표·물음표, 영문, 명사형 어미(~함·~임·~음)로 끝나지 않은 문장 등입니다. 생성된 초안에서 상호명·기관명은 일반 표현으로 바꾸어 넣고 요약에 알려 줍니다.</li>
+      <li><b>지도가 필요했던 기록</b>은 <span class="ui">부정적인 내용 빼고 쓰기</span>를 켜면 빠지고, 끄면 노력·변화 중심 문장으로 들어갑니다. 부정적인 행동특성에는 변화 가능성을 함께 적어야 하니(기재요령 p.115) 성장 방향을 꼭 확인해 주세요.</li>
+      <li>고입 자기주도학습 전형에서는 행동특성 및 종합의견 내 중학교 3학년의 내용이 제외되므로, 전형에는 1·2학년에 기재한 내용이 반영됩니다.</li>
+      <li>같은 반 학생끼리 초안이 글자 그대로 같으면 알려 주니 <span class="ui">고치기</span>로 표현을 다듬어 주세요.</li>
+    </ul></div>
+  </div>
+</div></div>
+<div class="ov" id="crOv"><div class="modal manual crmodal" role="dialog" aria-modal="true" aria-labelledby="crT">
+  <div class="mhead"><h2 id="crT">© 저작권 안내</h2><button type="button" class="btn sm mclose" id="crClose">닫기</button></div>
+  <div class="mbody">
+    <ol class="crlist">
+      <li><b>창일중학교 음악교사 이상미</b>가 만든 교사용 관찰 기록·행동특성 초안 작성 도구입니다. © 2026 이상미. All rights reserved.</li>
+      <li>교사는 학교 업무·학급 운영·개인 학습 목적으로 <b>무료로</b> 사용할 수 있습니다.</li>
+      <li>저작권자의 허락 없이 복제·수정하여 재배포하거나, 판매하거나, 자신의 저작물인 것처럼 공개할 수 없습니다.</li>
+      <li>이 프로그램에 입력·작성한 <b>학생 명단·관찰 기록·연락처·행동특성 초안</b>의 관리·활용 권한은 사용하는 교사에게 있습니다. 입력한 내용은 사용하는 기기의 브라우저(localStorage)에만 저장되며 제작자에게 전송·수집되지 않습니다. 생성된 초안은 참고용이며 최종 작성·검수 책임은 교사에게 있습니다.</li>
+    </ol>
+  </div>
 </div></div>
 <div id="toast"><span id="tMsg"></span><button id="tUndo" hidden>되돌리기</button></div>
 
@@ -3591,4 +3747,20 @@ if(!S.students.length&&!location.hash){location.hash='roster';toast('처음 오�
 (function(){try{var m=document.querySelector('meta[name="build-date"]'),e=document.getElementById('hupd');
   if(!m||!e)return;var d=(m.content||'').trim().replace(/[^0-9]/g,'');if(d.length<8)return;
   e.textContent=d.slice(0,4)+'.'+d.slice(4,6)+'.'+d.slice(6,8)}catch(err){}})();</script>
+<script>/* 📖 사용법 · © 저작권 안내 모달 열기/닫기 — 버튼·닫기·바깥 클릭·ESC */
+(function(){
+  function bind(btnId,ovId,closeId){
+    var btn=document.getElementById(btnId),ov=document.getElementById(ovId),cl=document.getElementById(closeId);
+    if(!btn||!ov)return;var body=ov.querySelector('.mbody');var lastFocus=null;
+    function open(){lastFocus=document.activeElement;ov.classList.add('on');if(body)body.scrollTop=0;document.body.style.overflow='hidden';try{if(cl)cl.focus({preventScroll:true})}catch(e){}}
+    function close(){if(!ov.classList.contains('on'))return;ov.classList.remove('on');if(!document.querySelector('.ov.on'))document.body.style.overflow='';try{if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}catch(e){}}
+    btn.addEventListener('click',open);
+    if(cl)cl.addEventListener('click',close);
+    ov.addEventListener('click',function(e){if(e.target===ov)close()});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on')){e.preventDefault();close()}});
+  }
+  bind('hBtn','hOv','hClose');
+  bind('crBtn','crOv','crClose');
+})();
+</script>
 </body></html>
