@@ -3,6 +3,7 @@
 <!-- 외부 전송 없음: 이 페이지는 어떤 곳으로도 자료를 보내지 못하게 막음(fetch·XHR·WebSocket·sendBeacon·폼 전송·외부 이미지 차단) -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; img-src 'self' data: blob:"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>생활기록부 점검기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234338CA'/%3E%3Crect x='8' y='6' width='16' height='21' rx='2.5' fill='%23ffffff'/%3E%3Crect x='12' y='4' width='8' height='5' rx='1.5' fill='%234338CA'/%3E%3Cpath d='M11.5 17l3.2 3.2 6-6.5' fill='none' stroke='%234338CA' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -132,7 +133,7 @@ dialog.help{border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:100dvh
 dialog.help::backdrop{background:rgba(10,12,16,.4)}
 .help .hd{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
 .help .hd h2{font-size:20px;margin:0}
-.help .bd{padding:6px 20px 40px;font-size:15px;line-height:1.7}
+.help .bd{padding:6px 20px 40px;font-size:15px;line-height:1.7}#crDlg .bd,#crDlg .bd li,#crSec,#crSec li{word-break:keep-all;overflow-wrap:break-word;letter-spacing:-.01em}#crDlg .bd .nb,#crSec .nb{white-space:nowrap}
 .help h3{font-size:16px;margin:22px 0 6px;display:flex;gap:8px;align-items:center}
 .help h3 .num{width:22px;height:22px;font-size:12px;margin:0}
 .help ul,.help ol{margin:4px 0;padding-left:20px}
@@ -381,10 +382,10 @@ body{overflow-wrap:break-word}li,p,td,dd,summary{overflow-wrap:anywhere}
   <ol>
    <li>음악교사 이상미가 만든 학교생활기록부 점검 프로그램입니다. © 2026 이상미. All rights reserved.</li>
    <li>교사는 학교생활기록부 점검 목적으로 무료로 사용할 수 있습니다.</li>
-   <li>저작권자의 허락 없이 복제·수정하여 재배포하거나, 판매하거나, 자신의 저작물인 것처럼 공개할 수 없습니다.</li>
+   <li>저작권자의 허락 없이 <span class="nb">복제·</span><wbr>수정하여 재배포하거나, 판매하거나, 자신의 저작물인 것처럼 공개할 수 없습니다.</li>
    <li>업로드한 기록과 점검 결과는 학교와 교사의 것이며, 점검기 제작자에게 전송되거나 수집되지 않습니다. 최종 기재 판단과 책임은 담당 교사에게 있습니다.</li>
-   <li>참고 자료: 「2026학년도 학교생활기록부 기재요령」(저작권은 해당 기관). 사용 도구: SheetJS·PDF.js(Apache-2.0), JSZip(MIT), 글꼴 Noto Sans KR(SIL OFL), 배경 그림 빈센트 반 고흐 「꽃 피는 아몬드 나무」(1890, 퍼블릭 도메인).</li>
-   <li>교육부·나이스(NEIS)와 관계없이 개인이 만든 프로그램입니다.</li>
+   <li>참고 자료: 「2026학년도 학교생활기록부 기재요령」(저작권은 해당 기관). 사용 도구: <span class="nb">SheetJS·</span><wbr>PDF.js(Apache-2.0), JSZip(MIT), 글꼴 Noto Sans KR(SIL OFL), 배경 그림 빈센트 반 고흐 「꽃 피는 아몬드 나무」(1890, 퍼블릭 도메인).</li>
+   <li><span class="nb">교육부·</span><wbr>나이스(NEIS)와 관계없이 개인이 만든 프로그램입니다.</li>
   </ol>
   </div>
  </div>
