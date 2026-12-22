@@ -487,6 +487,82 @@
     transform: translateX(-50%) translateY(0);
   }
 
+  /* 재생선 색 표시 점 (상단 버튼 · 기본 스와치) */
+  .pl-btn-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(100, 116, 139, 0.65);
+    background: #111827;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  }
+  .pl-btn-dot.rainbow {
+    background: conic-gradient(#ef4444, #f97316, #eab308, #10b981, #3b82f6, #a855f7, #ec4899, #ef4444);
+  }
+  .pl-btn-dot.light, .swatch-dot.light {
+    border-color: #94a3b8;
+    box-shadow: 0 0 0 1px rgba(100, 116, 139, 0.45);
+  }
+
+  /* 재생선 색상 팔레트 팝오버 */
+  .playline-pop {
+    position: fixed;
+    z-index: 35;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    width: min(304px, calc(100vw - 16px));
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+  }
+  .playline-pop.open { display: flex; }
+  .playline-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .playline-pop-title { font-size: 12.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .playline-pop-close {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 700; cursor: pointer; padding: 2px 6px; border-radius: 8px;
+  }
+  .playline-pop-close:hover { background: var(--accent-soft); }
+  .playline-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .playline-opt {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 12px; padding: 6px 2px 5px; cursor: pointer;
+    font-family: inherit; font-size: 10.5px; font-weight: 700; line-height: 1.1;
+    transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .playline-opt:active { transform: scale(0.95); }
+  .playline-opt.wide { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 6px; padding: 6px 8px; }
+  .playline-opt.active {
+    border-color: var(--accent);
+    background: var(--surface-solid);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+    color: var(--accent);
+  }
+  .playline-opt .pl-chip {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    border: 1.5px solid rgba(100, 116, 139, 0.65);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  }
+  .playline-opt .pl-chip.rainbow {
+    background: conic-gradient(#ef4444, #f97316, #eab308, #10b981, #3b82f6, #a855f7, #ec4899, #ef4444);
+  }
+  .playline-opt .pl-chip.light {
+    border-color: #94a3b8;
+    box-shadow: 0 0 0 1px rgba(100, 116, 139, 0.45);
+  }
+  .playline-custom-row { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .playline-custom-row input[type="color"] {
+    width: 34px; height: 26px; border: 1px solid rgba(100, 116, 139, 0.6);
+    border-radius: 8px; background: none; padding: 0; cursor: pointer;
+  }
+  .playline-pop-note { margin: 0; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+
   @media (max-width: 520px) {
     .hud-stats { display: none; }
     .top-wrap { top: max(6px, env(safe-area-inset-top)); left: 6px; right: 6px; gap: 5px; }
@@ -499,6 +575,10 @@
     .top-color-pill { gap: 3px; }
     .top-actions { gap: 2px; }
     .top-sep { height: 12px; margin: 0 1px; }
+    .pl-btn-dot { width: 10px; height: 10px; }
+    .playline-pop { padding: 10px; gap: 6px; }
+    .playline-opt { font-size: 10px; padding: 5px 2px 4px; }
+    .playline-opt .pl-chip { width: 22px; height: 22px; }
   }
 </style>
 </head>
@@ -510,7 +590,7 @@
   <div class="topbar">
     <div class="brand-pill">
       <span class="brand-title">🛷 라인 라이더</span>
-      <span class="brand-badge" style="font-size:11.5px;font-weight:700;color:#475569;background:rgba(15,23,42,0.06);padding:2px 7px;border-radius:999px;white-space:nowrap;">음악교사 이상미 · 2026.12.21. 업데이트</span>
+      <span class="brand-badge" style="font-size:11.5px;font-weight:700;color:#475569;background:rgba(15,23,42,0.06);padding:2px 7px;border-radius:999px;white-space:nowrap;">음악교사 이상미 · 2026.12.22. 업데이트</span>
       <span class="hud-stats" id="hudStats">0 km/h · 선 0개</span>
       <button class="pill-btn" id="btnHelp" title="사용설명서">📖 사용법</button>
     </div>
@@ -539,7 +619,7 @@
       <button class="pill-btn" id="btnMusic">🎵 음악</button>
       <button class="pill-btn" id="btnRider">🏎️ 스포츠카</button>
       <button class="pill-btn" id="btnBgColor" title="배경 색깔 선택">🎨 배경</button>
-      <button class="pill-btn" id="btnPlayLineMode" title="재생할 때 선 색깔 선택">🌈 재생선: 원래색</button>
+      <button class="pill-btn" id="btnPlayLineMode" title="재생할 때 선 색깔 선택" aria-haspopup="dialog"><span class="pl-btn-dot rainbow" id="playLineDot"></span><span id="playLineLabel">재생선: 원래색</span></button>
       <button class="pill-btn" id="btnSamples">✨ 샘플</button>
       <button class="pill-btn" id="btnSaved">💾 보관함</button>
       <button class="pill-btn primary" id="btnSubmit">📤 과제 제출</button>
@@ -550,6 +630,21 @@
     <span id="studentBannerText"></span>
     <button class="pill-btn" id="btnClearBanner" style="padding:2px 6px;font-size:11px;">내 작품으로</button>
   </div>
+</div>
+
+<!-- 재생선 색상 선택 팝오버 -->
+<div class="playline-pop" id="playLinePop" role="dialog" aria-label="재생선 색상 선택">
+  <div class="playline-pop-head">
+    <span class="playline-pop-title">🌈 재생선 색 고르기</span>
+    <button type="button" class="playline-pop-close" id="playLinePopClose" aria-label="닫기">✕</button>
+  </div>
+  <div class="playline-grid" id="playLineGrid"></div>
+  <div class="playline-custom-row">
+    <span>🎨 직접 고르기</span>
+    <input type="color" id="playLineCustom" value="#111827" aria-label="재생선 색 직접 고르기" />
+    <span id="playLineCustomHex" style="font-variant-numeric:tabular-nums;">#111827</span>
+  </div>
+  <p class="playline-pop-note">달리기를 눌렀을 때 <b>기본·가속·감속·점프</b> 선에 이 색이 입혀지고, <b>원래색</b>은 선 종류별 색 그대로예요. 꾸미기 선은 고른 색 그대로 보여요.</p>
 </div>
 
 <div class="effect-badge" id="effectBadge"></div>
@@ -652,7 +747,7 @@
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">2. 5가지 색상별 레일 효과</div>
-        <div>• ⚫ <b>기본</b> · 🔴 <b>⚡가속</b> · 🔵 <b>❄️감속</b> · 🟢 <b>🦘점프</b> (달리기 재생 중에는 깔끔한 검정색 선으로 보여요!)<br>• 🎨 <b>꾸미기</b>: 원하는 선 색상을 고를 수 있고, <b>달리기 재생 중에도 그 색상 그대로</b> 보여요!</div>
+        <div>• ⚫ <b>기본</b> · 🔴 <b>⚡가속</b> · 🔵 <b>❄️감속</b> · 🟢 <b>🦘점프</b> (달리기 재생 중에는 위쪽 <b>재생선</b>에서 고른 색으로 보여요. <b>원래색</b>이면 선 종류별 색 그대로!)<br>• 🎨 <b>재생선</b>: 버튼을 누르면 검정·흰색 포함 여러 색 팔레트가 열려요. 직접 색상도 고를 수 있고, 고른 색은 버튼 점과 <b>기본</b> 점에 바로 표시돼요!<br>• 🎨 <b>꾸미기</b>: 원하는 선 색상을 고를 수 있고, <b>달리기 재생 중에도 그 색상 그대로</b> 보여요!</div>
       </div>
       <div style="padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
         <div style="font-weight:700;margin-bottom:4px;">3. 캐릭터 · 라이더 개수 &amp; 음악 · 녹화</div>
@@ -1037,7 +1132,53 @@
   let slowTick = 0;
   let rescue = null;
   let canvasBg = localStorage.getItem('lr_bg') || '';
-  let playLineMode = localStorage.getItem('lr_play_line_mode') || 'color';
+  // 재생선 색: 'color'(원래색) 또는 6자리 hex 색상. 예전 저장값 'dark'는 기존 검정(#111827)으로 이어 받습니다.
+  const PLAY_LINE_PALETTE = [
+    { id: 'color', name: '원래색', hex: null, rainbow: true },
+    { id: '#111827', name: '검정', hex: '#111827' },
+    { id: '#ffffff', name: '흰색', hex: '#ffffff', light: true },
+    { id: '#6b7280', name: '회색', hex: '#6b7280' },
+    { id: '#ef4444', name: '빨강', hex: '#ef4444' },
+    { id: '#f97316', name: '주황', hex: '#f97316' },
+    { id: '#eab308', name: '노랑', hex: '#eab308' },
+    { id: '#10b981', name: '초록', hex: '#10b981' },
+    { id: '#06b6d4', name: '하늘', hex: '#06b6d4' },
+    { id: '#3b82f6', name: '파랑', hex: '#3b82f6' },
+    { id: '#1e40af', name: '남색', hex: '#1e40af' },
+    { id: '#a855f7', name: '보라', hex: '#a855f7' },
+    { id: '#ec4899', name: '분홍', hex: '#ec4899' }
+  ];
+  function normalizePlayLineMode(v) {
+    if (v === 'color') return 'color';
+    if (v === 'dark') return '#111827';
+    if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) return v.trim().toLowerCase();
+    return null;
+  }
+  function playLineHex() {
+    return /^#[0-9a-f]{6}$/.test(playLineMode) ? playLineMode : null;
+  }
+  function playLineName() {
+    const hex = playLineHex();
+    if (!hex) return '원래색';
+    const hit = PLAY_LINE_PALETTE.find(p => p.hex === hex);
+    return hit ? hit.name : hex.toUpperCase();
+  }
+  // 밝은 선(흰색·노랑)은 밝은 배경에서도, 어두운 선(검정·남색)은 어두운 배경에서도 보이게 얇은 대비 테두리 색
+  function playLineHaloColor(hex) {
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(hex || '');
+    if (!m) return null;
+    const lin = v => { const c = parseInt(v, 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const L = 0.2126 * lin(m[1]) + 0.7152 * lin(m[2]) + 0.0722 * lin(m[3]);
+    if (L >= 0.5) return 'rgba(15, 23, 42, 0.55)';
+    if (L < 0.3) return 'rgba(255, 255, 255, 0.88)';
+    return null;
+  }
+  let playLineMode = normalizePlayLineMode(localStorage.getItem('lr_play_line_mode')) || 'color';
+  // 예전 저장값('dark' 등)도 새 형식(#111827)으로 맞춰 둡니다.
+  (() => {
+    const raw = localStorage.getItem('lr_play_line_mode');
+    if (raw !== null && raw !== playLineMode) { try { localStorage.setItem('lr_play_line_mode', playLineMode); } catch (_) {} }
+  })();
   let bgImageDataUrl = localStorage.getItem('lr_bg_img') || '';
   let bgImageAlpha = Math.max(0.15, Math.min(1, Number(localStorage.getItem('lr_bg_img_alpha')) || 0.5));
   let bgImageObj = null;
@@ -1855,7 +1996,9 @@
     // Segments
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    const playDarkLine = '#111827';
+    // 재생 중이고 재생선이 색상 지정일 때는 기본·가속·감속·점프 선을 그 색으로 통일해서 그립니다.
+    const playCustomHex = (playing && playLineMode !== 'color' && /^#[0-9a-f]{6}$/.test(playLineMode)) ? playLineMode : null;
+    const playCustomHalo = playCustomHex ? playLineHaloColor(playCustomHex) : null;
     // 끝점이 이어진 자유선 구간을 하나의 길로 보고, 완만한 꼭짓점은 중점 2차 곡선으로 이어
     // 매끈한 곡선으로 그립니다. 뾰족하게 꺾인 곳(약 32° 이상)은 그대로 꺾어 둡니다.
     const traceSegRun = (s0, s1) => {
@@ -1905,8 +2048,18 @@
       if (first.type === 'deco') {
         ctx.globalAlpha = playing ? 0.88 : 0.72;
         ctx.strokeStyle = first.color || getLineColor('deco');
+      } else if (playCustomHex) {
+        // 밝은·어두운 배경 어디서나 선명하게 보이도록, 필요한 색(흰색·노랑·검정·남색)은 얇은 대비 테두리를 먼저 깔아 둡니다.
+        if (playCustomHalo) {
+          ctx.strokeStyle = playCustomHalo;
+          ctx.lineWidth = info.width + 2.6;
+          ctx.beginPath();
+          traceSegRun(runStart, runEnd);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = playCustomHex;
       } else {
-        ctx.strokeStyle = (playing && playLineMode === 'dark') ? playDarkLine : getLineColor(first.type);
+        ctx.strokeStyle = getLineColor(first.type);
       }
       ctx.lineWidth = info.width;
       ctx.beginPath();
@@ -3726,8 +3879,9 @@
         localStorage.setItem('lr_bg_img_alpha', String(bgImageAlpha));
       }
     }
-    if (data.plm === 'dark' || data.plm === 'color') {
-      playLineMode = data.plm;
+    const loadedPlm = normalizePlayLineMode(data.plm);
+    if (loadedPlm) {
+      playLineMode = loadedPlm;
       localStorage.setItem('lr_play_line_mode', playLineMode);
       updatePlayLineModeBtn();
     }
@@ -3839,7 +3993,9 @@
     const author = document.getElementById('inpAuthor').value.trim() || '내 작품';
     const title = document.getElementById('inpTitle').value.trim() || `트랙 ${new Date().toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'})}`;
     const list = JSON.parse(localStorage.getItem('lr_saved') || '[]');
-    list.unshift({ id: Date.now(), a: author, t: title, bg: canvasBg || '', s: [spawn.x, spawn.y], l: segments.map(g => [g.x1, g.y1, g.x2, g.y2, (LINE_TYPES[g.type]||LINE_TYPES.classic).id]) });
+    list.unshift({ id: Date.now(), a: author, t: title, bg: canvasBg || '', plm: playLineMode, s: [spawn.x, spawn.y], l: segments.map(g => g.type === 'deco' && g.color
+      ? [g.x1, g.y1, g.x2, g.y2, (LINE_TYPES[g.type]||LINE_TYPES.classic).id, g.color]
+      : [g.x1, g.y1, g.x2, g.y2, (LINE_TYPES[g.type]||LINE_TYPES.classic).id]) });
     localStorage.setItem('lr_saved', JSON.stringify(list.slice(0, 20)));
     toast('내 보관함에 저장했어요!');
   });
@@ -4291,24 +4447,122 @@
     inpBgImage.value = '';
   });
 
+  const playLinePop = document.getElementById('playLinePop');
+  const playLineGrid = document.getElementById('playLineGrid');
+  const playLineCustom = document.getElementById('playLineCustom');
+  const playLineCustomHex = document.getElementById('playLineCustomHex');
+  let playLineGridBuilt = false;
+  function renderPlayLinePalette() {
+    if (!playLineGrid) return;
+    if (!playLineGridBuilt) {
+      playLineGridBuilt = true;
+      PLAY_LINE_PALETTE.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'playline-opt' + (p.rainbow ? ' wide' : '');
+        b.dataset.playline = p.id;
+        b.title = p.rainbow ? '원래 선 색 그대로 (가속 빨강 · 감속 파랑 · 점프 초록 · 음표 노랑)' : `${p.name} ${p.hex.toUpperCase()}`;
+        const chip = document.createElement('span');
+        chip.className = 'pl-chip' + (p.rainbow ? ' rainbow' : '') + (p.light ? ' light' : '');
+        if (!p.rainbow) chip.style.background = p.hex;
+        const nm = document.createElement('span');
+        nm.textContent = p.name;
+        b.appendChild(chip);
+        b.appendChild(nm);
+        b.addEventListener('click', () => applyPlayLineMode(p.id));
+        playLineGrid.appendChild(b);
+      });
+    }
+    playLineGrid.querySelectorAll('.playline-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.playline === playLineMode);
+    });
+  }
   function updatePlayLineModeBtn() {
     const btn = document.getElementById('btnPlayLineMode');
-    if (!btn) return;
-    if (playLineMode === 'dark') {
-      btn.textContent = '⬛ 재생선: 검정';
-    } else {
-      btn.textContent = '🌈 재생선: 원래색';
+    const hex = playLineHex();
+    if (btn) {
+      const dot = document.getElementById('playLineDot');
+      const lbl = document.getElementById('playLineLabel');
+      if (dot) {
+        dot.classList.toggle('rainbow', !hex);
+        dot.classList.toggle('light', hex === '#ffffff');
+        dot.style.background = hex || '';
+      }
+      if (lbl) lbl.textContent = `재생선: ${playLineName()}`;
+      btn.title = (hex ? `재생선: ${playLineName()}` : '재생선: 원래색') + ' — 눌러서 색 고르기';
     }
+    // 상단 '기본' 선 점 표시도 재생선 색을 따라갑니다(원래색이면 기본 레일 색).
+    const classicDot = document.querySelector('.swatch[data-type="classic"] .swatch-dot');
+    if (classicDot) {
+      classicDot.style.background = hex || '#1e293b';
+      classicDot.classList.toggle('light', hex === '#ffffff');
+    }
+    const classicSw = document.querySelector('.swatch[data-type="classic"]');
+    if (classicSw) classicSw.title = hex ? `기본 레일 (달리기 중 재생선: ${playLineName()})` : '기본 레일';
+    if (playLineCustom) {
+      const cur = hex || '#111827';
+      if (playLineCustom.value.toLowerCase() !== cur) playLineCustom.value = cur;
+      if (playLineCustomHex) playLineCustomHex.textContent = cur.toUpperCase();
+    }
+    renderPlayLinePalette();
   }
-  updatePlayLineModeBtn();
-  document.getElementById('btnPlayLineMode').addEventListener('click', () => {
-    playLineMode = playLineMode === 'color' ? 'dark' : 'color';
+  function applyPlayLineMode(v, silent) {
+    const norm = normalizePlayLineMode(v);
+    if (!norm) return;
+    playLineMode = norm;
     localStorage.setItem('lr_play_line_mode', playLineMode);
     updatePlayLineModeBtn();
-    toast(playLineMode === 'color'
-      ? '🌈 재생할 때도 원래 선색(가속·감속·점프) 그대로 보여요!'
-      : '⬛ 재생할 때는 트랙 선이 검정색으로 통일돼요!');
+    if (!silent) {
+      const hex = playLineHex();
+      toast(hex
+        ? `🎨 재생선 색: ${playLineName()} — 달리기 때 트랙 선이 이 색으로 보여요!`
+        : '🌈 재생할 때도 원래 선색(가속·감속·점프) 그대로 보여요!');
+    }
+  }
+  function positionPlayLinePop() {
+    if (!playLinePop || !playLinePop.classList.contains('open')) return;
+    const btn = document.getElementById('btnPlayLineMode');
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    const bar = btn.closest('.topbar');
+    const barBottom = bar ? bar.getBoundingClientRect().bottom : r.bottom;
+    const w = playLinePop.offsetWidth || 300;
+    const h = playLinePop.offsetHeight || 260;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let left = r.left + r.width / 2 - w / 2;
+    left = Math.max(8, Math.min(vw - w - 8, left));
+    // 상단바 전체 아래에 띄워 다른 버튼(과제 제출 등)을 가리지 않게, 자리가 모자라면 버튼 바로 아래에 붙입니다.
+    let top = Math.max(r.bottom, barBottom) + 8;
+    if (top + h > vh - 8) top = Math.max(8, Math.min(r.bottom + 8, vh - h - 8));
+    playLinePop.style.left = Math.round(left) + 'px';
+    playLinePop.style.top = Math.round(top) + 'px';
+  }
+  function setPlayLinePopOpen(open) {
+    if (!playLinePop) return;
+    playLinePop.classList.toggle('open', !!open);
+    const btn = document.getElementById('btnPlayLineMode');
+    if (btn) btn.classList.toggle('active', !!open);
+    if (open) { renderPlayLinePalette(); positionPlayLinePop(); }
+  }
+  updatePlayLineModeBtn();
+  document.getElementById('btnPlayLineMode').addEventListener('click', (e) => {
+    e.stopPropagation();
+    setPlayLinePopOpen(!playLinePop.classList.contains('open'));
   });
+  document.getElementById('playLinePopClose').addEventListener('click', () => setPlayLinePopOpen(false));
+  playLineCustom.addEventListener('input', () => applyPlayLineMode(playLineCustom.value, true));
+  playLineCustom.addEventListener('change', () => applyPlayLineMode(playLineCustom.value, false));
+  document.addEventListener('pointerdown', (e) => {
+    if (!playLinePop || !playLinePop.classList.contains('open')) return;
+    const btn = document.getElementById('btnPlayLineMode');
+    if (playLinePop.contains(e.target) || (btn && btn.contains(e.target))) return;
+    setPlayLinePopOpen(false);
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && playLinePop && playLinePop.classList.contains('open')) setPlayLinePopOpen(false);
+  });
+  window.addEventListener('resize', positionPlayLinePop);
+  window.addEventListener('scroll', positionPlayLinePop, true);
 
   document.getElementById('btnHelp').addEventListener('click', () => openModal('helpModal'));
 
