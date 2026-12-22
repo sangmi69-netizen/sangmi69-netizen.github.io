@@ -133,7 +133,7 @@ dialog.help{border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:100dvh
 dialog.help::backdrop{background:rgba(10,12,16,.4)}
 .help .hd{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
 .help .hd h2{font-size:20px;margin:0}
-.help .bd{padding:6px 20px 40px;font-size:15px;line-height:1.7}#crDlg .bd,#crDlg .bd li,#crSec,#crSec li{word-break:keep-all;overflow-wrap:break-word;letter-spacing:-.01em}#crDlg .bd .nb,#crSec .nb{white-space:nowrap}
+.help .bd{padding:6px 20px 40px;font-size:15px;line-height:1.7}
 .help h3{font-size:16px;margin:22px 0 6px;display:flex;gap:8px;align-items:center}
 .help h3 .num{width:22px;height:22px;font-size:12px;margin:0}
 .help ul,.help ol{margin:4px 0;padding-left:20px}
@@ -198,12 +198,18 @@ body{overflow-wrap:break-word}li,p,td,dd,summary{overflow-wrap:anywhere}
 .num>.nd{display:block;line-height:1;text-box:trim-both cap alphabetic}
 @supports not (text-box:trim-both cap alphabetic){.num>.nd{transform:translateY(-.07em)}}
 .dlk span,.dlk small{word-break:keep-all}
+
+/* 저작권 안내: 낱말 단위 줄바꿈 + 자간 살짝 좁힘(줄은 오른쪽 끝까지 채움) */
+#crSec li,#crBody li{word-break:keep-all;overflow-wrap:break-word;letter-spacing:-.03em}
+dialog#crDlg{width:min(640px,100vw)}
+
+.crn{white-space:nowrap}
 </style></head><body>
 
 <section class="band"><div class="wrap">
   <div class="hero">
   <div class="top"><h1><em class="ttl">생활기록부 <span>점검기</span></em> <small class="lvl">(중학교용)</small></h1><button id="helpBtn" aria-haspopup="dialog">사용 설명서</button><button id="crBtn" aria-haspopup="dialog">© 저작권</button></div>
-  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.22. 00:47</span> 업데이트)</p>
+  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.23. 01:09</span> 업데이트)</p>
   <p class="edition"><b>외부 전송 없음</b><span class="badge safe">학생정보와 특기사항은 이 브라우저 안에서만 점검</span></p>
   <p class="lead">나이스에서 영역별로 출력한 파일을 업로드하면, 이 점검기에 반영된 2026학년도 학교생활기록부 기재요령·기재 길라잡이 기준과 맞춰 보고 기재 불가 사항·맞춤법·띄어쓰기·중복·글자수를 학생별로 찾아 표시합니다.</p>
   <p class="notice">2026 중학교 학교생활기록부 기재요령 기준 참고용 도구입니다. 최종 확인은 기재요령과 학교 방침에 따라 직접 해 주세요.</p>
@@ -380,12 +386,12 @@ body{overflow-wrap:break-word}li,p,td,dd,summary{overflow-wrap:anywhere}
   <div id="crSec">
   <h3>© 저작권 안내</h3>
   <ol>
-   <li>음악교사 이상미가 만든 학교생활기록부 점검 프로그램입니다. © 2026 이상미. All rights reserved.</li>
+   <li>음악교사 이상미가 만든 학교생활기록부 점검 프로그램입니다. <span class="crn">© 2026 이상미.</span> <span class="crn">All rights reserved.</span></li>
    <li>교사는 학교생활기록부 점검 목적으로 무료로 사용할 수 있습니다.</li>
-   <li>저작권자의 허락 없이 <span class="nb">복제·</span><wbr>수정하여 재배포하거나, 판매하거나, 자신의 저작물인 것처럼 공개할 수 없습니다.</li>
+   <li>저작권자의 허락 없이 복제·수정하여 재배포하거나, 판매하거나, 자신의 저작물인 것처럼 공개할 수 없습니다.</li>
    <li>업로드한 기록과 점검 결과는 학교와 교사의 것이며, 점검기 제작자에게 전송되거나 수집되지 않습니다. 최종 기재 판단과 책임은 담당 교사에게 있습니다.</li>
-   <li>참고 자료: 「2026학년도 학교생활기록부 기재요령」(저작권은 해당 기관). 사용 도구: <span class="nb">SheetJS·</span><wbr>PDF.js(Apache-2.0), JSZip(MIT), 글꼴 Noto Sans KR(SIL OFL), 배경 그림 빈센트 반 고흐 「꽃 피는 아몬드 나무」(1890, 퍼블릭 도메인).</li>
-   <li><span class="nb">교육부·</span><wbr>나이스(NEIS)와 관계없이 개인이 만든 프로그램입니다.</li>
+   <li>참고 자료: <span class="crn">「2026학년도</span> 학교생활기록부 기재요령」<span class="crn">(저작권은</span> 해당 기관). 사용 도구: <span class="crn">SheetJS</span>·<wbr><span class="crn">PDF.js</span><wbr><span class="crn">(Apache-2.0)</span>, <span class="crn">JSZip(MIT)</span>, 글꼴 <span class="crn">Noto Sans KR</span><wbr><span class="crn">(SIL OFL)</span>, <span class="crn">배경 그림</span> <span class="crn">빈센트 반 고흐</span> <span class="crn">「꽃</span> 피는 아몬드 나무」<span class="crn">(1890,</span> 퍼블릭 도메인).</li>
+   <li>교육부·나이스(NEIS)와 관계없이 개인이 만든 프로그램입니다.</li>
   </ol>
   </div>
  </div>
