@@ -157,6 +157,14 @@ main{max-width:1240px;margin:auto;padding:16px}
 .opt svg{margin-bottom:4px}
 .opt label{font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .opt input[type=number]{width:80px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+.opt label.fld{flex-direction:column;align-items:stretch;gap:4px}
+.opt input[type=url],.opt input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:15px;color:var(--ink)}
+.opt .row2{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}
+.opt .btns{display:flex;flex-direction:column;gap:8px}
+.opt button.sec{font-weight:600;padding:0 10px}
+.copyNote{font-size:13px;line-height:1.45;font-weight:600}
+.copyNote.ok{color:light-dark(#167a4a,#63d6a0)}
+.copyNote.bad{color:light-dark(#b4232c,#ff8a80)}
 .prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
 .prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 #msg{min-height:22px;font-size:14px}
@@ -169,25 +177,32 @@ main{max-width:1240px;margin:auto;padding:16px}
 <div class="ov" id="ovNew" hidden><div class="sheet" role="dialog" aria-label="새 악보 만들기">
   <button class="x" data-close aria-label="닫기">✕</button>
   <h2>새 드럼 악보</h2>
-  <p class="small">음원 분석은 이 브라우저 안에서 이뤄지고, 파일은 어디에도 올라가지 않습니다. 결과는 드러머가 받아 적은 듯한 초안이에요: 킥·스네어는 대체로 잘 잡히고, 필인과 심벌은 직접 다듬어 주세요.</p>
+  <p class="small">유튜브 영상을 보며 노트를 직접 찍거나, 곡 파일을 올려 자동 채보 초안을 만들 수 있어요. 음원 분석은 이 브라우저 안에서 이뤄지고, 파일은 어디에도 올라가지 않아요.</p>
   <div class="opts">
     <div class="opt">
       <svg width="40" height="40" viewBox="0 0 40 40"><path d="M4 20h4M10 12v16M16 6v28M22 14v12M28 9v22M34 17v6" stroke="#e5341f" stroke-width="3.5" stroke-linecap="round"/></svg>
-      <h3>곡으로 만들기</h3><p>MP3·WAV·M4A 파일을 올리면 템포와 박을 찾아 킥·스네어·하이햇을 받아 적고, 음원에 맞춰 흘러가는 악보를 만듭니다.</p>
+      <h3>곡으로 만들기</h3><p>MP3·WAV·M4A 파일을 올리면 템포와 박을 찾아 킥·스네어·하이햇을 받아 적어요. 결과는 드러머가 받아 적은 듯한 초안이라 필인과 심벌은 직접 다듬어 주세요.</p>
       <button class="pri" id="cSong">곡 파일 선택</button>
       <span class="small" id="songNote"></span>
     </div>
     <div class="opt">
       <svg width="40" height="40" viewBox="0 0 40 40"><path d="M4 12h32M4 18h32M4 24h32M4 30h32" stroke="#e5341f" stroke-width="2.5"/><path d="M14 8v26" stroke="#e5341f" stroke-width="3"/></svg>
-      <h3>빈 악보</h3><p>직접 찍어서 만드는 악보. 유튜브로 듣는 곡을 받아 적거나 레슨 자료를 만들 때 좋아요.</p>
-      <label>BPM <input type="number" id="nBpm" value="100" min="30" max="300"><button id="tapN" type="button">탭</button></label>
-      <label style="flex-wrap:wrap">유튜브 링크 <input type="url" id="nLink" inputmode="url" placeholder="https://youtu.be/…" style="flex:1 1 140px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px"></label>
-      <span class="small">유튜브를 다른 창에서 틀고 박자에 맞춰 ‘탭’을 4번 이상 누르면 BPM이 잡혀요.</span>
-      <label>마디 <input type="number" id="nBars" value="8" min="1" max="400"></label>
-      <button class="pri" id="cBlank">빈 악보 만들기</button>
+      <h3>빈 악보</h3><p>직접 찍어서 만드는 악보. 유튜브 영상을 보며 받아 적거나 레슨 자료를 만들 때 좋아요.</p>
+      <label class="fld">유튜브 링크 <input type="url" id="nLink" inputmode="url" placeholder="https://youtu.be/…" aria-label="유튜브 링크"></label>
+      <label class="fld">곡 제목 (선택) <input type="text" id="nYtTitle" placeholder="예: 왜 그래" aria-label="곡 제목 (선택)"></label>
+      <div class="row2">
+        <label>BPM <input type="number" id="nBpm" value="100" min="30" max="300"><button id="tapN" type="button">탭</button></label>
+        <label>마디 <input type="number" id="nBars" value="8" min="1" max="400"></label>
+      </div>
+      <span class="small">▶ 재생으로 유튜브 영상을 들으며 ‘탭’을 4번 이상 누르면 BPM이 잡혀요.</span>
+      <div class="btns">
+        <button class="pri" id="cBlank" type="button">새 빈 악보 + 영상 열기</button>
+        <button class="sec" id="bCopyYt" type="button">링크 복사 · 피클에서 자동 채보</button>
+      </div>
+      <div class="copyNote" id="copyNote" aria-live="polite" hidden></div>
     </div>
   </div>
-  <p class="small" style="margin:8px 0 0">악보 사진 인식과 구글 드라이브 불러오기는 지원하지 않아요. 유튜브 곡은 위쪽 ‘유튜브 링크’에 주소를 넣고 ‘영상 불러오기’를 누른 뒤, 영상을 보며 빈 악보에 노트를 직접 찍어 보세요.</p>
+  <p class="small" style="margin:8px 0 0">웹페이지 혼자서는 유튜브 자동 채보가 안 돼요. 자동 채보는 피클 앱 '그루브북'에서 요청해 주세요.</p>
   <div id="msg" aria-live="polite"></div>
   <div class="prog" id="prog" hidden><i></i></div>
   <input type="file" id="fSong" accept="audio/*,video/mp4" hidden>
@@ -404,7 +419,7 @@ function voice(VF,m,up){const out=[],tups=[],bms=[],sd=up?1:-1;
     else n=new VF.StaveNote({keys:[up?'e/5':'e/4'],duration:d+'r',stem_direction:sd,clef:'percussion'});
     if(dd)dot(n);n._t=t;return n};
   let any=false;for(let t=0;t<T;t++)if(ks(t).length){any=true;break}
-  if(!any){out.push(mk(0,null,'w'));return{out,tups,bms}}
+  if(!any)return{out,tups,bms,empty:true}
   const empty=b=>ticksOf(m,b).every(t=>!ks(t).length);
   for(let b=0;b<4;b++){const g=S.grid[m*4+b]||4,step=12/g,pos=[];
     for(let p=0;p<g;p++){const t=b*12+p*step,k=ks(t);if(k.length)pos.push([p,k,t])}
@@ -418,24 +433,27 @@ function voice(VF,m,up){const out=[],tups=[],bms=[],sd=up?1:-1;
   return{out,tups,bms}}
 function drawRowInto(host,r,wl,pr){const VF=Vex.Flow;host.innerHTML='';
   const ren=new VF.Renderer(host,VF.Renderer.Backends.SVG);ren.resize(wl,RH);const ctx=ren.getContext();
-  const b0=r*pr,n=Math.min(pr,S.bars-b0),extra=b0===0?78:46,bw=(wl-10-extra)/pr,bars=[];let x=5;
+  const b0=r*pr,n=Math.min(pr,S.bars-b0),extra=b0===0?78:46,bw=(wl-10-extra)/pr,bars=[],wholeRests=[];let x=5;
   for(let j=0;j<n;j++){const m=b0+j,w=bw+(j===0?extra:0),st=new VF.Stave(x,22,w);
     if(j===0){st.addClef('percussion');if(m===0)st.addTimeSignature('4/4')}
     if(m===S.bars-1)st.setEndBarType(VF.Barline.type.END);st.setMeasure(m+1);st.setContext(ctx).draw();
     const U=voice(VF,m,1),Dn=voice(VF,m,0),mk=t=>new VF.Voice({num_beats:4,beat_value:4}).setMode(VF.Voice.Mode.SOFT).addTickables(t);
     const v1=mk(U.out),v2=mk(Dn.out);
-    new VF.Formatter().joinVoices([v1,v2]).formatToStave([v1,v2],st);
-    v1.draw(ctx,st);v2.draw(ctx,st);[...U.bms,...Dn.bms,...U.tups,...Dn.tups].forEach(b=>{try{b.setContext(ctx).draw()}catch(e){}});
+    const isEmpty=!U.out.length&&!Dn.out.length;
+    if(!isEmpty){new VF.Formatter().joinVoices([v1,v2]).formatToStave([v1,v2],st);
+      v1.draw(ctx,st);v2.draw(ctx,st);[...U.bms,...Dn.bms,...U.tups,...Dn.tups].forEach(b=>{try{b.setContext(ctx).draw()}catch(e){}});}
+    else wholeRests.push({cx:j===0?(st.getNoteStartX()+st.getNoteEndX())/2:x+w/2,cy:st.getYForLine(1)+0.5});
     const k=new Array(T+1).fill(null);[...U.out,...Dn.out].forEach(t=>{const xx=t.getAbsoluteX()+5;k[t._t]=k[t._t]==null?xx:Math.min(k[t._t],xx)});
     k[T]=st.getNoteEndX();if(k[0]==null)k[0]=st.getNoteStartX()+8;
     for(let s=1;s<T;s++)if(k[s]==null){let e=s+1;while(k[e]==null)e++;k[s]=k[s-1]+(k[e]-k[s-1])/(e-s+1)}
-    bars.push({m,x0:x,x1:x+w,sx:k});x+=w}
+    bars.push({m,x0:x,x1:x+w,sx:k,y0:st.getYForLine(0),y1:st.getYForLine(4)});x+=w}
   const svg=host.querySelector('svg');svg.setAttribute('viewBox',`0 0 ${wl} ${RH}`);svg.removeAttribute('width');svg.removeAttribute('height');svg.style.width='100%';svg.style.height='auto';
+  wholeRests.forEach(R=>svg.appendChild(el('rect',{x:(R.cx-5.7).toFixed(2),y:R.cy.toFixed(2),width:'11.4',height:'5.8',rx:'0.7',ry:'0.7',fill:'#000','class':'vf-wholerest'})));
   return{svg,bars}}
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 function drawRow(div,r){const o=drawRowInto(div,r,Wl,perRow),first=o.svg.firstChild;
   if(loopOn){const a=(+$('loopA').value||1)-1,b=(+$('loopB').value||1)-1;o.bars.forEach(B=>{if(B.m>=a&&B.m<=b)o.svg.insertBefore(el('rect',{x:B.x0,y:6,width:B.x1-B.x0,height:RH-12,fill:'#e5341f',opacity:.08}),first)})}
-  if(editMode)o.bars.forEach(B=>{for(let b=0;b<4;b++){const g=S.grid[B.m*4+b];ticksOf(B.m,b).forEach((t,p)=>o.svg.insertBefore(el('line',{x1:B.sx[t],x2:B.sx[t],y1:40,y2:RH-24,stroke:p?(g===3?'#c9d8ff':'#eee'):'#f3b9b0','stroke-width':g===3&&p?2:1}),first))}});
+  if(editMode)o.bars.forEach(B=>{for(let b=0;b<4;b++){const t=ticksOf(B.m,b)[0];o.svg.insertBefore(el('line',{x1:B.sx[t],x2:B.sx[t],y1:B.y0,y2:B.y1,stroke:'rgba(0,0,0,0.12)','stroke-width':1,'stroke-dasharray':'2 4','class':'bgrid'}),first)}});
   o.ph=el('line',{x1:0,x2:0,y1:8,y2:RH-8,stroke:'#e5341f','stroke-width':2.5,visibility:'hidden'});o.svg.appendChild(o.ph);return o}
 function render(){const p=$('paper');
   if(!window.Vex||!Vex.Flow){p.innerHTML='<p class="note" style="padding:16px">악보 엔진을 불러오지 못했어요. 앱을 다시 열어 주세요.</p>';return}
@@ -624,7 +642,7 @@ function open(id){ovs.forEach(o=>o.hidden=o.id!==id);$('bNew').classList.toggle(
 function closeAll(){ovs.forEach(o=>o.hidden=true);$('bNew').classList.remove('on');$('bLib').classList.remove('on')}
 ovs.forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeAll()}));
 addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
-$('bNew').onclick=()=>{msg('',null);open('ovNew')};$('bLib').onclick=()=>{listLib();open('ovLib')};
+$('bNew').onclick=()=>{msg('',null);copyNote('','');open('ovNew')};$('bLib').onclick=()=>{listLib();open('ovLib')};
 function ask(t,y='확인',n='취소'){return new Promise(res=>{$('dlgT').textContent=t;$('dlgY').textContent=y;$('dlgN').textContent=n;$('ovMsg').hidden=false;$('dlgY').onclick=()=>{$('ovMsg').hidden=true;res(true)};$('dlgN').onclick=()=>{$('ovMsg').hidden=true;res(false)}})}
 const msg=(t,p)=>{$('msg').textContent=t;$('prog').hidden=p==null;if(p!=null)$('prog').firstElementChild.style.width=(p*100)+'%'};
 const tick=()=>new Promise(r=>setTimeout(r,0));
@@ -634,10 +652,27 @@ function load(sc,keepAudio){if(playing)stop();S=sc;undoS=[];if(!keepAudio){hasAu
   clearTimeout(linkT);if(S.link)loadLink(false);else ytNoteOff();
   $('hint').textContent=S.id==='demo'?'예시 악보가 열려 있어요. 재생을 눌러 들어 보거나, 악보를 탭해 그 위치로 이동하세요. 편집 모드에서는 악기를 고른 뒤 탭해서 노트를 넣고 뺍니다.':(DEFAULT_WHY&&S.id===DEFAULT_WHY.id?'「왜 그래 (서경대 라이브)」 악보예요. ▶ 재생을 누르면 유튜브 영상과 악보가 함께 움직이고, 악보를 탭하면 그 위치로 이동해요. 편집 모드에서는 악기를 고른 뒤 탭해서 노트를 넣고 뺍니다.':'재생을 눌러 들어 보거나, 악보를 탭해 그 위치로 이동하세요. 편집 모드에서는 악기를 고른 뒤 탭해서 노트를 넣고 뺍니다.')}
 
+const COPY_OK="✓ 링크 복사됐어요! 피클 앱 → 그루브북에서 붙여넣고 '피클에게 채보 요청'을 누르면 웹판·미니앱 둘 다에 넣어 드려요.";
+function copyNote(t,k){const n=$('copyNote');if(!n)return;n.hidden=!t;n.textContent=t;n.classList.toggle('ok',k==='ok');n.classList.toggle('bad',k==='bad')}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(t).then(()=>true,()=>fallbackCopy(t))}
+  return Promise.resolve(fallbackCopy(t))}
+function fallbackCopy(t){try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
+$('nLink').addEventListener('input',()=>{copyNote('','');msg('',null)});
+$('bCopyYt').onclick=()=>{const u=$('nLink').value.trim()||$('link').value.trim();
+  if(!u){copyNote('유튜브 링크를 먼저 넣어 주세요.','bad');$('nLink').focus();return}
+  if(!parseYtId(u)){copyNote('유튜브 링크를 확인해 주세요. https://youtu.be/… 형식이에요.','bad');$('nLink').focus();return}
+  return copyText(u).then(ok=>copyNote(ok?COPY_OK:'복사가 안 됐어요. 링크를 길게 눌러 직접 복사해 주세요.',ok?'ok':'bad'))};
 $('cBlank').onclick=()=>{const bpm=Math.min(300,Math.max(30,+$('nBpm').value||100)),bars=Math.min(400,Math.max(1,+$('nBars').value|0||8));
-  const lk=$('nLink').value.trim();load({id:'s'+Date.now(),title:'새 악보',bpm,offset:0,bars,notes:new Uint16Array(bars*T),grid:new Uint8Array(bars*4).fill(4),audioName:'',link:okLink(lk)?lk:'',updated:Date.now()});$('nLink').value='';closeAll();
-  $('hint').textContent='빈 악보를 만들었어요. 편집 모드에서 악기를 고른 뒤 악보를 탭해 노트를 넣어 보세요.';
-  if(!editMode)$('editT').click();dirty()};
+  const typed=$('nLink').value.trim();
+  if(typed&&!(okLink(typed)&&parseYtId(typed))){msg('유튜브 링크를 확인해 주세요. https://youtu.be/… 형식이에요.',null);$('nLink').focus();return}
+  const topU=$('link').value.trim(),lk=typed||(okLink(topU)&&parseYtId(topU)?topU:'');
+  const title=$('nYtTitle').value.trim()||'새 악보';
+  load({id:'s'+Date.now(),title,bpm,offset:0,bars,notes:new Uint16Array(bars*T),grid:new Uint8Array(bars*4).fill(4),audioName:'',link:lk,updated:Date.now()});
+  $('nLink').value='';$('nYtTitle').value='';msg('',null);copyNote('','');closeAll();
+  $('hint').textContent=lk?'새 빈 악보를 만들고 유튜브 영상을 열었어요. ▶ 재생을 누르면 영상과 악보가 함께 움직여요. 편집 모드에서 악기를 고른 뒤 악보를 탭해 노트를 넣어 보세요.':'빈 악보를 만들었어요. 유튜브 영상도 함께 보려면 위쪽 ‘유튜브 링크’에 주소를 넣고 ‘영상 불러오기’를 눌러 주세요. 편집 모드에서 악기를 고른 뒤 악보를 탭해 노트를 넣어 보세요.';
+  if(!editMode)$('editT').click();dirty();
+  if(lk){setCollapsed(false);try{$('ytWrap').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}};
 
 /* ---------- song → score (in-browser analysis) ---------- */
 $('cSong').onclick=()=>{if(!CAN_ANALYZE){msg('이 기기에서는 곡 파일 자동 분석을 지원하지 않아요. 빈 악보로 만들어 직접 노트를 넣어 보세요.',null);return}$('fSong').click()};
