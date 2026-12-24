@@ -81,6 +81,8 @@ main{max-width:1240px;margin:auto;padding:16px}
 .ytwrap iframe,#ytHost{position:absolute;inset:0;width:100%;height:100%;border:0}
 #ytNote.bad{color:light-dark(#b4232c,#ff8a80);font-weight:600}.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
 .ytbar .yt{margin-inline-start:auto}
+.ytbar #ytSound{order:2;min-height:40px;padding:0 14px;font-size:14px;border-radius:10px;background:var(--acc);color:#fff;border:1px solid var(--acc);font-weight:700}
+.ytbar #ytSound[hidden]{display:none}
 @media (max-width:520px){header .in{padding:8px 12px}.logo{font-size:18px}header button{padding:0 10px;font-size:15px}}
 </style>
 <main>
@@ -94,6 +96,7 @@ main{max-width:1240px;margin:auto;padding:16px}
 <div class="ytpanel" id="ytPanel">
   <div class="ytbar">
     <button type="button" id="ytTog" aria-expanded="true" aria-controls="ytWrap">▾ 영상 접기</button>
+    <button type="button" id="ytSound" hidden aria-label="유튜브 소리 켜기">🔊 소리 켜기</button>
     <span class="st" id="ytState">유튜브 영상 영역</span>
     <a class="yt" id="linkA" target="_blank" rel="noopener" hidden>▶ 유튜브에서 열기</a>
   </div>
@@ -258,7 +261,7 @@ let rate=1,loopOn=false,metroOn=false,followOn=true;
 const audio=new Audio();audio.preservesPitch=true;
 /* 유튜브 IFrame Player 상태 */
 let ytPlayer=null,ytReady=false,ytApiReady=false,ytVideoId='',ytError='',ytCollapsed=false,ytClockBuf=false,ytSeekTarget=0,ytSeekUntil=0,linkT=0,ytApiTimer=0,ytApiTries=0;
-let ytStartT=0,ytStartTry=0,ytMutedForStart=false;
+let ytStartT=0,ytStartTry=0,ytMutedForStart=false,ytSilentSeen=false,ytSilentAt=0,ytMuteCheckT=0;
 const pT=()=>performance.now()/1000;
 
 /* ---------- sound: WebAudio synth (desktop) + <audio> pool (iPhone) ---------- */
@@ -317,9 +320,9 @@ function engineStart(keepYtClock){if(playing)return;setPlayUI(true);
 async function play(){
   if(playing)return stop();
   unlockPools();const c=AC();
-  if(ytReady&&ytPlayer){applyYtRate();try{const v=+$('vSong').value;ytPlayer.setVolume(Math.round(v*100));if(v<=0)ytPlayer.mute()}catch(e){}}
+  if(ytReady&&ytPlayer){applyYtRate();try{const v=+$('vSong').value;const vv=Math.round((isFinite(v)?v:1)*100);ytPlayer.setVolume(vv);if(vv<=0)ytPlayer.mute();else ytPlayer.unMute()}catch(e){}}
   if(songT>=endT()-0.01)songT=loopOn?loopRange()[0]:0;
-  ytStartTry=0;ytMutedForStart=false;
+  ytStartTry=0;ytMutedForStart=false;ytSilentSeen=false;if($('ytSound'))$('ytSound').hidden=true;
   if(hasAudio){if(c){try{await c.resume()}catch(e){}}
     audio.currentTime=songT;audio.playbackRate=rate;try{await audio.play()}catch(e){}
     engineStart();return}
@@ -330,6 +333,8 @@ async function play(){
     ytRaw=tgt;ytAt=pT();ytClockBuf=false;ytSeekTarget=tgt;ytSeekUntil=pT()+2.5;
     try{
       if(tgt>0.05&&Math.abs(ct-tgt)>0.12)ytPlayer.seekTo(tgt,true);
+      const v=+$('vSong').value;const vv=Math.round((isFinite(v)?v:1)*100);
+      ytPlayer.setVolume(vv);if(vv<=0)ytPlayer.mute();else ytPlayer.unMute();
       ytPlayer.playVideo();
     }catch(e){}
     armYtStart();
@@ -339,14 +344,16 @@ async function play(){
   // 유튜브·음원 없이: 내부 클럭으로 드럼 소리만
   if(c){try{await c.resume()}catch(e){}}
   engineStart()}
-function stop(){if(!playing)return;clearTimeout(ytStartT);
+function stop(){if(!playing)return;clearTimeout(ytStartT);clearTimeout(ytMuteCheckT);
   if(ytMutedForStart){ytMutedForStart=false;restoreYtVolume()}
+  ytSilentSeen=false;if($('ytSound'))$('ytSound').hidden=true;
   songT=getT();setPlayUI(false);clearInterval(sched.id);sched.id=0;
   if(hasAudio)audio.pause();
   else if(ytMode()){const st=ytState();if(st===1||st===3){try{ytPlayer.pauseVideo()}catch(e){}}}
   updateYtUI()}
 function loopRange(){const a=Math.max(1,+$('loopA').value||1),b=Math.max(a,+$('loopB').value||a);return[slotT((a-1)*T),slotT(Math.min(b,S.bars)*T)]}
 function pollYt(){if(!ytMode()||!playing)return;const st=ytState(),m=rawYt();
+  checkYtSound();
   if(st===1){
     if(ytClockBuf){if(ytSeekUntil&&pT()<ytSeekUntil&&Math.abs(m-ytSeekTarget)>0.35)return;
       ytClockBuf=false;ytSeekUntil=0;ytRaw=m;ytAt=pT();reanchorClock();return}
@@ -357,6 +364,25 @@ function pollYt(){if(!ytMode()||!playing)return;const st=ytState(),m=rawYt();
   }else if(st===3||st===5){ytClockBuf=true}
   else if(ytClockBuf&&pT()>ytSeekUntil+2.5){ytStalled()}}
 function restoreYtVolume(){try{const v=+$('vSong').value;ytPlayer.setVolume(Math.round(v*100));if(v<=0)ytPlayer.mute();else ytPlayer.unMute()}catch(e){}}
+function ytIsSilent(){try{return !!(ytPlayer&&ytReady&&(ytPlayer.isMuted()||+ytPlayer.getVolume()<=0))}catch(e){return false}}
+function checkYtSound(force){const btn=$('ytSound');if(!btn)return;
+  if(!playing||!ytMode()){if(ytSilentSeen){ytSilentSeen=false;btn.hidden=true;updateYtUI()}return}
+  if(!force&&pT()-ytSilentAt<0.4)return;ytSilentAt=pT();
+  const silent=ytIsSilent();
+  if(silent!==ytSilentSeen){ytSilentSeen=silent;btn.hidden=!silent;
+    if(silent)setNote('유튜브 소리가 무음으로 재생되고 있어요. 「🔊 소리 켜기」를 누르거나 영상 화면의 🔊 스피커 아이콘을 눌러 주세요.','bad');
+    else setNote('🔊 유튜브 소리가 켜졌어요. 영상과 악보가 함께 재생되고 있어요.','ok');
+    updateYtUI()}}
+function ytSoundOn(){if(!ytPlayer)return;try{
+  if(+$('vSong').value<=0)$('vSong').value=1;
+  const v=Math.max(.05,+$('vSong').value||1);ytPlayer.setVolume(Math.round(v*100));ytPlayer.unMute();ytPlayer.playVideo();
+}catch(e){}
+  setNote('유튜브 소리를 켜는 중…','');
+  setTimeout(()=>{ytSilentAt=0;checkYtSound(true);
+    if(playing&&ytMode()&&ytIsSilent())setNote('아이폰은 앱 버튼으로 소리가 안 켜질 때가 있어요. 영상 화면의 ▶ 버튼을 직접 누르면 소리와 함께 악보가 움직여요.','bad');
+    else if(playing&&ytMode())setNote('🔊 유튜브 소리를 켰어요.','ok');
+  },700)}
+$('ytSound').onclick=ytSoundOn;
 function ytStalled(){clearTimeout(ytStartT);
   if(!playing||!ytMode())return;
   stop();setNote('유튜브 영상이 시작되지 않았어요. 영상 재생 버튼을 직접 누르거나 ‘음원 연결’로 재생해 주세요.','bad');updateYtUI()}
@@ -366,7 +392,10 @@ function armYtStart(){clearTimeout(ytStartT);
     const st=ytState();
     if(st===1||st===3)return;
     // 자동재생이 막힌 경우: 소리 굼 상태로 한 번 더 시작을 시도하고, 성공하면 소리를 되돌려요.
-    if(ytStartTry<1){ytStartTry++;try{ytPlayer.mute();ytMutedForStart=true;ytPlayer.playVideo()}catch(e){};armYtStart();return}
+    if(ytStartTry<1){ytStartTry++;try{ytPlayer.mute();ytMutedForStart=true;ytPlayer.playVideo()}catch(e){};
+      if($('ytSound'))$('ytSound').hidden=false;ytSilentSeen=true;ytSilentAt=pT();
+      setNote('브라우저가 소리 있는 자동 재생을 막아 무음으로 먼저 시작했어요. 「🔊 소리 켜기」를 눌러 주세요.','bad');updateYtUI();
+      armYtStart();return}
     ytStalled()
   },2600)}
 /* ---------- youtube: API 로딩 */function sched(){if(!playing)return;
@@ -437,7 +466,7 @@ function voice(VF,m,up){const out=[],tups=[],bms=[],sd=up?1:-1;
   return{out,tups,bms}}
 function drawRowInto(host,r,wl,pr){const VF=Vex.Flow;host.innerHTML='';
   const ren=new VF.Renderer(host,VF.Renderer.Backends.SVG);ren.resize(wl,RH);const ctx=ren.getContext();
-  const b0=r*pr,n=Math.min(pr,S.bars-b0),extra=b0===0?78:46,bw=(wl-10-extra)/pr,bars=[],wholeRests=[];let x=5;
+  const b0=r*pr,n=Math.max(1,Math.min(pr,S.bars-b0)),extra=b0===0?48:16,bw=Math.max(60,(wl-15-extra)/n),bars=[],wholeRests=[];let x=10;
   for(let j=0;j<n;j++){const m=b0+j,w=bw+(j===0?extra:0),st=new VF.Stave(x,22,w);
     if(j===0){st.addClef('percussion');if(m===0)st.addTimeSignature('4/4')}
     if(m===S.bars-1)st.setEndBarType(VF.Barline.type.END);st.setMeasure(m+1);st.setContext(ctx).draw();
@@ -456,14 +485,28 @@ function drawRowInto(host,r,wl,pr){const VF=Vex.Flow;host.innerHTML='';
   return{svg,bars}}
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 function drawRow(div,r){const o=drawRowInto(div,r,Wl,perRow),first=o.svg.firstChild;
-  if(loopOn){const a=(+$('loopA').value||1)-1,b=(+$('loopB').value||1)-1;o.bars.forEach(B=>{if(B.m>=a&&B.m<=b)o.svg.insertBefore(el('rect',{x:B.x0,y:6,width:B.x1-B.x0,height:RH-12,fill:'#e5341f',opacity:.08}),first)})}
+  if(loopOn){const a=(+$('loopA').value||1)-1,b=(+$('loopB').value||1)-1;o.bars.forEach(B=>{if(B.m>=a&&B.m<=b)o.svg.insertBefore(el('rect',{x:B.x0,y:6,width:B.x1-B.x0,height:RH-12,fill:'#e5341f',opacity:.08,'class':'loopband'}),first)})}
   if(editMode)o.bars.forEach(B=>{for(let b=0;b<4;b++){const t=ticksOf(B.m,b)[0];o.svg.insertBefore(el('line',{x1:B.sx[t],x2:B.sx[t],y1:B.y0,y2:B.y1,stroke:'rgba(0,0,0,0.12)','stroke-width':1,'stroke-dasharray':'2 4','class':'bgrid'}),first)}});
-  o.ph=el('line',{x1:0,x2:0,y1:8,y2:RH-8,stroke:'#e5341f','stroke-width':2.5,visibility:'hidden'});o.svg.appendChild(o.ph);return o}
+  o.ph=el('line',{x1:0,x2:0,y1:8,y2:RH-8,stroke:'#e5341f','stroke-width':2.5,visibility:'hidden','class':'ph'});o.svg.appendChild(o.ph);return o}
+const ROW_END_GAP=12; /* 오른쪽 마디선과 마지막 음표 사이 최소 여백(악보 단위) */
+function rowFitDeficit(R){const svg=R.svg;let right=0;
+  svg.querySelectorAll('g.vf-stave').forEach(g=>{const b=g.getBBox();if(b.x+b.width>right)right=b.x+b.width});
+  if(!right)return 0;
+  let maxX=0;
+  svg.querySelectorAll('path,rect,text').forEach(e=>{if(e.closest('g.vf-stave')||e.closest('g.vf-stavebarline')||e.closest('.bgrid,.loopband,.ph'))return;
+    if(e.getAttribute('visibility')==='hidden')return;let b;try{b=e.getBBox()}catch(_){return}
+    if(!b.width&&!b.height)return;if(b.x+b.width>maxX)maxX=b.x+b.width});
+  return Math.max(maxX-(right-ROW_END_GAP),maxX-(Wl-3))}
+function drawAllRows(){const p=$('paper');p.innerHTML='';rows=[];
+  for(let r=0;r<Math.ceil(S.bars/perRow);r++){const d=document.createElement('div');d.className='row';d.dataset.r=r;p.appendChild(d);rows.push(drawRow(d,r))}
+  let need=0;rows.forEach(R=>{const d=rowFitDeficit(R);if(d>need)need=d});return need}
 function render(){const p=$('paper');
   if(!window.Vex||!Vex.Flow){p.innerHTML='<p class="note" style="padding:16px">악보 엔진을 불러오지 못했어요. 앱을 다시 열어 주세요.</p>';return}
   W=Math.max(300,p.clientWidth-12);perRow=W>=1000?4:2;Wl=W>=560?W:Math.round(W*1.5);
-  p.innerHTML='';p.classList.toggle('edit',editMode);rows=[];
-  for(let r=0;r<Math.ceil(S.bars/perRow);r++){const d=document.createElement('div');d.className='row';d.dataset.r=r;p.appendChild(d);rows.push(drawRow(d,r))}
+  p.classList.toggle('edit',editMode);
+  for(let pass=0;pass<4;pass++){const need=drawAllRows();
+    if(need<=0.25)break;
+    const next=Math.ceil(Wl+need*perRow*1.05+1);if(next<=Wl)break;Wl=next}
   curRow=-1;drawHead(getT());meta()}
 function drawHead(t){$('time').textContent=fmt(t);if(!rows.length)return;
   const i=(t-S.offset)/slotSec(),bar=Math.floor(i/T),r=bar>=0&&bar<S.bars?Math.floor(bar/perRow):-1;
@@ -485,7 +528,7 @@ $('paper').addEventListener('click',e=>{const d=e.target.closest('div.row');if(!
     else if(cur===-1){if(!(S.notes[idx]&INST))return;pushU();S.notes[idx]^=ACC}
     else{pushU();S.notes[idx]^=1<<cur;if(S.notes[idx]>>cur&1)try{const c=AC();if(c){c.resume();hit(I[cur].k,c.currentTime)}else poolPlay(I[cur].k)}catch(e){}
     if(cur===IX.HH)S.notes[idx]&=~(1<<IX.OH);if(cur===IX.OH)S.notes[idx]&=~(1<<IX.HH);if(!(S.notes[idx]&INST))S.notes[idx]=0}
-    rows[r]=drawRow(d,r);curRow=-1;drawHead(getT());dirty()}
+    render();dirty()}
   else seek(slotT(idx))});
 
 /* ---------- edit ---------- */
@@ -515,7 +558,8 @@ $('loopA').onchange=$('loopB').onchange=()=>{if(+$('loopB').value<+$('loopA').va
 $('metro').onclick=()=>{metroOn=!metroOn;$('metro').classList.toggle('on',metroOn)};
 $('follow').onclick=()=>{followOn=!followOn;$('follow').classList.toggle('on',followOn)};
 $('vSong').oninput=()=>{const v=+$('vSong').value;audio.volume=v;
-  if(ytReady&&ytPlayer){try{ytPlayer.setVolume(Math.round(v*100));if(v<=0)ytPlayer.mute();else ytPlayer.unMute()}catch(e){}}};
+  if(ytReady&&ytPlayer){try{ytPlayer.setVolume(Math.round(v*100));if(v<=0)ytPlayer.mute();else ytPlayer.unMute()}catch(e){}}
+  ytSilentAt=0;checkYtSound(true)};
 $('vDrum').oninput=()=>{if(AC.bus)AC.bus.gain.value=+$('vDrum').value};
 addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();play()}});
 const autoTitle=()=>{const t=$('title');if(!t||t.tagName!=='TEXTAREA')return;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
@@ -558,7 +602,7 @@ function mountYt(vid){
     if(ytPlayer&&ytReady&&!ytError&&ytPlayer.cueVideoById){ytPlayer.cueVideoById(vid);setNote('✓ 유튜브 영상이 준비됐어요. ▶ 재생을 누르면 영상과 악보가 함께 시작돼요.','ok');meta();updateYtUI();return}
     try{if(ytPlayer&&ytPlayer.destroy)ytPlayer.destroy()}catch(e){}
     ytPlayer=null;ytReady=false;
-    ytPlayer=new YT.Player(freshHost(),{width:'100%',height:'100%',videoId:vid,playerVars:pv,events:{onReady:onYtReady,onStateChange:onYtState,onError:onYtError,onPlaybackRateChange:onYtRate}});
+    ytPlayer=new YT.Player(freshHost(),{width:'100%',height:'100%',videoId:vid,playerVars:pv,events:{onReady:onYtReady,onStateChange:onYtState,onError:onYtError,onPlaybackRateChange:onYtRate,onAutoplayBlocked:onYtAutoplayBlocked}});
   }catch(e){ytError='api'}
   updateYtUI()}
 function onYtReady(){ytReady=true;ytError='';ytVideoId=ytVideoId||parseYtId($('link').value);
@@ -573,15 +617,20 @@ function onYtRate(e){const r=+e.data;if(!r||!isFinite(r)||Math.abs(r-rate)<0.001
   if(ytMode()&&playing){const t=getT();ytRaw=t;ytAt=pT();reanchorClock()}drawHead(getT())}
 function onYtState(e){const st=e.data;
   if(st===1){ // PLAYING
-    if(ytMutedForStart){ytMutedForStart=false;restoreYtVolume()}
+    if(ytMutedForStart){ytMutedForStart=false;restoreYtVolume();
+      clearTimeout(ytMuteCheckT);ytMuteCheckT=setTimeout(()=>{ytSilentAt=0;checkYtSound(true);
+        if(playing&&ytMode()&&ytIsSilent())setNote('아이폰이 소리 있는 재생을 막았어요. 「🔊 소리 켜기」를 누르거나, 영상 화면의 ▶ 버튼을 직접 누르면 소리와 함께 재생돼요.','bad')},900)}
     if(hasAudio){try{ytPlayer.pauseVideo()}catch(_){}updateYtUI();return}
     if(!playing){unlockPools();ytRaw=rawYt();ytAt=pT();ytClockBuf=false;ytSeekUntil=0;songT=ytRaw;engineStart(true);
       const c=AC();if(c){try{c.resume()}catch(_){}}
-      setNote('유튜브 영상에 맞춰 악보가 재생되고 있어요.','ok')}
+      if(!ytIsSilent())setNote('유튜브 영상에 맞춰 악보가 재생되고 있어요.','ok')}
   }else if(st===2||st===0){ // PAUSED / ENDED
     if(playing&&!hasAudio)stop()
   }else if(st===3){ytClockBuf=true} // BUFFERING
   updateYtUI()}
+function onYtAutoplayBlocked(){if(!playing||!ytMode())return;
+  if($('ytSound'))$('ytSound').hidden=false;ytSilentSeen=true;ytSilentAt=pT();
+  setNote('아이폰이 소리 있는 자동 재생을 막았어요. 「🔊 소리 켜기」를 누르거나 영상 화면의 ▶ 버튼을 직접 눌러 주세요.','bad');updateYtUI()}
 function onYtError(e){const code=e.data;ytError=String(code);
   if(code===101||code===150)setNote('이 영상은 외부 재생이 제한되어 있어요. ‘음원 연결’로 음원 파일을 연결해 재생할 수 있어요.','bad');
   else if(code===100)setNote('유튜브 영상을 찾을 수 없어요. 링크를 확인해 주세요.','bad');
@@ -595,6 +644,7 @@ function updateYtUI(){const st=$('ytState');if(!st)return;
   else if(!ytVideoId){txt='유튜브 링크를 넣으면 여기에 영상이 나타나요'}
   else if(!ytReady){txt='유튜브 플레이어 준비 중…'}
   else if(hasAudio){txt='기기 음원으로 재생 중 — 유튜브는 잠시 멈춰요'}
+  else if(playing&&ytState()===1&&ytSilentSeen){txt='🔇 무음으로 재생 중 — 「🔊 소리 켜기」 또는 영상의 스피커 아이콘을 눌러 주세요';cls='bad'}
   else if(playing&&ytState()===1){txt='▶ 유튜브 동시 재생 중'}
   else if(playing&&ytClockBuf){txt='버퍼링 중 — 잠시 대기'}
   else if(ytVideoId&&parseYtId(S.link)!==ytVideoId){txt='링크의 영상으로 바꾸는 중…'}
@@ -804,10 +854,14 @@ function makePdf(pages){
 }
 async function makePdfPages(){
   if(!window.Vex||!Vex.Flow)throw new Error('no vex');
-  const wl=1000,pr=4,nr=Math.ceil(S.bars/pr),per=10,pages=Math.ceil(nr/per),host=document.createElement('div');
+  let wl=1000;const pr=4,nr=Math.ceil(S.bars/pr),per=10,pages=Math.ceil(nr/per),host=document.createElement('div');
   host.style.cssText='position:absolute;left:-99999px;top:0;width:1000px';document.body.appendChild(host);
-  const out=[];
+  const out=[];const keepWl=Wl;
   try{
+    for(let pass=0;pass<4;pass++){Wl=wl;host.innerHTML='';let need=0;
+      for(let r=0;r<nr;r++){const d=document.createElement('div');host.appendChild(d);const dd=rowFitDeficit(drawRowInto(d,r,wl,pr));if(dd>need)need=dd}
+      if(need<=0.25)break;const next=Math.ceil(wl+need*pr*1.05+1);if(next<=wl)break;wl=next}
+    host.innerHTML='';
     for(let pg=0;pg<pages;pg++){
       const head=pg?16:96,Hp=head+per*RH+10;
       let svg=`<svg xmlns="${NS}" width="${wl}" height="${Hp}" viewBox="0 0 ${wl} ${Hp}"><rect width="100%" height="100%" fill="#fff"/>`;
@@ -823,7 +877,7 @@ async function makePdfPages(){
       const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.scale(2,2);x.drawImage(img,0,0);URL.revokeObjectURL(url);
       out.push({u8:await cvJpeg(cv),w:cv.width,h:cv.height});
     }
-  }finally{host.remove()}
+  }finally{Wl=keepWl;host.remove()}
   return out;
 }
 let pdfURL=null;
