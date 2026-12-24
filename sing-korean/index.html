@@ -989,6 +989,8 @@ function renderStampInfo(){
   var keys=flatKeys(), idx=keys.indexOf(key), t=state.sync[key];
   if(state.focus!=null && state.focus===key){
     el.textContent='고른 '+(idx+1)+'번째 줄에 찍어요'+(t!=null?' · 지금 ⏱ '+fmtTime(t)+' (다시 누르면 새 시간)':'');
+  }else if(t!=null){
+    el.textContent=(idx+1)+'번째 줄에 찍어요 — 줄을 누르면 그 줄에 시간을 찍어요';
   }else{
     el.textContent='아직 시간을 안 찍은 '+(idx+1)+'번째 줄에 찍어요';
   }
