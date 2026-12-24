@@ -466,6 +466,26 @@ function voice(VF,m,up){const out=[],tups=[],bms=[],sd=up?1:-1;
     bn.forEach(n=>{if(!n.isRest()&&/^(8|16)$/.test(n.getDuration()))run.push(n);else flush()});flush();
     out.push(...bn)}
   return{out,tups,bms}}
+function spaceTicks(fmt,st){
+  try{
+    const C=fmt.getTickContexts(); if(!C||!C.list||C.list.length<2)return;
+    const arr=C.list.map(id=>C.map[id]);
+    const tk=tc=>{let t=T; for(const b of tc.getTickables()) if(typeof b._t==='number' && b._t<t) t=b._t; return t;};
+    for(const tc of arr) tc._t=tk(tc);
+    arr.sort((a,b)=>a._t-b._t);
+    const n=arr.length, A=arr[0].getX(), PAD=12;
+    const Btc=st.getNoteEndX()-ROW_END_GAP-(st.getNoteStartX()+PAD);
+    const W=Btc-A; if(!(W>60))return;
+    const vo=arr.map(tc=>{const s=[];for(const b of tc.getTickables()){const v=b.getVoice&&b.getVoice();if(v&&s.indexOf(v)<0)s.push(v);}return s;});
+    const xs=[];
+    for(let i=0;i<n;i++){
+      let x=i===0?A:A+W*arr[i]._t/T;
+      if(i>0){const p=arr[i-1], shared=vo[i-1].some(v=>vo[i].indexOf(v)>=0); const g=shared?(p.notePx||0)+(p.totalRightPx||0)+0.2:12; if(x<xs[i-1]+g)x=xs[i-1]+g;}
+      xs.push(x);
+    }
+    for(let i=0;i<n;i++) arr[i].setX(xs[i]);
+  }catch(e){}
+}
 function drawRowInto(host,r,wl,pr){const VF=Vex.Flow;host.innerHTML='';
   const ren=new VF.Renderer(host,VF.Renderer.Backends.SVG);ren.resize(wl,RH);const ctx=ren.getContext();
   const b0=r*pr,n=Math.max(1,Math.min(pr,S.bars-b0)),extra=b0===0?48:16,bw=Math.max(60,(wl-15-extra)/n),bars=[],wholeRests=[];let x=10;
@@ -475,7 +495,7 @@ function drawRowInto(host,r,wl,pr){const VF=Vex.Flow;host.innerHTML='';
     const U=voice(VF,m,1),Dn=voice(VF,m,0),mk=t=>new VF.Voice({num_beats:4,beat_value:4}).setMode(VF.Voice.Mode.SOFT).addTickables(t);
     const v1=mk(U.out),v2=mk(Dn.out);
     const isEmpty=!U.out.length&&!Dn.out.length;
-    if(!isEmpty){new VF.Formatter().joinVoices([v1,v2]).formatToStave([v1,v2],st);
+    if(!isEmpty){const __fmt=new VF.Formatter();__fmt.joinVoices([v1,v2]).formatToStave([v1,v2],st);spaceTicks(__fmt,st);
       v1.draw(ctx,st);v2.draw(ctx,st);[...U.bms,...Dn.bms,...U.tups,...Dn.tups].forEach(b=>{try{b.setContext(ctx).draw()}catch(e){}});}
     else wholeRests.push({cx:j===0?(st.getNoteStartX()+st.getNoteEndX())/2:x+w/2,cy:st.getYForLine(1)+0.5});
     const k=new Array(T+1).fill(null);[...U.out,...Dn.out].forEach(t=>{const xx=t.getAbsoluteX()+5;k[t._t]=k[t._t]==null?xx:Math.min(k[t._t],xx)});
