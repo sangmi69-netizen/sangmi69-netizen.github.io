@@ -303,7 +303,7 @@ function ytSeek(t,keepPlay){ytRaw=t;ytAt=pT();ytClockBuf=true;ytSeekTarget=t;ytS
   if(keepPlay){try{ytPlayer.playVideo()}catch(e){}}}
 function seek(t){t=Math.max(0,Math.min(t,hasAudio&&audio.duration?audio.duration:endT()));songT=t;
   if(hasAudio){try{audio.currentTime=t}catch(e){}}
-  else if(ytMode()){ytSeek(t,playing)}
+  else if(ytMode()){const ys=ytState();if(!playing&&(ys===-1||ys===5)&&Math.abs(t-rawYt())<0.05){ytRaw=t;ytAt=pT();ytClockBuf=false;ytSeekUntil=0}else ytSeek(t,playing)}
   t0c=nowC();t0s=t;nextSlot=Math.max(0,Math.ceil((t-S.offset)/slotSec()-1e-6));drawHead(t)}
 function setPlayUI(on){playing=on;$('playIc').innerHTML=on?'<rect x="5" y="4" width="4" height="14" fill="#fff"/><rect x="13" y="4" width="4" height="14" fill="#fff"/>':'<path d="M6 3l13 8-13 8z" fill="#fff"/>';$('play').setAttribute('aria-label',on?'일시정지':'재생')}
 function engineStart(keepYtClock){if(playing)return;setPlayUI(true);
@@ -550,7 +550,7 @@ function mountYt(vid){
   const pv={playsinline:1,rel:0,modestbranding:1,controls:1,enablejsapi:1,fs:1,iv_load_policy:3};
   if(location.protocol!=='file:')pv.origin=location.origin;
   try{
-    if(ytPlayer&&ytReady&&!ytError&&ytPlayer.cueVideoById){ytPlayer.cueVideoById(vid);updateYtUI();return}
+    if(ytPlayer&&ytReady&&!ytError&&ytPlayer.cueVideoById){ytPlayer.cueVideoById(vid);setNote('✓ 유튜브 영상이 준비됐어요. ▶ 재생을 누르면 영상과 악보가 함께 시작돼요.','ok');meta();updateYtUI();return}
     try{if(ytPlayer&&ytPlayer.destroy)ytPlayer.destroy()}catch(e){}
     ytPlayer=null;ytReady=false;
     ytPlayer=new YT.Player(freshHost(),{width:'100%',height:'100%',videoId:vid,playerVars:pv,events:{onReady:onYtReady,onStateChange:onYtState,onError:onYtError,onPlaybackRateChange:onYtRate}});
