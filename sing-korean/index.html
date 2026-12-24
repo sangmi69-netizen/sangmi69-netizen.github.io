@@ -953,10 +953,28 @@ function scrollLine(key){
   var el=$('#lyrics .line[data-key="'+key+'"]');
   if(el&&el.scrollIntoView){ try{ el.scrollIntoView({behavior:'smooth',block:'center'}) }catch(e){ try{el.scrollIntoView()}catch(_){} } }
 }
+function liveBadge(el,on){
+  var b=el.querySelector('.ln-b'); if(!b) return;
+  var m=b.querySelector('.livemark');
+  if(on){
+    if(!m){
+      m=document.createElement('span'); m.className='livemark'; m.textContent='♪ 지금 부르는 줄';
+      var br=document.createElement('br'); br.className='livebr';
+      b.insertBefore(br,b.firstChild); b.insertBefore(m,b.firstChild);
+    }
+  }else if(m){
+    if(m.nextSibling&&m.nextSibling.className==='livebr') m.nextSibling.remove();
+    m.remove();
+  }
+}
 function setLiveKey(k){
   if(state.liveKey===k) return;
   state.liveKey=k;
-  $$('#lyrics .line').forEach(function(el){ el.classList.toggle('live', el.getAttribute('data-key')===k); });
+  $$('#lyrics .line').forEach(function(el){
+    var on=el.getAttribute('data-key')===k;
+    el.classList.toggle('live',on);
+    liveBadge(el,on);
+  });
   if(k!=null && state.follow) scrollLine(k);
 }
 function stampTarget(){
@@ -970,9 +988,9 @@ function renderStampInfo(){
   var key=stampTarget(); if(!key){ el.textContent=''; return; }
   var keys=flatKeys(), idx=keys.indexOf(key), t=state.sync[key];
   if(state.focus!=null && state.focus===key){
-    el.textContent='줄을 눌러 고른 '+(idx+1)+'번째 줄에 찍어요'+(t!=null?' (지금 ⏱ '+fmtTime(t)+' — 다시 누르면 새 시간으로)':'');
+    el.textContent='고른 '+(idx+1)+'번째 줄에 찍어요'+(t!=null?' · 지금 ⏱ '+fmtTime(t)+' (다시 누르면 새 시간)':'');
   }else{
-    el.textContent='아직 시간을 안 찍은 '+(idx+1)+'번째 줄에 찍어요'+(t!=null?' (⏱ '+fmtTime(t)+')':'');
+    el.textContent='아직 시간을 안 찍은 '+(idx+1)+'번째 줄에 찍어요';
   }
 }
 function stampTime(){
@@ -1178,7 +1196,7 @@ function renderLyrics(){
       var ts=state.sync[key];
       html+='<div class="line'+(focus?' focus':'')+(live?' live':'')+(state.mode==='pron_only'?' mode-only':'')+'" data-key="'+key+'" tabindex="0" role="button" aria-pressed="'+(focus?'true':'false')+'" aria-label="'+esc((ln.orig||pron||'').slice(0,40))+'">';
       html+='<div class="ln-b">';
-      if(live) html+='<span class="livemark">♪ 지금 부르는 줄</span><br>';
+      if(live) html+='<span class="livemark">♪ 지금 부르는 줄</span><br class="livebr">';
       if(edited) html+='<span class="edmark">고친 발음</span><br>';
       if(state.mode!=='pron_only' && ln.orig) html+='<div class="orig">'+esc(ln.orig)+'</div>';
       if(pron) html+='<div class="pron">'+pronHTML(pron)+'</div>';
