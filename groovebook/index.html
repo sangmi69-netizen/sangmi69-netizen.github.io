@@ -476,11 +476,35 @@ function spaceTicks(fmt,st){
     const n=arr.length, A=arr[0].getX(), PAD=12;
     const Btc=st.getNoteEndX()-ROW_END_GAP-(st.getNoteStartX()+PAD);
     const W=Btc-A; if(!(W>60))return;
-    const vo=arr.map(tc=>{const s=[];for(const b of tc.getTickables()){const v=b.getVoice&&b.getVoice();if(v&&s.indexOf(v)<0)s.push(v);}return s;});
+    /* 성부별 실제 잉크 기준 최소 간격: 다른 성부의 점·꼬리 여백이 이 성부 16분 간격을 밀지 않게 */
+    const GAPM=1.2;
+    const info=arr.map(tc=>{
+      const R=new Map(), L=new Map(), modW=(tc.modLeftPx||0)+(tc.modRightPx||0);
+      for(const b of tc.getTickables()){
+        const v=b.getVoice&&b.getVoice(); if(!v) continue;
+        let gm={}; try{gm=b.getMetrics?b.getMetrics():{};}catch(e){}
+        let mods=[]; try{mods=(b.getModifiers?b.getModifiers():[]).map(x=>{try{return x.getCategory?x.getCategory():(x.constructor&&x.constructor.CATEGORY)||''}catch(e){return ''}});}catch(e){}
+        const hasDot=mods.indexOf('Dot')>=0, hasArt=mods.indexOf('Articulation')>=0;
+        const disp=gm.rightDisplacedHeadPx||0;
+        let hasLedger=false; try{const ks=b.getKeys?b.getKeys():[]; hasLedger=ks.some(k=>{const pp=String(k).split('/'), oc=+pp[1]; return oc>5||(oc===5&&(pp[0]==='a'||pp[0]==='b'));});}catch(e){}
+        let r=(gm.notePx||0)-(modW>0?0:2.0)+disp+(disp>0?2.0:0)+(gm.leftDisplacedHeadPx||0);
+        if(hasDot) r+=6.0;
+        if(hasArt) r+=0.8845;
+        const l=(gm.leftDisplacedHeadPx||0)+(hasArt?0.8845:0)+((hasLedger&&disp<=0)?3.0:0);
+        if(r>(R.get(v)||0)) R.set(v,r);
+        if(l>(L.get(v)||0)) L.set(v,l);
+      }
+      return {R,L};
+    });
     const xs=[];
     for(let i=0;i<n;i++){
       let x=i===0?A:A+W*arr[i]._t/T;
-      if(i>0){const p=arr[i-1], shared=vo[i-1].some(v=>vo[i].indexOf(v)>=0); const g=shared?(p.notePx||0)+(p.totalRightPx||0)+0.2:12; if(x<xs[i-1]+g)x=xs[i-1]+g;}
+      if(i>0){
+        const pm=info[i-1], cm=info[i]; let shared=false, g=0;
+        cm.R.forEach((_,v)=>{ if(pm.R.has(v)){ shared=true; const need=(pm.R.get(v)||0)+(cm.L.get(v)||0)+GAPM; if(need>g)g=need; } });
+        if(!shared) g=12;
+        if(x<xs[i-1]+g)x=xs[i-1]+g;
+      }
       xs.push(x);
     }
     for(let i=0;i<n;i++) arr[i].setX(xs[i]);
