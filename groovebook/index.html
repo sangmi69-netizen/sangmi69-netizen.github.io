@@ -903,7 +903,7 @@ if(!CAN_ANALYZE){$('cSong').disabled=true;$('songNote').textContent='이 기기�
 {
   let want='';try{want=new URLSearchParams(location.search).get('song')||''}catch(e){}
   const builtin=id=>{const B={demo:()=>demo(),dejavu:()=>DEFAULT_DEJAVU?dec(DEFAULT_DEJAVU):null,whydc:()=>DEFAULT_WHYDC?dec(DEFAULT_WHYDC):null,why:()=>DEFAULT_WHY?dec(DEFAULT_WHY):null};
-    const k=id==='s_yt_wlxHIQEvsZ4'?'dejavu':id==='s_yt_hOqXKfIGFcQ'?'whydc':id==='s_why_live_T3yEBMwNGRE'?'why':id==='demo'?'demo':'';return k?B[k]():null};
+    const k=(id==='s_yt_wlxHIQEvsZ4'||id==='dejavu')?'dejavu':(id==='s_yt_hOqXKfIGFcQ'||id==='whydc')?'whydc':(id==='s_why_live_T3yEBMwNGRE'||id==='why')?'why':id==='demo'?'demo':'';return k?B[k]():null};
   const wantSc=want?builtin(want):null;
   const lib=readLib();
   if(wantSc){load(wantSc);}
