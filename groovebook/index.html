@@ -239,6 +239,7 @@ let rate=1,loopOn=false,metroOn=false,followOn=true;
 const audio=new Audio();audio.preservesPitch=true;
 /* 유튜브 IFrame Player 상태 */
 let ytPlayer=null,ytReady=false,ytApiReady=false,ytVideoId='',ytError='',ytCollapsed=false,ytClockBuf=false,ytSeekTarget=0,ytSeekUntil=0,linkT=0,ytApiTimer=0,ytApiTries=0;
+let ytStartT=0,ytStartTry=0,ytMutedForStart=false;
 const pT=()=>performance.now()/1000;
 
 /* ---------- sound: WebAudio synth (desktop) + <audio> pool (iPhone) ---------- */
@@ -299,6 +300,7 @@ async function play(){
   unlockPools();const c=AC();
   if(ytReady&&ytPlayer){applyYtRate();try{const v=+$('vSong').value;ytPlayer.setVolume(Math.round(v*100));if(v<=0)ytPlayer.mute()}catch(e){}}
   if(songT>=endT()-0.01)songT=loopOn?loopRange()[0]:0;
+  ytStartTry=0;ytMutedForStart=false;
   if(hasAudio){if(c){try{await c.resume()}catch(e){}}
     audio.currentTime=songT;audio.playbackRate=rate;try{await audio.play()}catch(e){}
     engineStart();return}
@@ -306,16 +308,21 @@ async function play(){
     // 사용자 탭(클릭) 이벤트 안에서 동기 호출해야 iOS 사파리·크롬에서도 재생돼요.
     const cur=ytState(),ct=rawYt(),tgt=Math.max(0,songT);
     if(c){try{c.resume()}catch(e){}}
-    ytRaw=tgt;ytAt=pT();ytClockBuf=false;
-    if(Math.abs(ct-tgt)>0.12||cur===0||cur===5||cur===-1)ytSeek(tgt,true);
-    else{ytSeekUntil=0;try{ytPlayer.playVideo()}catch(e){}}
+    ytRaw=tgt;ytAt=pT();ytClockBuf=false;ytSeekTarget=tgt;ytSeekUntil=pT()+2.5;
+    try{
+      if(tgt>0.05&&Math.abs(ct-tgt)>0.12)ytPlayer.seekTo(tgt,true);
+      ytPlayer.playVideo();
+    }catch(e){}
+    armYtStart();
     engineStart(true);return}
   if(ytVideoId&&!ytReady&&(ytError==='api'||!ytApiReady)){ytError='';ytApiTries=0;ensureYtApi();
     setNote('유튜브 플레이어에 다시 연결하는 중… 잠시 뒤 ▶ 재생을 다시 눌러 주세요.','')}
   // 유튜브·음원 없이: 내부 클럭으로 드럼 소리만
   if(c){try{await c.resume()}catch(e){}}
   engineStart()}
-function stop(){if(!playing)return;songT=getT();setPlayUI(false);clearInterval(sched.id);sched.id=0;
+function stop(){if(!playing)return;clearTimeout(ytStartT);
+  if(ytMutedForStart){ytMutedForStart=false;restoreYtVolume()}
+  songT=getT();setPlayUI(false);clearInterval(sched.id);sched.id=0;
   if(hasAudio)audio.pause();
   else if(ytMode()){const st=ytState();if(st===1||st===3){try{ytPlayer.pauseVideo()}catch(e){}}}
   updateYtUI()}
@@ -324,11 +331,26 @@ function pollYt(){if(!ytMode()||!playing)return;const st=ytState(),m=rawYt();
   if(st===1){
     if(ytClockBuf){if(ytSeekUntil&&pT()<ytSeekUntil&&Math.abs(m-ytSeekTarget)>0.35)return;
       ytClockBuf=false;ytSeekUntil=0;ytRaw=m;ytAt=pT();reanchorClock();return}
+    if(ytMutedForStart){ytMutedForStart=false;restoreYtVolume()}
     const pred=ytRaw+(pT()-ytAt)*rate,e=m-pred;
     if(Math.abs(e)>0.10){ytRaw=m;ytAt=pT();reanchorClock()}
     else{ytRaw=pred+e*0.6;ytAt=pT()}
-  }else if(st===3||st===5){ytClockBuf=true}}
-function sched(){if(!playing)return;
+  }else if(st===3||st===5){ytClockBuf=true}
+  else if(ytClockBuf&&pT()>ytSeekUntil+2.5){ytStalled()}}
+function restoreYtVolume(){try{const v=+$('vSong').value;ytPlayer.setVolume(Math.round(v*100));if(v<=0)ytPlayer.mute();else ytPlayer.unMute()}catch(e){}}
+function ytStalled(){clearTimeout(ytStartT);
+  if(!playing||!ytMode())return;
+  stop();setNote('유튜브 영상이 시작되지 않았어요. 영상 재생 버튼을 직접 누르거나 ‘음원 연결’로 재생해 주세요.','bad');updateYtUI()}
+function armYtStart(){clearTimeout(ytStartT);
+  ytStartT=setTimeout(()=>{
+    if(!playing||!ytMode())return;
+    const st=ytState();
+    if(st===1||st===3)return;
+    // 자동재생이 막힌 경우: 소리 굼 상태로 한 번 더 시작을 시도하고, 성공하면 소리를 되돌려요.
+    if(ytStartTry<1){ytStartTry++;try{ytPlayer.mute();ytMutedForStart=true;ytPlayer.playVideo()}catch(e){};armYtStart();return}
+    ytStalled()
+  },2600)}
+/* ---------- youtube: API 로딩 */function sched(){if(!playing)return;
   if(ytMode())pollYt();
   const c=AC(),t=getT();
   if(ytMode()&&ytClockBuf){drawHead(t);return}
@@ -528,6 +550,7 @@ function onYtRate(e){const r=+e.data;if(!r||!isFinite(r)||Math.abs(r-rate)<0.001
   if(ytMode()&&playing){const t=getT();ytRaw=t;ytAt=pT();reanchorClock()}drawHead(getT())}
 function onYtState(e){const st=e.data;
   if(st===1){ // PLAYING
+    if(ytMutedForStart){ytMutedForStart=false;restoreYtVolume()}
     if(hasAudio){try{ytPlayer.pauseVideo()}catch(_){}updateYtUI();return}
     if(!playing){unlockPools();ytRaw=rawYt();ytAt=pT();ytClockBuf=false;ytSeekUntil=0;songT=ytRaw;engineStart(true);
       const c=AC();if(c){try{c.resume()}catch(_){}}
