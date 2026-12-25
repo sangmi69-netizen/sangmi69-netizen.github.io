@@ -27,6 +27,7 @@ h1 span{color:var(--acc)}.top h1 .ttl{font-style:normal;white-space:nowrap}
 .top h1{white-space:normal;word-break:keep-all;overflow-wrap:normal;min-width:0;max-width:100%}
 @media(max-width:600px){.top h1{font-size:clamp(18px,calc((100vw - 100px)/11.6),28px)}.top h1 .lvl{font-size:.8em}}
 summary.note.pastesum{color:#1d4ed8;font-weight:700;font-size:15px}:root[data-theme=dark] summary.note.pastesum{color:#93b4ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) summary.note.pastesum{color:#93b4ff}}
+h2.h2b{color:#1d4ed8}.h2b .num{color:#1d4ed8;border-color:#1d4ed8}select#area{color:#1d4ed8;border-color:#1d4ed8;border-width:2px;background-color:#EAF1FF;font-weight:700;box-shadow:0 0 0 3px rgba(29,78,216,.14)}label.f:has(>select#area){color:#1d4ed8;font-weight:700}:root[data-theme=dark] h2.h2b{color:#93b4ff}:root[data-theme=dark] .h2b .num{color:#93b4ff;border-color:#93b4ff}:root[data-theme=dark] select#area{color:#93b4ff;border-color:#93b4ff;background-color:#1A2442;box-shadow:0 0 0 3px rgba(147,180,255,.18)}:root[data-theme=dark] label.f:has(>select#area){color:#93b4ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h2.h2b{color:#93b4ff}:root:not([data-theme=light]) .h2b .num{color:#93b4ff;border-color:#93b4ff}:root:not([data-theme=light]) select#area{color:#93b4ff;border-color:#93b4ff;background-color:#1A2442;box-shadow:0 0 0 3px rgba(147,180,255,.18)}:root:not([data-theme=light]) label.f:has(>select#area){color:#93b4ff}}
 .notice{margin:12px 0 0;padding:8px 12px;border-left:3px solid var(--acc);background:light-dark(rgba(122,31,43,.06),rgba(227,154,164,.10));border-radius:0 8px 8px 0;font-size:15px;font-weight:600;color:var(--ink);text-wrap:pretty}
 .notice{word-break:keep-all}.notice .upd{display:block;margin-top:4px;font-weight:400;font-size:14px;color:var(--mute)}
 h2{font-size:18px;margin:0 0 4px;word-break:keep-all}
@@ -221,13 +222,14 @@ dialog#crDlg{width:min(640px,100vw)}
 #recDrop{background:light-dark(#F5E3A0,#4A3F1C);border-color:light-dark(#8A6723,#DAC87A);border-width:2.5px;padding:18px 14px;font-size:16px;font-weight:700;color:light-dark(#4A3608,#F6EBC4);box-shadow:0 2px 10px light-dark(rgba(138,103,35,.20),rgba(0,0,0,.35))}
 #recDrop:hover{background:light-dark(#F0D883,#574A22);border-color:light-dark(#6E5219,#E9DA97)}
 #recDrop.on{background:light-dark(#EBCD66,#655628);border-color:var(--acc)}
+#recDrop .dsub{display:block;margin-top:4px;font-size:12px;font-weight:500;color:inherit;opacity:.8;letter-spacing:-.01em}
 </style></head><body>
 
 <section class="band"><div class="wrap">
   <div class="hero">
   <p class="eyebrow">2026학년도 학교생활기록부</p>
   <div class="top"><h1><em class="ttl">생활기록부 <span>점검기</span></em> <small class="lvl">(중학교용)</small></h1><button id="helpBtn" aria-haspopup="dialog">사용 설명서</button><button id="crBtn" aria-haspopup="dialog">© 저작권</button></div>
-  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.25. 03:13</span> 업데이트)</p>
+  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.25. 10:10</span> 업데이트)</p>
   <p class="edition"><b>교내용</b><span class="badge safe"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3z"/></svg>학생정보와 특기사항 외부 전송 없음</span></p>
   <p class="lead">나이스에서 영역별로 출력한 파일을 업로드하면, 이 점검기에 반영된 2026학년도 학교생활기록부 기재요령·기재 길라잡이 기준과 맞춰 보고 기재 불가 사항·맞춤법·띄어쓰기·중복·글자수를 학생별로 찾아 표시합니다.</p>
   <p class="notice">2026 중학교 학교생활기록부 기재요령 기준 참고용 도구입니다. 최종 확인은 기재요령과 학교 방침에 따라 직접 해 주세요.</p>
@@ -237,7 +239,7 @@ dialog#crDlg{width:min(640px,100vw)}
     <div class="card">
       <h2><span class="num"><span class="nd">1</span></span>학교생활기록부 기재 길라잡이 업로드 <small style="font-weight:500;color:var(--mute)">(선택)</small></h2>
       <p class="st" id="bkStatus">업로드한 길라잡이가 없습니다. 2026학년도 점검 기준은 이미 반영되어 있어 그대로 점검합니다.</p>
-      <div class="drop" id="bkDrop">PDF 파일을 업로드<br><small>새 파일을 업로드하면 이전 파일은 자동으로 바뀝니다</small><input type="file" id="bkFile" accept=".pdf"></div>
+      <div class="drop" id="bkDrop">PDF 파일 업로드<br><small>새 파일을 업로드하면 이전 파일은 자동으로 바뀝니다</small><input type="file" id="bkFile" accept=".pdf"></div>
       <div class="prog" id="bkProg" hidden><i></i></div>
       <div class="row">
         <label class="f">학교급<select id="level"><option value="중">중학교</option><option value="고">고등학교</option></select></label>
@@ -249,7 +251,7 @@ dialog#crDlg{width:min(640px,100vw)}
     </div>
 
     <div class="card">
-      <h2><span class="num"><span class="nd">2</span></span>출력물 업로드</h2>
+      <h2 class="h2b"><span class="num"><span class="nd">2</span></span>출력물 업로드</h2>
       <div class="row">
         <label class="f">영역<select id="area"></select></label>
         <label class="f" style="flex:0 1 110px">최대 글자수<input type="number" id="limit" min="0" step="50"></label>
@@ -260,7 +262,7 @@ dialog#crDlg{width:min(640px,100vw)}
         <label class="f">반<input type="number" id="cls" min="1" max="30" placeholder="예: 3"></label>
       </div>
       <p class="note" id="chNote" hidden>학생마다 자율·자치 · 동아리 · 진로로 나눠 각각 한글 500자(1,500바이트) 한도로 점검합니다. 진로의 희망분야는 글자수에서 뺍니다.</p>
-      <div class="drop" id="recDrop">엑셀 파일을 업로드<input type="file" id="recFile" multiple accept=".xlsx,.xls,.csv"></div>
+      <div class="drop" id="recDrop">엑셀 파일 업로드<small class="dsub">파일 선택 또는 끌어다 놓기</small><input type="file" id="recFile" multiple accept=".xlsx,.xls,.csv"></div>
       <details><summary class="note pastesum" style="cursor:pointer;min-height:28px">파일 없이 글을 복사해 붙여넣어 점검하기</summary>
         <p class="note" style="margin:6px 0">나이스 입력 화면이나 한글 문서에 쓴 글을 복사(Ctrl+C)해 아래 칸에 붙여넣으면(Ctrl+V) 파일을 출력하지 않고도 바로 점검합니다. 학생마다 "번호 이름 내용"으로 쓰거나 빈 줄로 나눠 주세요.</p>
         <textarea id="paste" placeholder="1 홍길동 기록 내용…&#10;2 김철수 기록 내용…&#10;(학생마다 번호·이름으로 시작하거나 빈 줄로 구분)"></textarea>
