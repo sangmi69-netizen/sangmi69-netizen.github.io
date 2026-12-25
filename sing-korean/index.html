@@ -169,6 +169,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0
 .pron .lk{color:var(--mut);font-weight:500}
 .pron .lnk{white-space:nowrap}
 html.bigtext .pron .lnk{white-space:normal}
+.chp{color:var(--acc-ink);font-weight:800}
+.legend .chp{white-space:nowrap}
 .legend .lnk{white-space:normal}
 .mean{font-size:calc(15px * var(--kmean));line-height:1.5;color:var(--ink2);margin-top:5px;overflow-wrap:anywhere}
 .lnote{font-size:13.5px;color:var(--mut);margin-top:4px;line-height:1.45}
@@ -366,6 +368,7 @@ html.bigtext .pron .lnk{white-space:normal}
       <span><b class="st">굵게</b> = 강세</span>
       <span><span class="lg">~</span> = 길게 끄는 음</span>
       <span><span class="wk">(작게)</span> = 약하게</span>
+      <span><span class="chp">(코러스)</span> = 코러스가 함께 부르는 줄</span>
       <span><span class="lk">·</span> = 붙어 들리는 연음</span>
       <span><span class="lg">⏱ 0:42</span> = 눌러서 그 줄 시점으로 점프</span>
     </div>
@@ -576,15 +579,27 @@ function esc(s){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
+/* a whole line in parentheses = chorus/ensemble line (not "weak") */
+function chorusLine(s){
+  s=String(s||'').trim();
+  return s.length>2 && /^[(（].*[)）]$/.test(s) && !/[()（）]/.test(s.slice(1,-1));
+}
 function pronHTML(s){
-  var h=esc(s||'');
+  var t=String(s||'').trim(), cho=chorusLine(t);
+  var h=esc(cho?t.slice(1,-1):t);
   /* keep linked chains (a·b·c) from breaking at the middle dot */
   h=h.replace(/[^\s]+(?:·[^\s]+)+/g,function(m){return m.length<=14?'<span class="lnk">'+m+'</span>':m});
   h=h.replace(/\*\*(.+?)\*\*/g,'<strong class="st">$1</strong>');
-  h=h.replace(/([（(])([^()（）]+)([）)])/g,'<span class="wk">$1$2$3</span>');
+  if(!cho) h=h.replace(/([（(])([^()（）]+)([）)])/g,'<span class="wk">$1$2$3</span>');
   h=h.replace(/~+/g,'<span class="lg">$&</span>');
   h=h.replace(/·/g,'<span class="lk">·</span>');
+  if(cho) h='<span class="chp">(</span>'+h+'<span class="chp">)</span>';
   return h;
+}
+function origHTML(s){
+  var t=String(s||'').trim();
+  if(chorusLine(t)) return '<span class="chp">(</span>'+esc(t.slice(1,-1))+'<span class="chp">)</span>';
+  return esc(s);
 }
 function plainPron(s){return String(s||'').replace(/\*\*/g,'').trim()}
 function lineCount(s){
@@ -1203,7 +1218,7 @@ function renderLyrics(){
       html+='<div class="ln-b">';
       if(live) html+='<span class="livemark">♪ 지금 부르는 줄</span><br class="livebr">';
       if(edited) html+='<span class="edmark">고친 발음</span><br>';
-      if(state.mode!=='pron_only' && ln.orig) html+='<div class="orig">'+esc(ln.orig)+'</div>';
+      if(state.mode!=='pron_only' && ln.orig) html+='<div class="orig">'+origHTML(ln.orig)+'</div>';
       if(pron) html+='<div class="pron">'+pronHTML(pron)+'</div>';
       else html+='<div class="pron empty">(발음 없음 — ✎를 눌러 채워 보세요)</div>';
       if(state.mode==='pron_orig_mean' && ln.mean) html+='<div class="mean">'+esc(ln.mean)+'</div>';
@@ -1221,7 +1236,7 @@ function renderLyrics(){
         html+='<button type="button" class="btn" data-edact="cancel">취소</button>';
         if(edited) html+='<button type="button" class="btn warn" data-edact="reset">원래대로</button>';
         html+='</div>';
-        html+='<div class="ed-hint">표기: **굵게** = 강세 · ~ = 길게 끄는 음 · ( ) = 약하게 삼키는 음 · · = 붙어 들리는 연음</div>';
+        html+='<div class="ed-hint">표기: **굵게** = 강세 · ~ = 길게 끄는 음 · ( ) = 약하게 삼키는 음 · 줄 전체 ( ) = 코러스가 함께 부르는 줄 · · = 붙어 들리는 연음</div>';
         html+='</div>';
       }
     });
