@@ -122,6 +122,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0
 .smeta .pill{padding:1px 8px;border-radius:999px;background:var(--acc-soft);color:var(--acc-ink);font-weight:800;white-space:nowrap}
 .change{flex:0 0 auto;padding:0 12px;font-size:13.5px;font-weight:700;color:var(--ink2);background:var(--card2);border-color:transparent}
 .sbadge{margin-top:8px;padding:7px 11px;border-radius:10px;background:var(--acc-soft);color:var(--acc-ink);font-size:12.5px;font-weight:700;line-height:1.45;word-break:keep-all}
+.impbanner{max-width:1180px;width:calc(100% - 32px);margin:10px auto 0;padding:10px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--ok);color:var(--ok);font-size:13.5px;font-weight:800;line-height:1.45;word-break:keep-all}
 .tools{display:flex;flex-wrap:wrap;gap:7px 8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2)}
 .seg{display:flex;flex-wrap:nowrap;gap:3px;background:var(--card2);border-radius:12px;padding:3px;min-width:0}
 .seg button{min-height:44px;padding:0 11px;border:0;border-radius:9px;background:transparent;font-size:13.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
@@ -279,6 +280,8 @@ html.bigtext .pron .lnk{white-space:normal}
   </div>
   <div class="staffband" aria-hidden="true"></div>
 </header>
+
+<div class="impbanner" id="impBanner" role="status" aria-live="polite" hidden></div>
 
 <div class="wrap">
 
@@ -1605,24 +1608,111 @@ function updateCounts(){
   $('#libCount').textContent=n;
 }
 
+/* ---------- mini-app hand-off: ?yt=<videoId> · #import=<gzip+base64url | base64url JSON> ---------- */
+var impBannerT=0;
+function showImpBanner(text,ok,stay){
+  var b=$('#impBanner'); if(!b) return;
+  b.textContent=text||'';
+  b.hidden=!text;
+  b.style.color=ok?'var(--ok)':'var(--acc-ink)';
+  b.style.borderColor=ok?'var(--ok)':'var(--acc)'; 
+  clearTimeout(impBannerT);
+  if(text&&!stay) impBannerT=setTimeout(function(){ b.hidden=true },9000);
+}
+function readHandoffHash(){
+  var h=String(location.hash||'').replace(/^#/,'');
+  if(!h) return null;
+  var m=h.match(/^(import|import_raw)=([A-Za-z0-9_\-+%=]+)$/);
+  if(!m) return null;
+  return {raw:m[1]==='import_raw', data:decodeURIComponent(m[2])};
+}
+function b64uToBytes(str){
+  var s=String(str||'').replace(/-/g,'+').replace(/_/g,'/').replace(/[^A-Za-z0-9+/=]/g,'');
+  while(s.length%4) s+='=';
+  var bin=atob(s), u=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  return u;
+}
+function isGzipBytes(u){ return !!(u&&u.length>2&&u[0]===0x1f&&u[1]===0x8b); }
+function gunzipBytes(u){
+  if(typeof DecompressionStream!=='function') return Promise.resolve(null);
+  try{
+    var ds=new DecompressionStream('gzip');
+    var st=new Blob([u]).stream().pipeThrough(ds);
+    return new Response(st).arrayBuffer().then(function(buf){ return new Uint8Array(buf) },function(){ return null });
+  }catch(e){ return Promise.resolve(null); }
+}
+function decodeHandoffPayload(enc){
+  var u;
+  try{ u=b64uToBytes(enc); }catch(e){ return Promise.reject(new Error('base64')); }
+  if(!u.length) return Promise.reject(new Error('empty'));
+  var p=isGzipBytes(u)?gunzipBytes(u).then(function(g){ if(!g) throw new Error('gunzip'); return g }):Promise.resolve(u);
+  return p.then(function(bytes){
+    var txt;
+    try{ txt=new TextDecoder('utf-8').decode(bytes); }catch(e){ throw new Error('utf8'); }
+    return JSON.parse(txt);
+  });
+}
+function applyHandoffSong(raw){
+  var raws=collectSongsFromData(raw);
+  if(!raws.length) return null;
+  raw=raws[0];
+  var id=String(raw.id||'').trim();
+  if(!id){ var vid=parseYtId(raw.youtube||raw.url||''); id=vid?('s_yt_'+vid):('s_imp_'+Date.now()); }
+  var s=normSong(raw,id); s.id=id;
+  if(!s.sections.some(function(x){return x.lines.length})) return null;
+  saveSong(s);
+  var ids=readIds().filter(function(x){return x!==id});
+  writeIds([id].concat(ids));
+  /* 편집(pl_web_edit_)·싱크(pl_web_sync_)는 그대로 둔다 — 미니앱에서 다시 넘어와도 고친 줄 보존 */
+  return s;
+}
+function pickQueryYt(){
+  try{
+    var q=new URLSearchParams(location.search).get('yt')||'';
+    return /^[A-Za-z0-9_-]{11}$/.test(q)?q:'';
+  }catch(e){ return ''; }
+}
+
 /* ---------- debug / test hook ---------- */
 window.__singweb={
   player:function(){return ytPlayer}, ytReady:function(){return ytReady}, ytVideoId:function(){return ytVideoId},
   ytState:ytState, ytError:function(){return ytError}, state:function(){return state},
   stamp:stampTime, jump:jumpTo, loadLink:loadLink, collapse:setCollapsed, setRate:setRate, togglePlay:togglePlay,
-  parseYtId:parseYtId, importText:importText, exportJSON:exportJSON
+  parseYtId:parseYtId, importText:importText, exportJSON:exportJSON,
+  applyHandoffSong:applyHandoffSong, decodeHandoffPayload:decodeHandoffPayload
 };
 
 /* ---------- start ---------- */
-(function init(){
+(async function init(){
   var v=lsget(K.view);
   if(v==='pron_only'||v==='pron_orig'||v==='pron_orig_mean') state.mode=v;
   var sz=parseInt(lsget(K.size)||'1',10); if(isFinite(sz)&&sz>=0&&sz<FS.length) state.sizeIdx=sz;
   state.follow = lsget(K.follow)!=='0';
   var rt=parseFloat(lsget(K.rate)||'1'); state.rate=(RATES.indexOf(rt)>=0)?rt:1;
   paintThemeBtn(); paintFollow(); paintRates(); paintPlay();
+  /* 미니앱 ‘🌐 웹판에서 유튜브 동시 재생’ 한 번으로: 가사(해시) + 유튜브(?yt=) 전달받기 */
+  var qyt=pickQueryYt();
+  var hh=readHandoffHash();
+  var handoff=null, handoffErr='';
+  if(hh){
+    try{
+      var raw=await decodeHandoffPayload(hh.data);
+      handoff=applyHandoffSong(raw);
+      if(!handoff) handoffErr='미니앱에서 넘어온 가사를 읽지 못했어요. 미니앱에서 버튼을 다시 눌러 주세요.';
+    }catch(e){
+      handoffErr=(e&&e.message==='gunzip'&&typeof DecompressionStream!=='function')
+        ?'이 브라우저에서는 미니앱 가사를 바로 받을 수 없어요. 사파리를 최신 버전으로 올려 주세요.'
+        :'미니앱에서 넘어온 가사를 읽지 못했어요. 미니앱에서 버튼을 다시 눌러 주세요.';
+    }
+    try{ history.replaceState(null,'',location.pathname+(qyt?('?yt='+qyt):'')); }catch(e){}
+  }
   initSong();
+  if(handoff) loadSong(handoff.id);
+  if(qyt){ $('#ytUrl').value='https://youtu.be/'+qyt; loadLink(false); }
   initYt();
+  if(handoff) showImpBanner('✓ 미니앱에서 가져왔어요 · 이 브라우저에만 저장됨',true);
+  else if(handoffErr) showImpBanner(handoffErr,false,true);
   setInterval(tick,200);
 })();
 })();
