@@ -1664,7 +1664,17 @@ function applyHandoffSong(raw){
   saveSong(s);
   var ids=readIds().filter(function(x){return x!==id});
   writeIds([id].concat(ids));
-  /* 편집(pl_web_edit_)·싱크(pl_web_sync_)는 그대로 둔다 — 미니앱에서 다시 넘어와도 고친 줄 보존 */
+  /* 편집(pl_web_edit_)·싱크(pl_web_sync_)는 그대로 둔다 — 미니앱에서 다시 넘어와도 고친 줄 보존
+     다만 이 브라우저에 싱크가 아직 없으면, 곡에 담겨 온 줄 시각(raw.times)을 그대로 깔아 준다. */
+  if(raw.times&&typeof raw.times==='object'){
+    try{
+      if(!Object.keys(readSync(id)).length){
+        var syncObj={};
+        Object.keys(raw.times).forEach(function(k){ var v=+raw.times[k]; if(isFinite(v)&&v>=0) syncObj[k]=Math.round(v*10)/10; });
+        if(Object.keys(syncObj).length) localStorage.setItem(K.sync+id,JSON.stringify(syncObj));
+      }
+    }catch(e){}
+  }
   return s;
 }
 function pickQueryYt(){
