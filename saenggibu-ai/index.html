@@ -216,7 +216,7 @@ dialog#crDlg{width:min(640px,100vw)}
 <section class="band"><div class="wrap">
   <div class="hero">
   <div class="top"><h1><em class="ttl">생활기록부 <span>점검기</span></em> <small class="lvl">(중학교용)</small></h1><button id="helpBtn" aria-haspopup="dialog">사용 설명서</button><button id="crBtn" aria-haspopup="dialog">© 저작권</button></div>
-  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.25. 10:10</span> 업데이트)</p>
+  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.31. 04:48</span> 업데이트)</p>
   <p class="edition"><b>외부 전송 없음</b><span class="badge safe">학생정보와 특기사항은 이 브라우저 안에서만 점검</span></p>
   <p class="lead">나이스에서 영역별로 출력한 파일을 업로드하면, 이 점검기에 반영된 2026학년도 학교생활기록부 기재요령·기재 길라잡이 기준과 맞춰 보고 기재 불가 사항·맞춤법·띄어쓰기·중복·글자수를 학생별로 찾아 표시합니다.</p>
   <p class="notice">2026 중학교 학교생활기록부 기재요령 기준 참고용 도구입니다. 최종 확인은 기재요령과 학교 방침에 따라 직접 해 주세요.</p>
@@ -251,7 +251,7 @@ dialog#crDlg{width:min(640px,100vw)}
       <p class="note" id="chNote" hidden>학생마다 자율·자치 · 동아리 · 진로로 나눠 각각 한글 500자(1,500바이트) 한도로 점검합니다. 진로의 희망분야는 글자수에서 뺍니다.</p>
       <div class="drop" id="recDrop">엑셀 파일 업로드<small class="dsub">파일 선택 또는 끌어다 놓기</small><input type="file" id="recFile" multiple accept=".xlsx,.xls,.csv"></div>
       <details><summary class="note pastesum" style="cursor:pointer;min-height:28px">파일 없이 글을 복사해 붙여넣어 점검하기</summary>
-        <p class="note" style="margin:6px 0">나이스 입력 화면이나 한글 문서에 쓴 글을 복사(Ctrl+C)해 아래 칸에 붙여넣으면(Ctrl+V) 파일을 출력하지 않고도 바로 점검합니다. 학생마다 "번호 이름 내용"으로 쓰거나 빈 줄로 나눠 주세요.</p>
+        <p class="note" style="margin:6px 0">나이스 입력 화면이나 한글 문서에 쓴 글을 복사(Ctrl+C)해 아래 칸에 붙여넣으면(Ctrl+V) 파일을 출력하지 않고도 바로 점검합니다. 학생마다 "번호 이름 내용"으로 쓰거나 빈 줄로 나눠 주세요. 엑셀·스프레드시트에서 번호·이름·특기사항 칸을 끌어 선택해 복사해도 학생마다 나눠 읽습니다. 번호는 11, 1/11, 10111(학번), 1학년 1반 11번 모두 됩니다.</p>
         <textarea id="paste" placeholder="1 홍길동 기록 내용…&#10;2 김철수 기록 내용…&#10;(학생마다 번호·이름으로 시작하거나 빈 줄로 구분)"></textarea>
         <button id="pasteAdd" style="margin-top:6px;width:100%">붙여넣은 내용 추가</button>
       </details>
@@ -647,18 +647,79 @@ const PRIV_X=/성별|생년|주민|개인번호|고유번호|등록번호|여권
 const MAIL_CELL=/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const TITLE=/^(학교생활기록부.*|행동특성및종합의견|세부능력및특기사항(\(.*\))?|교과학습발달상황|창의적체험활동상황|자유학기활동상황|봉사활동실적|봉사활동상황|독서활동상황|수상경력|출결상황|학적사항|인적사항|인적[·ㆍ･]?학적사항|학년반이력|학교폭력조치상황(관리)?)$/;
 const isTitle=x=>{if(!x||x.length>60)return false;const z=x.replace(/\s/g,'');return TITLE.test(z)||/^[가-힣](\s+[가-힣]){2,}$/.test(x.trim())};
-/* 엑셀에서 복사해 붙여 넣은 표(칸이 탭으로 나뉨): 머리글(번호·성명)이 중간 쪽에만 있으면 맨 위로 올리고, 독서활동은 머리글이 없어도 칸 모양으로 읽음 */
-function pasteRows(t,ar){const lines=t.replace(/\r/g,'').split('\n');if(lines.filter(l=>(l.match(/\t/g)||[]).length>=3).length<2)return null;
-  const rawRows=lines.map(l=>l.split('\t'));let rows=rawRows.map(r=>r.map(x=>x.trim()));const nz=x=>x.replace(/\s/g,'');
-  const isH=r=>r.some(x=>/^성명$/.test(nz(x)))&&r.some(x=>/^(번호|반\/번호)$/.test(nz(x)));
-  const isD=r=>/^\d{1,3}$/.test(r[0]||'')&&/^[가-힣]{2,5}$/.test(r[1]||'');
+/* 엑셀·구글 스프레드시트에서 복사한 표: 칸은 탭, 줄 바꿈이 든 칸은 큰따옴표로 감싸고 안의 큰따옴표는 두 번 씀 */
+function parseTSV(t){t=t.replace(/\r\n?/g,'\n');const rows=[],n=t.length;let row=[],i=0;
+  while(i<=n){let v,k;
+    if(t[i]==='"'){let j=i+1,q='',ok=false;while(j<n){if(t[j]==='"'){if(t[j+1]==='"'){q+='"';j+=2;continue}if(j+1>=n||t[j+1]==='\t'||t[j+1]==='\n'){ok=true;j++}break}q+=t[j];j++}
+      if(ok){v=q;k=j}else{k=i;while(k<n&&t[k]!=='\t'&&t[k]!=='\n')k++;v=t.slice(i,k)}}
+    else{k=i;while(k<n&&t[k]!=='\t'&&t[k]!=='\n')k++;v=t.slice(i,k)}
+    row.push(v);i=k;if(i>=n){rows.push(row);break}
+    if(t[i]==='\t'){i++;if(i>=n){row.push('');rows.push(row);break}continue}
+    rows.push(row);row=[];i++;if(i>=n)break}
+  return rows}
+/* 번호 칸 읽기(학급·동아리 출력물마다 다름): 10101·20315(학번) · 1101(4자리 학번, 머리글이 '학번'이거나 모두 4자리일 때) · 1/11 · 1-11 · 2-3-15 · 2학년 3반 15번 · 3반 15번 · 15번 · 15 */
+function parseHB(x,four){x=String(x??'').trim().replace(/\s+/g,' ');let m;
+  if((m=x.match(/^([1-6])(\d{2})(\d{2})$/)))return {g:m[1],c:String(+m[2]),n:String(+m[3])};
+  if(four&&(m=x.match(/^([1-6])(\d)(\d{2})$/)))return {g:m[1],c:m[2],n:String(+m[3])};
+  if((m=x.match(/^([1-6]) ?[\/\-.] ?(\d{1,2}) ?[\/\-.] ?(\d{1,3})$/)))return {g:m[1],c:String(+m[2]),n:String(+m[3])};
+  if((m=x.match(/^(\d{1,2}) ?[\/\-] ?(\d{1,3})$/)))return {g:'',c:String(+m[1]),n:String(+m[2])};
+  if((m=x.match(/^(?:([1-6]) ?학년 ?)?(?:(\d{1,2}) ?반 ?)?(\d{1,3}) ?번?$/)))return {g:m[1]||'',c:m[2]?String(+m[2]):'',n:String(+m[3])};
+  return null}
+const NO_HD=/^(학번|번호|반\/번호|반번호|반-번호|출석번호|학생번호|학년반번호|학년-반-번호)$/,NM_HD=/^(성명|이름|학생명|학생이름|학생성명)$/;
+const isNmCell=x=>/^[가-힣]{2,5}$/.test(String(x??'').trim())&&!/(에서|에게|으로|부터|까지|하고|하며|이며)$/.test(String(x??'').trim());
+/* 칸이 나뉜 표(붙여넣기·교사가 만든 엑셀)를 entriesFromRows가 읽는 모양(머리글 '학년·반·번호·성명·특기사항')으로 맞춤 */
+function normTable(rawRows,ar){
+  const nz=x=>String(x??'').replace(/\s/g,''),T=r=>r.map(x=>String(x??'').trim());
+  rawRows=rawRows.map(r=>r.map(x=>String(x??''))).filter(r=>r.some(x=>x.trim()));if(!rawRows.some(r=>r.filter(x=>x.trim()).length>=2))return null;
+  /* 한 칸에 '번호 이름'(예: 10101 홍길동, 1반 11번 홍길동, 홍길동(10101)) 또는 머리글 '학번 이름'이 함께 있으면 두 칸으로 나눔 */
+  rawRows=rawRows.map(r=>{const z=String(r[0]??'').trim(),nx=String(r[1]??'').trim();let m;
+    if(/^(학번|번호|반\/번호)(이름|성명)$/.test(nz(z)))return [nz(z).match(/^(학번|번호|반\/번호)/)[1],'성명',...r.slice(1)];
+    if(isNmCell(nx))return r;
+    if((m=z.match(/^(.+?)\s*[.)]?\s+([가-힣]{2,5})$/))&&parseHB(m[1],true)&&isNmCell(m[2]))return [m[1],m[2],...r.slice(1)];
+    if((m=z.match(/^([가-힣]{2,5})\s*[(（]\s*([^()（）]+?)\s*[)）]$/))&&parseHB(m[2],true))return [m[2],m[1],...r.slice(1)];
+    return r});
+  /* 이름이 번호보다 앞 칸이면 자리를 바꿈(머리글 없는 표) */
+  let rows=rawRows.map(T);
+  const longC=r=>r.some((x,k)=>k>=1&&x.length>=20);
+  const isH=r=>r.some(x=>NM_HD.test(nz(x)))&&r.every(x=>x.length<30);
   let h=rows.findIndex(isH);
-  if(h>0&&rows.slice(0,h).some(isD))rows=[rows[h],...rawRows];else if(h>=0)rows=rawRows;
+  const four0=rows.filter(r=>/^[1-6]\d{3}$/.test(r[0])).length>=2&&rows.every(r=>!/^\d{5}$/.test(r[0]));
+  const isD=r=>!!parseHB(r[0],four0)&&isNmCell(r[1]);
+  if(h<0&&!rows.some(isD)&&rows.filter(r=>isNmCell(r[0])&&parseHB(r[1],true)).length>=1){rawRows=rawRows.map((r,k)=>isNmCell(rows[k][0])&&parseHB(rows[k][1],true)?[r[1],r[0],...r.slice(2)]:r);rows=rawRows.map(T)}
+  /* 번호 칸 없이 '이름·글'만 있는 표: 앞에 번호 칸을 붙임(머리글 '이름'이 있으면 그 아래부터) */
+  if(h>=0&&!rows[h].some(x=>NO_HD.test(nz(x)))&&rows[h].findIndex(x=>NM_HD.test(nz(x)))>=0&&!rows[h].some(x=>/^학년$|^반$/.test(nz(x)))){
+    let n=0;rawRows=rawRows.map((r,k)=>k===h?['번호',...r]:k>h&&r.some(x=>x.trim())?[String(++n),...r]:['',...r]);rows=rawRows.map(T)}
+  else if(h<0&&!rows.some(isD)){const ds=rows.filter(r=>isNmCell(r[0])&&longC(r));if(ds.length<2)return null;
+    let n=0;rawRows=rawRows.map((r,k)=>isNmCell(rows[k][0])&&longC(rows[k])?[String(++n),...r]:['',...r]);rows=[['번호','성명','특기사항'],...rawRows.map(T)];rawRows=[['번호','성명','특기사항'],...rawRows];h=0}
+  if(h<0)h=rows.findIndex(isH);
+  /* 머리글 위의 줄: 학생 줄은 남기고, 긴 글(프롬프트·안내문 등)이 든 줄은 뺌 */
+  if(h>0){const pre=rawRows.slice(0,h).filter((r,k)=>{const z=rows[k];return isD(z)||z.some(isTitle)||(z.every(x=>x.length<40)&&!isNmCell(z[0])&&/\d\s*학년|\d\s*반/.test(z.join(' ')))});
+    rawRows=pre.some(r=>isD(T(r)))?[rawRows[h],...pre,...rawRows.slice(h+1)]:[...pre,rawRows[h],...rawRows.slice(h+1)];rows=rawRows.map(T);h=rows.findIndex(isH)}
   else if(h<0&&ar==='read'){const d=rows.find(r=>isD(r)&&r.some((x,k)=>k>=2&&/\([^()]+\)/.test(x)));if(!d)return null;
     const hd=d.map(()=>'');hd[0]='번호';hd[1]='성명';const bk=d.findIndex((x,k)=>k>=2&&/\([^()]+\)/.test(x));hd[bk]='독서활동상황';
-    const sj=d.findIndex((x,k)=>k>=2&&k<bk&&/[가-힣]/.test(x));if(sj>=0)hd[sj]='과목또는영역';const sm=d.findIndex((x,k)=>k>=2&&k<bk&&/^[12]$/.test(x));if(sm>=0)hd[sm]='학기';rows=[hd,...rawRows]}
-  else if(h<0)return null;
-  const en=entriesFromRows(rows,false,ar);return en.length?en:null}
+    const sj=d.findIndex((x,k)=>k>=2&&k<bk&&/[가-힣]/.test(x));if(sj>=0)hd[sj]='과목또는영역';const sm=d.findIndex((x,k)=>k>=2&&k<bk&&/^[12]$/.test(x));if(sm>=0)hd[sm]='학기';rawRows=[hd,...rawRows];rows=rawRows.map(T);h=0}
+  else if(h<0){/* 머리글 없는 표: 번호·이름 칸 + 가장 긴 글 칸 */
+    const ds=rows.filter(isD);if(!ds.length||(ds.length<2&&!ds.some(longC)))return null;
+    const w=Math.max(...ds.map(r=>r.length));let tc=-1,tl=0;for(let k=2;k<w;k++){const L=ds.reduce((a,r)=>a+(r[k]||'').length,0);if(L>tl){tl=L;tc=k}}if(tc<0)return null;
+    const hd=Array(w).fill('');hd[0]=four0?'학번':'번호';hd[1]='성명';hd[tc]='특기사항';rawRows=[hd,...rawRows];rows=rawRows.map(T);h=0}
+  /* 머리글 이름 맞추기 + 번호 칸을 학년·반·번호 세 칸으로 */
+  const H=rows[h].map(nz),k=H.findIndex(x=>NO_HD.test(x));
+  rawRows[h]=rawRows[h].map(x=>NM_HD.test(nz(x))?'성명':x);
+  const meta={g:false,c:false};
+  if(k>=0){const hasGC=H.includes('학년')&&H.includes('반')&&H[k]==='번호';if(hasGC){meta.g=meta.c=true}
+    else{if(H.includes('반'))meta.c=true;if(H.includes('학년'))meta.g=true;const vals=rows.filter((r,i)=>i!==h&&r[k]).map(r=>r[k]);const four=H[k]==='학번'||(vals.length>0&&vals.every(v=>/^[1-6]\d{3}$/.test(v)));
+      const gi=H.indexOf('학년'),ci=H.indexOf('반');
+      rawRows=rawRows.map((r,i)=>{const a=[...r];const v=String(r[k]??'').trim();
+        if(i===h){a.splice(k,1,'@학년','@반','번호');return a}
+        const p=v?parseHB(v,four):null;
+        if(p){if(p.g)meta.g=true;if(p.c)meta.c=true;const g=p.g||(gi>=0?String(r[gi]??'').trim():''),c=p.c||(ci>=0?String(r[ci]??'').trim():'');a.splice(k,1,g,c,p.n)}else a.splice(k,1,'','',v);return a});
+      /* 원래 있던 학년·반 칸은 이름을 비워 새 칸과 겹치지 않게 함 */
+      rawRows[h]=rawRows[h].map(x=>x==='@학년'?'학년':x==='@반'?'반':(/^(학년|반)$/.test(nz(x))?'':x))}}
+  rawRows._hb=meta;return rawRows}
+/* 표에서 읽은 기록에 번호 표시 방식 표시: 1/11 → '1반 11번', 10111 → '1학년 1반 11번', 11 → '11번' */
+const hbMark=(en,m)=>{if(m)en.forEach(e=>{if(m.g&&e.grade)e.showG=1;if(m.c&&e.cls)e.showC=1});return en};
+/* 엑셀·스프레드시트에서 복사해 붙여 넣은 표(칸이 탭으로 나뉨) */
+function pasteRows(t,ar){if(!/\t/.test(t))return null;const rows=normTable(parseTSV(t),ar);if(!rows)return null;const en=hbMark(entriesFromRows(rows,ar==='chang',ar),rows._hb);return en.length?en:null}
 function entriesFromRows(rows,chang,ar){
   /* len: 서술형이 아닌 영역(출결·인적·학적·수상·봉사 등)은 짧은 기록도 모두 읽음. rowRec: 봉사·수상은 한 줄이 실적 하나 */
   const len=!!ar&&!(AREAS[ar]||AREAS.etc).narr,rowRec=ar==='vol'||ar==='award'||ar==='read';
@@ -778,11 +839,14 @@ function entriesFromText(text,chang,min=10){
   text=scrubText(text);
   let lines=text.replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(l=>l&&!/^-?\s*\d+\s*-?$/.test(l)&&!/^\d+\s*\/\s*\d+$/.test(l)&&!NEIS_META_LINE.test(l));
   if(chang)lines=lines.map(l=>{const m=l.match(CH_LINE);return m?(m[1]||'')+MK(labelOf(m[4]))+' '+m[5]:l});
-  const merged=[];for(let i=0;i<lines.length;i++){if(/^\d{1,3}$/.test(lines[i])&&/^[가-힣]{2,5}$/.test(lines[i+1]||'')){merged.push(lines[i]+' '+lines[i+1]);i++}else merged.push(lines[i])}
-  const START=/^(\d{1,3})\s*[.)]?\s+([가-힣]{2,4})(?:\s*[:：]\s*|\s+|$)(.*)$/;
-  const starts=merged.filter(l=>START.test(l)).length,out=[];
+  const NUMX=/^([1-6]\d{4}|\d{1,2}\s?\/\s?\d{1,3}|\d{1,3})$/;
+  const merged=[];for(let i=0;i<lines.length;i++){if(NUMX.test(lines[i])&&/^[가-힣]{2,5}$/.test(lines[i+1]||'')){merged.push(lines[i]+' '+lines[i+1]);i++}else merged.push(lines[i])}
+  /* 학생 줄 머리: 11 · 1/11 · 10111(학번) · 1-1-11 · 1학년 1반 11번 · 1반 11번 · 11번 + 이름 */
+  const START=/^([1-6]\d{4}|[1-6]\s?-\s?\d{1,2}\s?-\s?\d{1,3}|\d{1,2}\s?\/\s?\d{1,3}|(?:[1-6]\s?학년\s?)?(?:\d{1,2}\s?반\s?)?\d{1,3}\s?번|\d{1,3})\s*[.)]?\s+([가-힣]{2,4})(?:\s*[:：]\s*|\s+|$)(.*)$/;
+  const okNm=n=>!/(에서|에게|으로|부터|까지|하고|하며|이며)$/.test(n);
+  const starts=merged.filter(l=>{const m=l.match(START);return m&&okNm(m[2])}).length,out=[];
   if(starts>=1){
-    for(const l of merged){const m=l.match(START);if(m)out.push({no:m[1],name:m[2],subject:'',text:m[3]||''});else if(out.length)out[out.length-1].text+=(out[out.length-1].text?' ':'')+l}
+    for(const l of merged){const m=l.match(START);if(m&&okNm(m[2])){const p=parseHB(m[1],false)||{g:'',c:'',n:m[1]};const o={no:p.n,name:m[2],subject:'',text:m[3]||''};if(p.g){o.grade=p.g;o.showG=1}if(p.c){o.cls=p.c;o.showC=1}out.push(o)}else if(out.length)out[out.length-1].text+=(out[out.length-1].text?' ':'')+l}
   }else{
     text.replace(/\r/g,'').split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g,' ').trim()).filter(p=>p.length>=min).forEach((p,i)=>out.push({no:String(i+1),name:'',subject:'',text:p}));
   }
@@ -807,6 +871,8 @@ async function readRecords(f){
     for(const n of wb.SheetNames)rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}));
     const d=detectArea(rows);if(d&&AREAS[d].g!==(AREAS[sel]||AREAS.etc).g){ar=d;chang=ar==='chang'}
     en=ar==='grade'?(()=>{const g=gradeEntries(rows);return g.length?g:gradeLoose(rows)})():entriesFromRows(rows,chang,ar);
+    /* 나이스 출력물이 아닌 교사가 만든 표(학번·이름 등 머리글이 다름)로 학생이 1명 이하이거나 번호 없이 읽히면 표 모양을 맞춰 다시 읽음 */
+    {const nS=x=>new Set(x.map(y=>y.no+'|'+y.name)).size;if(ar!=='grade'&&(nS(en)<=1||en.every(x=>!x.no))){const nr=normTable(rows,ar);if(nr){const e2=hbMark(entriesFromRows(nr,chang,ar),nr._hb);if(nS(e2)>1&&nS(e2)>=nS(en)&&e2.some(x=>x.no))en=e2}}}
   }
   else if(e==='hwp')throw new Error('HWP 파일은 읽을 수 없습니다. 나이스에서 엑셀로 출력해 업로드해 주세요.');
   else throw new Error(`${f.name}: 지원하지 않는 형식입니다.`);
@@ -841,13 +907,14 @@ function addBatch(file,entries,arO){
   const sel=$('#area').value,area=arO||sel,limit=area!==sel?AREAS[area].l:(+$('#limit').value||0);
   const grade=$('#grade').value,cls=$('#cls').value.trim();
   const dg=entries.find(e=>e.grade)?.grade,dc=entries.find(e=>e.cls)?.cls;
+  {const gs=new Set(entries.map(e=>String(e.grade||'')).filter(Boolean)),cs=new Set(entries.map(e=>String(e.grade||'')+'|'+String(e.cls||'')).filter(x=>!/\|$/.test(x)));if(gs.size>1)entries.forEach(e=>{if(e.grade)e.showG=1});if(cs.size>1)entries.forEach(e=>{if(e.cls)e.showC=1})}
   const b={id:'b'+(++S.seq),file,area,limit,grade:dg||grade,cls:dc||cls,entries:entries.map(e=>{const ar=e.area||area,lm=e.area?(ar==='vol'?0:AREAS[ar].l):limit;return {...e,id:'e'+(++S.seq),area:ar,limit:lm,grade:e.grade||grade,cls:e.cls||cls,pasted:file==='붙여넣기'||undefined}})};
   S.batches.push(b);renderBatches();runLocal();
   const nst=new Set(entries.map(e=>e.no+'|'+e.name)).size;toast(area==='chang'?`${file}: ${nst}명, 영역별 기록 ${entries.length}건으로 나눴습니다.`:nst<entries.length?`${file}: ${nst}명, 기록 ${entries.length}건을 읽었습니다.`:`${file}: ${entries.length}명의 기록을 읽었습니다.`);
 }
 function renderBatches(){
   const ca=document.getElementById('clearAll');if(ca)ca.hidden=S.isSample||!S.batches.length;
-  $('#batches').innerHTML=[...S.batches].sort((a,b)=>ORDER.indexOf(a.area)-ORDER.indexOf(b.area)).map(b=>`<li><span><b>${esc(AREAS[b.area].n)}</b> · ${esc(b.grade||'')}학년 ${esc(b.cls?b.cls+'반':'')} · ${esc(b.file)} · ${(n=>n<b.entries.length?n+'명 · '+b.entries.length+'건':b.entries.length+'명')(new Set(b.entries.map(e=>e.no+'|'+e.name)).size)}</span><button data-rm="${b.id}">빼기</button></li>`).join('');
+  $('#batches').innerHTML=[...S.batches].sort((a,b)=>ORDER.indexOf(a.area)-ORDER.indexOf(b.area)).map(b=>`<li><span><b>${esc(AREAS[b.area].n)}</b> · ${(gs=>gs>1?'여러 학년':esc(b.grade||'')+'학년')(new Set(b.entries.map(e=>String(e.grade||'')).filter(Boolean)).size)} ${(cs=>cs>1?'여러 반':esc(b.cls?b.cls+'반':''))(new Set(b.entries.map(e=>String(e.grade||'')+'|'+String(e.cls||'')).filter(x=>!/\|$/.test(x))).size)} · ${esc(b.file)} · ${(n=>n<b.entries.length?n+'명 · '+b.entries.length+'건':b.entries.length+'명')(new Set(b.entries.map(e=>e.no+'|'+e.name)).size)}</span><button data-rm="${b.id}">빼기</button></li>`).join('');
 }
 
 /* ---------- basic checks ---------- */
@@ -930,8 +997,20 @@ const BOOK_KNOWN=[
  [/아[시서]\s?코난\s?도일/g,'아서 코난 도일','w',"저자명이 ISBN 등재 표기('아서 코난 도일')와 같은지 확인하세요.",'r'],
  [/동물\s농장/g,'동물농장','w',"조지 오웰의 작품은 '동물농장'으로 붙여 쓴 판본이 많습니다. 읽은 책의 ISBN 등재 표기와 같은지 확인하세요.",'r'],
  [/오카와\s?히토시/g,'오가와 히토시','w',"국내판 저자 표기가 '오가와 히토시'인지 ISBN 등재 표기와 확인하세요.",'r'],
- [/나를\s?잡아줘/g,'나를 잡아 줘','w',"도서명이 ISBN 등재 표기('내가 떨어지면 나를 잡아 줘')와 같은지 확인하세요.",'r']
+ [/나를\s?잡아줘/g,'나를 잡아 줘','w',"도서명이 ISBN 등재 표기('내가 떨어지면 나를 잡아 줘')와 같은지 확인하세요.",'r'],
+ [/이곡님/g,'이꽃님','e',"'당연하게도 나는 너를', '죽이고 싶은 아이' 등의 저자는 '이꽃님'입니다.",'a']
 ];
+/* 학교에서 많이 읽는 국내 도서(ISBN 등재 표기 기준 도서명·저자). 도서명이 같거나 한두 글자 다르고 저자가 같으면 오타·띄어쓰기를 바로잡아 줌.
+   저자가 아주 다르면 같은 제목의 다른 책일 수 있어 표시하지 않음. 판본마다 띄어쓰기가 다를 수 있는 책은 BOOK_NOSP(띄어쓰기는 보지 않음) */
+const BOOK_REF=[['아몬드','손원평'],['완득이','김려령'],['우아한 거짓말','김려령'],['위저드 베이커리','구병모'],['페인트','이희영'],['시간을 파는 상점','김선영'],['달러구트 꿈 백화점','이미예'],['불편한 편의점','김호연'],['82년생 김지영','조남주'],['쇼코의 미소','최은영'],['지구에서 한아뿐','정세랑'],['시선으로부터,','정세랑'],['보건교사 안은영','정세랑'],['우리가 빛의 속도로 갈 수 없다면','김초엽'],['천 개의 파랑','천선란'],['유원','백온유'],['죽이고 싶은 아이','이꽃님'],['당연하게도 나는 너를','이꽃님'],['여름을 한 입 베어 물었더니','이꽃님'],['행운이 너에게 다가오는 중','이꽃님'],['세계를 건너 너에게 갈게','이꽃님'],['마당을 나온 암탉','황선미'],['괭이부리말 아이들','김중미'],['소년이 온다','한강'],['채식주의자','한강'],['하이킹 걸즈','김혜정'],['엄마를 부탁해','신경숙'],['아버지의 해방일지','정지아'],['칼의 노래','김훈'],['몽실 언니','권정생'],['일의 기쁨과 슬픔','장류진'],['긴긴밤','루리'],['순례 주택','유은실'],['훌훌','문경민'],['열두 발자국','정재승'],['과학콘서트','정재승'],['거꾸로 읽는 세계사','유시민'],['원미동 사람들','양귀자'],['우리들의 일그러진 영웅','이문열'],['난장이가 쏘아올린 작은 공','조세희'],['체리새우: 비밀글입니다','황영미'],['최소한의 이웃','허지웅'],['나의 문화유산답사기','유홍준'],['사서함 110호의 우편물','이도우'],['어린이 모금가들의 좌충우돌 나눔 도전기','임주현'],['다이브','단요'],['옷소매 붉은 끝동','강미강'],['세상의 모든 답은 우주에 있다','사지 하루오'],['경이로운 수','수냐']];
+const BOOK_NOSP=new Set(['과학콘서트','나의문화유산답사기']);
+const bkKey=x=>String(x).replace(/[\s:：·,.\-'"‘’“”!?~]/g,'');
+const BOOK_IDX=new Map(BOOK_REF.map(([t,a])=>[bkKey(t),{t,a}]));
+const BOOK_AUS=[...new Set(BOOK_REF.map(x=>x[1]))];
+/* 시리즈 도서: 권 번호(1·2·3, Ⅰ·Ⅱ, 상·중·하, 1권·2부 등)만 다르면 서로 다른 책으로 봄 */
+const volNorm=x=>String(x).replace(/\s/g,'').replace(/\d+|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+/g,'#').replace(/(상|중|하|전편|후편|첫째|둘째|셋째)(권|편)?$/,'#').replace(/#(권|부|편|호|단계|시즌)/g,'#');
+const sameSeries=(a,b)=>a!==b&&volNorm(a)===volNorm(b);
+function lev(a,b){a=[...a];b=[...b];const m=a.length,n=b.length;let pr=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu}return pr[n]}
 const GIVEN1=/^(존|폴|빌|톰|잭|닉|칼|짐|벤|샘|켄)([가-힣]{3,})$/;
 const AU_GROUP=/(연구실|연구소|연구회|위원회|편집부|편집팀|협회|학회|재단|센터|멘토|출판|모임|클럽|스튜디오|기획|교사회|교사모임)$/;
 function authorIssues(a,add){for(const raw of String(a||'').split(/\s*[,，]\s*/)){const p=raw.replace(/\s*외$/,'').trim();if(!p)continue;
@@ -1049,10 +1128,22 @@ function crossBooks(list){const rd=list.filter(e=>e.area==='read');if(!rd.length
   const byT=new Map();for(const e of rd)for(const b of splitBooks(e.text||'')){const p=parseBook(b);if(!p)continue;const k=nt(p.t);if(!k)continue;if(!byT.has(k))byT.set(k,[]);byT.get(k).push({e,b,p})}
   for(const arr of byT.values()){if(arr.length<2||arr.some(x=>{const r=ISB.get(bookKey(x.p.t,x.p.a));return r&&(r.rt||r.ra)}))continue;
     const au=[...new Set(arr.map(x=>x.p.a))],auN=new Set(au.map(x=>x.replace(/\s/g,'')));
-    if(auN.size>1&&S.cats.has('rule'))for(const x of arr)push(x.e,{k:'rule',sev:'w',quote:x.b.slice(0,60),fix:null,why:`같은 책 '${x.p.t}'의 저자가 기록마다 다르게 적혀 있습니다(${au.join(' / ')}). 책 표지·서지정보(ISBN 검색)로 확인해 하나로 맞추세요.`,ref:'기재요령 p.113~114',kw:'저자명',src:'기본'});
+    if(auN.size>1&&S.cats.has('rule')){/* 여러 학생이 같게 쓴 저자 표기가 있으면, 한 글자만 다르게 쓴 기록에 그 표기를 고친 문장으로 */
+      const cnt=new Map();for(const x of arr){const a=x.p.a.replace(/\s/g,'');cnt.set(a,(cnt.get(a)||0)+1)}const so=[...cnt.entries()].sort((p,q)=>q[1]-p[1]),top=so[0],maj=so[1][1]<top[1],topA=arr.find(x=>x.p.a.replace(/\s/g,'')===top[0]).p.a;
+      for(const x of arr){const a=x.p.a.replace(/\s/g,'');if(maj&&a===top[0])continue;
+        if(maj&&lev(a,top[0])<=1)push(x.e,{k:'rule',sev:'w',quote:'('+x.p.a+')',fix:'('+topA+')',why:`같은 책 '${x.p.t}'의 저자를 다른 학생 기록 ${top[1]}건에는 '${topA}'${(j=>j&&j!==8?'으로':'로')(jong(topA.slice(-1)))} 적었습니다. 저자 이름에 오타가 있는지 ISBN 서지정보로 확인하세요.`,ref:'기재요령 p.113~114',kw:'저자명',src:'기본'});
+        else push(x.e,{k:'rule',sev:'w',quote:x.b.slice(0,60),fix:null,why:`같은 책 '${x.p.t}'의 저자가 기록마다 다르게 적혀 있습니다(${au.join(' / ')}). 책 표지·서지정보(ISBN 검색)로 확인해 하나로 맞추세요.`,ref:'기재요령 p.113~114',kw:'저자명',src:'기본'})}}
     else if(au.length>1&&S.cats.has('ws'))for(const x of arr)push(x.e,{k:'ws',sev:'w',quote:x.p.a,fix:null,why:`같은 책 '${x.p.t}'의 저자 이름 띄어쓰기가 기록마다 다릅니다(${au.join(' / ')}). 책 표지·서지정보의 표기로 맞추세요.`,ref:'외래어 표기법',kw:'저자명',src:'기본'});
     const ts=[...new Set(arr.map(x=>x.p.t))];
     if(ts.length>1&&S.cats.has('ws'))for(const x of arr)push(x.e,{k:'ws',sev:'w',quote:x.p.t,fix:null,why:`같은 책 제목이 기록마다 다르게 적혀 있습니다(${ts.join(' / ')}). 책 표지·서지정보와 같은 표기로 맞추세요.`,ref:'기재요령 p.113~114',kw:'도서명',src:'기본'})}
+  /* 제목이 한두 글자만 다른 같은 책(저자가 같거나 한 글자 차이): 여러 학생이 같게 쓴 제목을 기준으로, 다르게 쓴 기록에 '확인' */
+  if(S.cats.has('sp')){const keys=[...byT.keys()].filter(k=>k.length>=4&&!BOOK_IDX.has(k)),par=new Map(keys.map(k=>[k,k])),fd=k=>{while(par.get(k)!==k)k=par.get(k);return k};
+    const auOf=k=>{const m=new Map();for(const x of byT.get(k)){const a=x.p.a.replace(/\s/g,'');m.set(a,(m.get(a)||0)+1)}return [...m.entries()].sort((p,q)=>q[1]-p[1])[0][0]};
+    for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){const a=keys[i],b=keys[j];if(Math.abs(a.length-b.length)>2)continue;if(!sameSeries(a,b)&&lev(a,b)<=(Math.min(a.length,b.length)>=8?2:1)&&lev(auOf(a),auOf(b))<=1){const ra=fd(a),rb=fd(b);if(ra!==rb)par.set(ra,rb)}}
+    const gr=new Map();for(const k of keys){const r=fd(k);if(!gr.has(r))gr.set(r,[]);gr.get(r).push(k)}
+    for(const g of gr.values()){if(g.length<2||g.some(k=>byT.get(k).some(x=>{const r=ISB.get(bookKey(x.p.t,x.p.a));return r&&(r.rt||r.ra)})))continue;
+      const cnt=g.map(k=>[k,byT.get(k).length]).sort((p,q)=>q[1]-p[1]),top=cnt[0],tie=cnt[1][1]===top[1],topT=byT.get(top[0])[0].p.t;
+      for(const [k] of cnt){if(!tie&&k===top[0])continue;for(const x of byT.get(k))push(x.e,{k:'sp',sev:'w',quote:x.p.t,fix:tie?null:topT,why:tie?`같은 책으로 보이는 제목이 기록마다 다르게 적혀 있습니다(${g.map(q=>byT.get(q)[0].p.t).join(' / ')}). 책 표지·ISBN 서지정보로 확인해 맞추세요.`:`같은 책을 다른 학생 기록 ${top[1]}건에는 '${topT}'(으)로 적었습니다. 도서명에 오타가 있는지 ISBN 서지정보로 확인하세요.`,ref:'기재요령 p.113~114',kw:'도서명',src:'기본'})}}}
   if(S.cats.has('dup')){const byS=new Map();for(const e of rd){const sk=[e.grade,e.cls,e.no,e.name].join('|');for(const b of splitBooks(e.text||'')){const p=parseBook(b);if(!p)continue;const k=sk+'|'+nt(p.t)+'|'+p.a.replace(/\s/g,'');if(!byS.has(k))byS.set(k,[]);byS.get(k).push({e,b})}}
     for(const arr of byS.values()){if(new Set(arr.map(x=>x.e.id)).size<2)continue;const subs=[...new Set(arr.map(x=>x.e.subject||''))].filter(Boolean);
       for(const x of arr)push(x.e,{k:'dup',sev:'w',quote:x.b.slice(0,60),fix:null,why:`같은 책이 이 학생의 다른 기록${subs.length?`(${subs.join(', ')})`:''}에도 있습니다. 서로 다른 독서 증빙자료를 낸 경우에만 중복 입력할 수 있으니 증빙자료를 확인하세요.`,ref:'2026 기재요령 p.114',kw:'',src:'기본'})}}}
@@ -1114,12 +1205,40 @@ function localCheck(e){
     }
     /* 책과 책 사이 쉼표 띄어쓰기, '도서명 (저자)'처럼 괄호 앞 빈칸 */
     {let z;const R1=/(\S{0,4}\)),(?=\S)(\S{0,3})/g;while((z=R1.exec(t)))add('ws','e',z[0],z[1]+', '+z[2],"책과 책 사이는 쉼표 뒤를 한 칸 띄어 씁니다. 예: 도서명(저자), 도서명(저자)",'기재요령 p.113~114');
-     const R2=/(\S{0,4}\))\s+,\s*(\S{0,3})/g;while((z=R2.exec(t)))add('ws','e',z[0],z[1]+', '+z[2],"쉼표는 앞말에 붙여 씁니다. 예: 도서명(저자), 도서명(저자)",'기재요령 p.113~114')}
+     const R2=/(\S{0,4}\))\s+,\s*(\S{0,3})/g;while((z=R2.exec(t)))add('ws','e',z[0],z[1]+', '+z[2],"쉼표는 앞말에 붙여 씁니다. 예: 도서명(저자), 도서명(저자)",'기재요령 p.113~114')
+     /* 도서명·저자 안의 두 칸 이상 공백(또는 특수 공백): ISBN 등재 표기와 띄어쓰기가 달라짐 */
+     const R3=/(\S{1,6})( {2,}|[ \t]*[\u00a0\u3000\t][ \t\u00a0\u3000]*)(\S{1,6})/g;while((z=R3.exec(t))){R3.lastIndex=z.index+z[1].length+z[2].length;if(/^,/.test(z[3]))continue;const sp=/[\u00a0\u3000\t]/.test(z[2]);
+      if(/^[(（]/.test(z[3]))add('ws','e',z[0],z[1]+z[3],"'도서명(저자)' 형식이라 괄호 앞을 띄우지 않습니다.",'기재요령 p.113~114');
+      else if(/,$/.test(z[1]))add('ws','e',z[0],z[1]+' '+z[3],sp?'쉼표 뒤에 일반 공백이 아닌 특수 공백이 들어 있습니다. 책과 책 사이는 쉼표 뒤를 일반 공백 한 칸으로 띄웁니다.':'책과 책 사이는 쉼표 뒤를 한 칸만 띄어 씁니다. 예: 도서명(저자), 도서명(저자)','기재요령 p.113~114');
+      else add('ws','e',z[0],z[1]+' '+z[3],sp?'도서명·저자에 일반 공백이 아닌 특수 공백(전각 공백·탭 등)이 들어 있습니다. ISBN에 등재된 표기처럼 일반 공백 한 칸으로 바꾸세요.':'도서명·저자에 공백이 두 칸 이상 들어 있습니다. ISBN에 등재된 표기처럼 한 칸만 띄웁니다.','기재요령 p.113~114')}}
     for(const b of books){const pb=parseBook(b);if(!pb)continue;
       {const m=b.match(/(\S{1,6})\s+(\([^()]+\))$/);if(m)add('ws','w',m[0],m[1]+m[2],"'도서명(저자)' 형식이라 괄호 앞을 띄우지 않습니다.",'기재요령 p.113~114')}
       const rg=ISB.get(bookKey(pb.t,pb.a));
       {const w=pb.t.match(/^([「『《〈<])(.+)([」』》〉>])$/);if(w&&!(rg&&rg.rt)&&{'「':'」','『':'』','《':'》','〈':'〉','<':'>'}[w[1]]===w[3])add('rule','e',pb.t,w[2].trim(),`독서활동상황은 '도서명(저자)' 형식으로만 씁니다. 도서명을 '${w[1]}${w[3]}'로 감싸지 말고 ISBN에 등재된 표기 그대로 쓰세요.`,'기재요령 p.28, p.113~114','특수문자')}
       /* ISBN 등재 표기(선생님이 ISBN 검색 창에 붙여 넣은 그대로)와 띄어쓰기·기호·부호까지 같아야 함 */
+      /* 많이 읽는 책 목록과 비교: 도서명 오타·띄어쓰기, 저자 오타·띄어쓰기(선생님이 ISBN 등재 표기를 넣은 책은 그 표기로만 봄) */
+      if(!(rg&&(rg.rt||rg.ra))){
+       const vm=pb.t.match(/^(.*?\S)(\s*\d+(?:권)?)$/),base=vm?vm[1].trim():pb.t,k=bkKey(base);
+       const au0=pb.a.replace(/\s*(지음|글|저|외)$/,'').trim(),auN=au0.replace(/\s/g,'');
+       const d1=(x,y)=>{if(x.length!==y.length||!/^[가-힣]+$/.test(x+y))return -1;let n=0,q=-1;for(let i=0;i<x.length;i++)if(x[i]!==y[i]){n++;q=i}return n===1?q:-1};
+       const vw=c=>((c.charCodeAt(0)-0xAC00)%588)/28|0;
+       let ref=BOOK_IDX.get(k),fz=false;
+       if(!ref&&k.length>=4){let best=null,bd=9;for(const [kk,r] of BOOK_IDX){if(kk.length<4||Math.abs(kk.length-k.length)>2||sameSeries(k,kk))continue;const d=lev(k,kk);if(d<bd){bd=d;best=r}}
+         if(best&&bd<=(k.length>=8?2:1)&&lev(auN,best.a.replace(/\s/g,''))<=1){ref=best;fz=true}}
+       const known=out.some(o=>o.kw==='도서 표기'&&au0.includes(o.quote));
+       if(ref){
+         if(fz)add('sp','e',base,ref.t,`도서명에 오타가 있습니다. '${ref.a}'의 책이라면 ISBN 등재 표기는 '${ref.t}'입니다.`,'ISBN 서지정보','도서명');
+         else if(base!==ref.t&&!BOOK_NOSP.has(k))add('sp','w',base,ref.t,`ISBN 등재 표기('${ref.t}')와 띄어쓰기·부호가 다릅니다. 읽은 책의 등재 표기와 같은지 확인하세요.`,'ISBN 서지정보','도서명');
+         const rA=ref.a.replace(/\s/g,'');
+         if(au0&&au0!==ref.a&&!known){
+           if(auN===rA)add('sp','e',au0,ref.a,/\s/.test(ref.a)?`저자 이름은 ISBN 등재 표기대로 '${ref.a}'로 씁니다.`:`저자 이름은 '${ref.a}'로 붙여 씁니다(ISBN 등재 표기).`,'ISBN 서지정보','저자 표기');
+           else if(lev(auN,rA)<=(rA.length>=5?2:1))add('sp','e',au0,ref.a,`'${ref.t}'의 저자는 '${ref.a}'입니다. 저자 이름에 오타가 있습니다(ISBN 등재 표기와 같게).`,'ISBN 서지정보','저자 표기')}}
+       else if(au0&&!known){
+         const sp=BOOK_AUS.find(x=>x.replace(/\s/g,'')===auN&&au0!==x);
+         if(sp)add('sp','w',au0,sp,`저자 이름은 '${sp}'처럼 붙여 씁니다. ISBN 등재 표기와 확인하세요.`,'ISBN 서지정보','저자 표기');
+         else if(auN.length===3&&/^[가-힣]+$/.test(auN)){const hit=BOOK_AUS.find(x=>{const q=d1(auN,x);return q>=0&&vw(auN[q])===vw(x[q])});
+           if(hit)add('sp','w',au0,hit,`저자 이름이 '${hit}'${jong(hit.slice(-1))?'과':'와'} 한 글자 다릅니다. 오타인지 ISBN 등재 표기와 확인하세요.`,'ISBN 서지정보','저자 표기')
+           else if(/\s/.test(au0)&&/^[가-힣](\s[가-힣]{2}|[가-힣]\s[가-힣])$/.test(au0)&&!/^(존|폴|빌|톰|잭|닉|칼|짐|벤|샘|켄|앤|맥|팀|롭|밥|론|샘|킴|리|안|탄|오)\s|\s(리|오|안|탄)$/.test(au0))add('sp','w',au0,auN,`한국인 저자 이름은 붙여 씁니다('${auN}'). 외국인 이름이면 ISBN 등재 표기와 확인하세요.`,'ISBN 서지정보','저자 표기')}}}
       if(rg&&rg.rt&&pb.t!==rg.rt)add('rule','e',pb.t,rg.rt,`ISBN에 등재된 도서명과 다릅니다. 등재 표기: '${rg.rt}'. 띄어쓰기·기호·부호까지 등재된 그대로 씁니다.`,'ISBN 서지정보','ISBN 표기');
       if(rg&&rg.ra&&pb.a!==rg.ra)add('rule','e','('+pb.a+')','('+rg.ra+')',`ISBN에 등재된 저자명과 다릅니다. 등재 표기: '${rg.ra}'. 띄어쓰기·기호·부호까지 등재된 그대로 씁니다.`,'ISBN 서지정보','ISBN 표기');
       if(!(rg&&rg.s==='ok'))authorIssues(pb.a,add);}
@@ -1200,7 +1319,13 @@ function localCheck(e){
   const RE5=/([가-힣])때(에|는|마다|도|의|부터|까지)?(?=[\s,.]|$)/g;while((m=RE5.exec(t)))if(jong(m[1])===8)add('ws','e',m[0],m[1]+' 때'+(m[2]||''),'\'때\'는 앞말과 띄어 씁니다.','한글 맞춤법 제2항');
   {const RS=/([가-힣A-Za-z0-9)]*[.!?])([  　]{2,}|[ 　]+)([가-힣A-Za-z0-9(]*)/g;let d;while((d=RS.exec(t))){if(!d[3])continue;const qa=d[1].slice(-2),qz=d[3].slice(0,1);add('ws','e',qa+d[2]+qz,qa+' '+qz,/[\u00a0\u3000]/.test(d[2])?'문장 사이에 일반 공백이 아닌 특수 공백(▢, 전각 공백 등)이 들어 있습니다. 일반 공백 한 칸으로 바꾸세요.':'문장과 다음 문장 사이는 한 칸만 띄웁니다.','')}}
   {const RW=/\S[ 　]+\S/g;let d;while((d=RW.exec(t)))add('ws','e',d[0],d[0][0]+' '+d[0].slice(-1),'일반 공백이 아닌 특수 공백(전각·줄바꿈 없는 공백)이 들어 있습니다.','')}
-  const RE6=/\S {2,}\S/g;while((m=RE6.exec(t)))add('ws','w',m[0],m[0][0]+' '+m[0].slice(-1),'공백이 두 칸 이상입니다(한 칸으로).','');
+  /* 두 칸 이상 공백: 한 글자만 떨어져 나온 낱말('가   사를')이나 조사('학생   의')는 붙여 쓰고, 나머지는 한 칸으로 */
+  {const ONE=new Set('그 이 저 한 두 세 네 몇 새 헌 첫 온 각 매 전 총 약 및 또 더 잘 꼭 못 안 다 좀 곧 늘 참 즉 왜 꽤 수 것 줄 데 바 듯 때 뿐 등 개 명 번 권 곡 쪽 장 회 차 년 월 일 시 분 초 점 위 내 외 중 후 앞 뒤 옆 속 밖 단 막 딱 쭉 푹 확 꽉 탁 뚝 날 너 나 걔 쟤 얘 제 내 네 뭐 왜 큰 긴 짧 첫 옛 딴 웬'.split(' '));
+   const PT=/^(을|를|은|는|의|에|와|과|로|도|만|으로|에서|에게|까지|부터|처럼|보다|이나|이라|이라는|이며|이고|이다)[.,!?]?$/;
+   const RE6=/\S {2,}\S/g;while((m=RE6.exec(t))){const lw=(t.slice(0,m.index+1).match(/(\S+)$/)||['',''])[1],rw=(t.slice(m.index+m[0].length-1).match(/^(\S+)/)||['',''])[1];
+    const j1=/^[가-힣]$/.test(lw)&&!ONE.has(lw)&&/^[가-힣]/.test(rw),j2=/[가-힣]$/.test(lw)&&PT.test(rw);
+    if(j1||j2){const w=lw+rw.replace(/[.,!?]+$/,'');add('ws','w',m[0],m[0][0]+m[0].slice(-1),`공백이 두 칸 이상입니다. '${w}'처럼 한 낱말이면 붙여 씁니다(서로 다른 낱말이면 한 칸만 띄웁니다).`,'')}
+    else add('ws','w',m[0],m[0][0]+' '+m[0].slice(-1),'공백이 두 칸 이상입니다(한 칸으로).','')}}
   const RE7=/[가-힣A-Za-z0-9]\s+[.,]/g;while((m=RE7.exec(t)))add('ws','w',m[0],m[0][0]+m[0].slice(-1),'문장부호 앞에는 띄어 쓰지 않습니다.','');
   const RE8=/[가-힣][.,][가-힣]/g;while((m=RE8.exec(t)))add('ws','w',m[0],m[0][0]+m[0][1]+' '+m[0][2],'문장부호 뒤에는 한 칸 띄어 씁니다.','');
   const RE9=/[★☆※♥♡→←↑↓•◆◇■□▶▷○●◎①②③④⑤⑥⑦⑧⑨~#@^]|[\u{1F300}-\u{1FAFF}]/gu;while((m=RE9.exec(t))){if(m[0]==='~'&&e.area==='jayul'&&/[(（]\s*20\d{2}[\d.\s]*$/.test(t.slice(Math.max(0,m.index-18),m.index))&&/^\s*(\d{4}\s*\.)?[\d.\s]*[)）]/.test(t.slice(m.index+1,m.index+18)))continue;add('rule','w',m[0],null,'서술형 항목에는 특수문자·문단 구분 기호 입력을 지양합니다.','기재요령 p.28','특수문자')}
@@ -1414,7 +1539,7 @@ function jacc(a,b){let i=0;for(const x of a)if(b.has(x))i++;return i/(a.size+b.s
 function crossDup(list){
   /* 학생 간 중복: 같은 영역(과목)에서 기록 전체가 100% 같은 경우만 표시(기재요령 p.121) */
   const by={};list.forEach(e=>{if(!(AREAS[e.area]||AREAS.etc).narr)return;const n=norm(e.text||'');if(n.length<10)return;(by[e.area+'|'+(e.subject||'')+'|'+n]??=[]).push(e)});
-  const lab=x=>`${x.no?x.no+'번 ':''}${x.name||''}`.trim();
+  const lab=x=>{const c=String(x.cls??'').replace(/\s*반$/,'').trim(),g=String(x.grade??'').replace(/\s*학년$/,'').trim();return `${x.showG&&g&&x.no?g+'학년 ':''}${x.showC&&c&&x.no?c+'반 ':''}${x.no?x.no+'번 ':''}${x.name||''}`.trim()};
   for(const [gk,g] of Object.entries(by)){if(g.length<2)continue;const dids=g.map(o=>o.id);
     for(const e of g){const others=g.filter(o=>o!==e).map(lab);
       S.loc.get(e.id).push({k:'dup',sev:'e',quote:'',fix:null,dg:gk,dids,why:`${others.slice(0,4).join(', ')}${others.length>4?` 외 ${others.length-4}명`:''} 학생 기록과 100% 같습니다. 영역 기재 내용 전체가 학생 간 같으면 정정 대상입니다.`,ref:'기재요령 p.121~122',src:'기본'})}}
@@ -1835,7 +1960,9 @@ function hl(text,iss){
   return out+esc(text.slice(cur));
 }
 const showSp=(s,k)=>k==='ws'?esc(s).replace(/ /g,'<span class="spc">␣</span>').replace(/\u00a0|\u3000/g,'<span class="spc">▢</span>'):esc(s);
-const label=e=>`${e.no?e.no+'번 ':''}${e.name||''}`.trim()||'이름 없음';
+/* 반을 알면 '1반 11번'처럼 반도 함께 보여 줌 */
+const clsNo=e=>{const c=String(e.cls??'').replace(/\s*반$/,'').trim(),g=String(e.grade??'').replace(/\s*학년$/,'').trim();return (e.showG&&g&&e.no?g+'학년 ':'')+(e.showC&&c&&e.no?c+'반 ':'')+(e.no?e.no+'번 ':'')};
+const label=e=>`${clsNo(e)}${e.name||''}`.trim()||'이름 없음';
 function render(){
   if(!$('#sheetPanel').hidden)renderSheet();
   const L=allEntries(),counts={all:0};Object.keys(TYPES).forEach(k=>counts[k]=0);let bad=0;
@@ -1891,7 +2018,7 @@ $('#recFile').addEventListener('change',async ev=>{
   if(old)setTimeout(()=>toast(`${ok.length===1?ok[0][0]:ok.length+'개 파일'}을(를) 업로드했습니다. 이전에 업로드한 파일 ${old}개는 자동으로 지웠습니다.`),50);
   if(sw.length)setTimeout(()=>toast(`출력물 제목에 맞춰 영역을 바꿔 읽었습니다: ${sw.join(', ')}`),old?2600:2400);
 });
-$('#pasteAdd').addEventListener('click',()=>{const t=$('#paste').value;const ch=$('#area').value==='chang';let en=(!ch&&pasteRows(t,$('#area').value))||entriesFromText(t,ch,2);if(ch)en=splitEntries(en);if(!en.length){toast('기록을 찾지 못했습니다. 학생마다 빈 줄로 나눠 주세요.');return}addBatch('붙여넣기',en);$('#paste').value=''});
+$('#pasteAdd').addEventListener('click',()=>{const t=$('#paste').value;const ch=$('#area').value==='chang';let en=pasteRows(t,$('#area').value)||entriesFromText(t,ch,2);if(ch)en=splitEntries(en);if(!en.length){toast('기록을 찾지 못했습니다. 학생마다 빈 줄로 나눠 주세요.');return}addBatch('붙여넣기',en);$('#paste').value=''});
 {const ns=$('#noSave');if(ns){ns.checked=noSave();ns.addEventListener('change',()=>{try{localStorage.setItem('sgb-nosave',ns.checked?'1':'0')}catch(e){}if(ns.checked){idbDel('work');toast('이제 업로드한 파일을 이 브라우저에 남기지 않습니다. 창을 닫으면 모두 사라집니다.')}else{saveWork();toast('업로드한 파일을 이 브라우저에 다시 저장합니다(7일 동안 쓰지 않으면 자동으로 지움).')}})}}
 $('#clearAll').addEventListener('click',()=>{S.addrs=null;S.pids=null;S.batches=[];S.rev.clear();S.ai.clear();S.loc.clear();renderBatches();runLocal();idbDel('work');toast('업로드한 파일을 이 브라우저에서 모두 지웠습니다.')});
 $('#batches').addEventListener('click',ev=>{const id=ev.target.dataset.rm;if(!id)return;S.batches=S.batches.filter(b=>b.id!==id);renderBatches();runLocal()});
