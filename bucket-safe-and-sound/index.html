@@ -172,8 +172,11 @@ function fail(m){ var e=document.getElementById("err"); e.style.display="block";
 /* ── audio ── */
 var AC=null, master=null, musicGain=null, softLim=null;
 var MASTER_GAIN=1.0, MUSIC_GAIN=0.80, HIT_GAIN=1.0;
-var HIT_R_GAIN=0.26, HIT_L_GAIN=0.21;
+var HIT_R_GAIN=0.26, HIT_L_GAIN=0.42, HIT_L_GAIN_SYNTH=0.21;
 var centerSet=[], rimSet=[], musicBuf=null, musicFetch=null, musicSrc=null, musicAb=null;
+/* L (림) 실사 샘플 — 참고 영상 nrtaWJomnSk의 실제 버킷 림 타격음 3변주 (실패 시 합성음 대체) */
+var RIM_SAMPLES=["assets/rim_1.wav","assets/rim_2.wav","assets/rim_3.wav"];
+var rimSamplesReady=null, rimIsSample=false;
 var startAt=0, songT=0, phase="title", starting=false;
 var outLat=0, syncOffsetSec=0, SYNC_KEY="bucketSafeSound.syncMs.v1";
 
@@ -275,13 +278,27 @@ function ensureAudio(){
   softLim=AC.createWaveShaper(); softLim.curve=softClipCurve(); softLim.oversample="none";
   master.connect(softLim); softLim.connect(AC.destination);
   musicGain=AC.createGain(); musicGain.gain.value=MUSIC_GAIN; musicGain.connect(master);
-  centerSet=[makeCenterHit(AC)]; rimSet=[makeRimHit(AC)];
+  centerSet=[makeCenterHit(AC)]; rimSet=[];
   return AC;
 }
+function fetchAudioBytes(uri){
+  if(uri.indexOf("data:")===0) return dataToBuffer(uri);
+  return fetch(uri).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.arrayBuffer(); });
+}
+function decodeIn(ctx, ab){
+  return new Promise(function(res,rej){ var p=ctx.decodeAudioData(ab,res,rej); if(p&&p.then) p.then(res,rej); });
+}
+function loadRimSamples(){
+  if(rimSamplesReady) return rimSamplesReady;
+  rimSamplesReady=Promise.all(RIM_SAMPLES.map(function(u){ return fetchAudioBytes(u).then(function(ab){ return decodeIn(AC,ab); }); }))
+    .then(function(bufs){ rimSet=bufs; rimIsSample=true; return bufs; })
+    .catch(function(){ if(!rimSet.length) rimSet=[makeRimHit(AC)]; return rimSet; });
+  return rimSamplesReady;
+}
 function fillHitVariants(){
-  if(!AC||centerSet.length>=3) return;
-  try{ while(centerSet.length<3) centerSet.push(makeCenterHit(AC)); }catch(e){}
-  try{ while(rimSet.length<3) rimSet.push(makeRimHit(AC)); }catch(e){}
+  if(!AC) return;
+  if(centerSet.length<3){ try{ while(centerSet.length<3) centerSet.push(makeCenterHit(AC)); }catch(e){} }
+  if(!rimIsSample && rimSet.length<3){ try{ while(rimSet.length<3) rimSet.push(makeRimHit(AC)); }catch(e){} }
 }
 function playHit(type){
   if(!AC) return;
@@ -290,7 +307,7 @@ function playHit(type){
   var src=AC.createBufferSource();
   src.buffer=set[(Math.random()*set.length)|0];
   src.playbackRate.value=0.985+Math.random()*0.03;
-  var g=AC.createGain(); g.gain.value=(type==="R"?HIT_R_GAIN:HIT_L_GAIN)*HIT_GAIN;
+  var g=AC.createGain(); g.gain.value=(type==="R"?HIT_R_GAIN:(rimIsSample?HIT_L_GAIN:HIT_L_GAIN_SYNTH))*HIT_GAIN;
   src.connect(g); g.connect(master);
   src.start(0);
 }
@@ -334,7 +351,7 @@ function startAudio(){
   return resumed.then(function(){
     if(AC.state==="running") return null;
     return AC.resume().then(function(){ if(AC.state!=="running") throw new Error("audio suspended"); });
-  }).then(ensureMusic).then(function(){ outLat=measuredOutLat(); return AC; });
+  }).then(ensureMusic).then(loadRimSamples).then(function(){ outLat=measuredOutLat(); return AC; });
 }
 
 /* ── DOM refs ── */
@@ -739,32 +756,38 @@ function offlinePeak(stress){
   var OAC=(window.OfflineAudioContext||window.webkitOfflineAudioContext);
   if(!OAC) return Promise.reject(new Error("no OfflineAudioContext"));
   var sr=44100, dur=Math.ceil(END+1), oac=new OAC(2, Math.floor(sr*dur), sr);
-  return fetch(MUSIC_NAMES[0]).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.arrayBuffer(); })
-  .then(function(ab){ return new Promise(function(res,rej){ var p=oac.decodeAudioData(ab,res,rej); if(p&&p.then) p.then(res,rej); }); })
-  .then(function(mb){
+  return Promise.all([
+    fetchAudioBytes(MUSIC_NAMES[0]).then(function(ab){ return decodeIn(oac,ab); }),
+    Promise.all(RIM_SAMPLES.map(function(u){ return fetchAudioBytes(u).then(function(ab){ return decodeIn(oac,ab); }); }))
+      .then(function(b){ return {bufs:b, sample:true}; })
+      .catch(function(){ return {bufs:[makeRimHit(oac)], sample:false}; })
+  ])
+  .then(function(res){
+    var mb=res[0], rims=res[1].bufs, rimIsS=res[1].sample;
     var m=oac.createGain(); m.gain.value=MASTER_GAIN;
     var lim=oac.createWaveShaper(); lim.curve=softClipCurve(); lim.oversample="none";
     m.connect(lim); lim.connect(oac.destination);
     var mg=oac.createGain(); mg.gain.value=MUSIC_GAIN; mg.connect(m);
     var src=oac.createBufferSource(); src.buffer=mb; src.connect(mg); src.start(0);
-    var cB=makeCenterHit(oac), rB=makeRimHit(oac);
-    function sched(type,t){
-      var s=oac.createBufferSource(); s.buffer=(type==="R")?cB:rB;
-      var g=oac.createGain(); g.gain.value=(type==="R"?HIT_R_GAIN:HIT_L_GAIN)*HIT_GAIN;
+    var cB=makeCenterHit(oac);
+    function sched(type,t,idx){
+      var s=oac.createBufferSource(); s.buffer=(type==="R")?cB:rims[(idx||0)%rims.length];
+      var g=oac.createGain(); g.gain.value=(type==="R"?HIT_R_GAIN:(rimIsS?HIT_L_GAIN:HIT_L_GAIN_SYNTH))*HIT_GAIN;
       s.connect(g); g.connect(m); s.start(Math.max(0,t));
     }
-    for(var i=0;i<NOTES.length;i++) sched(NOTES[i].type, NOTES[i].t);
+    for(var i=0;i<NOTES.length;i++) sched(NOTES[i].type, NOTES[i].t, i);
     if(stress){
       for(var t2=7.08;t2<END;t2+=0.254) sched((Math.round(t2/0.254)%2)?"L":"R", t2);
     }
     return oac.startRendering();
   }).then(function(buf){
     var peak=0, clipped=0, sum=0, n=0, chs=[buf.getChannelData(0), buf.getChannelData(1)];
+    var clamped=0, near=0;
     for(var c=0;c<2;c++){
       var d=chs[c];
-      for(var i=0;i<d.length;i++){ var a=Math.abs(d[i]); if(a>peak) peak=a; if(a>=0.99) clipped++; sum+=d[i]*d[i]; n++; }
+      for(var i=0;i<d.length;i++){ var a=Math.abs(d[i]); if(a>peak) peak=a; if(a>=0.99) clipped++; if(a>=0.8775) clamped++; if(a>=0.86) near++; sum+=d[i]*d[i]; n++; }
     }
-    return {peak:+peak.toFixed(4), clipped:clipped, rms:+Math.sqrt(sum/n).toFixed(4), seconds:+buf.duration.toFixed(2), stress:!!stress};
+    return {peak:+peak.toFixed(4), clipped:clipped, clamped:clamped, near086:near, rms:+Math.sqrt(sum/n).toFixed(4), seconds:+buf.duration.toFixed(2), stress:!!stress};
   });
 }
 
@@ -772,7 +795,8 @@ window.__game={
   notes:NOTES, sections:SECS,
   stats:function(){ return stats; }, time:function(){ return songT; },
   phase:function(){ return phase; }, start:startGame, hit:function(type){ press(type||"R"); },
-  audio:function(){ return AC?{state:AC.state,dur:musicBuf?musicBuf.duration:0}:null; },
+  audio:function(){ return AC?{state:AC.state,dur:musicBuf?musicBuf.duration:0,rimVariants:rimSet.length,rimSample:rimIsSample,rimDur:rimSet.length?rimSet[0].duration:0}:null; },
+  rimInfo:function(){ return rimSet.map(function(b){ var d=b.getChannelData(0),pk=0,cl=0,rms=0; for(var i=0;i<d.length;i++){ var a=Math.abs(d[i]); if(a>pk)pk=a; if(a>=0.99)cl++; rms+=d[i]*d[i]; } return {dur:+b.duration.toFixed(3), peak:+pk.toFixed(4), clipped:cl, rms:+Math.sqrt(rms/d.length).toFixed(4), sr:b.sampleRate}; }); },
   layoutInfo:function(){ return {mode:G.land?"land":"port", lane:G.lane, phx:G.PH_X, vps:G.VPS, bucket:G.bucket, judgeY:G.judgeY}; },
   latency:function(){ return {base:AC?AC.baseLatency:null,output:AC?(AC.outputLatency||0):null,used:outLat,syncMs:Math.round(syncOffsetSec*1000),sr:AC?AC.sampleRate:null}; },
   counts:function(){ return {total:NOTES.length, first:NOTES[0].t, last:NOTES[NOTES.length-1].t}; },
