@@ -229,7 +229,7 @@ dialog#crDlg{width:min(640px,100vw)}
   <div class="hero">
   <p class="eyebrow">2026학년도 학교생활기록부</p>
   <div class="top"><h1><em class="ttl">생활기록부 <span>점검기</span></em> <small class="lvl">(중학교용)</small></h1><button id="helpBtn" aria-haspopup="dialog">사용 설명서</button><button id="crBtn" aria-haspopup="dialog">© 저작권</button></div>
-  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.31. 04:24</span> 업데이트)</p>
+  <p class="byline">음악교사 이상미(<span id="updDate">2026.12.31. 23:07</span> 업데이트)</p>
   <p class="edition"><b>교내용</b><span class="badge safe"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3z"/></svg>학생정보와 특기사항 외부 전송 없음</span></p>
   <p class="lead">나이스에서 영역별로 출력한 파일을 업로드하면, 이 점검기에 반영된 2026학년도 학교생활기록부 기재요령·기재 길라잡이 기준과 맞춰 보고 기재 불가 사항·맞춤법·띄어쓰기·중복·글자수를 학생별로 찾아 표시합니다.</p>
   <p class="notice">2026 중학교 학교생활기록부 기재요령 기준 참고용 도구입니다. 최종 확인은 기재요령과 학교 방침에 따라 직접 해 주세요.</p>
@@ -847,8 +847,12 @@ function entriesFromRows(rows,chang,ar){
 }
 /* 글 출력물의 개인정보 지우기: 주민등록번호(가린 것 포함), 주소만·이메일만·전화번호만 있는 줄 */
 const RRN_RE=/(?<!\d)\d{6}\s?-\s?[0-9][\d*●•○xX]{6}(?![\d*])/g;
+/* 특기사항 글 안에 들어 있는 주민등록번호·전화번호·이메일·도로명 주소: 값은 지우고 '[… 지움]'만 남겨 선생님께 알림(저장·표시·전송하지 않음) */
+const PII_IN=[[/(?<!\d)\d{6}\s?-\s?[0-9][\d*●•○xX]{6}(?![\d*])/g,'주민번호'],[/(?<![\d-])(?:01[016789]|0[2-6]\d?)[-.\s]?\d{3,4}[-.\s]?\d{4}(?![\d-])/g,'전화번호'],[/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'이메일'],
+ [/(?:[가-힣]{2,}(?:특별시|광역시|특별자치시|특별자치도|도)\s+)?[가-힣]{1,6}(?:시|군|구)\s+(?:[가-힣]{1,6}(?:구|읍|면)\s+)?[가-힣0-9]{1,10}(?:대로|로|길)\s?\d{1,4}(?:번길\s?\d{1,4})?(?:-\d{1,4})?(?:\s*,?\s*\d{1,4}\s?동\s?\d{1,4}\s?호)?/g,'주소']];
+function redactPII(t){if(!t)return t;let o=String(t);for(const [re,k] of PII_IN)o=o.replace(re,x=>{if(k==='주민번호'||k==='전화번호')(S.pids||(S.pids=new Set())).add(x);else if(k==='주소')(S.addrs||(S.addrs=new Set())).add(x);return `[${k} 지움]`});return o}
 function scrubText(text){
-  return text.replace(/\r/g,'').split('\n').map(l=>{l=l.replace(RRN_RE,x=>{(S.pids||(S.pids=new Set())).add(x);return ''});const z=l.trim();
+  return text.replace(/\r/g,'').split('\n').map(l=>{{const only=l.trim();l=l.replace(RRN_RE,x=>{(S.pids||(S.pids=new Set())).add(x);return only.replace(/\s/g,'')===x.replace(/\s/g,'')?'':'[주민번호 지움]'})}const z=l.trim();
     if(z&&isAddr1(z)){(S.addrs||(S.addrs=new Set())).add(z);return ''}
     if(MAIL_CELL.test(z)||/^(01[016789]|0\d{1,2})[-\s]?\d{3,4}[-\s]?\d{4}$/.test(z)){(S.pids||(S.pids=new Set())).add(z);return ''}
     return l}).join('\n')}
@@ -919,7 +923,7 @@ function fixSplit(L){const out=[];for(const e of L||[]){const P=out[out.length-1
   if(e&&typeof e.text==='string'&&VOL_REC.test(e.text)){const ps=e.text.split(VOL_START).map(x=>x.trim()).filter(Boolean);ps.forEach((x,i)=>out.push({...e,text:x,area:'vol',limit:0,...(e.id&&ps.length>1?{id:e.id+'v'+i}:{})}));continue}
   out.push(e)}return out}
 function addBatch(file,entries,arO){
-  entries=fixSplit(entries);
+  entries=fixSplit(entries).map(e=>e&&e.text&&!e._meta?{...e,text:redactPII(e.text)}:e);
   if(S.isSample){S.batches=[];S.loc.clear();S.rev.clear();S.isSample=false;$('#sampleFlag').hidden=true}
   const sel=$('#area').value,area=arO||sel,limit=area!==sel?AREAS[area].l:(+$('#limit').value||0);
   const grade=$('#grade').value,cls=$('#cls').value.trim();
@@ -1207,6 +1211,8 @@ function localCheck(e){
    const RJ=/[(（](?:[^()（）\n]|[(（][^()（）\n]{0,10}[)）]){1,40}?\s?[:：]\s?(?:자율\s?동아리|(?:방과\s?후\s?)?학교\s?스포츠\s?클럽|청소년\s?단체)\s*[)）](?:[ \t]*[(（]\s*\d+(?:\.\d+)?\s?시간\s*[)）])?/g;while((z=RJ.exec(t)))HS.push([z.index,z.index+z[0].length])}
   const onlyInHdr=q=>{if(!q||!HS.length)return false;let i=t.indexOf(q);if(i<0)return false;while(i>=0){if(!HS.some(([a,b])=>i>=a&&i+q.length<=b))return false;i=t.indexOf(q,i+1)}return true};
   const add=(k,sev,quote,fix,why,ref,kw)=>{if(kw!=='동아리명'&&kw!=='자율동아리'&&kw!=='정규 동아리'&&kw!=='동아리 시간'&&kw!=='자율자치 날짜'&&onlyInHdr(quote))return;const key=k+'|'+quote;if(quote&&seen.has(key))return;if(quote&&kw!=='앞뒤 빈칸'&&(k==='ws'||k==='sp')&&out.some(o=>o.kw!=='앞뒤 빈칸'&&(o.k==='ws'||o.k==='sp')&&o.quote&&(o.quote.includes(quote)||quote.includes(o.quote))))return;seen.add(key);out.push({k,sev,quote,fix,why,ref:ref||'',kw:kw||'',src:'기본'})};
+  /* 글 안에서 지운 개인정보 자리: 가장 먼저 '개인정보'로 알림(같은 자리를 특수문자로 다시 표시하지 않음) */
+  {const RPH=/\[(주민번호|전화번호|이메일|주소) 지움\]/g;let v;while((v=RPH.exec(t)))add('rule','e',v[0],'',`${v[1]}로 보이는 값이 있어 이 점검기에서는 지우고 저장하지 않았습니다. 나이스 원문에서도 지우세요(특기사항에는 개인정보를 쓰지 않습니다).`,'개인정보 보호','개인정보')}
   {const isR=e.area==='read';for(const [re,fx,sev,why,sc] of BOOK_KNOWN){if(sc==='r'&&!isR)continue;re.lastIndex=0;let m;while((m=re.exec(t))){const q=m[0],fz=typeof fx==='function'?fx(m):fx;if(fz!=null&&fz===q)continue;add('sp',sev,q,fz,why,'ISBN 서지정보','도서 표기')}}}
   if(e.lsp)add('ws','e','␣'+((t.match(/^\S+/)||[''])[0]).slice(0,10),null,"맨 앞에 빈칸이 있습니다. 나이스에 빈칸까지 그대로 들어가니 첫 글자 앞의 빈칸을 지우세요.",'기재요령(입력 유의)','앞뒤 빈칸');
   const A=AREAS[e.area]||AREAS.etc,skip=A.skip||[];
@@ -2289,7 +2295,8 @@ const SAMPLE=[
 S.batches=[{id:'b0',file:'예시',area:'jinro',limit:500,grade:'1',cls:'1',entries:SAMPLE.map((e,i)=>({...e,subject:'',id:'s'+i,area:'jinro',limit:500,grade:'1',cls:'1'}))}];
 renderBatches();runLocal();
 idbGet('work').then(w=>{if(!w)return;if(noSave()||Date.now()-(w.at||0)>KEEP_MS){idbDel('work');if(!noSave()&&Array.isArray(w.batches)&&w.batches.length)toast('7일 넘게 쓰지 않은 자료는 개인정보 보호를 위해 자동으로 지웠습니다. 파일을 다시 업로드해 주세요.');return}if(!Array.isArray(w.batches)||!w.batches.length||!S.isSample)return;
-  for(const b of w.batches)if(Array.isArray(b.entries))b.entries=fixSplit(b.entries);
+  for(const b of w.batches)if(Array.isArray(b.entries))b.entries=fixSplit(b.entries).map(e=>e&&e.text&&!e._meta?{...e,text:redactPII(e.text)}:e);
+  w.rev=(w.rev||[]).map(([k,v])=>[k,typeof v==='string'?redactPII(v):v]);
   S.batches=w.batches;S.seq=Math.max(S.seq,w.seq||0);S.rev=new Map(w.rev||[]);S.isSample=false;$('#sampleFlag').hidden=true;renderBatches();runLocal();
   const d=new Date(w.at||Date.now());toast(`지난번에 업로드한 파일 ${w.batches.length}개를 그대로 불러왔습니다(${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 저장). 새 파일을 업로드하면 바뀝니다.`)});
 idbGet('booklet').then(b=>{if(b&&b.chunks){S.booklet=b;if(b.level)$('#level').value=b.level;showBooklet();runLocal()}});
