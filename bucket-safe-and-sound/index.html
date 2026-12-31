@@ -32,6 +32,7 @@
   #syncStart .sl{color:#8e8e8e;margin-right:4px}
   #syncStart b{min-width:42px;text-align:center;font-weight:600;font-size:12px;color:#555;font-variant-numeric:tabular-nums}
   #syncStart .sbtn{appearance:none;border:0;background:none;color:#777;font-size:15px;line-height:1;padding:4px 8px;font-family:var(--ui);cursor:pointer}
+  .synchint{font-size:10px;color:#a8a8a8;letter-spacing:.01em;margin:-10px 0 14px;line-height:1.5;text-align:center}
   #judge .pj{display:block;font-size:.62em;letter-spacing:.02em;color:#b9b9b9;font-weight:500;margin-top:2px}
   #pad{position:absolute;left:0;width:100%;touch-action:none;z-index:4}
   #bucket{position:absolute;border-radius:50%;background:#fff url("assets/bucket.png") center/100% 100% no-repeat;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 3px 14px rgba(0,0,0,.07)}
@@ -103,9 +104,9 @@
     <div id="hud">
       <div id="syncHud" class="sync">
         <span class="sl">싱크</span>
-        <button class="sbtn" id="syncMinus" aria-label="싱크 보정 줄이기">−</button>
+        <button class="sbtn" id="syncMinus" aria-label="싱크 보정 줄이기" title="노트가 소리보다 늦게 지나가면 −">−</button>
         <b id="syncVal">0ms</b>
-        <button class="sbtn" id="syncPlus" aria-label="싱크 보정 늘리기">＋</button>
+        <button class="sbtn" id="syncPlus" aria-label="싱크 보정 늘리기" title="노트가 소리보다 먼저 지나가면 ＋">＋</button>
       </div>
       <div id="hudScore">0</div>
       <button id="pauseBtn" aria-label="일시정지">❚❚</button>
@@ -129,10 +130,11 @@
     </div>
     <div id="syncStart" class="sync">
       <span class="sl">싱크</span>
-      <button class="sbtn" id="syncMinusS" aria-label="싱크 보정 줄이기">−</button>
+      <button class="sbtn" id="syncMinusS" aria-label="싱크 보정 줄이기" title="노트가 소리보다 늦게 지나가면 −">−</button>
       <b id="syncValS">0ms</b>
-      <button class="sbtn" id="syncPlusS" aria-label="싱크 보정 늘리기">＋</button>
+      <button class="sbtn" id="syncPlusS" aria-label="싱크 보정 늘리기" title="노트가 소리보다 먼저 지나가면 ＋">＋</button>
     </div>
+    <div class="synchint">＋ 노트가 소리보다 먼저 지나갈 때 · − 늦게 지나갈 때</div>
     <button class="btn" id="startBtn">연주 시작</button>
     <div class="hint">화면 아래 버킷의 <b>가운데</b>를 누르면 센터(R), <b>바깥</b>을 누르면 림(L)<br>연주 중에도 오른쪽 위 ‘싱크 − 0ms ＋’로 미세 조정</div>
     <div class="credit">곡: Capital Cities ‘Safe and Sound’ · 레슨: Sammy Foster “Safe and Sound - Beginner | bucketdrumming.net”<br>
@@ -178,12 +180,22 @@ var centerSet=[], rimSet=[], musicBuf=null, musicFetch=null, musicSrc=null, musi
 var RIM_SAMPLES=["assets/rim_1.wav","assets/rim_2.wav","assets/rim_3.wav"];
 var rimSamplesReady=null, rimIsSample=false;
 var startAt=0, songT=0, phase="title", starting=false;
-var outLat=0, syncOffsetSec=0, SYNC_KEY="bucketSafeSound.syncMs.v1";
+var outLat=0, baseLat=0, outReport=0, outSource="", syncOffsetSec=0, SYNC_KEY="bucketSafeSound.syncMs.v1";
+var OUT_TRUST_MAX=0.08, OUT_FALLBACK=0.02;
 
+/* 자동 오디오 지연 보정 = baseLatency + outputLatency.
+   2026-12-31 iPhone 화면 녹화 실측: Pickle 웹뷰(iOS WKWebView)가 outputLatency를 0.169초로 보고했고
+   그 값을 그대로 빼자 빨간 선이 실제 소리보다 169ms 늦게 지나갔다(60초 내내 일정, 드리프트 없음).
+   스피커로 듣는 기기의 실제 출력 지연은 보통 10~30ms이므로, 80ms 이상으로 보고되는 값은 믿지 않고
+   기본 20ms만 보정한다. 블루투스처럼 실제로 큰 지연이 있으면 싱크 버튼(−/＋, ±400ms)으로 맞춘다. */
 function measuredOutLat(){
   if(!AC) return 0;
-  var v=AC.outputLatency;
-  return (typeof v==="number"&&v>0&&v<0.6)?v:0;
+  var b=AC.baseLatency, v=AC.outputLatency;
+  baseLat=(typeof b==="number"&&b>0&&b<0.2)?b:0;
+  outReport=(typeof v==="number"&&v>0)?v:0;
+  if(outReport>0&&outReport<OUT_TRUST_MAX){ outSource="output"; return baseLat+outReport; }
+  outSource=(outReport>=OUT_TRUST_MAX)?"fallback(big report)":"fallback(none)";
+  return baseLat+OUT_FALLBACK;
 }
 function readSyncOffset(){
   var ms=0; try{ ms=parseFloat(localStorage.getItem(SYNC_KEY)); }catch(e){ ms=0; }
@@ -191,7 +203,7 @@ function readSyncOffset(){
   return setSyncOffset(ms);
 }
 function setSyncOffset(ms){
-  ms=Math.max(-200,Math.min(200,Math.round(ms/10)*10));
+  ms=Math.max(-400,Math.min(400,Math.round(ms/10)*10));
   syncOffsetSec=ms/1000;
   try{ localStorage.setItem(SYNC_KEY,String(ms)); }catch(e){}
   var v=document.getElementById("syncVal"), v2=document.getElementById("syncValS");
@@ -666,9 +678,14 @@ function startGame(){
 }
 
 /* ── loop ── */
-var lastFrame=0;
+var lastFrame=0, latNext=0;
 function loop(now){
   var dt=Math.min(0.05,(now-lastFrame)/1000||0); lastFrame=now;
+  if(AC && (phase==="play"||phase==="done") && now>=latNext){
+    latNext=now+500;   /* 0.5초마다 지연 재측정 — 이어폰 연결/해제로 출력 경로가 바뀌면 따라감 */
+    var nl=measuredOutLat();
+    if(Math.abs(nl-outLat)>0.004) outLat=nl;
+  }
   if(phase==="play"){
     songT=AC?(AC.currentTime-startAt-outLat-syncOffsetSec):songT+dt;
     if(songT>0) scanMisses(songT);
@@ -798,7 +815,7 @@ window.__game={
   audio:function(){ return AC?{state:AC.state,dur:musicBuf?musicBuf.duration:0,rimVariants:rimSet.length,rimSample:rimIsSample,rimDur:rimSet.length?rimSet[0].duration:0}:null; },
   rimInfo:function(){ return rimSet.map(function(b){ var d=b.getChannelData(0),pk=0,cl=0,rms=0; for(var i=0;i<d.length;i++){ var a=Math.abs(d[i]); if(a>pk)pk=a; if(a>=0.99)cl++; rms+=d[i]*d[i]; } return {dur:+b.duration.toFixed(3), peak:+pk.toFixed(4), clipped:cl, rms:+Math.sqrt(rms/d.length).toFixed(4), sr:b.sampleRate}; }); },
   layoutInfo:function(){ return {mode:G.land?"land":"port", lane:G.lane, phx:G.PH_X, vps:G.VPS, bucket:G.bucket, judgeY:G.judgeY}; },
-  latency:function(){ return {base:AC?AC.baseLatency:null,output:AC?(AC.outputLatency||0):null,used:outLat,syncMs:Math.round(syncOffsetSec*1000),sr:AC?AC.sampleRate:null}; },
+  latency:function(){ return {base:AC?AC.baseLatency:null,output:AC?(AC.outputLatency||0):null,used:outLat,baseLat:baseLat,report:outReport,src:outSource,syncMs:Math.round(syncOffsetSec*1000),sr:AC?AC.sampleRate:null}; },
   counts:function(){ return {total:NOTES.length, first:NOTES[0].t, last:NOTES[NOTES.length-1].t}; },
   preview:function(t){
     if(musicSrc){ try{ musicSrc.stop(0); }catch(e){} } musicSrc=null;
